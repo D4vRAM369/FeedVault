@@ -58,7 +58,7 @@
 
 ## Por qué
 
-Los posts desaparecen: se borran cuentas, se rompen enlaces, las plataformas esconden el contenido tras un inicio de sesión. FeedVault guarda tu propia copia en el móvil.
+En las redes sociales encuentras cosas interesantes, pero se pierden en el scroll infinito o quedan ocultas en las listas de «Me gusta» y «Guardados» de cada plataforma. FeedVault resuelve ese problema: recopila las publicaciones que te interesan de todas las plataformas que utilizas. Las publicaciones desaparecen: las cuentas se eliminan, los enlaces dejan de funcionar y las plataformas restringen el acceso al contenido a quienes inician sesión. FeedVault guarda tu propia copia en tu móvil: sin cuentas, sin rastreadores y totalmente self-hosted.
 
 ## Funciones
 
