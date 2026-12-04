@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -119,7 +122,7 @@ private fun ShareIllustration() {
                             .background(cs.primaryContainer, RoundedCornerShape(14.dp)),
                         contentAlignment = Alignment.Center,
                     ) { VaultGlyph(Modifier.size(30.dp), color = cs.onPrimaryContainer) }
-                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.labelSmall, color = cs.onSurface)
+                    ShareLabel(stringResource(R.string.app_name), cs.onSurface)
                 }
                 ShareTarget(R.drawable.ic_more_horiz, stringResource(R.string.onboarding_more))
             }
@@ -132,8 +135,18 @@ private fun ShareTarget(icon: Int, label: String) {
     val cs = MaterialTheme.colorScheme
     Column(Modifier.width(64.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.size(52.dp).background(cs.surfaceContainerHighest, CircleShape), contentAlignment = Alignment.Center) { FvIcon(icon, null, size = 22.dp) }
-        Text(label, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2)
+        ShareLabel(label, cs.onSurfaceVariant)
     }
+}
+
+/** One line that shrinks to fit 64 dp, so large font scales never break a word in half. */
+@Composable
+private fun ShareLabel(text: String, color: Color) {
+    val style = MaterialTheme.typography.labelSmall
+    Text(
+        text, style = style, color = color, textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
+        autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = style.fontSize),
+    )
 }
 
 /** El sello y las tres promesas. */
