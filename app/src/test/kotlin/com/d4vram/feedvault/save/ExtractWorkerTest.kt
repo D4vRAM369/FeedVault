@@ -106,6 +106,15 @@ class ExtractWorkerTest {
         assertNull(post.failureReason)
     }
 
+    @Test fun error_in_extraction_sets_failed_with_reason_instead_of_staying_pending() = runTest {
+        app = testApp(ExtractorRegistry(emptyList(), FakeExtractor(Network.WEB, fails = false, onExtract = { throw StackOverflowError("boom") })))
+        val id = (app.container.saveRepository.save("https://www.example.com/p") as SaveOutcome.Enqueued).postId
+        assertEquals(ListenableWorker.Result.success(), work(id))
+        val post = app.container.postDao.getById(id)!!
+        assertEquals(SaveStatus.FAILED, post.status)
+        assertEquals("StackOverflowError: boom", post.failureReason)
+    }
+
     @Test fun worker_fetches_the_url_as_shared() = runTest {
         var fetched: String? = null
         app = testApp(ExtractorRegistry(emptyList(), FakeExtractor(Network.WEB, fails = false, onExtract = { fetched = it })))

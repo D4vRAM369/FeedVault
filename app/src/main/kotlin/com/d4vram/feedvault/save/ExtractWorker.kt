@@ -65,6 +65,10 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             if (runAttemptCount < MAX_ATTEMPTS - 1) return Result.retry()
             dao.setStatus(post.id, SaveStatus.FAILED, e.message ?: e.javaClass.simpleName)
             Result.success()
+        } catch (e: Error) {
+            // Una librería que no carga, falta de memoria…: reintentar daría lo mismo. FALLIDO con motivo, no «guardando» eterno.
+            dao.setStatus(post.id, SaveStatus.FAILED, listOfNotNull(e.javaClass.simpleName, e.message).joinToString(": "))
+            Result.success()
         }
     }
 
@@ -72,13 +76,15 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         const val KEY_POST_ID = "postId"
         private const val MAX_ATTEMPTS = 3
 
+        fun workName(postId: Long) = "extract-$postId"
+
         fun enqueue(workManager: WorkManager, postId: Long, policy: ExistingWorkPolicy) {
             val request = OneTimeWorkRequestBuilder<ExtractWorker>()
                 .setInputData(workDataOf(KEY_POST_ID to postId))
                 .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
                 .build()
-            workManager.enqueueUniqueWork("extract-$postId", policy, request)
+            workManager.enqueueUniqueWork(workName(postId), policy, request)
         }
     }
 }
