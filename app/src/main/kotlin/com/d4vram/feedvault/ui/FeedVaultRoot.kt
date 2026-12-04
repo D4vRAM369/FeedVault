@@ -40,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import com.d4vram.feedvault.ui.organize.OrganizeMode
 import com.d4vram.feedvault.ui.organize.OrganizeSheet
+import com.d4vram.feedvault.ui.organize.CategoriesScreen
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,6 +67,9 @@ import com.d4vram.feedvault.ui.marea.MareaViewModel
 /** Pestañas de la barra inferior. */
 private enum class Tab { LIBRARY, MAREA, SEARCH }
 
+/** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
+private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING }
+
 /**
  * Raíz de la UI. Navegación con estado propio (dos pestañas + el lector encima): no justifica aún
  * navigation-compose; si crecen las pantallas (ajustes, categorías, Marea), se migra.
@@ -75,6 +79,7 @@ fun FeedVaultRoot(container: AppContainer) {
     val context = LocalContext.current
     var tab by rememberSaveable { mutableStateOf(Tab.LIBRARY) }
     var readerId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var overlay by rememberSaveable { mutableStateOf<Overlay?>(null) }
     var organizing by rememberSaveable { mutableStateOf<Pair<Long, OrganizeMode>?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -109,21 +114,21 @@ fun FeedVaultRoot(container: AppContainer) {
         toggleFavorite = { id, fav -> library.setFavorite(id, fav) },
     )
 
-    BackHandler(enabled = readerId == null && tab != Tab.LIBRARY) { tab = Tab.LIBRARY }
+    BackHandler(enabled = readerId == null && overlay == null && tab != Tab.LIBRARY) { tab = Tab.LIBRARY }
 
     Box(Modifier.fillMaxSize()) {
     AnimatedContent(
-        targetState = readerId,
+        targetState = readerId to overlay,
         transitionSpec = {
             val spec = tween<androidx.compose.ui.unit.IntOffset>(Motion.CAROUSEL_MS, easing = Motion.TideEasing)
-            if (targetState != null) {
+            if (targetState.first != null || (targetState.second != null && initialState.second == null)) {
                 (slideInVertically(spec) { it / 8 } + fadeIn(tween(Motion.CAROUSEL_MS))) togetherWith fadeOut(tween(200))
             } else {
                 fadeIn(tween(200)) togetherWith (slideOutVertically(spec) { it / 8 } + fadeOut(tween(Motion.CAROUSEL_MS)))
             }
         },
         label = "reader",
-    ) { id ->
+    ) { (id, shown) ->
         if (id != null) {
             BackHandler { readerId = null }
             val vm: ReaderViewModel = viewModel(key = "reader-$id", factory = viewModelFactory {
@@ -137,6 +142,12 @@ fun FeedVaultRoot(container: AppContainer) {
                     organize = { mode -> organizing = id to mode },
                 ),
             )
+        } else if (shown != null) {
+            BackHandler { overlay = null }
+            when (shown) {
+                Overlay.CATEGORIES -> CategoriesScreen(container, onBack = { overlay = null }, notify = { notify(it, null) })
+                else -> Unit
+            }
         } else {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.surface,

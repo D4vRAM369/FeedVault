@@ -177,4 +177,29 @@
     <string name="marea_empty_body">Marea te devuelve lo guardado cuando ha reposado un tiempo. Guarda unos cuantos posts y vuelve mañana.</string>
     <string name="marea_empty_category_body">Hoy ya has visto todo lo de esta categoría. Mañana llega otra marea.</string>
     <string name="marea_go_library">Ir a la Biblioteca</string>
+
+    <!-- Categories and tags -->
+    <string name="categories_title">Categorías y etiquetas</string>
+    <string name="categories_tab_categories">Categorías</string>
+    <string name="categories_tab_tags">Etiquetas</string>
+    <string name="categories_hint">Usa las flechas para reordenar. El orden se usa en los filtros y en Marea.</string>
+    <plurals name="categories_count">
+        <item quantity="one">%d guardado</item>
+        <item quantity="many">%d guardados</item>
+        <item quantity="other">%d guardados</item>
+    </plurals>
+    <string name="categories_move_up">Subir %1$s</string>
+    <string name="categories_move_down">Bajar %1$s</string>
+    <string name="categories_edit">Editar %1$s</string>
+    <string name="categories_edit_title">Editar categoría</string>
+    <string name="categories_new">Nueva categoría</string>
+    <string name="categories_name">Nombre</string>
+    <string name="categories_color">Color</string>
+    <string name="categories_icon">Icono</string>
+    <string name="categories_deleted">Categoría borrada. Sus guardados pasan a Sin ordenar.</string>
+    <string name="categories_empty_title">Aún no hay categorías</string>
+    <string name="categories_empty_body">Las categorías dan a cada guardado un color y un sitio. Empieza con unas pocas amplias: Lectura, Recetas, Viajes.</string>
+    <string name="tags_hint">Las etiquetas son libres y sin color. Toca para renombrar o fusionar.</string>
+    <string name="tags_rename_title">Renombrar etiqueta</string>
+    <string name="tags_merge_into">O fusionar en</string>
 </resources>

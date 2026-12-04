@@ -172,4 +172,28 @@
     <string name="marea_empty_body">Marea brings back saves after they’ve rested a while. Save a few posts and come back tomorrow.</string>
     <string name="marea_empty_category_body">You’ve seen everything in this category today. New tides arrive tomorrow.</string>
     <string name="marea_go_library">Go to Library</string>
+
+    <!-- Categories and tags -->
+    <string name="categories_title">Categories &amp; tags</string>
+    <string name="categories_tab_categories">Categories</string>
+    <string name="categories_tab_tags">Tags</string>
+    <string name="categories_hint">Use the arrows to reorder. Order is used in filters and Marea.</string>
+    <plurals name="categories_count">
+        <item quantity="one">%d save</item>
+        <item quantity="other">%d saves</item>
+    </plurals>
+    <string name="categories_move_up">Move %1$s up</string>
+    <string name="categories_move_down">Move %1$s down</string>
+    <string name="categories_edit">Edit %1$s</string>
+    <string name="categories_edit_title">Edit category</string>
+    <string name="categories_new">New category</string>
+    <string name="categories_name">Name</string>
+    <string name="categories_color">Color</string>
+    <string name="categories_icon">Icon</string>
+    <string name="categories_deleted">Category deleted. Its saves are now Unsorted.</string>
+    <string name="categories_empty_title">No categories yet</string>
+    <string name="categories_empty_body">Categories give each save a color and a home. Start with a few broad ones — Reading, Recipes, Travel.</string>
+    <string name="tags_hint">Tags are free-form and color-less. Tap to rename or merge.</string>
+    <string name="tags_rename_title">Rename tag</string>
+    <string name="tags_merge_into">Or merge into</string>
 </resources>
