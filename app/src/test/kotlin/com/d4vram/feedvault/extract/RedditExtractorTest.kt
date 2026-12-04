@@ -123,9 +123,29 @@ class RedditExtractorTest {
         assertTrue(post.media.isEmpty())
     }
 
-    @Test fun blocked_403_throws() = runTest {
+    @Test fun blocked_403_falls_back_to_oembed() = runTest {
         server.enqueue(MockResponse().setResponseCode(403).setBody("You've been blocked by network security."))
+        serveFixture("oembed.json")
+        val post = extractor.extract(postUrl)
+        server.takeRequest()
+        assertEquals("/oembed?url=https%3A%2F%2Fwww.reddit.com%2Fr%2Fprueba%2Fcomments%2Fabc%2F", server.takeRequest().path)
+        assertEquals("Título del post", post.title)
+        assertEquals("u/autora", post.authorHandle)
+        assertNull(post.text)
+        assertTrue(post.media.isEmpty())
+        assertFalse(post.complete) // sin texto ni medios: queda PARTIAL para reintentar
+        assertEquals("https://www.reddit.com/r/prueba/comments/abc/", post.resolvedUrl)
+    }
+
+    @Test fun blocked_403_and_oembed_failing_throws() = runTest {
+        server.enqueue(MockResponse().setResponseCode(403))
+        server.enqueue(MockResponse().setResponseCode(404))
         assertFails { extractor.extract(postUrl) }
+    }
+
+    @Test fun blocked_403_on_redd_it_throws() = runTest {
+        server.enqueue(MockResponse().setResponseCode(403)) // sin subreddit, oEmbed no acepta la URL
+        assertFails { extractor.extract("https://redd.it/abc") }
     }
 
     @Test fun html_200_throws() = runTest {

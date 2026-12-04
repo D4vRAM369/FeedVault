@@ -7,6 +7,7 @@ import com.d4vram.feedvault.save.UrlNormalizer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -31,16 +32,17 @@ class RedditExtractor(
 
     override suspend fun extract(url: String): ExtractedPost = withContext(Dispatchers.IO) {
         val u = reddit(url) ?: throw ExtractionException("Not a Reddit URL")
-        val id = idFrom(u) ?: run {
-            // /r/x/s/<código>: enlace de compartir que redirige al post. Se sigue y se mira adónde lleva.
-            val final = client.newCall(Request.Builder().url(baseUrl + u.encodedPath).build()).execute().use { it.request.url }
-            COMMENTS_ID.find(final.encodedPath)?.groupValues?.get(1) ?: throw ExtractionException("Share link did not lead to a post")
-        }
+        // /r/x/s/<código>: enlace de compartir que redirige al post. Se sigue y se mira adónde lleva.
+        val postUrl = if (idFrom(u) != null) u
+        else client.newCall(Request.Builder().url(baseUrl + u.encodedPath).build()).execute().use { it.request.url }
+        val id = idFrom(postUrl) ?: throw ExtractionException("Share link did not lead to a post")
         val listing = client.newCall(Request.Builder().url("$baseUrl/comments/$id/.json?raw_json=1&limit=1&depth=1").build()).execute().use { response ->
-            // 403 = bloqueado por Reddit: no se esquiva, responde el genérico.
+            // 403 = Reddit bloquea el .json anónimo («blocked by network security»). No se esquiva:
+            // se pide el oEmbed oficial, que da título y autor, y el post queda incompleto.
+            if (response.code == 403) return@use null
             if (!response.isSuccessful) throw ExtractionException("HTTP ${response.code}")
             try { JSONArray(response.body.cappedString()) } catch (e: JSONException) { throw ExtractionException("Not JSON") }
-        }
+        } ?: return@withContext oembed(postUrl)
         val data = listing.optJSONObject(0)?.optJSONObject("data")?.optJSONArray("children")
             ?.optJSONObject(0)?.optJSONObject("data") ?: throw ExtractionException("Empty listing")
         var skipped = false
@@ -65,6 +67,29 @@ class RedditExtractor(
             // Enlace corto (redd.it, /s/): la URL larga del post, para que el worker detecte duplicados.
             resolvedUrl = if (u.host == "redd.it" || isShareLink(u)) data.optString("permalink").ifBlank { null }?.let { "https://www.reddit.com$it" } else null,
             complete = video == null && !skipped,
+        )
+    }
+
+    /** Título y autor del endpoint oEmbed (público y oficial). Sin texto ni medios: copia incompleta. */
+    private fun oembed(postUrl: HttpUrl): ExtractedPost {
+        val sub = postUrl.pathSegments.takeIf { it.size >= 4 && it[0] == "r" && it[2] == "comments" }
+            ?: throw ExtractionException("HTTP 403") // redd.it sin subreddit: oEmbed no lo acepta
+        val target = "https://www.reddit.com/r/${sub[1]}/comments/${sub[3]}/"
+        val request = Request.Builder().url("$baseUrl/oembed".toHttpUrl().newBuilder().addQueryParameter("url", target).build()).build()
+        val json = client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw ExtractionException("HTTP 403; oEmbed HTTP ${response.code}")
+            try { JSONObject(response.body.cappedString()) } catch (e: JSONException) { throw ExtractionException("HTTP 403; oEmbed not JSON") }
+        }
+        return ExtractedPost(
+            network = Network.REDDIT,
+            title = json.optString("title").ifBlank { null } ?: throw ExtractionException("HTTP 403; oEmbed empty"),
+            text = null,
+            authorName = null,
+            authorHandle = json.optString("author_name").ifBlank { null }?.let { "u/$it" },
+            publishedAt = null,
+            media = emptyList(),
+            resolvedUrl = target,
+            complete = false,
         )
     }
 
