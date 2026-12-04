@@ -127,6 +127,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null) {
     val postActions = PostActions(
         open = { readerId = it },
         retry = { library.retry(it) },
+        pause = { library.pause(it) },
         openOriginal = { context.openUrl(it) },
         toggleFavorite = { id, fav -> library.setFavorite(id, fav) },
     )

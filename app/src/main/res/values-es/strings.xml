@@ -385,4 +385,7 @@
     <string name="tip_stories_link_lspatch">Releases de LSPatch (JingMatrix)</string>
     <string name="tip_stories_alt">Sin parchear: Seal+ u otra app con yt-dlp descarga historias si inicias sesión en Instagram dentro de ella. Luego comparte el archivo con FeedVault.</string>
     <string name="reader_story_tip">¿Cómo guardar historias completas?</string>
+    <string name="action_pause">Pausar</string>
+    <string name="card_paused_reason">En pausa. El enlace está guardado: pulsa Reintentar para guardarlo.</string>
+    <string name="card_interrupted_reason">El guardado se interrumpió. El enlace está guardado: pulsa Reintentar para guardarlo.</string>
 </resources>

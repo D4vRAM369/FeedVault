@@ -96,5 +96,6 @@ class LibraryViewModel(
     fun toggleCategory(id: Long) = filters.update { it.copy(categoryId = if (it.categoryId == id) null else id) }
 
     fun retry(postId: Long) = viewModelScope.launch { saver.retry(postId) }
+    fun pause(postId: Long) = viewModelScope.launch { saver.pause(postId) }
     fun setFavorite(postId: Long, favorite: Boolean) = viewModelScope.launch { vault.setFavorite(postId, favorite) }
 }

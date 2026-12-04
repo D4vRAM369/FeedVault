@@ -42,6 +42,7 @@ import com.d4vram.feedvault.ui.theme.FeedVaultText
 class PostActions(
     val open: (Long) -> Unit,
     val retry: (Long) -> Unit,
+    val pause: (Long) -> Unit,
     val openOriginal: (String) -> Unit,
     val toggleFavorite: (Long, Boolean) -> Unit,
 )
@@ -116,6 +117,18 @@ fun PostCard(item: PostUi, actions: PostActions, modifier: Modifier = Modifier) 
                 )
                 AuthorLine(item)
                 if (status == SaveStatus.PARTIAL) PartialRetry(item) { actions.retry(post.id) }
+                if (saving) {
+                    // Un guardado puede quedarse colgado (red, una librería que falla): siempre se puede parar o relanzar.
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilledTonalButton(onClick = { actions.retry(post.id) }, modifier = Modifier.height(36.dp)) {
+                            FvIcon(R.drawable.ic_refresh, null, size = 18.dp)
+                            Text(stringResource(R.string.action_retry), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge)
+                        }
+                        TextButton(onClick = { actions.pause(post.id) }, modifier = Modifier.height(36.dp)) {
+                            Text(stringResource(R.string.action_pause), style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                }
                 if (failed) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         FilledTonalButton(onClick = { actions.retry(post.id) }, modifier = Modifier.height(36.dp)) {
@@ -155,7 +168,7 @@ private fun FailedHeader(reason: String?) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(R.string.card_failed_title), style = MaterialTheme.typography.titleSmall)
             Text(
-                reason?.takeIf { it.isNotBlank() } ?: stringResource(R.string.card_failed_reason_default),
+                failureText(reason),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 3,
@@ -276,4 +289,13 @@ private fun StatusLine(item: PostUi) {
         FvIcon(icon, null, tint = color, size = 16.dp)
         Text(text, style = FeedVaultText.meta.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = color)
     }
+}
+
+/** Motivo de fallo para mostrar: los que pone la app se traducen; los de un extractor van tal cual. */
+@Composable
+fun failureText(reason: String?): String = when (reason) {
+    com.d4vram.feedvault.save.REASON_PAUSED -> stringResource(R.string.card_paused_reason)
+    com.d4vram.feedvault.save.REASON_INTERRUPTED -> stringResource(R.string.card_interrupted_reason)
+    null, "" -> stringResource(R.string.card_failed_reason_default)
+    else -> reason.takeIf { it.isNotBlank() } ?: stringResource(R.string.card_failed_reason_default)
 }

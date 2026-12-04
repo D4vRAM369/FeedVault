@@ -53,6 +53,9 @@ abstract class PostDao {
     @Query("UPDATE Post SET status = :status, failureReason = :failureReason WHERE id = :id")
     abstract suspend fun setStatus(id: Long, status: SaveStatus, failureReason: String?)
 
+    @Query("SELECT id FROM Post WHERE status = 'PENDING' AND savedAt < :before")
+    abstract suspend fun pendingIdsSavedBefore(before: Long): List<Long>
+
     @Delete
     abstract suspend fun delete(post: Post)
 

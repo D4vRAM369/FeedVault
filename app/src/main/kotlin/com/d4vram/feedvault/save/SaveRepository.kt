@@ -11,6 +11,8 @@ import com.d4vram.feedvault.extract.ExtractedMedia
 import com.d4vram.feedvault.model.fromCanonicalUrl
 import java.io.File
 import java.security.MessageDigest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 sealed interface SaveOutcome {
     data object NoUrl : SaveOutcome
@@ -55,6 +57,25 @@ class SaveRepository(
     suspend fun retry(postId: Long) {
         postDao.setStatus(postId, SaveStatus.PENDING, null)
         ExtractWorker.enqueue(workManager, postId, ExistingWorkPolicy.REPLACE)
+    }
+
+    /** Detiene un guardado en curso. Queda FALLIDO «en pausa», con el enlace, listo para Reintentar. */
+    suspend fun pause(postId: Long) {
+        workManager.cancelUniqueWork(ExtractWorker.workName(postId))
+        postDao.setStatus(postId, SaveStatus.FAILED, REASON_PAUSED)
+    }
+
+    /**
+     * Posts «guardando» sin trabajo vivo en WorkManager (el worker murió con un Error, o la app se actualizó a mitad):
+     * pasan a FALLIDO «interrumpido» para poder reintentarlos. Solo los guardados antes de [startedAt], para no
+     * pisar uno que se está compartiendo justo ahora.
+     * ponytail: un retry pulsado en el mismo milisegundo del arranque podría marcarse; no compensa un candado.
+     */
+    suspend fun recoverStuck(startedAt: Long) = withContext(Dispatchers.IO) {
+        for (id in postDao.pendingIdsSavedBefore(startedAt)) {
+            val alive = workManager.getWorkInfosForUniqueWork(ExtractWorker.workName(id)).get().any { !it.state.isFinished }
+            if (!alive) postDao.setStatus(id, SaveStatus.FAILED, REASON_INTERRUPTED)
+        }
     }
 
     /**
@@ -102,3 +123,7 @@ private fun sha256(file: File): String {
     }
     return digest.digest().joinToString("") { "%02x".format(it) }
 }
+
+/** Motivos de fallo que pone la app (no un extractor); la UI los traduce. */
+const val REASON_PAUSED = "feedvault:paused"
+const val REASON_INTERRUPTED = "feedvault:interrupted"

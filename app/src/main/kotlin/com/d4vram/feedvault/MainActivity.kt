@@ -13,12 +13,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.d4vram.feedvault.ui.FeedVaultRoot
 import com.d4vram.feedvault.ui.theme.FeedVaultTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!stuckChecked) {
+            // Una vez por proceso: los «guardando» que se quedaron sin trabajo vivo pasan a reintentables.
+            stuckChecked = true
+            val startedAt = System.currentTimeMillis()
+            val saver = (application as FeedVaultApp).container.saveRepository
+            lifecycleScope.launch { runCatching { saver.recoverStuck(startedAt) } }
+        }
         val container = (application as FeedVaultApp).container
         // Solo al crear: al girar, el lector abierto lo recuerda el propio estado guardado.
         if (savedInstanceState == null) container.videoTool?.scheduleUpdates()
@@ -32,6 +41,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val EXTRA_POST = "post_id"
+        private var stuckChecked = false
 
         /** Abre FeedVault con el lector de [postId] encima (desde la hoja de compartir). */
         fun openPost(context: Context, postId: Long): Intent =

@@ -143,10 +143,13 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     onAction = vm::retry,
                 )
             }
-            SaveStatus.PENDING -> Banner(R.drawable.ic_downloading, stringResource(R.string.reader_saving_title), stringResource(R.string.reader_saving_body), null, {})
+            SaveStatus.PENDING -> Banner(
+                R.drawable.ic_downloading, stringResource(R.string.reader_saving_title), stringResource(R.string.reader_saving_body),
+                stringResource(R.string.action_pause), vm::pause,
+            )
             SaveStatus.FAILED -> Banner(
                 R.drawable.ic_error, stringResource(R.string.card_failed_title),
-                post.failureReason ?: stringResource(R.string.card_failed_reason_default), stringResource(R.string.action_try_again), vm::retry,
+                com.d4vram.feedvault.ui.components.failureText(post.failureReason), stringResource(R.string.action_try_again), vm::retry,
             )
             SaveStatus.OK -> Unit
         }

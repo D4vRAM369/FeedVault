@@ -373,4 +373,7 @@
     <string name="tip_stories_link_lspatch">LSPatch releases (JingMatrix)</string>
     <string name="tip_stories_alt">Without patching: Seal+ or another yt-dlp app downloads stories if you sign in to Instagram inside it. Then share the file to FeedVault.</string>
     <string name="reader_story_tip">How to save complete stories?</string>
+    <string name="action_pause">Pause</string>
+    <string name="card_paused_reason">Paused. The link is kept: tap Retry to save it.</string>
+    <string name="card_interrupted_reason">Saving was interrupted. The link is kept: tap Retry to save it.</string>
 </resources>

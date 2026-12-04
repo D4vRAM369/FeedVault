@@ -103,4 +103,33 @@ class SaveRepositoryTest {
         assertEquals(Network.INSTAGRAM, post.network)
         assertEquals(1, container.postDao.mediaFor(id).size)
     }
+
+    private suspend fun pendingPost(url: String, savedAt: Long) = container.postDao.insertOrGetId(
+        com.d4vram.feedvault.data.Post(canonicalUrl = url, originalUrl = url, network = Network.WEB, title = null, text = null,
+            authorName = null, authorHandle = null, authorAvatarPath = null, publishedAt = null, savedAt = savedAt, status = SaveStatus.PENDING, failureReason = null, categoryId = null),
+    )
+
+    @Test fun pause_cancels_the_work_and_leaves_the_post_retryable() = runTest {
+        val id = (container.saveRepository.save("https://a.com/p") as SaveOutcome.Enqueued).postId
+        container.saveRepository.pause(id)
+        assertEquals(SaveStatus.FAILED, container.postDao.getById(id)!!.status)
+        assertEquals(REASON_PAUSED, container.postDao.getById(id)!!.failureReason)
+        assertEquals(WorkInfo.State.CANCELLED, container.workManager.getWorkInfosForUniqueWork("extract-$id").get().single().state)
+        container.saveRepository.retry(id)
+        assertEquals(SaveStatus.PENDING, container.postDao.getById(id)!!.status)
+        assertEquals(WorkInfo.State.ENQUEUED, container.workManager.getWorkInfosForUniqueWork("extract-$id").get().single().state)
+    }
+
+    @Test fun stuck_pending_without_work_becomes_interrupted_but_live_or_new_ones_stay() = runTest {
+        val stuck = pendingPost("https://a.com/stuck", savedAt = 1)
+        val alive = pendingPost("https://a.com/alive", savedAt = 2)
+        ExtractWorker.enqueue(container.workManager, alive, androidx.work.ExistingWorkPolicy.KEEP)
+        val fresh = pendingPost("https://a.com/fresh", savedAt = 5_000)
+        container.saveRepository.recoverStuck(startedAt = 4_000)
+        assertEquals(SaveStatus.FAILED, container.postDao.getById(stuck)!!.status)
+        assertEquals(REASON_INTERRUPTED, container.postDao.getById(stuck)!!.failureReason)
+        assertEquals(SaveStatus.PENDING, container.postDao.getById(fresh)!!.status)
+        // «alive» es igual de viejo pero tiene trabajo encolado: no se toca.
+        assertEquals(SaveStatus.PENDING, container.postDao.getById(alive)!!.status)
+    }
 }

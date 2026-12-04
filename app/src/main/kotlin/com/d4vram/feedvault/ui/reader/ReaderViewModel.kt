@@ -64,6 +64,7 @@ class ReaderViewModel(
     fun setNote(note: String) = viewModelScope.launch { vault.setNote(postId, note) }
     fun setText(text: String) = viewModelScope.launch { vault.setText(postId, text) }
     fun retry() = viewModelScope.launch { saver.retry(postId) }
+    fun pause() = viewModelScope.launch { saver.pause(postId) }
 
     /** Borra y avisa al acabar (para cerrar el lector solo cuando ya no está). */
     fun delete(onDone: () -> Unit) = viewModelScope.launch {
