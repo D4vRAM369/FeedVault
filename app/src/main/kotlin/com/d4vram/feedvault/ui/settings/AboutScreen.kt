@@ -25,14 +25,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.d4vram.feedvault.R
+import com.d4vram.feedvault.StoreCapabilities
 import com.d4vram.feedvault.ui.components.FvIcon
 import com.d4vram.feedvault.ui.components.FvIconButton
 import com.d4vram.feedvault.ui.theme.FeedVaultText
+
+/** Enlaces del autor. Sin parámetros de seguimiento: se abren tal cual en el navegador. */
+private const val SOURCE_URL = "https://github.com/D4vRAM369/FeedVault"
+private const val DONATE_URL = "https://www.buymeacoffee.com/D4vRAM369"
 
 /** Bibliotecas que van dentro del APK (todas Apache-2.0). */
 private val LIBRARIES = listOf(
@@ -67,6 +74,11 @@ fun AboutScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.about_version, appVersion(context)), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
             Text(stringResource(R.string.about_license), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.about_developer).uppercase(), style = MaterialTheme.typography.labelMedium, color = cs.primary, modifier = Modifier.padding(top = 12.dp))
+            Text("D4vRAM369", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.about_credits), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
+            ExternalLink(R.drawable.ic_code, stringResource(R.string.about_source), SOURCE_URL)
+            if (StoreCapabilities.SHOW_DONATE) ExternalLink(R.drawable.ic_favorite, stringResource(R.string.about_donate), DONATE_URL)
             Text(stringResource(R.string.about_third_party).uppercase(), style = MaterialTheme.typography.labelMedium, color = cs.primary, modifier = Modifier.padding(top = 12.dp))
             Text(LIBRARIES.joinToString("\n") { "· $it" } + "\n" + stringResource(R.string.about_apache), style = MaterialTheme.typography.bodyMedium)
             fonts.forEach { (name, text) ->
@@ -81,5 +93,22 @@ fun AboutScreen(onBack: () -> Unit) {
                 if (expanded) Text(text, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 11.sp), color = cs.onSurfaceVariant)
             }
         }
+    }
+}
+
+/** Fila que abre [url] en el navegador del sistema (no en un WebView): TalkBack la anuncia como botón «Se abre en el navegador». */
+@Composable
+private fun ExternalLink(icon: Int, label: String, url: String) {
+    val cs = MaterialTheme.colorScheme
+    val uri = LocalUriHandler.current
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .clickable(onClickLabel = stringResource(R.string.about_opens_browser), role = Role.Button) { uri.openUri(url) },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        FvIcon(icon, null, tint = cs.primary)
+        Text(label, style = MaterialTheme.typography.titleSmall, color = cs.primary, modifier = Modifier.weight(1f))
+        FvIcon(R.drawable.ic_open_in_new, null, tint = cs.onSurfaceVariant, size = 18.dp)
     }
 }

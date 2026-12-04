@@ -272,6 +272,11 @@
     <string name="about_title">Acerca de y licencias</string>
     <string name="about_version">Versión %1$s</string>
     <string name="about_license">FeedVault es software libre bajo la Licencia Pública General de GNU, versión 3 o posterior. Puedes usarlo, estudiarlo, compartirlo y modificarlo.</string>
+    <string name="about_developer">Sobre el autor</string>
+    <string name="about_credits">Diseño creado con Claude Design · Desarrollado con ayuda de Claude Code</string>
+    <string name="about_source">Código fuente en GitHub</string>
+    <string name="about_donate">Invítame a un café</string>
+    <string name="about_opens_browser">Se abre en el navegador</string>
     <string name="about_third_party">Software de terceros</string>
     <string name="about_apache">Licencia Apache 2.0 salvo que se indique otra.</string>
 
