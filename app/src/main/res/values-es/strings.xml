@@ -310,4 +310,15 @@
     <string name="capture_not_found">No encuentro el post en esta página. Espera a que cargue y vuelve a probar.</string>
     <string name="capture_hint_auto">Guardando desde Reddit en cuanto aparezca el post…</string>
     <string name="capture_timeout">Reddit no mostró el post a tiempo. Queda guardado como parcial: ábrelo y pulsa Completar desde Reddit.</string>
+    <string name="settings_export_body">Un .zip con todos tus posts y sus medios</string>
+    <string name="settings_import_body">Reemplaza todo lo que hay en FeedVault</string>
+    <string name="backup_working">Trabajando…</string>
+    <string name="backup_exported">Copia guardada</string>
+    <string name="backup_failed">No se pudo: %1$s</string>
+    <string name="backup_import_title">¿Reemplazar tu archivo?</string>
+    <string name="action_replace">Reemplazar</string>
+    <plurals name="backup_import_body">
+        <item quantity="one">La copia tiene %1$d post, del %2$s. Se borrará todo lo que hay ahora en FeedVault y la app se reiniciará.</item>
+        <item quantity="other">La copia tiene %1$d posts, del %2$s. Se borrará todo lo que hay ahora en FeedVault y la app se reiniciará.</item>
+    </plurals>
 </resources>

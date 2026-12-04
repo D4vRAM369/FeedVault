@@ -38,7 +38,23 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.content.ComponentName
+import android.content.Intent
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import com.d4vram.feedvault.AppContainer
+import com.d4vram.feedvault.MainActivity
+import com.d4vram.feedvault.save.PreparedBackup
+import com.d4vram.feedvault.ui.format.formatDate
+import java.time.LocalDate
+import kotlinx.coroutines.launch
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.ThemeMode
 import com.d4vram.feedvault.ui.components.Dot
@@ -48,8 +64,8 @@ import com.d4vram.feedvault.ui.format.formatBytes
 import com.d4vram.feedvault.ui.theme.FeedVaultText
 
 /**
- * Ajustes. Funciona: tema, color dinámico, almacenamiento real y accesos. Lo que aún no tiene motor
- * (copias, vídeo, Wi‑Fi, calidad, recordatorio) se ve pero desactivado, con «Próximamente».
+ * Ajustes. Funciona: tema, color dinámico, almacenamiento real, copias y accesos. Lo que aún no tiene motor
+ * (vídeo, Wi‑Fi, calidad, recordatorio) se ve pero desactivado, con «Próximamente».
  */
 @Composable
 fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: () -> Unit, onIntro: () -> Unit, onAbout: () -> Unit) {
@@ -101,8 +117,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
 
             SectionLabel(R.string.settings_storage)
             StorageBlock(storage, saves)
-            NavRow(R.drawable.ic_upload, stringResource(R.string.settings_export), soon, enabled = false) {}
-            NavRow(R.drawable.ic_download, stringResource(R.string.settings_import), soon, enabled = false) {}
+            BackupRows(container)
             NavRow(
                 R.drawable.ic_folder_open, stringResource(R.string.categories_title),
                 pluralStringResource(R.plurals.settings_categories_count, categories.size, categories.size) + " · " +
@@ -125,6 +140,76 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
 
 fun appVersion(context: android.content.Context): String =
     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
+
+/**
+ * Exportar e importar copia (.zip) con el selector de archivos del sistema (SAF): sin permisos de almacenamiento.
+ * Importar primero comprueba la copia y pide confirmación; al aceptar reemplaza todo y reinicia la app.
+ */
+@Composable
+private fun BackupRows(container: AppContainer) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var prepared by remember { mutableStateOf<PreparedBackup?>(null) }
+    fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    val failedText = stringResource(R.string.backup_failed, "%s")
+    val exportedText = stringResource(R.string.backup_exported)
+    fun failed(e: Exception) = toast(failedText.replace("%s", e.message ?: e.javaClass.simpleName))
+
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        busy = true
+        scope.launch {
+            try {
+                context.contentResolver.openOutputStream(uri)?.use { container.backup.export(it) } ?: error("No output")
+                toast(exportedText)
+            } catch (e: Exception) { failed(e) } finally { busy = false }
+        }
+    }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        busy = true
+        scope.launch {
+            try {
+                prepared = context.contentResolver.openInputStream(uri)?.use { container.backup.prepare(it) } ?: error("No input")
+            } catch (e: Exception) { failed(e) } finally { busy = false }
+        }
+    }
+    val working = stringResource(R.string.backup_working)
+    NavRow(R.drawable.ic_upload, stringResource(R.string.settings_export), if (busy) working else stringResource(R.string.settings_export_body), enabled = !busy) {
+        exporter.launch("FeedVault-${LocalDate.now()}.zip")
+    }
+    NavRow(R.drawable.ic_download, stringResource(R.string.settings_import), if (busy) working else stringResource(R.string.settings_import_body), enabled = !busy) {
+        importer.launch(arrayOf("application/zip", "application/octet-stream"))
+    }
+
+    prepared?.let { backup ->
+        AlertDialog(
+            onDismissRequest = { prepared = null; backup.dir.deleteRecursively() },
+            title = { Text(stringResource(R.string.backup_import_title)) },
+            text = { Text(pluralStringResource(R.plurals.backup_import_body, backup.posts, backup.posts, formatDate(backup.createdAt))) },
+            confirmButton = {
+                TextButton(onClick = {
+                    prepared = null
+                    busy = true
+                    scope.launch {
+                        try {
+                            container.workManager.cancelAllWork() // trabajos con ids del archivo viejo
+                            container.backup.apply(backup)
+                        } catch (e: Exception) {
+                            failed(e)
+                            kotlinx.coroutines.delay(3_000) // que se lea el aviso: Room ya está cerrado, hay que reiniciar igual
+                        }
+                        // Se reinicia el proceso y la app abre con la copia (o con el archivo de antes si falló).
+                        context.startActivity(Intent.makeRestartActivityTask(ComponentName(context, MainActivity::class.java)))
+                        Runtime.getRuntime().exit(0)
+                    }
+                }) { Text(stringResource(R.string.action_replace), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { prepared = null; backup.dir.deleteRecursively() }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+}
 
 @Composable
 private fun SectionLabel(label: Int, top: androidx.compose.ui.unit.Dp = 20.dp) = Text(

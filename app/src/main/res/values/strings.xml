@@ -299,4 +299,15 @@
     <string name="capture_not_found">Couldn\'t find the post on this page. Wait for it to load and try again.</string>
     <string name="capture_hint_auto">Saving from Reddit as soon as the post appears…</string>
     <string name="capture_timeout">Reddit didn\'t show the post in time. It\'s saved as partial: open it and tap Complete from Reddit.</string>
+    <string name="settings_export_body">A .zip with all your posts and their media</string>
+    <string name="settings_import_body">Replaces everything in FeedVault</string>
+    <string name="backup_working">Working…</string>
+    <string name="backup_exported">Backup saved</string>
+    <string name="backup_failed">Couldn\'t do it: %1$s</string>
+    <string name="backup_import_title">Replace your vault?</string>
+    <string name="action_replace">Replace</string>
+    <plurals name="backup_import_body">
+        <item quantity="one">This backup has %1$d post, from %2$s. Everything in FeedVault now will be deleted and the app will restart.</item>
+        <item quantity="other">This backup has %1$d posts, from %2$s. Everything in FeedVault now will be deleted and the app will restart.</item>
+    </plurals>
 </resources>
