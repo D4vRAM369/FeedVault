@@ -25,6 +25,8 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
         dao.replaceMedia(postId, downloaded.media)
         val status = if (downloaded.failedCount > 0 || !p.complete) SaveStatus.PARTIAL else SaveStatus.OK
         dao.applyExtraction(postId, p.title, p.text, p.authorName, p.authorHandle, p.publishedAt, status)
+        // La página entera dice que el post no tiene texto (solo imagen): se quita el que hubiera, que era de otro (error #25).
+        if (p.complete && p.text == null) dao.clearText(postId)
         return status
     }
 

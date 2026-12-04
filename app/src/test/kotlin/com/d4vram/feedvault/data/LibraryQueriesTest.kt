@@ -99,6 +99,14 @@ class LibraryQueriesTest {
         assertEquals("u/usuario_ejemplo", p.authorHandle)
     }
 
+    @Test fun quora_image_only_capture_clears_a_wrong_text() = runTest {
+        val id = dao.insertOrGetId(post("https://espacio.quora.com/ti-1").copy(network = Network.QUORA, text = "Un comentario de otra persona"))
+        val html = javaClass.getResource("/fixtures/quora/post_image_only.html")!!.readText()
+        val offline = okhttp3.OkHttpClient.Builder().addInterceptor { throw java.io.IOException("offline") }.build()
+        com.d4vram.feedvault.save.PageCapture(dao, com.d4vram.feedvault.save.MediaDownloader(offline, mediaRoot)).save(id, html)
+        assertNull(dao.getById(id)!!.text)
+    }
+
     @Test fun delete_removes_row_and_files() = runTest {
         val id = dao.insertOrGetId(post("https://a.com/1"))
         val folder = File(mediaRoot, id.toString()).apply { mkdirs() }

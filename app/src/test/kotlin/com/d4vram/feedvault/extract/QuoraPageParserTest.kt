@@ -79,4 +79,11 @@ class QuoraPageParserTest {
         )
         assertTrue(post.complete)
     }
+
+    @Test fun image_only_publication_keeps_its_image_and_never_a_comment_as_text() {
+        val post = QuoraPageParser.parse(page("post_image_only.html"), "https://espacio.quora.com/ti-1")
+        assertNull(post.text)
+        assertEquals(listOf("https://qph.cf2.quoracdn.net/main-qimg-5555ffff"), post.media.map { it.url })
+        assertTrue(post.complete)
+    }
 }

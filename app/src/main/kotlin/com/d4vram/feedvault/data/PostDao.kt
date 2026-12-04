@@ -43,6 +43,9 @@ abstract class PostDao {
         id: Long, title: String?, text: String?, authorName: String?, authorHandle: String?, publishedAt: Long?, status: SaveStatus,
     )
 
+    @Query("UPDATE Post SET text = NULL WHERE id = :id")
+    abstract suspend fun clearText(id: Long)
+
     @Query("UPDATE Post SET canonicalUrl = :canonicalUrl WHERE id = :id")
     abstract suspend fun setCanonicalUrl(id: Long, canonicalUrl: String)
 

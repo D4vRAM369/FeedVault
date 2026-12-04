@@ -56,11 +56,14 @@ object QuoraPageParser {
         val article = ldObjects(doc).firstOrNull { it.optString("@type") in ARTICLE_TYPES && it.optString("articleBody").isNotBlank() }
         val title = (article?.optString("headline") ?: doc.meta("og:title"))?.trim()?.ifBlank { null }?.takeUnless(::isErrorTitle)
         val preview = doc.meta("og:description")
-        // Sin artículo: el bloque de párrafos más largo de la página, si dice más que la vista previa (que viene recortada).
-        val block = if (article == null) mainBlock(doc)?.takeIf { it.text.length > (preview?.length ?: 0) } else null
+        // Sin artículo: el bloque de párrafos más largo, solo si empieza como la vista previa (que viene recortada).
+        // Sin vista previa la publicación no tiene texto (solo imagen): el bloque más largo sería un comentario.
+        val start = preview?.removeSuffix("...")?.removeSuffix("…")?.trim()?.take(30)
+        val block = if (article == null && start != null) mainBlock(doc)?.takeIf { start in it.text && it.text.length > preview.length } else null
         val text = article?.optString("articleBody")?.let(::plainText) ?: block?.text ?: preview
-        if (title == null && text == null) throw ExtractionException("No Quora question on the page")
-        val images = block?.images ?: listOfNotNull(doc.selectFirst("meta[property=og:image]")?.absUrl("content")?.takeIf { "main-qimg" in it }).map(::fullSize)
+        val ogImage = listOfNotNull(doc.selectFirst("meta[property=og:image]")?.absUrl("content")?.takeIf { "main-qimg" in it }).map(::fullSize)
+        val images = block?.images.orEmpty().ifEmpty { ogImage }
+        if (title == null && text == null && images.isEmpty()) throw ExtractionException("No Quora question on the page")
         return ExtractedPost(
             network = Network.QUORA,
             title = title,
@@ -70,7 +73,7 @@ object QuoraPageParser {
             publishedAt = article?.optString("datePublished")?.ifBlank { null }
                 ?.let { runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() },
             media = images.map { ExtractedMedia(MediaType.IMAGE, it) },
-            complete = article != null || block != null, // la og:description sale recortada
+            complete = article != null || block != null || preview == null, // la og:description sale recortada; sin ella no hay texto que recortar
         )
     }
 
