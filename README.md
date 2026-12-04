@@ -37,7 +37,7 @@
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_onboarding.png" width="200" alt="Intro: share any post to FeedVault from the share sheet">
 </p>
 
-> **Status:** early development. There is no public release yet.
+> **Status:** early development. There is no public release yet, and only X and Reddit have dedicated extractors so far. Other sites get a basic copy (see [Supported networks](#supported-networks)).
 
 ## Contents
 
@@ -97,7 +97,7 @@ Threads, Mastodon, Bluesky, Pinterest, Instagram and YouTube are planned. FeedVa
 
 ## Install
 
-- **F-Droid:** coming with the first release.
+- **[F-Droid](https://f-droid.org/):** coming with the first release.
 - **APK:** will be attached to [GitHub Releases](https://github.com/D4vRAM369/FeedVault/releases) once there is a release.
 
 To check that an APK is really from this project, compare its signing certificate:
@@ -141,10 +141,10 @@ The APK is in `app/build/outputs/apk/fdroid/debug/`.
 ## How it works
 
 1. Sharing a link opens a small transparent screen that stores the post as *pending* and closes.
-2. A WorkManager job picks the extractor for the site, or the generic one as a fallback.
-3. Text goes to a Room database with a full-text index. Media files go to the app's private storage.
+2. A [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) job picks the extractor for the site, or the generic one as a fallback.
+3. Text goes to a [Room](https://developer.android.com/training/data-storage/room) database with a full-text index. Media files go to the app's private storage.
 4. The post ends as OK, partial or failed. It is never dropped.
-5. The UI is Jetpack Compose with Material 3. Fonts are bundled, and there are no network calls besides the download.
+5. The UI is [Jetpack Compose](https://developer.android.com/compose) with Material 3. Fonts are bundled, and there are no network calls besides the download.
 
 ## Roadmap
 
@@ -159,6 +159,11 @@ Issues and ideas are welcome. For code, please open an issue first so we can agr
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat(extractor): …`, `fix(marea): …`).
 - Extractor tests use small saved fixtures, never live network calls.
 - Every UI string goes in `strings.xml` in English and Spanish. Lint fails on missing translations.
+- Before a pull request, run the tests and lint for both flavors:
+
+```bash
+./gradlew :app:testFdroidDebugUnitTest :app:testPlayDebugUnitTest :app:lintFdroidDebug :app:lintPlayDebug
+```
 
 ## Credits
 

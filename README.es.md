@@ -37,7 +37,7 @@
   <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/6_onboarding.png" width="200" alt="Introducción: comparte cualquier post con FeedVault desde el menú Compartir">
 </p>
 
-> **Estado:** en desarrollo. Todavía no hay versión pública.
+> **Estado:** en desarrollo. Todavía no hay versión pública y de momento solo X y Reddit tienen extractor propio. El resto de webs se guarda con una copia básica (ver [Redes compatibles](#redes-compatibles)).
 
 ## Contenido
 
@@ -97,7 +97,7 @@ Hay previstas Threads, Mastodon, Bluesky, Pinterest, Instagram y YouTube. FeedVa
 
 ## Instalar
 
-- **F-Droid:** llegará con la primera versión.
+- **[F-Droid](https://f-droid.org/es/):** llegará con la primera versión.
 - **APK:** se publicará en [GitHub Releases](https://github.com/D4vRAM369/FeedVault/releases) cuando haya versión.
 
 Para comprobar que un APK es de este proyecto, compara su certificado de firma:
@@ -141,10 +141,10 @@ El APK queda en `app/build/outputs/apk/fdroid/debug/`.
 ## Cómo funciona
 
 1. Al compartir un enlace se abre una pantalla transparente que guarda el post como *pendiente* y se cierra.
-2. Una tarea de WorkManager elige el extractor de esa web, o el genérico si no hay uno propio.
-3. El texto va a una base de datos Room con índice de texto completo. Los medios van al almacenamiento privado de la app.
+2. Una tarea de [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager?hl=es-419) elige el extractor de esa web, o el genérico si no hay uno propio.
+3. El texto va a una base de datos [Room](https://developer.android.com/training/data-storage/room?hl=es-419) con índice de texto completo. Los medios van al almacenamiento privado de la app.
 4. El post termina como OK, parcial o fallido. Nunca se descarta.
-5. La interfaz es Jetpack Compose con Material 3. Las fuentes van incluidas y no hay más conexiones que la descarga.
+5. La interfaz es [Jetpack Compose](https://developer.android.com/compose?hl=es-419) con Material 3. Las fuentes van incluidas y no hay más conexiones que la descarga.
 
 ## Hoja de ruta
 
@@ -159,6 +159,11 @@ Se agradecen issues e ideas. Para código, abre antes un issue para acordar el e
 - Los commits siguen [Conventional Commits](https://www.conventionalcommits.org/es/) (`feat(extractor): …`, `fix(marea): …`).
 - Los tests de los extractores usan fixtures pequeñas guardadas, nunca llamadas reales a la red.
 - Todo texto de la interfaz va en `strings.xml` en inglés y español. Lint falla si falta una traducción.
+- Antes de un pull request, pasa los tests y lint de los dos flavors:
+
+```bash
+./gradlew :app:testFdroidDebugUnitTest :app:testPlayDebugUnitTest :app:lintFdroidDebug :app:lintPlayDebug
+```
 
 ## Créditos
 
