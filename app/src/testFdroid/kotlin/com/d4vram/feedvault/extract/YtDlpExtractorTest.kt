@@ -42,6 +42,25 @@ class YtDlpExtractorTest {
         assertFalse(YtDlpExtractor.handles("https://www.facebook.com/Meta/posts/1129"))
     }
 
+    @Test fun handles_youtube_shorts_and_videos_not_channels() {
+        assertTrue(YtDlpExtractor.handles("https://youtube.com/shorts/jNQXAC9IVRw?si=abc"))
+        assertTrue(YtDlpExtractor.handles("https://www.youtube.com/watch?v=jNQXAC9IVRw"))
+        assertTrue(YtDlpExtractor.handles("https://youtu.be/jNQXAC9IVRw"))
+        assertTrue(YtDlpExtractor.handles("https://m.youtube.com/watch?v=jNQXAC9IVRw"))
+        assertFalse(YtDlpExtractor.handles("https://www.youtube.com/@jawed"))
+        assertFalse(YtDlpExtractor.handles("https://www.youtube.com/watch"))
+    }
+
+    @Test fun youtube_keeps_its_title_and_handle() {
+        val json = javaClass.getResource("/fixtures/ytdlp/youtube.json")!!.readText()
+        val post = parseYtDlpInfo(json, "https://youtu.be/jNQXAC9IVRw", listOf(tmp.newFile("v.mp4")))
+        assertEquals(Network.YOUTUBE, post.network)
+        assertEquals("Me at the zoo", post.title)
+        assertEquals("@jawed", post.authorHandle)
+        assertEquals("jawed", post.authorName)
+        assertEquals(1114313512000L, post.publishedAt)
+    }
+
     @Test fun tiktok_info_gives_text_author_date_and_the_video_file() {
         val video = tmp.newFile("7502551047378832671.mp4").apply { writeBytes(ByteArray(10)) }
         val post = parseYtDlpInfo(json, url, listOf(video))

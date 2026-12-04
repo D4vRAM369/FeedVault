@@ -15,7 +15,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONObject
 
 /**
- * Vídeo con yt-dlp, solo en `fdroid` y solo para vídeo (D-021): TikTok, Reels de Instagram y Facebook.
+ * Vídeo con yt-dlp, solo en `fdroid` y solo para vídeo (D-021): TikTok, Reels de Instagram y Facebook, YouTube (Shorts y vídeos).
  * yt-dlp baja el archivo a `dir/<uuid>/` y el post lleva URLs `file:`; MediaDownloader lo mueve a su sitio.
  * Sin ffmpeg: si vídeo y audio vienen separados (YouTube), yt-dlp deja los dos y los une AndroidAudioMuxer.
  */
@@ -75,6 +75,8 @@ class YtDlpExtractor(private val context: Context, private val dir: File) : Extr
                 // facebook.com/reel/<id>, /watch?v=<id>, /<página>/videos/<id>, /share/r|v/<id>
                 "facebook.com" -> s.firstOrNull() in setOf("reel", "watch") || "videos" in s ||
                     (s.firstOrNull() == "share" && s.getOrNull(1) in setOf("r", "v"))
+                // youtube.com/shorts/<id> y /watch?v=<id> (youtu.be ya llega como /watch)
+                "youtube.com" -> s.firstOrNull() == "shorts" || (s.firstOrNull() == "watch" && u.queryParameter("v") != null)
                 else -> false
             }
         }
