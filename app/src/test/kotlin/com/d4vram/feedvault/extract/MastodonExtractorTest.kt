@@ -82,6 +82,14 @@ class MastodonExtractorTest {
         assertTrue(post.complete)
     }
 
+    @Test fun account_without_display_name_shows_its_username() = runTest {
+        val body = javaClass.getResource("/fixtures/mastodon/status_gifv.json")!!.readText()
+            .replace(Regex(""""display_name": *"Mastodon""""), "\"display_name\": \"\"")
+        routes["/api/v1/statuses/116839714185151652"] = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
+        val post = extractor.extract("https://mastodon.social/@Mastodon/116839714185151652")
+        assertEquals("Mastodon", post.authorName)
+    }
+
     @Test fun quote_is_appended_and_re_line_dropped() = runTest {
         route("/api/v1/statuses/116880064749565066", "status_quote.json")
         val text = extractor.extract("https://mastodon.social/@Mastodon/116880064749565066").text!!

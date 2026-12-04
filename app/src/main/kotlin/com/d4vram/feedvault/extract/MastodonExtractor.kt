@@ -45,7 +45,8 @@ class MastodonExtractor(
             network = Network.MASTODON,
             title = null,
             text = posts.joinToString("\n\n") { text(it) }.trim().ifBlank { null },
-            authorName = account.optString("display_name").ifBlank { null },
+            // Sin nombre visible, las apps de Mastodon enseñan el usuario: igual aquí.
+            authorName = account.optString("display_name").ifBlank { account.optString("username") }.ifBlank { null },
             authorHandle = handle(account, host),
             publishedAt = status.optString("created_at").ifBlank { null }?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() },
             media = media,
