@@ -3,7 +3,9 @@ package com.d4vram.feedvault.save
 import com.d4vram.feedvault.model.Network
 import com.d4vram.feedvault.model.fromCanonicalUrl
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UrlNormalizerTest {
@@ -22,6 +24,26 @@ class UrlNormalizerTest {
     @Test fun root_path_kept() = assertEquals("https://example.com/", UrlNormalizer.canonicalize("https://example.com/"))
     @Test fun non_http_rejected() = assertNull(UrlNormalizer.canonicalize("ftp://a.com/x"))
     @Test fun garbage_rejected() = assertNull(UrlNormalizer.canonicalize("no es una url"))
+    @Test fun facebook_mibextid_removed() = assertEquals("https://facebook.com/reel/1129", UrlNormalizer.canonicalize("https://www.facebook.com/reel/1129/?mibextid=rS40aB7S"))
+    @Test fun pinterest_country_and_share_params_removed() = assertEquals(
+        "https://pinterest.com/pin/713187291001543425",
+        UrlNormalizer.canonicalize("https://es.pinterest.com/pin/713187291001543425/sent/?invite_code=a5&sender=72&sfo=1"),
+    )
+    @Test fun pinterest_slug_removed() = assertEquals(
+        "https://pinterest.com/pin/713187291001543425",
+        UrlNormalizer.canonicalize("https://www.pinterest.es/pin/celtic-knot-on-black--713187291001543425/"),
+    )
+    @Test fun short_links_detected() {
+        assertTrue(UrlNormalizer.isShortLink("https://reddit.com/r/espanahabla/s/mYMNaerMGk"))
+        assertTrue(UrlNormalizer.isShortLink("https://pin.it/6wtJyLGkM"))
+        assertTrue(UrlNormalizer.isShortLink("https://redd.it/1y9iip4"))
+    }
+    @Test fun full_links_are_not_short() {
+        // Si una URL normal redirige (p. ej. a un login), no se adopta: dos posts distintos se fusionarían.
+        assertFalse(UrlNormalizer.isShortLink("https://instagram.com/p/DgfsMzmm5pY"))
+        assertFalse(UrlNormalizer.isShortLink("https://reddit.com/r/espanahabla/comments/1y9iip4/titulo"))
+        assertFalse(UrlNormalizer.isShortLink("https://example.com/s/abc"))
+    }
     @Test fun network_detection() {
         assertEquals(Network.X, Network.fromCanonicalUrl("https://x.com/a/status/1"))
         assertEquals(Network.THREADS, Network.fromCanonicalUrl("https://threads.com/@a/post/XYZ"))

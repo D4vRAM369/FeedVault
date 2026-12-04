@@ -13,7 +13,9 @@ object UrlNormalizer {
     private val LINK_WRAPPERS = setOf("l.threads.com", "l.instagram.com")
     private val HOST_PREFIXES = listOf("www.", "m.", "mobile.")
     private val HOST_ALIASES = mapOf("twitter.com" to "x.com", "threads.net" to "threads.com")
-    private val TRACKING_PARAMS = setOf("igsh", "igshid", "si", "s", "share_id", "ref", "ref_src", "fbclid", "gclid", "xmt")
+    private val PINTEREST_HOST = Regex("""^(?:[a-z]{2}\.)?pinterest\.[a-z.]+$""")
+    private val PINTEREST_PIN = Regex("""^/pin/(?:[^/]*--)?(\d+)""")
+    private val TRACKING_PARAMS = setOf("igsh", "igshid", "si", "s", "share_id", "ref", "ref_src", "fbclid", "gclid", "xmt", "mibextid")
 
     fun firstUrl(sharedText: String): String? =
         URL_IN_TEXT.find(sharedText)?.value?.trimEnd { it in TRAILING_PUNCTUATION }
@@ -32,6 +34,12 @@ object UrlNormalizer {
         var path = parsed.encodedPath
         val params = parsed.params().toMutableList()
 
+        // Pinterest: el mismo pin llega como es.pinterest.com/pin/<id>/sent/?invite_code=… o con el título en la ruta.
+        if (PINTEREST_HOST.matches(host)) {
+            host = "pinterest.com"
+            PINTEREST_PIN.find(path)?.let { pin -> path = "/pin/${pin.groupValues[1]}"; params.clear() }
+        }
+
         if (host == "youtu.be") {
             host = "youtube.com"
             params += "v" to path.trim('/')
@@ -45,6 +53,18 @@ object UrlNormalizer {
         kept.forEach { (name, value) -> builder.addQueryParameter(name, value) }
         builder.encodedPath(path.trimEnd('/').ifEmpty { "/" })
         return builder.build().toString()
+    }
+
+    /**
+     * Enlaces que solo redirigen a otro (distinto en cada compartido). Solo para estos se adopta la URL
+     * final tras las redirecciones: una URL normal puede redirigir a un login y fusionaría posts distintos.
+     * ponytail: lista cerrada; threads.com/share/ no redirige (necesita su extractor, fase 5).
+     */
+    fun isShortLink(canonicalUrl: String): Boolean {
+        val url = canonicalUrl.toHttpUrlOrNull() ?: return false
+        val segments = url.pathSegments
+        return url.host == "pin.it" || url.host == "redd.it" ||
+            (url.host == "reddit.com" && segments.size == 4 && segments[0] == "r" && segments[2] == "s")
     }
 
     private fun HttpUrl.params(): List<Pair<String, String?>> =
