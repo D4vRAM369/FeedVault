@@ -62,7 +62,7 @@ fun MediaCover(
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     val colors = categoryColors(hue)
-    val file = if (media.type != MediaType.VIDEO) mediaFileOf(media) else null
+    val file = mediaFileOf(media)?.takeIf { it.exists() }
     Box(
         modifier
             .fillMaxWidth()
@@ -71,12 +71,14 @@ fun MediaCover(
         contentAlignment = Alignment.Center,
     ) {
         if (file != null) {
+            // Vídeo: Coil saca un fotograma con VideoFrameDecoder (registrado en FeedVaultApp). Si falla, queda el degradado.
             AsyncImage(
                 model = file,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
+            if (media.type == MediaType.VIDEO) PlayDisc()
         } else if (media.type == MediaType.VIDEO) {
             PlayDisc()
         } else {
