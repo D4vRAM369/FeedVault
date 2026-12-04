@@ -22,4 +22,7 @@ object StoreCapabilities {
 
     /** Sin enlace de donación: Google puede tratarlo como pago fuera de Play (política de pagos). */
     const val SHOW_DONATE: Boolean = false
+
+    /** Sin el consejo de parchear Instagram: Google puede tratarlo como facilitar modificar otra app (D-024). */
+    const val SHOW_STORY_TIP: Boolean = false
 }

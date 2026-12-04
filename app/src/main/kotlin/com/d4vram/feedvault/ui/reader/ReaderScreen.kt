@@ -84,6 +84,8 @@ class ReaderActions(
     val organize: (OrganizeMode) -> Unit,
     /** Abre el post en el WebView de captura asistida (Reddit sin API). */
     val completeFromPage: (postId: Long, network: com.d4vram.feedvault.model.Network, url: String) -> Unit = { _, _, _ -> },
+    /** Abre Consejos (historia de Instagram sin copia completa). */
+    val openTips: () -> Unit = {},
 )
 
 @Composable
@@ -206,6 +208,13 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     ActionRow(R.drawable.ic_download, stringResource(R.string.reader_complete_from, post.network.displayName()), cs.onSurface) {
                         actions.completeFromPage(post.id, post.network, post.canonicalUrl)
                     }
+                    HorizontalDivider(color = cs.outlineVariant)
+                }
+                // Historia de Instagram sin copia: no hay forma sin sesión; Consejos explica cómo traerla como archivo.
+                if (com.d4vram.feedvault.StoreCapabilities.SHOW_STORY_TIP && post.status != SaveStatus.OK &&
+                    com.d4vram.feedvault.ui.settings.isInstagramStory(post.canonicalUrl)
+                ) {
+                    ActionRow(R.drawable.ic_lightbulb, stringResource(R.string.reader_story_tip), cs.onSurface) { actions.openTips() }
                     HorizontalDivider(color = cs.outlineVariant)
                 }
                 // Copia incompleta sin texto (Reddit sin API): el usuario puede pegarlo desde el original.

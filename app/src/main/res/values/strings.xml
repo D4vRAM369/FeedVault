@@ -349,4 +349,28 @@
         <item quantity="one">This backup has %1$d post, from %2$s. Everything in FeedVault now will be deleted and the app will restart.</item>
         <item quantity="other">This backup has %1$d posts, from %2$s. Everything in FeedVault now will be deleted and the app will restart.</item>
     </plurals>
+
+    <!-- Consejos (D-024) -->
+    <string name="tips_title">Tips</string>
+    <string name="settings_tips_body">Tricks to save even more</string>
+    <string name="tip_steps">Step by step</string>
+    <string name="tip_files_title">Save videos and photos as files</string>
+    <string name="tip_files_body">If another app already downloaded something (a story, a video in your gallery), share the file to FeedVault: it is saved complete and offline. If the link comes with it, it completes that post.</string>
+    <string name="tip_stories_title">Complete Instagram stories</string>
+    <string name="tip_stories_intro">Instagram only shows stories to signed-in users, and FeedVault never asks for your account. A way without root: patch Instagram with LSPatch and the Eclipse 2 module, which adds “Download” to stories. Then share the file to FeedVault.</string>
+    <string name="tip_stories_warn_title">Before you start</string>
+    <string name="tip_stories_warn_terms">Patching Instagram goes against its terms: your account could be limited.</string>
+    <string name="tip_stories_warn_reinstall">Instagram is reinstalled: you lose its local data and have to sign in again.</string>
+    <string name="tip_stories_warn_updates">An Instagram update can break it: wait until Eclipse 2 supports the new version.</string>
+    <string name="tip_stories_step1">Install Eclipse 2 from its official releases.</string>
+    <string name="tip_stories_step2">Install LSPatch, the JingMatrix fork (the original is archived).</string>
+    <string name="tip_stories_step3">In LSPatch, tap +, pick Instagram, choose Local Patch Mode, turn on Inject loader dex and tap Start Patch.</string>
+    <string name="tip_stories_step4">Uninstall the original Instagram, install the patched one and sign in.</string>
+    <string name="tip_stories_step5">In LSPatch, open Manage → Instagram → Modules and turn on Eclipse 2.</string>
+    <string name="tip_stories_step6">Open a story, tap ⋯ and Download. The Eclipse 2 menu opens with a long press on the Explore tab.</string>
+    <string name="tip_stories_step7">From your gallery, share the file → FeedVault.</string>
+    <string name="tip_stories_link_eclipse">Eclipse 2 releases</string>
+    <string name="tip_stories_link_lspatch">LSPatch releases (JingMatrix)</string>
+    <string name="tip_stories_alt">Without patching: Seal+ or another yt-dlp app downloads stories if you sign in to Instagram inside it. Then share the file to FeedVault.</string>
+    <string name="reader_story_tip">How to save complete stories?</string>
 </resources>

@@ -70,7 +70,7 @@ import com.d4vram.feedvault.ui.theme.FeedVaultText
  * (vídeo, Wi‑Fi, calidad, recordatorio) se ve pero desactivado, con «Próximamente».
  */
 @Composable
-fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: () -> Unit, onIntro: () -> Unit, onAbout: () -> Unit) {
+fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: () -> Unit, onIntro: () -> Unit, onAbout: () -> Unit, onTips: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     val settings = container.settings
@@ -127,6 +127,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
                     pluralStringResource(R.plurals.settings_tags_count, tags.size, tags.size),
                 onClick = onCategories,
             )
+            NavRow(R.drawable.ic_lightbulb, stringResource(R.string.tips_title), stringResource(R.string.settings_tips_body), onClick = onTips)
             NavRow(R.drawable.ic_waving_hand, stringResource(R.string.settings_intro), stringResource(R.string.settings_intro_body), onClick = onIntro)
             NavRow(R.drawable.ic_code, stringResource(R.string.about_title), stringResource(R.string.settings_about_body, appVersion(context)), onClick = onAbout)
 

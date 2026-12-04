@@ -21,4 +21,7 @@ object StoreCapabilities {
 
     /** Enlace de donación (Buy Me a Coffee) en Acerca de. */
     const val SHOW_DONATE: Boolean = true
+
+    /** Consejo «historias de Instagram con LSPatch + Eclipse 2» (D-024). */
+    const val SHOW_STORY_TIP: Boolean = true
 }

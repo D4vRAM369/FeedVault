@@ -72,7 +72,7 @@ import com.d4vram.feedvault.ui.marea.MareaViewModel
 private enum class Tab { LIBRARY, MAREA, SEARCH }
 
 /** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
-private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING }
+private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS }
 
 private val OverlaySaver = Saver<List<Overlay>, String>(
     save = { list -> list.joinToString(",") { it.name } },
@@ -158,6 +158,8 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null) {
                     back = { readerId = null }, openOriginal = { context.openUrl(it) }, share = { context.shareUrl(it) },
                     organize = { mode -> organizing = id to mode },
                     completeFromPage = { postId, network, url -> context.startActivity(com.d4vram.feedvault.share.CaptureActivity.intent(context, postId, network, url)) },
+                    // ponytail: el lector tapa los overlays, así que se cierra; volver de Consejos lleva a la lista.
+                    openTips = { readerId = null; push(Overlay.TIPS) },
                 ),
             )
         } else if (shown != null) {
@@ -166,9 +168,10 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null) {
                 Overlay.CATEGORIES -> CategoriesScreen(container, onBack = pop, notify = { notify(it, null) })
                 Overlay.SETTINGS -> SettingsScreen(
                     container, onBack = pop,
-                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) },
+                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) }, onTips = { push(Overlay.TIPS) },
                 )
                 Overlay.ABOUT -> AboutScreen(onBack = pop)
+                Overlay.TIPS -> com.d4vram.feedvault.ui.settings.TipsScreen(onBack = pop)
                 Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; pop() })
             }
         } else {
