@@ -121,6 +121,7 @@ class CaptureActivity : ComponentActivity() {
             if (saving) return // el usuario pulsó Guardar
             if (loaded && hasPost()) {
                 expandAndSettle()
+                if (!hasPost()) continue // el banner de cookies apareció mientras se desplegaba: a esperar al usuario
                 if (saveNow(container, postId) != null) return finish()
             }
         }
@@ -188,12 +189,14 @@ class CaptureActivity : ComponentActivity() {
      * de privacidad (y el reto de Cloudflare ya pasado). Sin esto, el banner salía en cada captura (error #23).
      */
     override fun onDestroy() {
+        val pageUrl = webView?.url
         webView?.destroy()
         webView = null
         val cookies = CookieManager.getInstance()
-        val keep = KEEP_COOKIES_FOR.associateWith { cookies.getCookie(it) }
+        // La página al final: lo que acaba de elegir el usuario manda sobre lo guardado antes.
+        val keep = keptQuoraCookies((KEEP_COOKIES_FOR + listOfNotNull(pageUrl?.takeIf(::keepsStorage))).map { cookies.getCookie(it) })
         cookies.removeAllCookies {
-            keep.forEach { (url, header) -> header?.split("; ")?.filter { '=' in it }?.forEach { cookies.setCookie(url, "$it; Max-Age=31536000") } }
+            keep.forEach { cookies.setCookie("https://www.quora.com", it) }
             cookies.flush()
         }
         // El gestor de consentimiento de Quora también guarda la elección en el almacenamiento web (localStorage):
@@ -213,7 +216,7 @@ class CaptureActivity : ComponentActivity() {
         private const val AUTO_TIMEOUT_MS = 20_000L
         private const val QUORA_TIMEOUT_MS = 60_000L
         private const val SETTLE_MS = 8_000L
-        // ponytail: lista fija de subdominios de idioma; añadir el que falte si el banner vuelve a salir en otro.
+        // Dónde se leen las cookies de Quora al cerrar (además de la página abierta). Se guardan para todo *.quora.com.
         private val KEEP_COOKIES_FOR = listOf("https://www.quora.com", "https://es.quora.com", "https://quora.com")
 
         fun intent(context: Context, postId: Long, network: Network, url: String, auto: Boolean = false): Intent =
@@ -227,3 +230,13 @@ internal fun keepsStorage(origin: String): Boolean {
     val host = origin.substringAfter("://").substringBefore('/').substringBefore(':')
     return listOf("quora.com", "cookielaw.org", "onetrust.com").any { host == it || host.endsWith(".$it") }
 }
+
+/**
+ * Cookies de Quora que sobreviven a la captura, para todo `*.quora.com`: los espacios viven en su propio subdominio
+ * (`espacio.quora.com`) y una cookie de un solo host no les llegaba, así que el banner volvía (error #25).
+ * [headers]: lo que devuelve `getCookie` por cada URL; si un nombre se repite, gana el último.
+ */
+internal fun keptQuoraCookies(headers: List<String?>): List<String> =
+    headers.filterNotNull().flatMap { it.split("; ") }.filter { '=' in it }
+        .associateBy { it.substringBefore('=') }.values
+        .map { "$it; Domain=quora.com; Path=/; Max-Age=31536000; Secure" }

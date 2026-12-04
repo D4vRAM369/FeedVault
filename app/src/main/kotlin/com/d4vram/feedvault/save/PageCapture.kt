@@ -34,9 +34,13 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
         /** JavaScript que solo lee el DOM y devuelve true cuando el post ya está pintado. */
         fun readyScript(network: Network, url: String): String = when (network) {
             Network.THREADS -> "[...document.querySelectorAll('script[type=\"application/json\"]')].some(s => s.textContent.includes('\"${threadsCode(url)}\"'))"
-            // Quora: cuando están sus datos estructurados. Mientras se ve el reto de Cloudflare, no.
             // Quora: con sus datos estructurados (pregunta) o, en una publicación, su og:title. Durante el reto de Cloudflare, ninguno.
+            // Y sin el banner de cookies a la vista: si se guardara antes, la ventana se cierra sin que el usuario
+            // pueda elegir y el banner vuelve la próxima vez (error #25). Nunca se pulsa por él.
             Network.QUORA -> "document.readyState === 'complete' && !document.title.startsWith('Just a moment') && " +
+                "!['#onetrust-banner-sdk', '#onetrust-pc-sdk'].some(s => { const e = document.querySelector(s); " +
+                "if (!e) return false; const c = getComputedStyle(e); " +
+                "return c.display !== 'none' && c.visibility !== 'hidden' && c.opacity !== '0' && e.getClientRects().length > 0 }) && " +
                 "([...document.querySelectorAll('script[type=\"application/ld+json\"]')].some(s => s.textContent.includes('QAPage')) || " +
                 "document.querySelector('meta[property=\"og:title\"]') !== null)"
             else -> "document.querySelector('shreddit-post') !== null"
