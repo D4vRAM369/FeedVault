@@ -8,4 +8,7 @@ import com.d4vram.feedvault.model.Network
  */
 object StoreCapabilities {
     fun canDownloadVideo(network: Network): Boolean = network != Network.YOUTUBE
+
+    /** Sin enlace de donación: Google puede tratarlo como pago fuera de Play (política de pagos). */
+    const val SHOW_DONATE: Boolean = false
 }

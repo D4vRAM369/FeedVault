@@ -1,10 +1,12 @@
 package com.d4vram.feedvault
 
 import com.d4vram.feedvault.model.Network
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StoreCapabilitiesTest {
     @Test fun fdroid_downloads_youtube_video() = assertTrue(StoreCapabilities.canDownloadVideo(Network.YOUTUBE))
     @Test fun fdroid_downloads_other_video() = assertTrue(StoreCapabilities.canDownloadVideo(Network.THREADS))
+    @Test fun fdroid_shows_donation_link() = assertTrue(StoreCapabilities.SHOW_DONATE)
 }

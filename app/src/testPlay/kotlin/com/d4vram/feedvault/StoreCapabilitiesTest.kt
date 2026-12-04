@@ -8,4 +8,5 @@ import org.junit.Test
 class StoreCapabilitiesTest {
     @Test fun play_never_downloads_youtube_video() = assertFalse(StoreCapabilities.canDownloadVideo(Network.YOUTUBE))
     @Test fun play_downloads_other_video() = assertTrue(StoreCapabilities.canDownloadVideo(Network.INSTAGRAM))
+    @Test fun play_hides_donation_link() = assertFalse(StoreCapabilities.SHOW_DONATE)
 }
