@@ -42,6 +42,7 @@ import com.d4vram.feedvault.ui.organize.OrganizeMode
 import com.d4vram.feedvault.ui.organize.OrganizeSheet
 import com.d4vram.feedvault.ui.organize.CategoriesScreen
 import com.d4vram.feedvault.ui.settings.AboutScreen
+import com.d4vram.feedvault.ui.onboarding.OnboardingScreen
 import com.d4vram.feedvault.ui.settings.SettingsScreen
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.platform.LocalContext
@@ -90,6 +91,10 @@ fun FeedVaultRoot(container: AppContainer) {
     /** Pila de pantallas encima de las pestañas (Ajustes → Categorías vuelve a Ajustes). */
     var overlays by rememberSaveable(stateSaver = OverlaySaver) { mutableStateOf(emptyList<Overlay>()) }
     val overlay = overlays.lastOrNull()
+    // Primera vez: la introducción tapa la Biblioteca hasta que se acaba o se salta.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (!container.settings.onboardingDone && Overlay.ONBOARDING !in overlays) overlays = overlays + Overlay.ONBOARDING
+    }
     val push: (Overlay) -> Unit = { overlays = overlays + it }
     val pop: () -> Unit = { overlays = overlays.dropLast(1) }
     var organizing by rememberSaveable { mutableStateOf<Pair<Long, OrganizeMode>?>(null) }
@@ -163,7 +168,7 @@ fun FeedVaultRoot(container: AppContainer) {
                     onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) },
                 )
                 Overlay.ABOUT -> AboutScreen(onBack = pop)
-                else -> Unit
+                Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; pop() })
             }
         } else {
             Scaffold(

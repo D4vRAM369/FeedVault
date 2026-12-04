@@ -240,4 +240,35 @@
     <string name="about_license">FeedVault is free software under the GNU General Public License, version 3 or later. You can use, study, share and change it.</string>
     <string name="about_third_party">Third-party software</string>
     <string name="about_apache">Apache License 2.0 unless noted.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Start saving</string>
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="onboarding_1_title">Share any post to FeedVault</string>
+    <string name="onboarding_1_body">In Threads, Instagram, X, Reddit and more, tap Share → FeedVault. Text, images and video are copied to this phone.</string>
+    <string name="onboarding_2_title">Yours alone</string>
+    <string name="onboarding_2_body">No account, no server, no tracking. Your vault never leaves this phone unless you export it.</string>
+    <string name="onboarding_3_title">Meet Marea</string>
+    <string name="onboarding_3_body">Each day the tide brings back a few saves you’d forgotten — oldest and never-reopened first.</string>
+    <string name="onboarding_share">Share</string>
+    <string name="onboarding_copy_link">Copy link</string>
+    <string name="onboarding_messages">Messages</string>
+    <string name="onboarding_more">More</string>
+    <string name="onboarding_no_account">No account</string>
+    <string name="onboarding_no_account_body">Nothing to sign up for</string>
+    <string name="onboarding_no_server">No server</string>
+    <string name="onboarding_no_server_body">Saves are stored on this phone only</string>
+    <string name="onboarding_no_tracking">No tracking</string>
+    <string name="onboarding_no_tracking_body">No analytics, no ads, ever</string>
+    <string name="onboarding_cat_1">Travel</string>
+    <string name="onboarding_cat_2">Reading</string>
+    <string name="onboarding_cat_3">Learning</string>
+    <string name="onboarding_card_1">Last ferry out of the island at dusk…</string>
+    <string name="onboarding_card_1_when">1 year ago today</string>
+    <string name="onboarding_card_2">Started reading on paper again…</string>
+    <string name="onboarding_card_2_when">7 months ago</string>
+    <string name="onboarding_card_3">How did sailors keep time at sea?</string>
+    <string name="onboarding_card_3_when">14 months ago</string>
 </resources>
