@@ -81,6 +81,13 @@ class LibraryQueriesTest {
         assertEquals(id, dao.observeSearch("abuela*").first().single().post.id)
     }
 
+    @Test fun pasted_text_is_trimmed_and_searchable() = runTest {
+        val id = dao.insertOrGetId(post("https://a.com/1"))
+        vault.setText(id, "  texto pegado del original  ")
+        assertEquals("texto pegado del original", dao.getById(id)!!.text)
+        assertEquals(id, dao.observeSearch("pegado*").first().single().post.id)
+    }
+
     @Test fun delete_removes_row_and_files() = runTest {
         val id = dao.insertOrGetId(post("https://a.com/1"))
         val folder = File(mediaRoot, id.toString()).apply { mkdirs() }

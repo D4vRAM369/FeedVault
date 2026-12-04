@@ -290,4 +290,6 @@
         <item quantity="one">text + %d attachment</item>
         <item quantity="other">text + %d attachments</item>
     </plurals>
+    <string name="reader_paste_text">Paste text</string>
+    <string name="reader_paste_text_hint">Paste the post text here</string>
 </resources>

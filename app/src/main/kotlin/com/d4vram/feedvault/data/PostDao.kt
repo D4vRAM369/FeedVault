@@ -104,6 +104,9 @@ abstract class PostDao {
     @Query("UPDATE Post SET favorite = :favorite WHERE id = :id")
     abstract suspend fun setFavorite(id: Long, favorite: Boolean)
 
+    @Query("UPDATE Post SET text = :text WHERE id = :id")
+    abstract suspend fun setText(id: Long, text: String?)
+
     @Query("UPDATE Post SET note = :note WHERE id = :id")
     abstract suspend fun setNote(id: Long, note: String?)
 

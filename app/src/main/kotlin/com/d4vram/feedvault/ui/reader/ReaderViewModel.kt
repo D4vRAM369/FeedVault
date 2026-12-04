@@ -62,6 +62,7 @@ class ReaderViewModel(
 
     fun setFavorite(favorite: Boolean) = viewModelScope.launch { vault.setFavorite(postId, favorite) }
     fun setNote(note: String) = viewModelScope.launch { vault.setNote(postId, note) }
+    fun setText(text: String) = viewModelScope.launch { vault.setText(postId, text) }
     fun retry() = viewModelScope.launch { saver.retry(postId) }
 
     /** Borra y avisa al acabar (para cerrar el lector solo cuando ya no está). */

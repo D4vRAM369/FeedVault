@@ -125,6 +125,7 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
     val cs = MaterialTheme.colorScheme
     val colors = categoryColors(item.hue)
     var editingNote by rememberSaveable { mutableStateOf(false) }
+    var pastingText by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
@@ -199,6 +200,11 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                 HorizontalDivider(color = cs.outlineVariant)
                 ActionRow(R.drawable.ic_sell, stringResource(R.string.reader_tags), cs.onSurface) { actions.organize(OrganizeMode.TAGS) }
                 HorizontalDivider(color = cs.outlineVariant)
+                // Copia incompleta sin texto (Reddit sin API): el usuario puede pegarlo desde el original.
+                if (post.status == SaveStatus.PARTIAL && post.text.isNullOrBlank()) {
+                    ActionRow(R.drawable.ic_notes, stringResource(R.string.reader_paste_text), cs.onSurface) { pastingText = true }
+                    HorizontalDivider(color = cs.outlineVariant)
+                }
                 ActionRow(R.drawable.ic_open_in_new, stringResource(R.string.action_open_original), cs.onSurface) { actions.openOriginal(post.originalUrl) }
                 HorizontalDivider(color = cs.outlineVariant)
                 ActionRow(R.drawable.ic_delete, stringResource(R.string.action_delete_from_vault), cs.error) { confirmDelete = true }
@@ -220,7 +226,16 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
         }
     }
 
-    if (editingNote) NoteDialog(post.note, onDismiss = { editingNote = false }) { vm.setNote(it); editingNote = false }
+    if (editingNote) {
+        TextDialog(stringResource(R.string.reader_your_note), stringResource(R.string.reader_note_placeholder), post.note, onDismiss = { editingNote = false }) {
+            vm.setNote(it); editingNote = false
+        }
+    }
+    if (pastingText) {
+        TextDialog(stringResource(R.string.reader_paste_text), stringResource(R.string.reader_paste_text_hint), null, onDismiss = { pastingText = false }, noteStyle = false) {
+            vm.setText(it); pastingText = false
+        }
+    }
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
@@ -366,16 +381,17 @@ private fun NoteCard(note: String?, onEdit: () -> Unit) {
 }
 
 @Composable
-private fun NoteDialog(note: String?, onDismiss: () -> Unit, onSave: (String) -> Unit) {
-    var text by rememberSaveable { mutableStateOf(note.orEmpty()) }
+private fun TextDialog(title: String, hint: String, initial: String?, onDismiss: () -> Unit, noteStyle: Boolean = true, onSave: (String) -> Unit) {
+    var text by rememberSaveable { mutableStateOf(initial.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.reader_your_note)) },
+        title = { Text(title) },
         text = {
             OutlinedTextField(
                 value = text, onValueChange = { text = it },
-                placeholder = { Text(stringResource(R.string.reader_note_placeholder)) },
-                textStyle = FeedVaultText.note,
+                placeholder = { Text(hint) },
+                textStyle = if (noteStyle) FeedVaultText.note else MaterialTheme.typography.bodyLarge,
+                maxLines = 12,
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth(),
             )

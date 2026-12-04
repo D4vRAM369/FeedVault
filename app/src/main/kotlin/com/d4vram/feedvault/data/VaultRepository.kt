@@ -20,6 +20,9 @@ class VaultRepository(
     /** Una nota vacía o solo con espacios se guarda como «sin nota». */
     suspend fun setNote(postId: Long, note: String?) = postDao.setNote(postId, note?.trim()?.takeIf { it.isNotEmpty() })
 
+    /** Texto pegado a mano en un post incompleto (Reddit sin API): sin red, entra en la búsqueda como el extraído. */
+    suspend fun setText(postId: Long, text: String) = postDao.setText(postId, text.trim().takeIf { it.isNotEmpty() })
+
     suspend fun markOpened(postId: Long) = postDao.markOpened(postId, now())
 
     /** Borra el post (sus medios en Room caen en cascada) y después su carpeta de archivos. */
