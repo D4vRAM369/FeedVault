@@ -34,8 +34,22 @@ android {
         create("play") { dimension = "store" }
     }
 
+    // Firma de release desde keystore.properties (fuera de git: storeFile, keyAlias, storePassword, keyPassword).
+    // Sin ese archivo (servidor de F-Droid, clones) el APK de release sale sin firmar, que es lo que F-Droid espera.
+    val keystore = rootProject.file("keystore.properties").takeIf { it.exists() }
+        ?.let { f -> Properties().apply { f.reader().use { load(it) } } }
+    signingConfigs {
+        if (keystore != null) create("release") {
+            storeFile = file(keystore.getProperty("storeFile"))
+            storePassword = keystore.getProperty("storePassword")
+            keyAlias = keystore.getProperty("keyAlias")
+            keyPassword = keystore.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
