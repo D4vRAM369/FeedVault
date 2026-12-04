@@ -1,0 +1,109 @@
+package com.d4vram.feedvault.data
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.d4vram.feedvault.model.Network
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.File
+
+/** Consultas nuevas de la fase 4 (biblioteca, lector, búsqueda) y VaultRepository. */
+@RunWith(RobolectricTestRunner::class)
+class LibraryQueriesTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private lateinit var db: FeedVaultDatabase
+    private lateinit var dao: PostDao
+    private lateinit var mediaRoot: File
+    private lateinit var vault: VaultRepository
+
+    @Before fun setUp() {
+        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), FeedVaultDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        dao = db.postDao()
+        mediaRoot = tmp.newFolder("media")
+        vault = VaultRepository(dao, mediaRoot, now = { 42L })
+    }
+
+    @After fun tearDown() = db.close()
+
+    private fun post(url: String, text: String? = null, savedAt: Long = 1L, archived: Boolean = false) = Post(
+        canonicalUrl = url, originalUrl = url, network = Network.WEB, title = null, text = text, authorName = null,
+        authorHandle = null, authorAvatarPath = null, publishedAt = null, savedAt = savedAt,
+        status = SaveStatus.OK, failureReason = null, categoryId = null, archived = archived,
+    )
+
+    @Test fun library_hides_archived_and_sorts_newest_first() = runTest {
+        dao.insertOrGetId(post("https://a.com/old", savedAt = 1))
+        dao.insertOrGetId(post("https://a.com/new", savedAt = 2))
+        dao.insertOrGetId(post("https://a.com/archived", savedAt = 3, archived = true))
+        val urls = dao.observeLibrary().first().map { it.post.canonicalUrl }
+        assertEquals(listOf("https://a.com/new", "https://a.com/old"), urls)
+    }
+
+    @Test fun search_with_media_includes_archived() = runTest {
+        val id = dao.insertOrGetId(post("https://a.com/1", text = "marea baja", archived = true))
+        dao.replaceMedia(id, listOf(Media(postId = id, type = MediaType.IMAGE, localPath = "$id/0.jpg", sourceUrl = "s", width = 1, height = 1, durationMs = null, position = 0)))
+        val hits = dao.observeSearch("marea*").first()
+        assertEquals(id, hits.single().post.id)
+        assertEquals(1, hits.single().media.size)
+    }
+
+    @Test fun favorite_note_and_opened() = runTest {
+        val id = dao.insertOrGetId(post("https://a.com/1"))
+        vault.setFavorite(id, true)
+        vault.setNote(id, "  volver en octubre  ")
+        vault.markOpened(id)
+        vault.markOpened(id)
+        val p = dao.getById(id)!!
+        assertTrue(p.favorite)
+        assertEquals("volver en octubre", p.note)
+        assertEquals(2, p.openCount)
+        assertEquals(42L, p.lastSeenAt)
+        vault.setNote(id, "   ")
+        assertNull(dao.getById(id)!!.note)
+    }
+
+    @Test fun note_is_searchable() = runTest {
+        val id = dao.insertOrGetId(post("https://a.com/1", text = "otra cosa"))
+        vault.setNote(id, "receta de la abuela")
+        assertEquals(id, dao.observeSearch("abuela*").first().single().post.id)
+    }
+
+    @Test fun delete_removes_row_and_files() = runTest {
+        val id = dao.insertOrGetId(post("https://a.com/1"))
+        val folder = File(mediaRoot, id.toString()).apply { mkdirs() }
+        File(folder, "0.jpg").writeBytes(ByteArray(10))
+        assertEquals(10L, vault.mediaBytes(id))
+        assertEquals(10L, vault.totalMediaBytes())
+        vault.delete(id)
+        assertNull(dao.getById(id))
+        assertFalse(folder.exists())
+    }
+
+    @Test fun observe_with_media_emits_null_after_delete() = runTest {
+        val id = dao.insertOrGetId(post("https://a.com/1"))
+        assertEquals(id, dao.observeWithMedia(id).first()!!.post.id)
+        vault.delete(id)
+        assertNull(dao.observeWithMedia(id).first())
+    }
+
+    @Test fun tags_for_post() = runTest {
+        val id = dao.insertOrGetId(post("https://a.com/1"))
+        db.openHelper.writableDatabase.execSQL("INSERT INTO Tag (id, name) VALUES (1, 'b'), (2, 'a')")
+        db.openHelper.writableDatabase.execSQL("INSERT INTO PostTagCrossRef (postId, tagId) VALUES ($id, 1), ($id, 2)")
+        assertEquals(listOf("a", "b"), dao.observeTagsFor(id).first().map { it.name })
+        assertEquals(2, dao.observeTagLinks().first().size)
+    }
+}

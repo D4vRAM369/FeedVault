@@ -75,4 +75,54 @@ abstract class PostDao {
         deleteMedia(postId)
         insertMedia(media)
     }
+
+    // ── Biblioteca, lector y búsqueda (fase 4). Solo consultas: el esquema v1 no cambia. ──
+
+    /** Biblioteca: lo archivado sale de Inicio (RF-14), lo más reciente primero. */
+    @Transaction
+    @Query("SELECT * FROM Post WHERE archived = 0 ORDER BY savedAt DESC")
+    abstract fun observeLibrary(): Flow<List<PostWithMedia>>
+
+    @Transaction
+    @Query("SELECT * FROM Post WHERE id = :id")
+    abstract fun observeWithMedia(id: Long): Flow<PostWithMedia?>
+
+    /**
+     * Búsqueda de texto completo con medios. Incluye lo archivado (RF-14).
+     * @param ftsQuery consulta ya saneada por `SearchQuery.toFts`, nunca el texto del usuario tal cual.
+     */
+    @Transaction
+    @Query(
+        """SELECT Post.* FROM Post JOIN PostFts ON Post.id = PostFts.rowid
+           WHERE PostFts MATCH :ftsQuery ORDER BY Post.savedAt DESC""",
+    )
+    abstract fun observeSearch(ftsQuery: String): Flow<List<PostWithMedia>>
+
+    @Query("SELECT COUNT(*) FROM Post")
+    abstract fun observeCount(): Flow<Int>
+
+    @Query("UPDATE Post SET favorite = :favorite WHERE id = :id")
+    abstract suspend fun setFavorite(id: Long, favorite: Boolean)
+
+    @Query("UPDATE Post SET note = :note WHERE id = :id")
+    abstract suspend fun setNote(id: Long, note: String?)
+
+    /** Cada apertura en el lector: alimenta el peso de Marea (lo nunca reabierto vuelve antes). */
+    @Query("UPDATE Post SET openCount = openCount + 1, lastSeenAt = :at WHERE id = :id")
+    abstract suspend fun markOpened(id: Long, at: Long)
+
+    @Query("SELECT * FROM Category ORDER BY position, name")
+    abstract fun observeCategories(): Flow<List<Category>>
+
+    @Query("SELECT * FROM Tag ORDER BY name")
+    abstract fun observeTags(): Flow<List<Tag>>
+
+    @Query("SELECT * FROM PostTagCrossRef")
+    abstract fun observeTagLinks(): Flow<List<PostTagCrossRef>>
+
+    @Query("SELECT Tag.* FROM Tag JOIN PostTagCrossRef ON Tag.id = PostTagCrossRef.tagId WHERE PostTagCrossRef.postId = :postId ORDER BY Tag.name")
+    abstract fun observeTagsFor(postId: Long): Flow<List<Tag>>
+
+    @Query("SELECT * FROM Category WHERE id = :id")
+    abstract fun observeCategory(id: Long): Flow<Category?>
 }
