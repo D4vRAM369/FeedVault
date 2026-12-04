@@ -42,4 +42,24 @@ class ExtractorRegistryTest {
         val registry = ExtractorRegistry(listOf(Fake(Network.X, "x.com", fails = true)), Fake(Network.WEB, null, fails = true))
         registry.extract("https://x.com/a/status/1")
     }
+
+    @Test fun failed_specific_hands_over_to_the_next_one_before_generic() = runTest {
+        val registry = ExtractorRegistry(
+            listOf(Fake(Network.INSTAGRAM, "instagram.com", fails = true), Fake(Network.TIKTOK, "instagram.com", fails = false)),
+            Fake(Network.WEB, null, fails = false),
+        )
+        val result = registry.extract("https://instagram.com/reel/abc")
+        assertEquals("TIKTOK", result.post.title)
+        assertFalse(result.usedFallback)
+    }
+
+    @Test fun all_specifics_failing_keeps_the_last_reason() = runTest {
+        val registry = ExtractorRegistry(
+            listOf(Fake(Network.INSTAGRAM, "instagram.com", fails = true), Fake(Network.TIKTOK, "instagram.com", fails = true)),
+            Fake(Network.WEB, null, fails = false),
+        )
+        val result = registry.extract("https://instagram.com/reel/abc")
+        assertEquals("WEB", result.post.title)
+        assertEquals("TIKTOK falló", result.fallbackReason)
+    }
 }
