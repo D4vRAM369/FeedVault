@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.ui.components.CategoryTab
 import com.d4vram.feedvault.ui.components.FvIcon
@@ -112,7 +113,7 @@ private fun ShareIllustration() {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
                 ShareTarget(R.drawable.ic_link, stringResource(R.string.onboarding_copy_link))
                 ShareTarget(R.drawable.ic_chat_bubble, stringResource(R.string.onboarding_messages))
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.width(64.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(
                         Modifier.size(52.dp).border(2.dp, cs.primary, RoundedCornerShape(18.dp)).padding(4.dp)
                             .background(cs.primaryContainer, RoundedCornerShape(14.dp)),
@@ -129,9 +130,9 @@ private fun ShareIllustration() {
 @Composable
 private fun ShareTarget(icon: Int, label: String) {
     val cs = MaterialTheme.colorScheme
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.width(64.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.size(52.dp).background(cs.surfaceContainerHighest, CircleShape), contentAlignment = Alignment.Center) { FvIcon(icon, null, size = 22.dp) }
-        Text(label, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2)
     }
 }
 
