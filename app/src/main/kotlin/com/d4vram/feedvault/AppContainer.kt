@@ -12,6 +12,7 @@ import com.d4vram.feedvault.extract.RedditExtractor
 import com.d4vram.feedvault.extract.XExtractor
 import com.d4vram.feedvault.extract.GenericExtractor
 import com.d4vram.feedvault.extract.Http
+import com.d4vram.feedvault.extract.InstagramExtractor
 import com.d4vram.feedvault.extract.MastodonExtractor
 import com.d4vram.feedvault.extract.ThreadsExtractor
 import com.d4vram.feedvault.save.MediaDownloader
@@ -39,7 +40,8 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     val registry: ExtractorRegistry by lazy {
         registry ?: Http.client().let { http ->
             val own = listOf(XExtractor(http), RedditExtractor(http, auth = redditAuth(http)), BlueskyExtractor(http), MastodonExtractor(http), ThreadsExtractor(http))
-            ExtractorRegistry(StoreCapabilities.videoExtractors(appContext, videoToolDir) + own, GenericExtractor(http))
+            // Instagram antes que yt-dlp: su página de incrustar es más rápida y también vale en play.
+            ExtractorRegistry(listOf(InstagramExtractor(http)) + StoreCapabilities.videoExtractors(appContext, videoToolDir) + own, GenericExtractor(http))
         }
     }
     /** Sin client_id (builds de F-Droid, clones sin local.properties) no hay API: Reddit va por la vía anónima. */
