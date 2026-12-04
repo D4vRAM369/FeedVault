@@ -386,4 +386,17 @@
     <string name="settings_reminder_time_body">When the reminder arrives</string>
     <string name="marea_reminder_title">Your Marea is ready</string>
     <string name="marea_reminder_body">See what comes back today.</string>
+    <string name="regenerate_all">Regenerate media</string>
+    <string name="regenerate_all_body">Download again what is missing or broken in the whole library</string>
+    <string name="regenerate_all_running">In progress, one post at a time. Tap to cancel.</string>
+    <string name="regenerate_none">Nothing to fix: every post has its media. Tick «Include all» to regenerate everything anyway.</string>
+    <plurals name="regenerate_confirm">
+        <item quantity="one">%d post will be downloaded again, one at a time. It uses mobile data unless you choose Wi-Fi only. What is already saved stays if something fails.</item>
+        <item quantity="other">%d posts will be downloaded again, one at a time. It uses mobile data unless you choose Wi-Fi only. What is already saved stays if something fails.</item>
+    </plurals>
+    <string name="regenerate_include_all">Include all posts</string>
+    <string name="regenerate_wifi_only">Wi-Fi only</string>
+    <string name="regenerate_start">Regenerate</string>
+    <string name="regenerate_channel">Regenerating media</string>
+    <string name="regenerate_progress">Regenerating %1$d of %2$d</string>
 </resources>

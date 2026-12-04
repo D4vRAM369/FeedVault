@@ -398,4 +398,18 @@
     <string name="settings_reminder_time_body">Cuándo llega el aviso</string>
     <string name="marea_reminder_title">Tu Marea está lista</string>
     <string name="marea_reminder_body">Mira lo que vuelve hoy.</string>
+    <string name="regenerate_all">Regenerar medios</string>
+    <string name="regenerate_all_body">Vuelve a bajar lo que falta o está roto en toda la biblioteca</string>
+    <string name="regenerate_all_running">En curso, de uno en uno. Toca para cancelar.</string>
+    <string name="regenerate_none">Nada que arreglar: todos los posts tienen sus medios. Marca «Incluir todos» para regenerarlo todo igualmente.</string>
+    <plurals name="regenerate_confirm">
+        <item quantity="one">Se volverá a descargar %d post, de uno en uno. Usa datos móviles salvo que elijas solo Wi-Fi. Lo ya guardado se queda si algo falla.</item>
+        <item quantity="many">Se volverán a descargar %d posts, de uno en uno. Usa datos móviles salvo que elijas solo Wi-Fi. Lo ya guardado se queda si algo falla.</item>
+        <item quantity="other">Se volverán a descargar %d posts, de uno en uno. Usa datos móviles salvo que elijas solo Wi-Fi. Lo ya guardado se queda si algo falla.</item>
+    </plurals>
+    <string name="regenerate_include_all">Incluir todos los posts</string>
+    <string name="regenerate_wifi_only">Solo con Wi-Fi</string>
+    <string name="regenerate_start">Regenerar</string>
+    <string name="regenerate_channel">Regenerar medios</string>
+    <string name="regenerate_progress">Regenerando %1$d de %2$d</string>
 </resources>

@@ -217,4 +217,45 @@ class ExtractWorkerTest {
         assertEquals(SaveStatus.PARTIAL, post.status)
         assertEquals("REDDIT no responde", post.failureReason)
     }
+
+    /** Mismo archivo, otros extractores: para simular que la red responde distinto al regenerar. */
+    private fun swap(registry: ExtractorRegistry) {
+        app.container.db.close()
+        app.container = com.d4vram.feedvault.AppContainer(app, registry)
+    }
+
+    private suspend fun forced(id: Long, attempt: Int = 0) = TestListenableWorkerBuilder<ExtractWorker>(app)
+        .setInputData(workDataOf(ExtractWorker.KEY_POST_ID to id, ExtractWorker.KEY_FORCE to true, BulkRegenerate.KEY_INDEX to 1, BulkRegenerate.KEY_TOTAL to 1))
+        .setRunAttemptCount(attempt)
+        .build()
+        .doWork()
+
+    @Test fun forced_regenerate_re_extracts_an_ok_post() = runTest {
+        val (id, _) = run(specificFails = false)
+        app.container.postDao.setText(id, "viejo")
+        forced(id)
+        assertEquals("Texto del post", app.container.postDao.getById(id)!!.text)
+    }
+
+    @Test fun forced_regenerate_keeps_an_ok_post_when_only_the_generic_answers() = runTest {
+        val (id, _) = run(specificFails = false)
+        app.container.postDao.setText(id, "bueno")
+        swap(ExtractorRegistry(listOf(FakeExtractor(Network.X, fails = true)), FakeExtractor(Network.WEB, fails = false)))
+        forced(id)
+        val post = app.container.postDao.getById(id)!!
+        assertEquals(SaveStatus.OK, post.status)
+        assertEquals("bueno", post.text)
+    }
+
+    @Test fun forced_regenerate_that_fails_leaves_the_post_as_it_was() = runTest {
+        val (id, _) = run(specificFails = false)
+        swap(ExtractorRegistry(listOf(FakeExtractor(Network.X, fails = true)), FakeExtractor(Network.WEB, fails = true)))
+        assertEquals(ListenableWorker.Result.success(), forced(id, attempt = 2))
+        assertEquals(SaveStatus.OK, app.container.postDao.getById(id)!!.status)
+    }
+
+    @Test fun missing_post_succeeds_so_a_bulk_chain_goes_on() = runTest {
+        app = testApp(ExtractorRegistry(emptyList(), FakeExtractor(Network.WEB, fails = false)))
+        assertEquals(ListenableWorker.Result.success(), forced(999))
+    }
 }

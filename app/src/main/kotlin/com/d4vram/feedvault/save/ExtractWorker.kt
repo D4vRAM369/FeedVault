@@ -22,11 +22,26 @@ import kotlin.coroutines.cancellation.CancellationException
 class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        val dao = (applicationContext as FeedVaultApp).container.postDao
+        // Si el post se borró a mitad de una tanda, success y no failure: un failure cortaría el resto de la cadena.
+        val post = dao.getById(inputData.getLong(KEY_POST_ID, -1)) ?: return Result.success()
+        // Forzado = «Regenerar medios» en tanda: el post ya está guardado y no se toca hasta tener algo mejor.
+        val force = inputData.getBoolean(KEY_FORCE, false)
+        val index = inputData.getInt(BulkRegenerate.KEY_INDEX, 0)
+        val total = inputData.getInt(BulkRegenerate.KEY_TOTAL, 0)
+        if (force) BulkRegenerate.showProgress(applicationContext, index, total, id)
+        try {
+            return extract(post, force)
+        } finally {
+            if (force) BulkRegenerate.finish(applicationContext, index, total)
+        }
+    }
+
+    private suspend fun extract(post: com.d4vram.feedvault.data.Post, force: Boolean): Result {
         val container = (applicationContext as FeedVaultApp).container
         val dao = container.postDao
-        val post = dao.getById(inputData.getLong(KEY_POST_ID, -1)) ?: return Result.failure()
         // Ya completo por otra vía (captura asistida de Reddit): no se pisa con una extracción peor.
-        if (post.status == SaveStatus.OK) return Result.success()
+        if (post.status == SaveStatus.OK && !force) return Result.success()
 
         return try {
             val extracted = container.registry.extract(post.originalUrl)
@@ -43,7 +58,9 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                     }
                     dao.setCanonicalUrl(post.id, resolved)
                 }
-            if (dao.getById(post.id)?.status == SaveStatus.OK) return Result.success() // se completó mientras extraíamos
+            if (!force && dao.getById(post.id)?.status == SaveStatus.OK) return Result.success() // se completó mientras extraíamos
+            // En tanda, un post que estaba bien no se cambia por lo que saque el extractor genérico (suele ser peor).
+            if (force && post.status == SaveStatus.OK && extracted.usedFallback) return Result.success()
             if (extracted.bySpecific && p.network != post.network) dao.setNetwork(post.id, p.network)
             val previous = dao.mediaFor(post.id).mapNotNull { m -> m.localPath?.let { m.sourceUrl to it } }.toMap()
             val downloaded = container.mediaDownloader.download(post.id, post.network, extracted.post.media, previous)
@@ -63,10 +80,12 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         } catch (e: Exception) {
             // Cualquier fallo (red caída, 404, HTML raro) se reintenta; al tercero se da por perdido.
             if (runAttemptCount < MAX_ATTEMPTS - 1) return Result.retry()
+            if (force && post.status != SaveStatus.FAILED) return Result.success() // en tanda, falla sin estropear lo guardado
             dao.setStatus(post.id, SaveStatus.FAILED, e.message ?: e.javaClass.simpleName)
             Result.success()
         } catch (e: Error) {
             // Una librería que no carga, falta de memoria…: reintentar daría lo mismo. FALLIDO con motivo, no «guardando» eterno.
+            if (force && post.status != SaveStatus.FAILED) return Result.success()
             dao.setStatus(post.id, SaveStatus.FAILED, listOfNotNull(e.javaClass.simpleName, e.message).joinToString(": "))
             Result.success()
         }
@@ -74,6 +93,7 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
     companion object {
         const val KEY_POST_ID = "postId"
+        const val KEY_FORCE = "force"
         private const val MAX_ATTEMPTS = 3
 
         fun workName(postId: Long) = "extract-$postId"

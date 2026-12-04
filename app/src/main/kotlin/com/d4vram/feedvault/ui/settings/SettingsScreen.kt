@@ -57,6 +57,7 @@ import com.d4vram.feedvault.save.PreparedBackup
 import com.d4vram.feedvault.ui.format.formatDate
 import java.time.LocalDate
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.ThemeMode
 import com.d4vram.feedvault.ui.components.Dot
@@ -121,6 +122,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
             SectionLabel(R.string.settings_storage)
             StorageBlock(storage, saves)
             BackupRows(container)
+            RegenerateRows(container)
             NavRow(
                 R.drawable.ic_folder_open, stringResource(R.string.categories_title),
                 pluralStringResource(R.plurals.settings_categories_count, categories.size, categories.size) + " · " +
@@ -372,4 +374,73 @@ private fun ReminderRows(settings: com.d4vram.feedvault.AppSettings) {
             ).show()
         }
     }
+}
+
+/**
+ * «Regenerar medios» de toda la biblioteca: por defecto solo lo que tiene algo que arreglar. Pide confirmación con
+ * el número de posts y avisa del consumo de datos; mientras corre, la fila muestra «en curso» y deja cancelar.
+ */
+@Composable
+private fun RegenerateRows(container: AppContainer) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val running by container.workManager.getWorkInfosForUniqueWorkFlow(com.d4vram.feedvault.save.BulkRegenerate.WORK_NAME)
+        .collectAsStateWithLifecycle(emptyList())
+    val busy = running.any { !it.state.isFinished }
+    var items by remember { mutableStateOf<List<com.d4vram.feedvault.data.PostWithMedia>?>(null) }
+    var all by remember { mutableStateOf(false) }
+    var wifiOnly by remember { mutableStateOf(true) }
+    val asked = remember { mutableStateOf(false) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
+    NavRow(
+        R.drawable.ic_download, stringResource(R.string.regenerate_all),
+        stringResource(if (busy) R.string.regenerate_all_running else R.string.regenerate_all_body),
+        trailing = if (busy) stringResource(R.string.action_cancel) else null,
+    ) {
+        if (busy) {
+            com.d4vram.feedvault.save.BulkRegenerate.cancel(container.workManager, context)
+        } else {
+            scope.launch { items = container.postDao.observeAllWithMedia().first() }
+        }
+    }
+
+    items?.let { list ->
+        val exists: (String) -> Boolean = { container.vaultRepository.mediaFile(it).exists() }
+        val ids = remember(list, all) { com.d4vram.feedvault.save.BulkRegenerate.candidates(list, all, exists) }
+        AlertDialog(
+            onDismissRequest = { items = null },
+            title = { Text(stringResource(R.string.regenerate_all)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        if (ids.isEmpty()) stringResource(R.string.regenerate_none)
+                        else pluralStringResource(R.plurals.regenerate_confirm, ids.size, ids.size),
+                    )
+                    CheckRow(stringResource(R.string.regenerate_include_all), all) { all = it }
+                    CheckRow(stringResource(R.string.regenerate_wifi_only), wifiOnly) { wifiOnly = it }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = ids.isNotEmpty(), onClick = {
+                    items = null
+                    if (Build.VERSION.SDK_INT >= 33 && !asked.value) {
+                        asked.value = true
+                        permission.launch(android.Manifest.permission.POST_NOTIFICATIONS) // para ver el progreso; sin él funciona igual
+                    }
+                    com.d4vram.feedvault.save.BulkRegenerate.enqueue(container.workManager, ids, wifiOnly)
+                }) { Text(stringResource(R.string.regenerate_start)) }
+            },
+            dismissButton = { TextButton(onClick = { items = null }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable { onChange(!checked) },
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    androidx.compose.material3.Checkbox(checked, onChange)
+    Text(label, style = MaterialTheme.typography.bodyMedium)
 }
