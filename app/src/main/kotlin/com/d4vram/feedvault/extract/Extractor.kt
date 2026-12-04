@@ -59,6 +59,10 @@ class ExtractorRegistry(private val specific: List<Extractor>, private val gener
                 throw e
             } catch (e: Exception) {
                 reason = e.message ?: e.javaClass.simpleName // el último es el más completo (yt-dlp, si estaba)
+            } catch (e: LinkageError) {
+                // Una librería que no carga (R8 rompió commons-compress en yt-dlp, error #21) no debe tumbar el
+                // guardado: sin esto el Error se escapa del worker y el post se queda PENDIENTE para siempre.
+                reason = e.javaClass.simpleName
             }
         }
         return RegistryResult(generic.extract(url), usedFallback = true, fallbackReason = reason)

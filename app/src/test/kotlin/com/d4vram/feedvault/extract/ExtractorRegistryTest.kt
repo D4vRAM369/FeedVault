@@ -62,4 +62,15 @@ class ExtractorRegistryTest {
         assertEquals("WEB", result.post.title)
         assertEquals("TIKTOK falló", result.fallbackReason)
     }
+
+    @Test fun extractor_whose_library_fails_to_load_hands_over_to_generic() = runTest {
+        val broken = object : Extractor {
+            override val network = Network.INSTAGRAM
+            override fun canHandle(url: String) = true
+            override suspend fun extract(url: String): ExtractedPost = throw NoClassDefFoundError("o21")
+        }
+        val result = ExtractorRegistry(listOf(broken), Fake(Network.WEB, null, fails = false)).extract("https://instagram.com/reel/abc")
+        assertEquals("WEB", result.post.title)
+        assertEquals("NoClassDefFoundError", result.fallbackReason)
+    }
 }
