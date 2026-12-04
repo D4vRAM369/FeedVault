@@ -193,9 +193,10 @@ private fun PartialRetry(item: PostUi, onRetry: () -> Unit) {
                 } else {
                     stringResource(R.string.card_partial_short)
                 },
-                style = FeedVaultText.meta, modifier = Modifier.weight(1f),
+                style = FeedVaultText.meta, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
-            Text(stringResource(R.string.action_retry), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            // Icono y no texto: en la tarjeta de dos columnas «Reintentar» dejaba la etiqueta en una letra por línea.
+            FvIcon(R.drawable.ic_refresh, stringResource(R.string.action_retry), size = 18.dp, tint = MaterialTheme.colorScheme.primary)
         }
     }
 }
