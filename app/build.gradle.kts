@@ -10,7 +10,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.d4vram.feedvault"
+        applicationId = "io.github.d4vram369.feedvault"
         manifestPlaceholders["appLabel"] = "@string/app_name"
         minSdk = 26
         targetSdk = 36
@@ -37,7 +37,7 @@ android {
     // Con -Pdev la app se instala aparte ("FeedVault Dev") para no tocar la de uso diario.
     // -Pdev=<id> usa otro applicationId (p. ej. uno desechable para tests de UI).
     if (project.hasProperty("dev")) {
-        val devId = (project.property("dev") as String).ifBlank { "dev.d4vram.feedvault" }
+        val devId = (project.property("dev") as String).ifBlank { "io.github.d4vram369.feedvault.dev" }
         androidComponents {
             onVariants(selector().all()) {
                 it.applicationId.set(devId)
