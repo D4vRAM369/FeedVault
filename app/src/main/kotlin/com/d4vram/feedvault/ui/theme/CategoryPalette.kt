@@ -108,3 +108,6 @@ internal fun Color.toArgbInt(): Int {
     fun ch(x: Float) = (x * 255f + 0.5f).toInt().coerceIn(0, 255)
     return (0xFF shl 24) or (ch(red) shl 16) or (ch(green) shl 8) or ch(blue)
 }
+
+/** Resplandor de Marea: degradado radial del tono en lo alto de la página. */
+fun CategoryHue.glow(dark: Boolean): Color = if (dark) oklch(0.6f, chroma, hue, alpha = 0.22f) else oklch(0.8f, chroma, hue, alpha = 0.28f)

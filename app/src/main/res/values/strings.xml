@@ -135,4 +135,19 @@
     </plurals>
     <string name="search_none_title">Nothing in your vault says “%1$s”</string>
     <string name="search_none_body">Search looks through text, authors and notes. Try fewer words, or clear the filters.</string>
+
+    <!-- Hojas Mover / Etiquetas -->
+    <string name="sheet_move_title">Move to category</string>
+    <string name="sheet_tags_title">Tags</string>
+    <string name="sheet_tags_empty">No tags yet. Create the first one below.</string>
+    <string name="sheet_tags_new">New tag</string>
+    <string name="sheet_tags_create">Create tag</string>
+    <string name="moved_to">Moved to %1$s</string>
+    <string name="action_move">Move</string>
+    <string name="action_tag">Tag</string>
+    <string name="reader_move">Move to category</string>
+    <string name="reader_tags">Edit tags</string>
+
+    <!-- Avisos -->
+    <string name="action_undo">Undo</string>
 </resources>

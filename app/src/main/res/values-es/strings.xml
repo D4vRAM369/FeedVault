@@ -138,4 +138,19 @@
     </plurals>
     <string name="search_none_title">Nada en tu archivo dice «%1$s»</string>
     <string name="search_none_body">La búsqueda mira el texto, los autores y las notas. Prueba con menos palabras o quita los filtros.</string>
+
+    <!-- Hojas Mover / Etiquetas -->
+    <string name="sheet_move_title">Mover a categoría</string>
+    <string name="sheet_tags_title">Etiquetas</string>
+    <string name="sheet_tags_empty">Aún no hay etiquetas. Crea la primera aquí abajo.</string>
+    <string name="sheet_tags_new">Etiqueta nueva</string>
+    <string name="sheet_tags_create">Crear etiqueta</string>
+    <string name="moved_to">Movido a %1$s</string>
+    <string name="action_move">Mover</string>
+    <string name="action_tag">Etiquetar</string>
+    <string name="reader_move">Mover a categoría</string>
+    <string name="reader_tags">Editar etiquetas</string>
+
+    <!-- Avisos -->
+    <string name="action_undo">Deshacer</string>
 </resources>

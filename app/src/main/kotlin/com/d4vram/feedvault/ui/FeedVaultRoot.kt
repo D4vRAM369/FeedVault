@@ -27,6 +27,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.d4vram.feedvault.ui.organize.OrganizeMode
+import com.d4vram.feedvault.ui.organize.OrganizeSheet
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,6 +72,20 @@ fun FeedVaultRoot(container: AppContainer) {
     val context = LocalContext.current
     var tab by rememberSaveable { mutableStateOf(Tab.LIBRARY) }
     var readerId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var organizing by rememberSaveable { mutableStateOf<Pair<Long, OrganizeMode>?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val movedTo = stringResource(R.string.moved_to, "%s")
+    val unsorted = stringResource(R.string.category_unsorted)
+    val undoLabel = stringResource(R.string.action_undo)
+    /** Aviso abajo; con [undo], botón «Deshacer». Uno a la vez: el nuevo sustituye al anterior. */
+    val notify: (String, (() -> Unit)?) -> Unit = { message, undo ->
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            val result = snackbar.showSnackbar(message, actionLabel = undo?.let { undoLabel }, duration = SnackbarDuration.Short)
+            if (result == SnackbarResult.ActionPerformed) undo?.invoke()
+        }
+    }
 
     val library: LibraryViewModel = viewModel(factory = viewModelFactory {
         initializer { LibraryViewModel(container.postDao, container.vaultRepository, container.saveRepository) }
@@ -76,6 +103,7 @@ fun FeedVaultRoot(container: AppContainer) {
 
     BackHandler(enabled = readerId == null && tab != Tab.LIBRARY) { tab = Tab.LIBRARY }
 
+    Box(Modifier.fillMaxSize()) {
     AnimatedContent(
         targetState = readerId,
         transitionSpec = {
@@ -94,7 +122,13 @@ fun FeedVaultRoot(container: AppContainer) {
                 initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository) }
             })
             val ui by vm.ui.collectAsStateWithLifecycle()
-            ReaderScreen(ui, vm, ReaderActions(back = { readerId = null }, openOriginal = { context.openUrl(it) }, share = { context.shareUrl(it) }))
+            ReaderScreen(
+                ui, vm,
+                ReaderActions(
+                    back = { readerId = null }, openOriginal = { context.openUrl(it) }, share = { context.shareUrl(it) },
+                    organize = { mode -> organizing = id to mode },
+                ),
+            )
         } else {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.surface,
@@ -129,6 +163,16 @@ fun FeedVaultRoot(container: AppContainer) {
                 }
             }
         }
+    }
+    SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
+    }
+
+    organizing?.let { (postId, mode) ->
+        OrganizeSheet(
+            container, postId, mode,
+            onDismiss = { organizing = null },
+            onMoved = { name -> notify(movedTo.replace("%s", name ?: unsorted), null) },
+        )
     }
 }
 

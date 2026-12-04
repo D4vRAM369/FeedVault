@@ -65,6 +65,7 @@ import com.d4vram.feedvault.ui.components.displayRatio
 import com.d4vram.feedvault.ui.components.localFile
 import com.d4vram.feedvault.ui.components.mediaFileOf
 import com.d4vram.feedvault.ui.format.displayName
+import com.d4vram.feedvault.ui.organize.OrganizeMode
 import com.d4vram.feedvault.ui.format.formatBytes
 import com.d4vram.feedvault.ui.format.formatDate
 import com.d4vram.feedvault.ui.format.initials
@@ -80,6 +81,7 @@ class ReaderActions(
     val back: () -> Unit,
     val openOriginal: (String) -> Unit,
     val share: (String) -> Unit,
+    val organize: (OrganizeMode) -> Unit,
 )
 
 @Composable
@@ -193,6 +195,10 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
             NoteCard(post.note) { editingNote = true }
 
             Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(cs.surfaceContainerLow)) {
+                ActionRow(R.drawable.ic_drive_file_move, stringResource(R.string.reader_move), cs.onSurface) { actions.organize(OrganizeMode.MOVE) }
+                HorizontalDivider(color = cs.outlineVariant)
+                ActionRow(R.drawable.ic_sell, stringResource(R.string.reader_tags), cs.onSurface) { actions.organize(OrganizeMode.TAGS) }
+                HorizontalDivider(color = cs.outlineVariant)
                 ActionRow(R.drawable.ic_open_in_new, stringResource(R.string.action_open_original), cs.onSurface) { actions.openOriginal(post.originalUrl) }
                 HorizontalDivider(color = cs.outlineVariant)
                 ActionRow(R.drawable.ic_delete, stringResource(R.string.action_delete_from_vault), cs.error) { confirmDelete = true }

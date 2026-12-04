@@ -56,6 +56,13 @@ internal val FeedVaultTypography = Typography(
 
 /** Estilos del diseño que no son un rol de M3. Siempre desde aquí, nunca sueltos en las pantallas. */
 object FeedVaultText {
+    /** Marea: título de la pestaña (cursiva serif). */
+    val mareaTitle = TextStyle(fontFamily = NewsreaderDisplay, fontStyle = FontStyle.Italic, fontSize = 28.sp, lineHeight = 32.sp)
+
+    /** Marea: texto del post sin medios (grande) y con medios. */
+    val mareaText = TextStyle(fontFamily = NewsreaderText, fontSize = 26.sp, lineHeight = 38.sp, letterSpacing = (-0.1).sp)
+    val mareaTextWithMedia = TextStyle(fontFamily = NewsreaderText, fontSize = 20.sp, lineHeight = 30.sp, letterSpacing = (-0.1).sp)
+
     /** Extracto de la tarjeta de post. */
     val cardExcerpt = TextStyle(fontFamily = NewsreaderText, fontSize = 15.sp, lineHeight = 22.sp)
 
