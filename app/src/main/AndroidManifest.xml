@@ -32,5 +32,10 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- «Completar desde Reddit»: el post en un WebView que el usuario ve y guarda (D-015). -->
+        <activity
+            android:name=".share.RedditCaptureActivity"
+            android:exported="false" />
     </application>
 </manifest>

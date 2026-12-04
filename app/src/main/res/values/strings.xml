@@ -292,4 +292,9 @@
     </plurals>
     <string name="reader_paste_text">Paste text</string>
     <string name="reader_paste_text_hint">Paste the post text here</string>
+    <string name="reader_complete_reddit">Complete from Reddit</string>
+    <string name="capture_hint">Wait for the post to load, then tap Save.</string>
+    <string name="capture_saved">Saved from Reddit</string>
+    <string name="capture_saved_partial">Saved, but something is still missing</string>
+    <string name="capture_not_found">Couldn\'t find the post on this page. Wait for it to load and try again.</string>
 </resources>

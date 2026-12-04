@@ -82,6 +82,8 @@ class ReaderActions(
     val openOriginal: (String) -> Unit,
     val share: (String) -> Unit,
     val organize: (OrganizeMode) -> Unit,
+    /** Abre el post en el WebView de captura asistida (Reddit sin API). */
+    val completeFromReddit: (postId: Long, url: String) -> Unit = { _, _ -> },
 )
 
 @Composable
@@ -200,6 +202,12 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                 HorizontalDivider(color = cs.outlineVariant)
                 ActionRow(R.drawable.ic_sell, stringResource(R.string.reader_tags), cs.onSurface) { actions.organize(OrganizeMode.TAGS) }
                 HorizontalDivider(color = cs.outlineVariant)
+                if (post.network == com.d4vram.feedvault.model.Network.REDDIT && post.status != SaveStatus.OK && post.status != SaveStatus.PENDING) {
+                    ActionRow(R.drawable.ic_download, stringResource(R.string.reader_complete_reddit), cs.onSurface) {
+                        actions.completeFromReddit(post.id, post.canonicalUrl)
+                    }
+                    HorizontalDivider(color = cs.outlineVariant)
+                }
                 // Copia incompleta sin texto (Reddit sin API): el usuario puede pegarlo desde el original.
                 if (post.status == SaveStatus.PARTIAL && post.text.isNullOrBlank()) {
                     ActionRow(R.drawable.ic_notes, stringResource(R.string.reader_paste_text), cs.onSurface) { pastingText = true }

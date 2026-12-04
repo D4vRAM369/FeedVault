@@ -88,6 +88,17 @@ class LibraryQueriesTest {
         assertEquals(id, dao.observeSearch("pegado*").first().single().post.id)
     }
 
+    @Test fun reddit_capture_fills_partial_post() = runTest {
+        val id = dao.insertOrGetId(post("https://www.reddit.com/r/ejemplo/comments/abc123/").copy(network = Network.REDDIT, status = SaveStatus.PARTIAL, title = "solo título"))
+        val html = javaClass.getResource("/fixtures/reddit/page_text.html")!!.readText()
+        val capture = com.d4vram.feedvault.save.RedditCapture(dao, com.d4vram.feedvault.save.MediaDownloader(com.d4vram.feedvault.extract.Http.client(), mediaRoot))
+        assertEquals(SaveStatus.OK, capture.save(id, html))
+        val p = dao.getById(id)!!
+        assertEquals("Programación con IA: lo que aprendí", p.title)
+        assertTrue(p.text!!.startsWith("Primer párrafo"))
+        assertEquals("u/usuario_ejemplo", p.authorHandle)
+    }
+
     @Test fun delete_removes_row_and_files() = runTest {
         val id = dao.insertOrGetId(post("https://a.com/1"))
         val folder = File(mediaRoot, id.toString()).apply { mkdirs() }

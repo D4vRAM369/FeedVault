@@ -303,4 +303,9 @@
     </plurals>
     <string name="reader_paste_text">Pegar texto</string>
     <string name="reader_paste_text_hint">Pega aquí el texto del post</string>
+    <string name="reader_complete_reddit">Completar desde Reddit</string>
+    <string name="capture_hint">Espera a que cargue el post y pulsa Guardar.</string>
+    <string name="capture_saved">Guardado desde Reddit</string>
+    <string name="capture_saved_partial">Guardado, pero aún falta algo</string>
+    <string name="capture_not_found">No encuentro el post en esta página. Espera a que cargue y vuelve a probar.</string>
 </resources>
