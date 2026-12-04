@@ -64,6 +64,8 @@ class UrlNormalizerTest {
         assertEquals(Network.REDDIT, Network.fromCanonicalUrl("https://old.reddit.com/r/a/comments/1"))
         assertEquals(Network.BLUESKY, Network.fromCanonicalUrl("https://bsky.app/profile/a/post/1"))
         assertEquals(Network.PINTEREST, Network.fromCanonicalUrl("https://pinterest.es/pin/1"))
+        assertEquals(Network.TIKTOK, Network.fromCanonicalUrl("https://tiktok.com/@tiktok/video/1"))
+        assertEquals(Network.TIKTOK, Network.fromCanonicalUrl("https://vm.tiktok.com/ZMabc/"))
         assertEquals(Network.WEB, Network.fromCanonicalUrl("https://blog.example.com/p"))
     }
 }

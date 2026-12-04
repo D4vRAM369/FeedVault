@@ -69,6 +69,7 @@ fun Network.displayName(): String = when (this) {
     Network.PINTEREST -> "Pinterest"
     Network.MASTODON -> "Mastodon"
     Network.QUORA -> "Quora"
+    Network.TIKTOK -> "TikTok"
     Network.WEB -> "Web"
 }
 

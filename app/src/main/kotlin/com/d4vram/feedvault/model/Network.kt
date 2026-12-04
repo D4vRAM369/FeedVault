@@ -2,7 +2,7 @@ package com.d4vram.feedvault.model
 
 /** Redes que FeedVault reconoce. WEB = cualquier otra URL (la cubre el extractor genérico). */
 enum class Network {
-    THREADS, INSTAGRAM, X, YOUTUBE, REDDIT, BLUESKY, PINTEREST, MASTODON, QUORA, WEB;
+    THREADS, INSTAGRAM, X, YOUTUBE, REDDIT, BLUESKY, PINTEREST, MASTODON, QUORA, TIKTOK, WEB;
 
     companion object
 }
@@ -25,6 +25,7 @@ fun Network.Companion.fromCanonicalUrl(url: String): Network {
         on("bsky.app") -> Network.BLUESKY
         on("pin.it") || PINTEREST_HOST.containsMatchIn(host) -> Network.PINTEREST
         on("quora.com") -> Network.QUORA
+        on("tiktok.com") -> Network.TIKTOK // también vm.tiktok.com (enlaces cortos)
         else -> Network.WEB
     }
 }
