@@ -19,3 +19,12 @@ keystore.properties
 
 # Espacio de trabajo de los planes de Superpowers
 .superpowers/
+
+# Instrucciones de agentes: solo locales
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.claude/
+.omc/
+.cursor/
+.codex/
