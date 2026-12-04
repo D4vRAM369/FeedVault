@@ -34,6 +34,7 @@ class YtDlpExtractorTest {
         assertTrue(YtDlpExtractor.handles("https://www.instagram.com/reels/DAbCdEfGhIj/"))
         assertTrue(YtDlpExtractor.handles("https://www.instagram.com/instagram/reel/DAbCdEfGhIj/"))
         assertTrue("puede ser vídeo; si es foto responde el genérico", YtDlpExtractor.handles("https://www.instagram.com/p/DgfsMzmm5pY/"))
+        assertTrue(YtDlpExtractor.handles("https://www.instagram.com/stories/instagram/3456789012345678901/?utm_source=ig_story_item_share"))
         assertFalse(YtDlpExtractor.handles("https://www.instagram.com/instagram/"))
         assertTrue(YtDlpExtractor.handles("https://www.facebook.com/reel/1129/?mibextid=rS40aB7S"))
         assertTrue(YtDlpExtractor.handles("https://m.facebook.com/watch/?v=1129"))

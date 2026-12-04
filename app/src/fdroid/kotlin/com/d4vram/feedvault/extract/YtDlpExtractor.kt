@@ -83,9 +83,9 @@ class YtDlpExtractor(private val context: Context, private val dir: File, privat
             return when (u.host) {
                 "tiktok.com" -> "video" in s || "story" in s || s.firstOrNull() == "t"
                 "vm.tiktok.com", "vt.tiktok.com", "fb.watch" -> true
-                // instagram.com/reel/<code>, /reels/<code>, /<usuario>/reel/<code> y /p/<code> (si es solo foto, yt-dlp
-                // falla y responde el genérico: así los posts de vídeo no se quedan sin bajar)
-                "instagram.com" -> s.size >= 2 && (s[0] in REEL || s.getOrNull(1) in REEL || s[0] == "p")
+                // instagram.com/reel/<code>, /reels/<code>, /<usuario>/reel/<code>, /p/<code> y /stories/<usuario>/<id>.
+                // Si yt-dlp no puede (foto, o historia que pide sesión), responde el genérico: el post no se pierde.
+                "instagram.com" -> s.size >= 2 && (s[0] in REEL || s.getOrNull(1) in REEL || s[0] == "p" || s[0] == "stories")
                 // facebook.com/reel/<id>, /watch?v=<id>, /<página>/videos/<id>, /share/r|v/<id>
                 "facebook.com" -> s.firstOrNull() in setOf("reel", "watch") || "videos" in s ||
                     (s.firstOrNull() == "share" && s.getOrNull(1) in setOf("r", "v"))
