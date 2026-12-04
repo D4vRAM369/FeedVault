@@ -4,6 +4,7 @@ import com.d4vram.feedvault.data.PostDao
 import com.d4vram.feedvault.data.SaveStatus
 import com.d4vram.feedvault.extract.ExtractedPost
 import com.d4vram.feedvault.extract.ExtractionException
+import com.d4vram.feedvault.extract.QuoraPageParser
 import com.d4vram.feedvault.extract.RedditPageParser
 import com.d4vram.feedvault.extract.ThreadsPageParser
 import com.d4vram.feedvault.model.Network
@@ -27,16 +28,19 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
     }
 
     companion object {
-        fun supports(network: Network) = network == Network.REDDIT || network == Network.THREADS
+        fun supports(network: Network) = network == Network.REDDIT || network == Network.THREADS || network == Network.QUORA
 
         /** JavaScript que solo lee el DOM y devuelve true cuando el post ya está pintado. */
         fun readyScript(network: Network, url: String): String = when (network) {
             Network.THREADS -> "[...document.querySelectorAll('script[type=\"application/json\"]')].some(s => s.textContent.includes('\"${threadsCode(url)}\"'))"
+            // Quora: cuando están sus datos estructurados. Mientras se ve el reto de Cloudflare, no.
+            Network.QUORA -> "[...document.querySelectorAll('script[type=\"application/ld+json\"]')].some(s => s.textContent.includes('QAPage'))"
             else -> "document.querySelector('shreddit-post') !== null"
         }
 
         private fun parse(network: Network, url: String, html: String): ExtractedPost = when (network) {
             Network.THREADS -> ThreadsPageParser.parse(html, threadsCode(url) ?: throw ExtractionException("Not a post URL"))
+            Network.QUORA -> QuoraPageParser.parse(html, url)
             else -> RedditPageParser.parse(html)
         }
 

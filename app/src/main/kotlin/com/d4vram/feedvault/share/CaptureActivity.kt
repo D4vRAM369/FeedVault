@@ -51,7 +51,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONArray
 
 /**
- * «Completar desde Reddit/Threads» (D-015): el post en un WebView visible, tal cual lo sirve la red a un navegador.
+ * «Completar desde Reddit/Threads/Quora» (D-015, D-027): el post en un WebView visible, tal cual lo sirve la red a un navegador.
  * No se toca el User-Agent ni se inyecta nada mientras carga; al pulsar Guardar se lee el HTML ya pintado.
  * Las cookies y el almacenamiento web se borran al salir: cada captura empieza limpia.
  * Con [EXTRA_AUTO] (al compartir) se guarda sola en cuanto aparece el post; si en
@@ -111,7 +111,8 @@ class CaptureActivity : ComponentActivity() {
 
     /** Mira cada medio segundo si el post ya está pintado; solo lee el DOM, no toca la página. */
     private suspend fun autoSave(container: com.d4vram.feedvault.AppContainer, postId: Long) {
-        val end = System.currentTimeMillis() + AUTO_TIMEOUT_MS
+        // Quora puede enseñar antes el reto de Cloudflare («Just a moment…»), que resuelve el usuario: más margen.
+        val end = System.currentTimeMillis() + if (network == Network.QUORA) QUORA_TIMEOUT_MS else AUTO_TIMEOUT_MS
         while (System.currentTimeMillis() < end) {
             delay(500)
             if (saving) return // el usuario pulsó Guardar
@@ -162,6 +163,7 @@ class CaptureActivity : ComponentActivity() {
         private const val EXTRA_AUTO = "auto"
         private const val EXTRA_NETWORK = "network"
         private const val AUTO_TIMEOUT_MS = 20_000L
+        private const val QUORA_TIMEOUT_MS = 60_000L
 
         fun intent(context: Context, postId: Long, network: Network, url: String, auto: Boolean = false): Intent =
             Intent(context, CaptureActivity::class.java).putExtra(EXTRA_POST, postId).putExtra(EXTRA_NETWORK, network.name)
