@@ -1,0 +1,276 @@
+package com.d4vram.feedvault.ui
+
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.d4vram.feedvault.ui.organize.OrganizeMode
+import com.d4vram.feedvault.ui.organize.OrganizeSheet
+import com.d4vram.feedvault.ui.organize.CategoriesScreen
+import com.d4vram.feedvault.ui.settings.AboutScreen
+import com.d4vram.feedvault.ui.onboarding.OnboardingScreen
+import com.d4vram.feedvault.ui.settings.SettingsScreen
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.d4vram.feedvault.AppContainer
+import com.d4vram.feedvault.R
+import com.d4vram.feedvault.share.ShareActivity
+import com.d4vram.feedvault.ui.components.FvIcon
+import com.d4vram.feedvault.ui.components.PostActions
+import com.d4vram.feedvault.ui.library.LibraryScreen
+import com.d4vram.feedvault.ui.library.LibraryViewModel
+import com.d4vram.feedvault.ui.reader.ReaderActions
+import com.d4vram.feedvault.ui.reader.ReaderScreen
+import com.d4vram.feedvault.ui.reader.ReaderViewModel
+import com.d4vram.feedvault.ui.search.SearchScreen
+import com.d4vram.feedvault.ui.search.SearchViewModel
+import com.d4vram.feedvault.ui.theme.Motion
+import com.d4vram.feedvault.ui.marea.MareaActions
+import com.d4vram.feedvault.ui.marea.MareaScreen
+import com.d4vram.feedvault.ui.marea.MareaViewModel
+
+/** Pestañas de la barra inferior. */
+private enum class Tab { LIBRARY, MAREA, SEARCH }
+
+/** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
+private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING }
+
+private val OverlaySaver = Saver<List<Overlay>, String>(
+    save = { list -> list.joinToString(",") { it.name } },
+    restore = { s -> s.split(',').filter { it.isNotEmpty() }.map(Overlay::valueOf) },
+)
+
+/**
+ * Raíz de la UI. Navegación con estado propio (dos pestañas + el lector encima): no justifica aún
+ * navigation-compose; si crecen las pantallas (ajustes, categorías, Marea), se migra.
+ */
+@Composable
+fun FeedVaultRoot(container: AppContainer, openPost: Long? = null) {
+    val context = LocalContext.current
+    var tab by rememberSaveable { mutableStateOf(Tab.LIBRARY) }
+    var readerId by rememberSaveable { mutableStateOf(openPost) }
+    /** Pila de pantallas encima de las pestañas (Ajustes → Categorías vuelve a Ajustes). */
+    var overlays by rememberSaveable(stateSaver = OverlaySaver) { mutableStateOf(emptyList<Overlay>()) }
+    val overlay = overlays.lastOrNull()
+    // Primera vez: la introducción tapa la Biblioteca hasta que se acaba o se salta.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (!container.settings.onboardingDone && Overlay.ONBOARDING !in overlays) overlays = overlays + Overlay.ONBOARDING
+    }
+    val push: (Overlay) -> Unit = { overlays = overlays + it }
+    val pop: () -> Unit = { overlays = overlays.dropLast(1) }
+    var organizing by rememberSaveable { mutableStateOf<Pair<Long, OrganizeMode>?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val movedTo = stringResource(R.string.moved_to, "%s")
+    val unsorted = stringResource(R.string.category_unsorted)
+    val undoLabel = stringResource(R.string.action_undo)
+    /** Aviso abajo; con [undo], botón «Deshacer». Uno a la vez: el nuevo sustituye al anterior. */
+    val notify: (String, (() -> Unit)?) -> Unit = { message, undo ->
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            val result = snackbar.showSnackbar(message, actionLabel = undo?.let { undoLabel }, duration = SnackbarDuration.Short)
+            if (result == SnackbarResult.ActionPerformed) undo?.invoke()
+        }
+    }
+
+    val library: LibraryViewModel = viewModel(factory = viewModelFactory {
+        initializer { LibraryViewModel(container.postDao, container.vaultRepository, container.saveRepository) }
+    })
+    val search: SearchViewModel = viewModel(factory = viewModelFactory {
+        initializer { SearchViewModel(container.postDao, container.recentSearches) }
+    })
+
+    val marea: MareaViewModel = viewModel(factory = viewModelFactory {
+        initializer { MareaViewModel(container.postDao, container.organizeRepository, container.vaultRepository, container.settings) }
+    })
+    val letGoDone = stringResource(R.string.marea_let_go_done)
+
+    val postActions = PostActions(
+        open = { readerId = it },
+        retry = { library.retry(it) },
+        openOriginal = { context.openUrl(it) },
+        toggleFavorite = { id, fav -> library.setFavorite(id, fav) },
+    )
+
+    BackHandler(enabled = readerId == null && overlay == null && tab != Tab.LIBRARY) { tab = Tab.LIBRARY }
+
+    Box(Modifier.fillMaxSize()) {
+    AnimatedContent(
+        targetState = readerId to overlay,
+        transitionSpec = {
+            val spec = tween<androidx.compose.ui.unit.IntOffset>(Motion.CAROUSEL_MS, easing = Motion.TideEasing)
+            if (targetState.first != null || (targetState.second != null && initialState.second == null)) {
+                (slideInVertically(spec) { it / 8 } + fadeIn(tween(Motion.CAROUSEL_MS))) togetherWith fadeOut(tween(200))
+            } else {
+                fadeIn(tween(200)) togetherWith (slideOutVertically(spec) { it / 8 } + fadeOut(tween(Motion.CAROUSEL_MS)))
+            }
+        },
+        label = "reader",
+    ) { (id, shown) ->
+        if (id != null) {
+            BackHandler { readerId = null }
+            val vm: ReaderViewModel = viewModel(key = "reader-$id", factory = viewModelFactory {
+                initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository) }
+            })
+            val ui by vm.ui.collectAsStateWithLifecycle()
+            ReaderScreen(
+                ui, vm,
+                ReaderActions(
+                    back = { readerId = null }, openOriginal = { context.openUrl(it) }, share = { context.shareUrl(it) },
+                    organize = { mode -> organizing = id to mode },
+                    completeFromReddit = { postId, url -> context.startActivity(com.d4vram.feedvault.share.RedditCaptureActivity.intent(context, postId, url)) },
+                ),
+            )
+        } else if (shown != null) {
+            BackHandler(onBack = pop)
+            when (shown) {
+                Overlay.CATEGORIES -> CategoriesScreen(container, onBack = pop, notify = { notify(it, null) })
+                Overlay.SETTINGS -> SettingsScreen(
+                    container, onBack = pop,
+                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) },
+                )
+                Overlay.ABOUT -> AboutScreen(onBack = pop)
+                Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; pop() })
+            }
+        } else {
+            Scaffold(
+                containerColor = MaterialTheme.colorScheme.surface,
+                bottomBar = { BottomBar(tab) { tab = it } },
+            ) { padding ->
+                Box(Modifier.fillMaxSize()) {
+                    when (tab) {
+                        Tab.LIBRARY -> {
+                            val state by library.state.collectAsStateWithLifecycle()
+                            val grid by library.grid.collectAsStateWithLifecycle()
+                            LibraryScreen(
+                                state = state, grid = grid, actions = postActions,
+                                onToggleLayout = library::toggleLayout, onClearFilters = library::clearFilters,
+                                onToggleFavorites = library::toggleFavorites, onNetwork = library::setNetwork,
+                                onTag = library::setTag, onCategory = library::toggleCategory,
+                                onCategories = { push(Overlay.CATEGORIES) }, onSettings = { push(Overlay.SETTINGS) },
+                                contentPadding = padding,
+                            )
+                        }
+                        Tab.MAREA -> {
+                            val state by marea.state.collectAsStateWithLifecycle()
+                            MareaScreen(
+                                state, marea,
+                                MareaActions(
+                                    organize = { id, mode -> organizing = id to mode },
+                                    openOriginal = { context.openUrl(it) },
+                                    notifyLetGo = { undo -> notify(letGoDone, undo) },
+                                    goToLibrary = { tab = Tab.LIBRARY },
+                                ),
+                                contentPadding = padding,
+                            )
+                        }
+                        Tab.SEARCH -> {
+                            val query by search.query.collectAsStateWithLifecycle()
+                            val state by search.state.collectAsStateWithLifecycle()
+                            val recent by search.recentSearches.collectAsStateWithLifecycle()
+                            SearchScreen(
+                                query = query, state = state, recent = recent,
+                                onQuery = search::setQuery, onClear = search::clearQuery, onSubmit = search::rememberQuery,
+                                onToggleFavorites = search::toggleFavorites, onToggleMedia = search::toggleMedia,
+                                onClearRecent = search::clearRecent, onOpen = { readerId = it },
+                                contentPadding = padding,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+    SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
+    }
+
+    organizing?.let { (postId, mode) ->
+        OrganizeSheet(
+            container, postId, mode,
+            onDismiss = { organizing = null },
+            onMoved = { name -> notify(movedTo.replace("%s", name ?: unsorted), null) },
+        )
+    }
+}
+
+@Composable
+private fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    NavigationBar(containerColor = cs.surfaceContainer) {
+        listOf(
+            Triple(Tab.LIBRARY, R.string.nav_library, R.drawable.ic_shelves to R.drawable.ic_shelves_fill),
+            Triple(Tab.MAREA, R.string.nav_marea, R.drawable.ic_waves to R.drawable.ic_waves),
+            Triple(Tab.SEARCH, R.string.nav_search, R.drawable.ic_search to R.drawable.ic_search),
+        ).forEach { (tab, label, icons) ->
+            val selected = tab == current
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onSelect(tab) },
+                icon = { FvIcon(if (selected) icons.second else icons.first, null) },
+                label = { Text(stringResource(label), style = MaterialTheme.typography.labelMedium) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = cs.onSecondaryContainer, indicatorColor = cs.secondaryContainer,
+                    selectedTextColor = cs.onSurface, unselectedIconColor = cs.onSurfaceVariant, unselectedTextColor = cs.onSurfaceVariant,
+                ),
+            )
+        }
+    }
+}
+
+/** Abre la URL original en el navegador o en la app de la red. */
+private fun Context.openUrl(url: String) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (_: ActivityNotFoundException) {
+        // Sin navegador: no hay nada razonable que hacer; el enlace sigue en el lector.
+    }
+}
+
+/** Comparte el enlace original (no la copia: los medios guardados no salen del móvil). */
+private fun Context.shareUrl(url: String) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
+    val chooser = Intent.createChooser(send, null)
+        // Sin «Guardar en FeedVault» en la lista: ya está guardado.
+        .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, ShareActivity::class.java)))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    startActivity(chooser)
+}

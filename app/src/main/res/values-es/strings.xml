@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_saving">Guardando en FeedVault…</string>
+    <string name="share_already_saved">Ya está en tu archivo</string>
+    <string name="share_no_link">No hay ningún enlace que guardar</string>
+
+    <string name="action_retry">Reintentar</string>
+    <string name="action_try_again">Reintentar</string>
+    <string name="action_original">Original</string>
+    <string name="action_open_original">Abrir original</string>
+    <string name="action_back">Atrás</string>
+    <string name="action_share">Compartir enlace</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Borrar</string>
+    <string name="action_delete_from_vault">Borrar del archivo</string>
+
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_search">Buscar</string>
+
+    <string name="ago_now">ahora</string>
+    <plurals name="ago_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="many">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="ago_hours">
+        <item quantity="one">%d h</item>
+        <item quantity="many">%d h</item>
+        <item quantity="other">%d h</item>
+    </plurals>
+    <plurals name="ago_days">
+        <item quantity="one">%d d</item>
+        <item quantity="many">%d d</item>
+        <item quantity="other">%d d</item>
+    </plurals>
+    <plurals name="ago_weeks">
+        <item quantity="one">%d sem</item>
+        <item quantity="many">%d sem</item>
+        <item quantity="other">%d sem</item>
+    </plurals>
+    <plurals name="ago_months">
+        <item quantity="one">%d mes</item>
+        <item quantity="many">%d meses</item>
+        <item quantity="other">%d meses</item>
+    </plurals>
+    <plurals name="ago_years">
+        <item quantity="one">%d año</item>
+        <item quantity="many">%d años</item>
+        <item quantity="other">%d años</item>
+    </plurals>
+
+    <string name="category_unsorted">Sin categoría</string>
+    <string name="favorite">Favorito</string>
+    <string name="favorite_add">Añadir a favoritos</string>
+    <string name="favorite_remove">Quitar de favoritos</string>
+    <string name="card_saving">Guardando…</string>
+    <string name="card_failed_title">No se pudo guardar</string>
+    <string name="card_failed_reason_default">No se pudo leer el post. El enlace se conserva, así que puedes reintentarlo.</string>
+    <string name="card_partial_short">Faltan medios</string>
+    <plurals name="card_partial_missing">
+        <item quantity="one">Falta %1$d de %2$d</item>
+        <item quantity="many">Faltan %1$d de %2$d</item>
+        <item quantity="other">Faltan %1$d de %2$d</item>
+    </plurals>
+    <string name="status_with_retry">%1$s · Reintentar</string>
+    <string name="card_a11y">%1$s. %2$s en %3$s</string>
+
+    <string name="library_title">Biblioteca</string>
+    <string name="library_show_list">Ver como lista</string>
+    <string name="library_show_grid">Ver como cuadrícula</string>
+    <plurals name="saves_count">
+        <item quantity="one">%d guardado</item>
+        <item quantity="many">%d guardados</item>
+        <item quantity="other">%d guardados</item>
+    </plurals>
+    <string name="library_sub_all">%1$s · %2$s en este móvil</string>
+    <string name="library_sub_filtered">%1$d de %2$s</string>
+    <string name="library_sub_empty">Aún no has guardado nada</string>
+    <string name="library_loading">Abriendo tu archivo…</string>
+    <string name="library_empty_title">Tu archivo está vacío</string>
+    <string name="library_empty_body">Todo lo que guardes vive aquí, en este móvil: se lee sin conexión y dura lo que tú quieras.</string>
+    <string name="how_step1_title">Abre cualquier post</string>
+    <string name="how_step1_body">Threads, Instagram, X, Reddit, cualquier web</string>
+    <string name="how_step2_title">Toca Compartir</string>
+    <string name="how_step2_body">El botón de compartir de esa app</string>
+    <string name="how_step3_title">Elige FeedVault</string>
+    <string name="how_step3_body">Se guarda en segundo plano</string>
+    <string name="library_filter_empty">Nada coincide con estos filtros</string>
+    <string name="library_clear_filters">Quitar filtros</string>
+    <string name="filter_all">Todo</string>
+    <string name="filter_favorites">Favoritos</string>
+    <string name="filter_network">Red</string>
+    <string name="filter_tag">Etiqueta</string>
+    <string name="filter_any">Cualquiera</string>
+    <string name="filter_has_media">Con medios</string>
+
+    <string name="reader_gone">Este guardado ya no está en tu archivo</string>
+    <plurals name="reader_missing_title">
+        <item quantity="one">No se guardó %d medio</item>
+        <item quantity="many">No se guardaron %d medios</item>
+        <item quantity="other">No se guardaron %d medios</item>
+    </plurals>
+    <string name="reader_missing_body">El texto está a salvo. Puede que el original aún los tenga.</string>
+    <string name="reader_saving_title">Todavía guardando</string>
+    <string name="reader_saving_body">La copia completa aparecerá aquí en un momento.</string>
+    <string name="reader_posted">publicado el %1$s</string>
+    <string name="reader_image_n">Imagen %1$d de %2$d</string>
+    <string name="reader_image_not_saved">Imagen no guardada</string>
+    <string name="reader_video_not_saved">El vídeo no se guardó en este móvil</string>
+    <string name="reader_previous_image">Imagen anterior</string>
+    <string name="reader_next_image">Imagen siguiente</string>
+    <string name="reader_zoom_image">Ampliar imagen</string>
+    <string name="reader_your_note">Tu nota</string>
+    <string name="reader_note_placeholder">Añade una nota: ¿por qué lo guardaste?</string>
+    <string name="reader_edit_note">Editar nota</string>
+    <string name="reader_saved_meta">Guardado el %1$s desde %2$s · %3$s · %4$s</string>
+    <string name="reader_everything_offline">todo sin conexión</string>
+    <string name="reader_text_only_partial">faltan medios</string>
+    <string name="delete_title">¿Borrar este guardado?</string>
+    <string name="delete_body">Se borrarán el texto y los medios de este móvil. El post original no se toca.</string>
+
+    <string name="search_label">Busca en tu archivo</string>
+    <plurals name="search_placeholder">
+        <item quantity="one">Buscar en %d guardado</item>
+        <item quantity="many">Buscar en %d guardados</item>
+        <item quantity="other">Buscar en %d guardados</item>
+    </plurals>
+    <string name="search_clear">Borrar búsqueda</string>
+    <string name="search_recent">Recientes</string>
+    <string name="search_clear_recent">Borrar</string>
+    <string name="search_hint">La búsqueda mira el texto, los autores y las notas, todo en este móvil: no se sube nada.</string>
+    <plurals name="search_count">
+        <item quantity="one">%d guardado · búsqueda sin conexión</item>
+        <item quantity="many">%d guardados · búsqueda sin conexión</item>
+        <item quantity="other">%d guardados · búsqueda sin conexión</item>
+    </plurals>
+    <string name="search_none_title">Nada en tu archivo dice «%1$s»</string>
+    <string name="search_none_body">La búsqueda mira el texto, los autores y las notas. Prueba con menos palabras o quita los filtros.</string>
+
+    <!-- Hojas Mover / Etiquetas -->
+    <string name="sheet_move_title">Mover a categoría</string>
+    <string name="sheet_tags_title">Etiquetas</string>
+    <string name="sheet_tags_empty">Aún no hay etiquetas. Crea la primera aquí abajo.</string>
+    <string name="sheet_tags_new">Etiqueta nueva</string>
+    <string name="sheet_tags_create">Crear etiqueta</string>
+    <string name="moved_to">Movido a %1$s</string>
+    <string name="action_move">Mover</string>
+    <string name="action_tag">Etiquetar</string>
+    <string name="reader_move">Mover a categoría</string>
+    <string name="reader_tags">Editar etiquetas</string>
+
+    <!-- Avisos -->
+    <string name="action_undo">Deshacer</string>
+
+    <!-- Marea -->
+    <string name="nav_marea">Marea</string>
+    <plurals name="marea_counter">
+        <item quantity="one">%1$d de %2$d hoy</item>
+        <item quantity="many">%1$d de %2$d hoy</item>
+        <item quantity="other">%1$d de %2$d hoy</item>
+    </plurals>
+    <string name="marea_all">Todas las mareas</string>
+    <plurals name="marea_anniversary">
+        <item quantity="one">Guardado hace %d año hoy</item>
+        <item quantity="many">Guardado hace %d años hoy</item>
+        <item quantity="other">Guardado hace %d años hoy</item>
+    </plurals>
+    <string name="marea_saved_on">Guardado el %1$s</string>
+    <string name="marea_let_go">Soltar</string>
+    <string name="marea_let_go_a11y">Archivar. No volverá a Marea</string>
+    <string name="marea_let_go_done">Archivado. No volverá a Marea.</string>
+    <string name="marea_hint_next">Desliza hacia arriba para la siguiente marea</string>
+    <string name="marea_hint_last">Eso es todo por hoy</string>
+    <string name="marea_empty_title">La marea está baja</string>
+    <string name="marea_empty_body">Marea te devuelve lo guardado cuando ha reposado un tiempo. Guarda unos cuantos posts y vuelve mañana.</string>
+    <string name="marea_empty_category_body">Hoy ya has visto todo lo de esta categoría. Mañana llega otra marea.</string>
+    <string name="marea_go_library">Ir a la Biblioteca</string>
+
+    <!-- Categories and tags -->
+    <string name="categories_title">Categorías y etiquetas</string>
+    <string name="categories_tab_categories">Categorías</string>
+    <string name="categories_tab_tags">Etiquetas</string>
+    <string name="categories_hint">Usa las flechas para reordenar. El orden se usa en los filtros y en Marea.</string>
+    <plurals name="categories_count">
+        <item quantity="one">%d guardado</item>
+        <item quantity="many">%d guardados</item>
+        <item quantity="other">%d guardados</item>
+    </plurals>
+    <string name="categories_move_up">Subir %1$s</string>
+    <string name="categories_move_down">Bajar %1$s</string>
+    <string name="categories_edit">Editar %1$s</string>
+    <string name="categories_edit_title">Editar categoría</string>
+    <string name="categories_new">Nueva categoría</string>
+    <string name="categories_name">Nombre</string>
+    <string name="categories_color">Color</string>
+    <string name="categories_icon">Icono</string>
+    <string name="categories_deleted">Categoría borrada. Sus guardados pasan a Sin ordenar.</string>
+    <string name="categories_empty_title">Aún no hay categorías</string>
+    <string name="categories_empty_body">Las categorías dan a cada guardado un color y un sitio. Empieza con unas pocas amplias: Lectura, Recetas, Viajes.</string>
+    <string name="tags_hint">Las etiquetas son libres y sin color. Toca para renombrar o fusionar.</string>
+    <string name="tags_rename_title">Renombrar etiqueta</string>
+    <string name="tags_merge_into">O fusionar en</string>
+
+    <!-- Settings and about -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_soon">Próximamente</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_dynamic">Color dinámico</string>
+    <string name="settings_dynamic_body">Usa los colores de tu fondo de pantalla. Los de las categorías no cambian.</string>
+    <string name="settings_dynamic_unsupported">Necesita Android 12 o posterior</string>
+    <string name="settings_media">Guardar medios</string>
+    <string name="settings_videos">Descargar vídeos</string>
+    <string name="settings_wifi">Solo con wifi</string>
+    <string name="settings_quality">Calidad de vídeo</string>
+    <string name="settings_reminder">Recordatorio diario de Marea</string>
+    <string name="settings_storage">Almacenamiento y copia</string>
+    <plurals name="settings_saves">
+        <item quantity="one">%d guardado</item>
+        <item quantity="many">%d guardados</item>
+        <item quantity="other">%d guardados</item>
+    </plurals>
+    <string name="settings_storage_images">Imágenes %1$s</string>
+    <string name="settings_storage_video">Vídeo %1$s</string>
+    <string name="settings_storage_text">Texto %1$s</string>
+    <string name="settings_export">Exportar copia</string>
+    <string name="settings_import">Importar copia</string>
+    <plurals name="settings_categories_count">
+        <item quantity="one">%d categoría</item>
+        <item quantity="many">%d categorías</item>
+        <item quantity="other">%d categorías</item>
+    </plurals>
+    <plurals name="settings_tags_count">
+        <item quantity="one">%d etiqueta</item>
+        <item quantity="many">%d etiquetas</item>
+        <item quantity="other">%d etiquetas</item>
+    </plurals>
+    <string name="settings_intro">Ver la introducción otra vez</string>
+    <string name="settings_intro_body">Cómo se guarda, privacidad, Marea</string>
+    <string name="settings_about_body">Versión %1$s · GPL‑3.0</string>
+    <string name="settings_privacy">FeedVault no tiene cuenta ni servidor. Solo se conecta a las redes para descargar los posts que compartes.</string>
+    <string name="about_title">Acerca de y licencias</string>
+    <string name="about_version">Versión %1$s</string>
+    <string name="about_license">FeedVault es software libre bajo la Licencia Pública General de GNU, versión 3 o posterior. Puedes usarlo, estudiarlo, compartirlo y modificarlo.</string>
+    <string name="about_third_party">Software de terceros</string>
+    <string name="about_apache">Licencia Apache 2.0 salvo que se indique otra.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Saltar</string>
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_start">Empezar a guardar</string>
+    <string name="onboarding_step">Paso %1$d de %2$d</string>
+    <string name="onboarding_1_title">Comparte cualquier post con FeedVault</string>
+    <string name="onboarding_1_body">En Threads, Instagram, X, Reddit y más, toca Compartir → FeedVault. El texto, las imágenes y el vídeo se copian a este móvil.</string>
+    <string name="onboarding_2_title">Solo tuyo</string>
+    <string name="onboarding_2_body">Sin cuenta, sin servidor, sin rastreo. Tu archivo no sale de este móvil salvo que lo exportes.</string>
+    <string name="onboarding_3_title">Te presento Marea</string>
+    <string name="onboarding_3_body">Cada día la marea te devuelve unos cuantos guardados que habías olvidado: primero los más antiguos y los que nunca reabriste.</string>
+    <string name="onboarding_share">Compartir</string>
+    <string name="onboarding_copy_link">Copiar enlace</string>
+    <string name="onboarding_messages">Mensajes</string>
+    <string name="onboarding_more">Más</string>
+    <string name="onboarding_no_account">Sin cuenta</string>
+    <string name="onboarding_no_account_body">No hay que registrarse</string>
+    <string name="onboarding_no_server">Sin servidor</string>
+    <string name="onboarding_no_server_body">Lo guardado vive solo en este móvil</string>
+    <string name="onboarding_no_tracking">Sin rastreo</string>
+    <string name="onboarding_no_tracking_body">Ni analíticas ni anuncios, nunca</string>
+    <string name="onboarding_cat_1">Viajes</string>
+    <string name="onboarding_cat_2">Lectura</string>
+    <string name="onboarding_cat_3">Aprender</string>
+    <string name="onboarding_card_1">El último ferri de la isla al atardecer…</string>
+    <string name="onboarding_card_1_when">Hace 1 año hoy</string>
+    <string name="onboarding_card_2">He vuelto a leer en papel…</string>
+    <string name="onboarding_card_2_when">Hace 7 meses</string>
+    <string name="onboarding_card_3">¿Cómo medían el tiempo los marineros en alta mar?</string>
+    <string name="onboarding_card_3_when">Hace 14 meses</string>
+
+    <!-- Share sheet -->
+    <string name="share_saved">Guardado en FeedVault</string>
+    <string name="share_failed">No se pudo guardar este enlace</string>
+    <string name="share_failed_body">Este enlace no lleva a un post que FeedVault sepa leer. El enlace se ha guardado en «Sin ordenar» para que no lo pierdas.</string>
+    <string name="share_failed_no_link_body">Lo que has compartido no tiene un enlace web. Comparte el enlace del post.</string>
+    <string name="share_category">Añadir a una categoría · opcional</string>
+    <plurals name="share_closes_in">
+        <item quantity="one">Se cierra en %d s</item>
+        <item quantity="many">Se cierra en %d s</item>
+        <item quantity="other">Se cierra en %d s</item>
+    </plurals>
+    <string name="share_keep_using">Sigue usando la app</string>
+    <string name="share_open">Abrir</string>
+    <string name="share_done">Hecho</string>
+    <string name="share_text_only">texto</string>
+    <plurals name="share_text_and_media">
+        <item quantity="one">texto + %d adjunto</item>
+        <item quantity="many">texto + %d adjuntos</item>
+        <item quantity="other">texto + %d adjuntos</item>
+    </plurals>
+    <string name="reader_paste_text">Pegar texto</string>
+    <string name="reader_paste_text_hint">Pega aquí el texto del post</string>
+    <string name="reader_complete_reddit">Completar desde Reddit</string>
+    <string name="capture_hint">Espera a que cargue el post y pulsa Guardar.</string>
+    <string name="capture_saved">Guardado desde Reddit</string>
+    <string name="capture_saved_partial">Guardado, pero aún falta algo</string>
+    <string name="capture_not_found">No encuentro el post en esta página. Espera a que cargue y vuelve a probar.</string>
+    <string name="capture_hint_auto">Guardando desde Reddit en cuanto aparezca el post…</string>
+    <string name="capture_timeout">Reddit no mostró el post a tiempo. Queda guardado como parcial: ábrelo y pulsa Completar desde Reddit.</string>
+</resources>

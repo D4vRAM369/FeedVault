@@ -3,3 +3,19 @@ docs/
 
 # Herramientas locales de agentes
 .omc/
+
+# Gradle / Android Studio
+.gradle/
+build/
+.kotlin/
+local.properties
+.idea/
+*.iml
+
+# Firma (nunca al repo)
+keystore.properties
+*.jks
+*.keystore
+
+# Espacio de trabajo de los planes de Superpowers
+.superpowers/

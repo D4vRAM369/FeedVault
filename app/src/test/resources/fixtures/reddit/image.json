@@ -1,0 +1,42 @@
+[
+ {
+  "kind": "Listing",
+  "data": {
+   "children": [
+    {
+     "kind": "t3",
+     "data": {
+      "subreddit": "prueba",
+      "author": "autora",
+      "created_utc": 1764761095.0,
+      "id": "abc",
+      "permalink": "/r/prueba/comments/abc/titulo/",
+      "is_self": false,
+      "selftext": "",
+      "title": "Foto",
+      "post_hint": "image",
+      "url_overridden_by_dest": "https://i.redd.it/foto.jpg",
+      "url": "https://i.redd.it/foto.jpg",
+      "preview": {
+       "images": [
+        {
+         "source": {
+          "url": "https://preview.redd.it/foto.jpg",
+          "width": 1000,
+          "height": 750
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "Listing",
+  "data": {
+   "children": []
+  }
+ }
+]

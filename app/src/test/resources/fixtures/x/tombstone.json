@@ -1,0 +1,10 @@
+{
+ "__typename": "TweetTombstone",
+ "tombstone": {
+  "text": {
+   "text": "Este post no está disponible.",
+   "entities": [],
+   "rtl": false
+  }
+ }
+}

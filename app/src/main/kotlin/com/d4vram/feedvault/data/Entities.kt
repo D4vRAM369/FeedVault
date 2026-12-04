@@ -1,0 +1,103 @@
+package com.d4vram.feedvault.data
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Fts4
+import androidx.room.FtsOptions
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.d4vram.feedvault.model.Network
+
+// Esquema v1 completo (SPEC §5.3) desde el primer día: una vez instalado en el móvil
+// queda congelado, y todo cambio posterior necesita migración. Los enum se guardan por
+// nombre (conversión integrada de Room), así reordenarlos no corrompe datos.
+
+enum class SaveStatus { PENDING, OK, PARTIAL, FAILED }
+
+enum class MediaType { IMAGE, VIDEO, GIF }
+
+@Entity(
+    indices = [Index(value = ["canonicalUrl"], unique = true), Index("categoryId")],
+    foreignKeys = [ForeignKey(entity = Category::class, parentColumns = ["id"], childColumns = ["categoryId"], onDelete = ForeignKey.SET_NULL)],
+)
+data class Post(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val canonicalUrl: String,
+    /** La URL tal como se compartió: la que se descarga y la que abre «Ver original». */
+    val originalUrl: String,
+    val network: Network,
+    val title: String?,
+    val text: String?,
+    val authorName: String?,
+    val authorHandle: String?,
+    val authorAvatarPath: String?,
+    val publishedAt: Long?,
+    val savedAt: Long,
+    val status: SaveStatus,
+    val failureReason: String?,
+    val categoryId: Long?,
+    val favorite: Boolean = false,
+    val archived: Boolean = false,
+    val openCount: Int = 0,
+    val lastSeenAt: Long? = null,
+    val note: String? = null,
+)
+
+@Entity(
+    indices = [Index("postId")],
+    foreignKeys = [ForeignKey(entity = Post::class, parentColumns = ["id"], childColumns = ["postId"], onDelete = ForeignKey.CASCADE)],
+)
+data class Media(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val postId: Long,
+    val type: MediaType,
+    val localPath: String?,
+    val sourceUrl: String,
+    val width: Int?,
+    val height: Int?,
+    val durationMs: Long?,
+    val position: Int,
+)
+
+@Entity
+data class Category(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val colorArgb: Int,
+    val icon: String?,
+    val position: Int,
+)
+
+@Entity(indices = [Index(value = ["name"], unique = true)])
+data class Tag(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    // NOCASE: «Cocina» y «cocina» son la misma etiqueta (cambiarlo después exigiría reconstruir la tabla).
+    @androidx.room.ColumnInfo(collate = androidx.room.ColumnInfo.NOCASE) val name: String,
+)
+
+@Entity(
+    primaryKeys = ["postId", "tagId"],
+    indices = [Index("tagId")],
+    foreignKeys = [
+        ForeignKey(entity = Post::class, parentColumns = ["id"], childColumns = ["postId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = Tag::class, parentColumns = ["id"], childColumns = ["tagId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class PostTagCrossRef(val postId: Long, val tagId: Long)
+
+/** Índice de texto completo sobre Post. unicode61: ignora mayúsculas y tildes («canción» = «cancion»). */
+@Fts4(contentEntity = Post::class, tokenizer = FtsOptions.TOKENIZER_UNICODE61)
+@Entity
+data class PostFts(
+    val title: String?,
+    val text: String?,
+    val authorName: String?,
+    val authorHandle: String?,
+    val note: String?,
+)
+
+/** Post con sus medios, para las listas. */
+data class PostWithMedia(
+    @androidx.room.Embedded val post: Post,
+    @androidx.room.Relation(parentColumn = "id", entityColumn = "postId") val media: List<Media>,
+)

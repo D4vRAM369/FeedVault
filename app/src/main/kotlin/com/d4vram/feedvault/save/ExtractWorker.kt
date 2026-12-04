@@ -1,0 +1,83 @@
+package com.d4vram.feedvault.save
+
+import android.content.Context
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import com.d4vram.feedvault.FeedVaultApp
+import com.d4vram.feedvault.data.SaveStatus
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.cancellation.CancellationException
+
+/**
+ * Extrae un post en segundo plano: texto y medios. WorkManager lo retoma aunque se cierre la app
+ * o se vaya la red. Tres intentos; si el último falla, el post queda FAILED pero nunca se pierde.
+ */
+class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result {
+        val container = (applicationContext as FeedVaultApp).container
+        val dao = container.postDao
+        val post = dao.getById(inputData.getLong(KEY_POST_ID, -1)) ?: return Result.failure()
+        // Ya completo por otra vía (captura asistida de Reddit): no se pisa con una extracción peor.
+        if (post.status == SaveStatus.OK) return Result.success()
+
+        return try {
+            val extracted = container.registry.extract(post.originalUrl)
+            val p = extracted.post
+            // Enlace corto (reddit.com/r/…/s/…, pin.it): la URL real del post se conoce ahora, tras las redirecciones.
+            p.resolvedUrl?.takeIf { UrlNormalizer.isShortLink(post.canonicalUrl) }
+                ?.let(UrlNormalizer::canonicalize)?.takeIf { it != post.canonicalUrl }
+                ?.let { resolved ->
+                    if (dao.findByUrl(resolved) != null) {
+                        // Ya estaba guardado con otro enlace corto: este es un duplicado recién creado.
+                        // ponytail: se borra sin mirar si el usuario lo tocó en estos segundos; fusionar si llega a pasar.
+                        dao.delete(post)
+                        return Result.success()
+                    }
+                    dao.setCanonicalUrl(post.id, resolved)
+                }
+            if (dao.getById(post.id)?.status == SaveStatus.OK) return Result.success() // se completó mientras extraíamos
+            val previous = dao.mediaFor(post.id).mapNotNull { m -> m.localPath?.let { m.sourceUrl to it } }.toMap()
+            val downloaded = container.mediaDownloader.download(post.id, post.network, extracted.post.media, previous)
+            dao.replaceMedia(post.id, downloaded.media)
+            // Sin texto ni medios (muro de login, página vacía) no es una copia: PARTIAL para poder reintentar.
+            // El título solo cuenta si viene del extractor de la red (un enlace de Reddit); del genérico suele ser «Instagram».
+            val empty = (p.text ?: post.text).isNullOrBlank() && downloaded.media.isEmpty() &&
+                (!extracted.bySpecific || p.title.isNullOrBlank())
+            dao.applyExtraction(
+                post.id, p.title, p.text, p.authorName, p.authorHandle, p.publishedAt,
+                status = if (extracted.usedFallback || downloaded.failedCount > 0 || empty || !p.complete) SaveStatus.PARTIAL else SaveStatus.OK,
+            )
+            extracted.fallbackReason?.let { dao.setStatus(post.id, SaveStatus.PARTIAL, it) }
+            Result.success()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Cualquier fallo (red caída, 404, HTML raro) se reintenta; al tercero se da por perdido.
+            if (runAttemptCount < MAX_ATTEMPTS - 1) return Result.retry()
+            dao.setStatus(post.id, SaveStatus.FAILED, e.message ?: e.javaClass.simpleName)
+            Result.success()
+        }
+    }
+
+    companion object {
+        const val KEY_POST_ID = "postId"
+        private const val MAX_ATTEMPTS = 3
+
+        fun enqueue(workManager: WorkManager, postId: Long, policy: ExistingWorkPolicy) {
+            val request = OneTimeWorkRequestBuilder<ExtractWorker>()
+                .setInputData(workDataOf(KEY_POST_ID to postId))
+                .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .build()
+            workManager.enqueueUniqueWork("extract-$postId", policy, request)
+        }
+    }
+}

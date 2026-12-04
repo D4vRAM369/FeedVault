@@ -1,0 +1,101 @@
+package com.d4vram.feedvault.save
+
+import com.d4vram.feedvault.data.MediaType
+import com.d4vram.feedvault.extract.ExtractedMedia
+import com.d4vram.feedvault.extract.Http
+import com.d4vram.feedvault.model.Network
+import java.io.File
+import kotlinx.coroutines.test.runTest
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okio.Buffer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class MediaDownloaderTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private val server = MockWebServer()
+    private lateinit var downloader: MediaDownloader
+
+    @Before fun setUp() {
+        server.start()
+        downloader = MediaDownloader(Http.client(), tmp.root)
+    }
+
+    @After fun tearDown() = server.shutdown()
+
+    private fun image(type: String = "image/jpeg") = server.enqueue(MockResponse().setHeader("Content-Type", type).setBody(Buffer().write(ByteArray(64) { 1 })))
+    private fun notFound() = server.enqueue(MockResponse().setResponseCode(404))
+    private fun items(n: Int) = (0 until n).map { ExtractedMedia(MediaType.IMAGE, server.url("/m$it").toString()) }
+
+    @Test fun three_images_one_404_saves_two_and_counts_one_failure() = runTest {
+        image(); notFound(); image()
+        val result = downloader.download(42, Network.WEB, items(3))
+        assertEquals(1, result.failedCount)
+        assertEquals(3, result.media.size)
+        assertNull(result.media[1].localPath)
+        assertEquals(2, result.media.count { it.localPath != null })
+    }
+
+    @Test fun files_land_in_post_folder_with_position_names() = runTest {
+        image("image/jpeg"); image("image/png")
+        val result = downloader.download(42, Network.WEB, items(2))
+        assertEquals(listOf("42/0.jpg", "42/1.png"), result.media.map { it.localPath })
+        assertEquals(listOf(0, 1), result.media.map { it.position })
+        assertTrue(result.media.all { it.postId == 42L && downloader.file(it.localPath!!).length() == 64L })
+    }
+
+    @Test fun video_gets_first_existing_audio_muxed_in() = runTest {
+        val calls = mutableListOf<String>()
+        val muxing = MediaDownloader(Http.client(), tmp.root, muxer = { video, audio, out ->
+            calls += "${video.name}+${audio.name}"
+            out.writeBytes(video.readBytes() + audio.readBytes()); true
+        })
+        server.enqueue(MockResponse().setHeader("Content-Type", "video/mp4").setBody(Buffer().write(ByteArray(10))))
+        notFound()
+        server.enqueue(MockResponse().setHeader("Content-Type", "video/mp4").setBody(Buffer().write(ByteArray(5))))
+        val item = ExtractedMedia(MediaType.VIDEO, server.url("/v").toString(), audioUrls = listOf(server.url("/a1").toString(), server.url("/a2").toString()))
+        val result = muxing.download(9, Network.REDDIT, listOf(item))
+        assertEquals(listOf("0.mp4+0-audio.mp4"), calls)
+        assertEquals("9/0.mp4", result.media.single().localPath)
+        assertEquals(15L, muxing.file("9/0.mp4").length())
+        assertEquals(listOf("0.mp4"), File(tmp.root, "9").list()!!.toList())
+    }
+
+    @Test fun no_part_files_left_after_failure() = runTest {
+        image()
+        server.enqueue(MockResponse().setHeader("Content-Type", "image/jpeg").setBody(Buffer().write(ByteArray(1024))).setBodyDelay(0, java.util.concurrent.TimeUnit.MILLISECONDS)
+            .setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY))
+        val result = downloader.download(7, Network.WEB, items(2))
+        assertEquals(1, result.failedCount)
+        assertTrue(File(tmp.root, "7").listFiles()!!.none { it.name.endsWith(".part") })
+    }
+
+    @Test fun non_http_url_counts_as_failure_without_throwing() = runTest {
+        val result = downloader.download(3, Network.WEB, listOf(ExtractedMedia(MediaType.IMAGE, "data:image/png;base64,AAAA")))
+        assertEquals(1, result.failedCount)
+    }
+
+    @Test fun media_over_size_cap_fails_and_leaves_no_file() = runTest {
+        image() // 64 bytes
+        val result = MediaDownloader(Http.client(), tmp.root, maxBytes = 10).download(5, Network.WEB, items(1))
+        assertEquals(1, result.failedCount)
+        assertTrue(File(tmp.root, "5").listFiles().orEmpty().isEmpty())
+    }
+
+    @Test fun failed_redownload_keeps_previous_file() = runTest {
+        image()
+        val first = downloader.download(9, Network.WEB, items(1)).media.single().localPath!!
+        notFound()
+        val again = downloader.download(9, Network.WEB, items(1), existing = mapOf(items(1).single().url to first))
+        assertEquals(0, again.failedCount)
+        assertEquals(first, again.media.single().localPath)
+        assertTrue(downloader.file(first).exists())
+    }
+}

@@ -1,0 +1,118 @@
+import java.util.Properties
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+}
+
+android {
+    namespace = "com.d4vram.feedvault"
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "io.github.d4vram369.feedvault"
+        manifestPlaceholders["appLabel"] = "@string/app_name"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // API de Reddit: client_id de una «installed app» (sin secreto) desde local.properties, fuera de git.
+        // Sin él, Reddit va por la vía anónima (.json → oEmbed).
+        val local = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.reader()?.use { load(it) } }
+        buildConfigField("String", "REDDIT_CLIENT_ID", "\"${local.getProperty("reddit.clientId", "")}\"")
+        buildConfigField("String", "REDDIT_USERNAME", "\"${local.getProperty("reddit.username", "")}\"")
+    }
+
+    // Misma app, dos tiendas: lo que cambia entre ellas vive SOLO en StoreCapabilities (src/<flavor>/).
+    flavorDimensions += "store"
+    productFlavors {
+        create("fdroid") { dimension = "store" }
+        create("play") { dimension = "store" }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    // Con -Pdev la app se instala aparte ("FeedVault Dev") para no tocar la de uso diario.
+    // -Pdev=<id> usa otro applicationId (p. ej. uno desechable para tests de UI).
+    if (project.hasProperty("dev")) {
+        val devId = (project.property("dev") as String).ifBlank { "io.github.d4vram369.feedvault.dev" }
+        androidComponents {
+            onVariants(selector().all()) {
+                it.applicationId.set(devId)
+                it.manifestPlaceholders.put("appLabel", "FeedVault Dev")
+            }
+        }
+    }
+
+    // F-Droid rechaza el bloque cifrado de metadatos de dependencias que añade Google.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    // Declara los idiomas (carpetas values-xx) para Ajustes → Idiomas de aplicaciones.
+    androidResources { generateLocaleConfig = true }
+
+    testOptions { unitTests.isIncludeAndroidResources = true }
+}
+
+kotlin { jvmToolchain(17) }
+
+// Robolectric con Android SDK 36 exige Java 21 para ejecutar los tests; el código sigue compilando a Java 17.
+tasks.withType<Test>().configureEach {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+ksp {
+    // Esquema de Room versionado desde la v1: así cada migración futura se puede comprobar.
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.coil.compose)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.ui)
+    implementation(libs.okhttp)
+    implementation(libs.jsoup)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.work.runtime.ktx)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
+}

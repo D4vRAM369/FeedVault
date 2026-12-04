@@ -1,0 +1,100 @@
+package com.d4vram.feedvault.ui.library
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.d4vram.feedvault.data.Category
+import com.d4vram.feedvault.data.PostDao
+import com.d4vram.feedvault.data.Tag
+import com.d4vram.feedvault.data.VaultRepository
+import com.d4vram.feedvault.model.Network
+import com.d4vram.feedvault.save.SaveRepository
+import com.d4vram.feedvault.ui.components.PostUi
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Filtros de la biblioteca (SPEC §5: red, categoría, etiqueta, favoritos). */
+data class LibraryFilters(
+    val favoritesOnly: Boolean = false,
+    val network: Network? = null,
+    val tagId: Long? = null,
+    val categoryId: Long? = null,
+) {
+    val any: Boolean get() = favoritesOnly || network != null || tagId != null || categoryId != null
+}
+
+data class LibraryState(
+    val total: Int,
+    val posts: List<PostUi>,
+    val categories: List<Category>,
+    val tags: List<Tag>,
+    val networks: List<Network>,
+    val filters: LibraryFilters,
+    val mediaBytes: Long,
+)
+
+/** Aplica los filtros (lógica pura, con tests). `tagsByPost`: postId → ids de sus etiquetas. */
+fun List<PostUi>.filteredBy(filters: LibraryFilters, tagsByPost: Map<Long, Set<Long>>): List<PostUi> = filter { item ->
+    (!filters.favoritesOnly || item.post.favorite) &&
+        (filters.network == null || item.post.network == filters.network) &&
+        (filters.categoryId == null || item.post.categoryId == filters.categoryId) &&
+        (filters.tagId == null || tagsByPost[item.id]?.contains(filters.tagId) == true)
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class LibraryViewModel(
+    postDao: PostDao,
+    private val vault: VaultRepository,
+    private val saver: SaveRepository,
+) : ViewModel() {
+    private val filters = MutableStateFlow(LibraryFilters())
+
+    private val _grid = MutableStateFlow(true)
+    val grid: StateFlow<Boolean> = _grid.asStateFlow()
+
+    private val library = postDao.observeLibrary()
+
+    // Recalcula lo que ocupa el archivo solo cuando cambia el número de posts o de medios.
+    private val mediaBytes = library
+        .map { list -> list.size to list.sumOf { it.media.size } }
+        .distinctUntilChanged()
+        .mapLatest { vault.totalMediaBytes() }
+
+    private val organization = combine(postDao.observeCategories(), postDao.observeTags(), postDao.observeTagLinks()) { c, t, l ->
+        Triple(c, t, l.groupBy({ it.postId }, { it.tagId }).mapValues { it.value.toSet() })
+    }
+
+    /** null mientras se abre la base de datos (estado de carga del diseño). */
+    val state: StateFlow<LibraryState?> = combine(library, organization, filters, mediaBytes) { posts, (categories, tags, tagsByPost), f, bytes ->
+        val byId = categories.associateBy { it.id }
+        val all = posts.map { PostUi.from(it, byId) }
+        LibraryState(
+            total = all.size,
+            posts = all.filteredBy(f, tagsByPost),
+            categories = categories,
+            tags = tags.filter { tag -> tagsByPost.values.any { tag.id in it } },
+            networks = all.map { it.post.network }.distinct().sortedBy { it.ordinal },
+            filters = f,
+            mediaBytes = bytes,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun toggleLayout() = _grid.update { !it }
+    fun clearFilters() = filters.update { LibraryFilters() }
+    fun toggleFavorites() = filters.update { it.copy(favoritesOnly = !it.favoritesOnly) }
+    fun setNetwork(network: Network?) = filters.update { it.copy(network = network) }
+    fun setTag(tagId: Long?) = filters.update { it.copy(tagId = tagId) }
+    fun toggleCategory(id: Long) = filters.update { it.copy(categoryId = if (it.categoryId == id) null else id) }
+
+    fun retry(postId: Long) = viewModelScope.launch { saver.retry(postId) }
+    fun setFavorite(postId: Long, favorite: Boolean) = viewModelScope.launch { vault.setFavorite(postId, favorite) }
+}
