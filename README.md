@@ -99,6 +99,7 @@ Permissions in the APK:
 | Reddit | ✓ | ✓ | ✓ | Reddit blocks anonymous apps, so FeedVault opens the post in a visible page and saves it once it loads. If that fails, you can paste the text. |
 | Bluesky | ✓ | ✓ | ✓ | Public API, no account. Saves the author's own thread and quoted posts. |
 | Mastodon | ✓ | ✓ | ✓ | Any instance, through its public API. Saves the author's own thread, content warnings and quoted posts. |
+| Instagram | ✓ | ✓ | ✓ | Posts, carousels and Reels from the public embed page, no account. Stories need a login, so share the story file to FeedVault instead (see Tips in Settings). |
 | Threads | ✓ | — | — | Text, author and date from the public embed page. Images and video are not saved yet, so the post is marked partial. |
 | Any other site | ✓ | Preview | — | Title, description and preview image from the page metadata. Pages behind a login are saved as partial, with the link. |
 

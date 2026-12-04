@@ -93,6 +93,7 @@ Permisos del APK:
 | Reddit | ✓ | ✓ | ✓ | Reddit bloquea las apps anónimas, así que FeedVault abre el post en una página visible y lo guarda al cargar. Si falla, puedes pegar el texto. |
 | Bluesky | ✓ | ✓ | ✓ | API pública, sin cuenta. Guarda el hilo del propio autor y los posts citados. |
 | Mastodon | ✓ | ✓ | ✓ | Cualquier instancia, por su API pública. Guarda el hilo del propio autor, los avisos de contenido y los posts citados. |
+| Instagram | ✓ | ✓ | ✓ | Posts, carruseles y Reels desde la página pública de inserción, sin cuenta. Las historias piden iniciar sesión: comparte el archivo de la historia con FeedVault (ver Consejos en Ajustes). |
 | Threads | ✓ | — | — | Texto, autor y fecha desde la página pública de inserción. Las imágenes y el vídeo aún no se guardan, así que el post queda como parcial. |
 | Cualquier otra web | ✓ | Vista previa | — | Título, descripción e imagen de vista previa de los metadatos de la página. Las páginas que piden iniciar sesión se guardan como parciales, con el enlace. |
 
