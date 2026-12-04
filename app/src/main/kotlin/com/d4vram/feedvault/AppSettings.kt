@@ -10,6 +10,9 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 data class Appearance(val theme: ThemeMode = ThemeMode.SYSTEM, val dynamicColor: Boolean = false)
 
+/** Aviso diario de Marea: apagado por defecto (RF-17); [minuteOfDay] 0…1439, 9:00 por defecto. */
+data class Reminder(val enabled: Boolean = false, val minuteOfDay: Int = 9 * 60)
+
 /**
  * Ajustes del móvil. SharedPreferences, como las búsquedas recientes: tres valores no justifican
  * DataStore (otra dependencia). ponytail: migrar a DataStore si crecen o se leen en caliente desde varios procesos.
@@ -33,6 +36,14 @@ class AppSettings(private val prefs: SharedPreferences) {
         _appearance.value = _appearance.value.copy(dynamicColor = on)
     }
 
+    private val _reminder = MutableStateFlow(Reminder(prefs.getBoolean(REMINDER, false), prefs.getInt(REMINDER_AT, 9 * 60)))
+    val reminder: StateFlow<Reminder> = _reminder.asStateFlow()
+
+    fun setReminder(value: Reminder) {
+        prefs.edit().putBoolean(REMINDER, value.enabled).putInt(REMINDER_AT, value.minuteOfDay).apply()
+        _reminder.value = value
+    }
+
     var onboardingDone: Boolean
         get() = prefs.getBoolean(ONBOARDING, false)
         set(value) = prefs.edit().putBoolean(ONBOARDING, value).apply()
@@ -52,5 +63,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val ONBOARDING = "onboarding_done"
         const val MAREA_DAY = "marea_day"
         const val MAREA_IDS = "marea_ids"
+        const val REMINDER = "marea_reminder"
+        const val REMINDER_AT = "marea_reminder_at"
     }
 }

@@ -380,4 +380,10 @@
     <string name="filter_archived">Archived</string>
     <string name="reader_archive">Archive</string>
     <string name="reader_unarchive">Unarchive</string>
+    <string name="settings_reminder_off">Off. When on, FeedVault reminds you once a day that your Marea is ready.</string>
+    <string name="settings_reminder_on">Every day at %1$s</string>
+    <string name="settings_reminder_time">Time</string>
+    <string name="settings_reminder_time_body">When the reminder arrives</string>
+    <string name="marea_reminder_title">Your Marea is ready</string>
+    <string name="marea_reminder_body">See what comes back today.</string>
 </resources>

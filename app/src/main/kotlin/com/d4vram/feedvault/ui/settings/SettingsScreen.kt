@@ -116,7 +116,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
             container.videoTool?.let { VideoToolRows(it) }
 
             SectionLabel(R.string.nav_marea)
-            SwitchRow(R.string.settings_reminder, soon, checked = false, enabled = false) {}
+            ReminderRows(settings)
 
             SectionLabel(R.string.settings_storage)
             StorageBlock(storage, saves)
@@ -334,3 +334,42 @@ private fun StorageBlock(storage: com.d4vram.feedvault.data.StorageBreakdown?, s
     }
 }
 
+/**
+ * Aviso diario de Marea (RF-17). Al encenderlo en Android 13+ se pide el permiso de notificaciones; si se niega,
+ * se queda apagado. La hora se elige con el selector del sistema (respeta 12/24 h).
+ */
+@Composable
+private fun ReminderRows(settings: com.d4vram.feedvault.AppSettings) {
+    val context = LocalContext.current
+    val reminder by settings.reminder.collectAsStateWithLifecycle()
+    fun save(value: com.d4vram.feedvault.Reminder) {
+        settings.setReminder(value)
+        com.d4vram.feedvault.ui.marea.MareaReminder.apply(context, value.enabled, value.minuteOfDay)
+    }
+    val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted -> if (granted) save(reminder.copy(enabled = true)) }
+    val time = java.time.LocalTime.of(reminder.minuteOfDay / 60, reminder.minuteOfDay % 60)
+        .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))
+    SwitchRow(
+        R.string.settings_reminder,
+        if (reminder.enabled) stringResource(R.string.settings_reminder_on, time) else stringResource(R.string.settings_reminder_off),
+        checked = reminder.enabled, enabled = true,
+    ) { on ->
+        if (on && Build.VERSION.SDK_INT >= 33 && !com.d4vram.feedvault.ui.marea.MareaReminder.canNotify(context)) {
+            askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            save(reminder.copy(enabled = on))
+        }
+    }
+    if (reminder.enabled) {
+        NavRow(null, stringResource(R.string.settings_reminder_time), stringResource(R.string.settings_reminder_time_body), trailing = time) {
+            android.app.TimePickerDialog(
+                context,
+                { _, h, m -> save(reminder.copy(minuteOfDay = h * 60 + m)) },
+                reminder.minuteOfDay / 60, reminder.minuteOfDay % 60,
+                android.text.format.DateFormat.is24HourFormat(context),
+            ).show()
+        }
+    }
+}

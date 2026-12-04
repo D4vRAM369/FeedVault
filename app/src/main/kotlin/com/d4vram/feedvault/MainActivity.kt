@@ -34,14 +34,20 @@ class MainActivity : ComponentActivity() {
         val openPost = intent.getLongExtra(EXTRA_POST, -1L).takeIf { it > 0 && savedInstanceState == null }
         setContent {
             AppTheme(this, container.settings) {
-                FeedVaultRoot(container, openPost)
+                FeedVaultRoot(container, openPost, startOnMarea = intent.getBooleanExtra(EXTRA_MAREA, false) && savedInstanceState == null)
             }
         }
     }
 
     companion object {
         private const val EXTRA_POST = "post_id"
+        private const val EXTRA_MAREA = "open_marea"
         private var stuckChecked = false
+
+        /** Abre FeedVault en la pestaña Marea (desde el aviso diario). */
+        fun openMarea(context: Context): Intent =
+            Intent(context, MainActivity::class.java).putExtra(EXTRA_MAREA, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
 
         /** Abre FeedVault con el lector de [postId] encima (desde la hoja de compartir). */
         fun openPost(context: Context, postId: Long): Intent =
