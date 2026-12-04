@@ -1,0 +1,21 @@
+package com.d4vram.feedvault.extract
+
+import java.util.concurrent.TimeUnit
+import okhttp3.OkHttpClient
+
+object Http {
+    /** Navegador móvil genérico: muchas redes sirven una página vacía a clientes desconocidos. */
+    const val USER_AGENT = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+    const val MAX_HTML_BYTES = 2 * 1024 * 1024
+
+    private val shared: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .addInterceptor { chain -> chain.proceed(chain.request().newBuilder().header("User-Agent", USER_AGENT).build()) }
+            .build() // sigue redirecciones por defecto
+    }
+
+    fun client(): OkHttpClient = shared
+}

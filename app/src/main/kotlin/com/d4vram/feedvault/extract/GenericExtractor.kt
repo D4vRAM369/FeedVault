@@ -1,0 +1,71 @@
+package com.d4vram.feedvault.extract
+
+import com.d4vram.feedvault.data.MediaType
+import com.d4vram.feedvault.model.Network
+import com.d4vram.feedvault.model.fromCanonicalUrl
+import java.time.OffsetDateTime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.ResponseBody
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+
+/** Para cualquier URL: etiquetas OpenGraph y, si no bastan, los párrafos de la página. */
+class GenericExtractor(private val client: OkHttpClient) : Extractor {
+    override val network = Network.WEB
+    override fun canHandle(url: String) = true
+
+    override suspend fun extract(url: String): ExtractedPost = withContext(Dispatchers.IO) {
+        client.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            if (!response.isSuccessful) throw ExtractionException("HTTP ${response.code}")
+            val finalUrl = response.request.url.toString()
+            val contentType = response.body.contentType()
+            // La red se deduce de la URL pedida: un X que cae aquí sigue siendo X.
+            val network = Network.fromCanonicalUrl(url)
+            when (contentType?.type) {
+                "image" -> direct(network, if (contentType.subtype == "gif") MediaType.GIF else MediaType.IMAGE, finalUrl)
+                "video" -> direct(network, MediaType.VIDEO, finalUrl)
+                null, "text" -> fromHtml(network, parse(response.body, finalUrl))
+                else -> if (contentType.subtype == "xhtml+xml") fromHtml(network, parse(response.body, finalUrl))
+                        else throw ExtractionException("Unsupported content type: ${contentType.type}/${contentType.subtype}")
+            }
+        }
+    }
+
+    private fun direct(network: Network, type: MediaType, url: String) =
+        ExtractedPost(network, null, null, null, null, null, listOf(ExtractedMedia(type, url)))
+
+    /** Lee como mucho MAX_HTML_BYTES: una página gigante no puede tumbar la app. */
+    private fun parse(body: ResponseBody, baseUrl: String): Document {
+        val source = body.source()
+        source.request(Http.MAX_HTML_BYTES.toLong())
+        val bytes = source.buffer.readByteArray(minOf(source.buffer.size, Http.MAX_HTML_BYTES.toLong()))
+        return Jsoup.parse(bytes.inputStream(), body.contentType()?.charset()?.name(), baseUrl)
+    }
+
+    private fun fromHtml(network: Network, doc: Document): ExtractedPost {
+        val description = doc.meta("og:description")
+        val text = if (description != null && description.length >= 200) description else {
+            val paragraphs = (doc.selectFirst("article") ?: doc.body()).select("p")
+                .map { it.text().trim() }.filter { it.isNotEmpty() }.joinToString("\n\n")
+            // ponytail: el más largo gana; una heurística de «contenido principal» (Readability) si se queda corto.
+            if (paragraphs.length > (description?.length ?: 0)) paragraphs else description
+        }
+        val images = doc.select("meta[property=og:image]").map { it.absUrl("content") }
+            .filter { it.isNotEmpty() }.distinct().map { ExtractedMedia(MediaType.IMAGE, it) }
+        return ExtractedPost(
+            network = network,
+            title = doc.meta("og:title") ?: doc.title().takeIf { it.isNotBlank() },
+            text = text,
+            authorName = doc.meta("author"),
+            authorHandle = null,
+            publishedAt = doc.meta("article:published_time")?.let { runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() },
+            media = images,
+        )
+    }
+
+    private fun Document.meta(key: String): String? =
+        selectFirst("meta[property=$key], meta[name=$key]")?.attr("content")?.trim()?.takeIf { it.isNotEmpty() }
+}

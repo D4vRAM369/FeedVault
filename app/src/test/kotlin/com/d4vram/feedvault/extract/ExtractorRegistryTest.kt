@@ -1,0 +1,45 @@
+package com.d4vram.feedvault.extract
+
+import com.d4vram.feedvault.model.Network
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ExtractorRegistryTest {
+    private class Fake(override val network: Network, private val host: String?, private val fails: Boolean) : Extractor {
+        override fun canHandle(url: String) = host == null || url.contains(host)
+        override suspend fun extract(url: String): ExtractedPost {
+            if (fails) throw ExtractionException("$network falló")
+            return ExtractedPost(network, title = network.name, text = null, authorName = null, authorHandle = null, publishedAt = null, media = emptyList())
+        }
+    }
+
+    @Test fun specific_failure_uses_generic_and_flags_fallback() = runTest {
+        val registry = ExtractorRegistry(listOf(Fake(Network.X, "x.com", fails = true)), Fake(Network.WEB, null, fails = false))
+        val result = registry.extract("https://x.com/a/status/1")
+        assertEquals("WEB", result.post.title)
+        assertTrue(result.usedFallback)
+    }
+
+    @Test fun specific_success_is_used() = runTest {
+        val registry = ExtractorRegistry(listOf(Fake(Network.X, "x.com", fails = false)), Fake(Network.WEB, null, fails = false))
+        val result = registry.extract("https://x.com/a/status/1")
+        assertEquals("X", result.post.title)
+        assertFalse(result.usedFallback)
+    }
+
+    @Test fun no_specific_extractor_uses_generic_without_fallback_flag() = runTest {
+        val registry = ExtractorRegistry(listOf(Fake(Network.X, "x.com", fails = false)), Fake(Network.WEB, null, fails = false))
+        val result = registry.extract("https://blog.example.com/p")
+        assertEquals("WEB", result.post.title)
+        assertFalse(result.usedFallback)
+    }
+
+    @Test(expected = ExtractionException::class)
+    fun both_failing_throws() = runTest {
+        val registry = ExtractorRegistry(listOf(Fake(Network.X, "x.com", fails = true)), Fake(Network.WEB, null, fails = true))
+        registry.extract("https://x.com/a/status/1")
+    }
+}
