@@ -32,6 +32,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -80,6 +81,24 @@ class ShareActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as FeedVaultApp).container
+        save(intent)
+        setContent {
+            AppTheme(this, container.settings) {
+                val outcome by outcome.collectAsStateWithLifecycle()
+                // key: un segundo enlace empieza una hoja nueva (cuenta atrás y progreso desde cero).
+                outcome?.let { key(it) { ShareSheet(container, it, onClose = ::finish, onOpen = { id -> startActivity(MainActivity.openPost(this, id)); finish() }) } }
+            }
+        }
+    }
+
+    /** Otro «Compartir» mientras la hoja sigue abierta llega aquí, no a onCreate: se guarda igual. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        save(intent)
+    }
+
+    private fun save(intent: Intent) {
+        val container = (application as FeedVaultApp).container
         val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
         lifecycleScope.launch {
             val result = container.saveRepository.save(text)
@@ -90,12 +109,6 @@ class ShareActivity : ComponentActivity() {
                 finish()
             } else {
                 _outcome.value = result
-            }
-        }
-        setContent {
-            AppTheme(this, container.settings) {
-                val outcome by outcome.collectAsStateWithLifecycle()
-                outcome?.let { ShareSheet(container, it, onClose = ::finish, onOpen = { id -> startActivity(MainActivity.openPost(this, id)); finish() }) }
             }
         }
     }

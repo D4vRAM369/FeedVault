@@ -54,6 +54,18 @@ class ShareActivityTest {
         assertTrue(posts().isEmpty())
     }
 
+    @Test fun second_share_while_sheet_is_open_is_saved_too() {
+        val first = Intent(app, ShareActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "https://a.example.com/1")
+        val controller = Robolectric.buildActivity(ShareActivity::class.java, first).create()
+        controller.newIntent(Intent(first).putExtra(Intent.EXTRA_TEXT, "https://b.example.com/2"))
+        repeat(200) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (posts().size == 2) return
+            Thread.sleep(10)
+        }
+        assertEquals(setOf("https://a.example.com/1", "https://b.example.com/2"), posts().map { it.canonicalUrl }.toSet())
+    }
+
     @Test fun share_same_url_twice_reports_already_saved() {
         share("https://twitter.com/a/status/1")
         assertTrue(share("https://x.com/a/status/1") is SaveOutcome.AlreadySaved)
