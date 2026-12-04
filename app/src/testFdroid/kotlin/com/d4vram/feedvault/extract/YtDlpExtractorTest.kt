@@ -1,0 +1,62 @@
+package com.d4vram.feedvault.extract
+
+import com.d4vram.feedvault.data.MediaType
+import com.d4vram.feedvault.model.Network
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class) // org.json de verdad
+class YtDlpExtractorTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private val json = javaClass.getResource("/fixtures/ytdlp/tiktok.json")!!.readText()
+    private val url = "https://www.tiktok.com/@tiktok/video/7502551047378832671?lang=en"
+
+    @Test fun handles_tiktok_videos_and_short_links_only() {
+        assertTrue(YtDlpExtractor.handles(url))
+        assertTrue(YtDlpExtractor.handles("https://vm.tiktok.com/ZMabc/"))
+        assertTrue(YtDlpExtractor.handles("https://www.tiktok.com/t/ZT8abc/"))
+        assertFalse(YtDlpExtractor.handles("https://www.tiktok.com/@tiktok"))
+        assertFalse(YtDlpExtractor.handles("https://www.tiktok.com/@tiktok/photo/7502551047378832671"))
+        assertFalse(YtDlpExtractor.handles("https://example.com/video/1"))
+    }
+
+    @Test fun tiktok_info_gives_text_author_date_and_the_video_file() {
+        val video = tmp.newFile("7502551047378832671.mp4").apply { writeBytes(ByteArray(10)) }
+        val post = parseYtDlpInfo(json, url, listOf(video))
+        assertEquals(Network.TIKTOK, post.network)
+        assertNull("el título de TikTok repite la descripción", post.title)
+        assertTrue(post.text!!.startsWith("\"find your joy"))
+        assertEquals("TikTok", post.authorName)
+        assertEquals("@tiktok", post.authorHandle) // uploader_id es numérico
+        assertEquals(1746823813000L, post.publishedAt)
+        val media = post.media.single()
+        assertEquals(MediaType.VIDEO, media.type)
+        assertEquals(video.toURI().toString(), media.url)
+        assertEquals(1080 to 1920, media.width to media.height)
+        assertTrue(media.audioUrls.isEmpty())
+        assertTrue(post.complete)
+    }
+
+    @Test fun separate_video_and_audio_go_together_for_the_muxer() {
+        val video = tmp.newFile("x.f399.mp4").apply { writeBytes(ByteArray(10)) }
+        val audio = tmp.newFile("x.f140.m4a").apply { writeBytes(ByteArray(20)) }
+        val media = parseYtDlpInfo(json, url, listOf(audio, video)).media.single()
+        assertEquals(video.toURI().toString(), media.url)
+        assertEquals(listOf(audio.toURI().toString()), media.audioUrls)
+    }
+
+    @Test fun video_over_size_cap_leaves_post_incomplete() {
+        val post = parseYtDlpInfo(json, url, emptyList())
+        assertTrue(post.media.isEmpty())
+        assertFalse(post.complete)
+        assertTrue(post.text != null)
+    }
+}

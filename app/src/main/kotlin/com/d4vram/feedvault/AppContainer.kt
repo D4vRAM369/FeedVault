@@ -27,6 +27,8 @@ import com.d4vram.feedvault.extract.RedditAuth
 class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     private val appContext = context.applicationContext
     private val mediaRoot by lazy { File(appContext.filesDir, "media") }
+    /** Donde yt-dlp (fdroid) deja los vídeos antes de que MediaDownloader los mueva a [mediaRoot]. */
+    private val videoToolDir by lazy { File(appContext.cacheDir, "ytdlp") }
 
     val db: FeedVaultDatabase by lazy {
         Room.databaseBuilder(appContext, FeedVaultDatabase::class.java, "feedvault.db").build()
@@ -36,7 +38,8 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     // Uno por red; si no hay ninguno para la URL o falla, responde el genérico.
     val registry: ExtractorRegistry by lazy {
         registry ?: Http.client().let { http ->
-            ExtractorRegistry(listOf(XExtractor(http), RedditExtractor(http, auth = redditAuth(http)), BlueskyExtractor(http), MastodonExtractor(http), ThreadsExtractor(http)), GenericExtractor(http))
+            val own = listOf(XExtractor(http), RedditExtractor(http, auth = redditAuth(http)), BlueskyExtractor(http), MastodonExtractor(http), ThreadsExtractor(http))
+            ExtractorRegistry(StoreCapabilities.videoExtractors(appContext, videoToolDir) + own, GenericExtractor(http))
         }
     }
     /** Sin client_id (builds de F-Droid, clones sin local.properties) no hay API: Reddit va por la vía anónima. */
@@ -46,7 +49,7 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
             RedditAuth.userAgent(BuildConfig.VERSION_NAME, BuildConfig.REDDIT_USERNAME),
         )
     }
-    val mediaDownloader by lazy { MediaDownloader(Http.client(), mediaRoot, muxer = com.d4vram.feedvault.save.AndroidAudioMuxer) }
+    val mediaDownloader by lazy { MediaDownloader(Http.client(), mediaRoot, muxer = com.d4vram.feedvault.save.AndroidAudioMuxer, localRoot = videoToolDir) }
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }
     val saveRepository by lazy { SaveRepository(postDao, workManager) }
     val vaultRepository by lazy { VaultRepository(postDao, mediaRoot) }

@@ -36,6 +36,8 @@ class MediaDownloader(
     // ponytail: tope fijo hasta la fase de vídeo (calidad 720p, solo Wi-Fi, ajustes).
     private val maxBytes: Long = 50L * 1024 * 1024,
     private val muxer: AudioMuxer? = null,
+    /** Carpeta donde otra herramienta (yt-dlp) deja archivos ya bajados: solo de aquí se aceptan URLs `file:`. */
+    private val localRoot: File? = null,
 ) {
     fun file(localPath: String) = File(mediaRoot, localPath)
 
@@ -88,6 +90,7 @@ class MediaDownloader(
      * Devuelve el nombre del archivo, o null si falla (URL no http, HTTP de error, red, demasiado grande).
      */
     private suspend fun fetch(url: String, folder: File, base: String): String? {
+        if (url.startsWith("file:")) return moveLocal(url, folder, base)
         val part = File(folder, "$base.part")
         try {
             val call = client.newCall(Request.Builder().url(url).build())
@@ -120,6 +123,19 @@ class MediaDownloader(
         } finally {
             part.delete()
         }
+    }
+
+    /**
+     * Archivo que ya bajó yt-dlp: se mueve, no se copia. Solo desde [localRoot]: una página web podría
+     * poner `file:///…/feedvault.db` como imagen y nos llevaríamos la base de datos a la carpeta de medios.
+     */
+    private fun moveLocal(url: String, folder: File, base: String): String? {
+        val root = localRoot?.canonicalFile ?: return null
+        val source = runCatching { File(java.net.URI(url)).canonicalFile }.getOrNull() ?: return null
+        if (!source.path.startsWith(root.path + File.separator) || !source.isFile || source.length() > maxBytes) return null
+        folder.mkdirs()
+        val target = File(folder, "$base.${source.extension.ifEmpty { "bin" }}")
+        return if (source.renameTo(target)) target.name else null
     }
 
     private fun extension(type: ContentType?): String = when (val sub = type?.subtype) {

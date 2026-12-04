@@ -1,0 +1,106 @@
+package com.d4vram.feedvault.extract
+
+import android.content.Context
+import com.d4vram.feedvault.data.MediaType
+import com.d4vram.feedvault.model.Network
+import com.d4vram.feedvault.model.fromCanonicalUrl
+import com.d4vram.feedvault.save.UrlNormalizer
+import com.yausername.youtubedl_android.YoutubeDL
+import com.yausername.youtubedl_android.YoutubeDLRequest
+import java.io.File
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import org.json.JSONObject
+
+/**
+ * Vídeo con yt-dlp, solo en `fdroid` y solo para vídeo (D-021). Por ahora TikTok.
+ * yt-dlp baja el archivo a `dir/<uuid>/` y el post lleva URLs `file:`; MediaDownloader lo mueve a su sitio.
+ * Sin ffmpeg: si vídeo y audio vienen separados (YouTube), yt-dlp deja los dos y los une AndroidAudioMuxer.
+ */
+class YtDlpExtractor(private val context: Context, private val dir: File) : Extractor {
+    override val network = Network.TIKTOK // ponytail: la red real sale de la URL en parseYtDlpInfo
+
+    override fun canHandle(url: String) = handles(url)
+
+    override suspend fun extract(url: String): ExtractedPost = runInterruptible(Dispatchers.IO) {
+        val ytdl = YoutubeDL.getInstance()
+        ytdl.init(context) // la primera vez descomprime Python (segundos); luego no hace nada
+        cleanOld()
+        val out = File(dir, UUID.randomUUID().toString()).apply { mkdirs() }
+        val request = YoutubeDLRequest(url).apply {
+            addOption("--no-playlist")
+            addOption("--no-mtime")
+            addOption("--no-progress")
+            addOption("-f", FORMAT)
+            // h264 primero: MediaMuxer y cualquier móvil lo reproducen; AV1 y VP9 no siempre.
+            addOption("-S", "res:1080,vcodec:h264")
+            addOption("--max-filesize", "50M") // ponytail: mismo tope que MediaDownloader hasta los ajustes de vídeo
+            addOption("-o", File(out, "%(id)s.%(ext)s").path)
+            addOption("--dump-json")
+            addOption("--no-simulate")
+        }
+        val id = out.name
+        try {
+            val response = ytdl.execute(request, id)
+            parseYtDlpInfo(response.out.lineSequence().last { it.startsWith("{") }, url, out.listFiles().orEmpty().toList())
+        } finally {
+            ytdl.destroyProcessById(id) // si WorkManager cancela, no queda Python bajando
+        }
+    }
+
+    /** Lo que MediaDownloader no se llevó (vídeo de más de 50 MB, trabajo cancelado) se borra pasada una hora. */
+    private fun cleanOld() {
+        val limit = System.currentTimeMillis() - 60 * 60 * 1000
+        dir.listFiles().orEmpty().filter { it.lastModified() < limit }.forEach { it.deleteRecursively() }
+    }
+
+    companion object {
+        /** Un solo archivo http (no HLS: sin ffmpeg quedaría en .ts) o vídeo + audio m4a para unirlos aquí. */
+        const val FORMAT = "bv*[ext=mp4][protocol^=http]+ba[ext=m4a][protocol^=http]/b[ext=mp4][protocol^=http]/b[ext=mp4]"
+
+        /** Vídeos de TikTok y sus enlaces cortos. Las fotos (`/photo/`) no: yt-dlp no baja carruseles de imágenes. */
+        fun handles(url: String): Boolean {
+            val u = UrlNormalizer.canonicalize(url)?.toHttpUrlOrNull() ?: return false
+            val s = u.pathSegments
+            return when (u.host) {
+                "tiktok.com" -> "video" in s || s.firstOrNull() == "t"
+                "vm.tiktok.com", "vt.tiktok.com" -> true
+                else -> false
+            }
+        }
+    }
+}
+
+/** El JSON de `--dump-json` y los archivos que dejó yt-dlp → post. Sin vídeo (pasó del tope) queda incompleto. */
+internal fun parseYtDlpInfo(json: String, url: String, files: List<File>): ExtractedPost {
+    val info = JSONObject(json)
+    fun str(key: String) = info.optString(key).trim().ifEmpty { null }.takeIf { !info.isNull(key) }
+    val webpage = str("webpage_url")
+    val network = Network.fromCanonicalUrl(UrlNormalizer.canonicalize(webpage ?: url) ?: url)
+    val audio = files.firstOrNull { it.extension == "m4a" }
+    val video = files.filter { it != audio && it.extension != "part" }.maxByOrNull { it.length() }
+    return ExtractedPost(
+        network = network,
+        // En TikTok e Instagram el título es la descripción repetida o «Video by …»: solo YouTube tiene título propio.
+        title = if (network == Network.YOUTUBE) str("title") else null,
+        text = str("description") ?: str("title").takeIf { network != Network.YOUTUBE },
+        authorName = str("channel") ?: str("uploader"),
+        // El primero que parezca un @usuario: en TikTok uploader_id es numérico y el usuario es uploader.
+        authorHandle = listOfNotNull(str("uploader_id"), str("uploader"))
+            .map { it.removePrefix("@") }.firstOrNull { HANDLE.matches(it) && !it.all(Char::isDigit) }?.let { "@$it" },
+        publishedAt = info.optLong("timestamp").takeIf { it > 0 }?.let { it * 1000 },
+        media = listOfNotNull(video?.let {
+            ExtractedMedia(
+                MediaType.VIDEO, it.toURI().toString(),
+                width = info.optInt("width").takeIf { w -> w > 0 }, height = info.optInt("height").takeIf { h -> h > 0 },
+                audioUrls = listOfNotNull(audio?.toURI()?.toString()),
+            )
+        }),
+        resolvedUrl = webpage,
+        complete = video != null,
+    )
+}
+
+private val HANDLE = Regex("""[A-Za-z0-9._]+""")

@@ -98,4 +98,28 @@ class MediaDownloaderTest {
         assertEquals(first, again.media.single().localPath)
         assertTrue(downloader.file(first).exists())
     }
+
+    @Test fun local_file_from_video_tool_is_moved_with_its_audio() = runTest {
+        val root = tmp.newFolder("ytdlp")
+        val video = File(root, "x/1.f1.mp4").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(10)) }
+        val audio = File(root, "x/1.f2.m4a").apply { writeBytes(ByteArray(4)) }
+        val muxing = MediaDownloader(Http.client(), File(tmp.root, "media"), localRoot = root, muxer = { v, a, out ->
+            out.writeBytes(v.readBytes() + a.readBytes()); true
+        })
+        val item = ExtractedMedia(MediaType.VIDEO, video.toURI().toString(), audioUrls = listOf(audio.toURI().toString()))
+        val path = muxing.download(3, Network.TIKTOK, listOf(item)).media.single().localPath!!
+        assertEquals("3/0.mp4", path)
+        assertEquals(14L, muxing.file(path).length())
+        assertTrue(!video.exists() && !audio.exists())
+    }
+
+    @Test fun local_file_outside_video_tool_folder_is_refused() = runTest {
+        val secret = tmp.newFile("feedvault.db").apply { writeBytes(ByteArray(8)) }
+        val guarded = MediaDownloader(Http.client(), File(tmp.root, "media"), localRoot = tmp.newFolder("ytdlp"))
+        val result = guarded.download(4, Network.WEB, listOf(ExtractedMedia(MediaType.IMAGE, secret.toURI().toString())))
+        assertEquals(1, result.failedCount)
+        assertTrue(secret.exists())
+        // sin localRoot (play) tampoco
+        assertEquals(1, downloader.download(4, Network.WEB, listOf(ExtractedMedia(MediaType.IMAGE, secret.toURI().toString()))).failedCount)
+    }
 }

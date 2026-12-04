@@ -19,6 +19,9 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // -Pabi=arm64-v8a: solo esa arquitectura. Con Python de yt-dlp (fdroid) el APK universal pasa de 60 MB.
+        // ponytail: APK por ABI con versionCode propio cuando toque el release (D-021, scripts/release.sh).
+        providers.gradleProperty("abi").orNull?.let { ndk { abiFilters += it.split(",") } }
 
         // API de Reddit: client_id de una «installed app» (sin secreto) desde local.properties, fuera de git.
         // Sin él, Reddit va por la vía anónima (.json → oEmbed).
@@ -74,6 +77,9 @@ android {
         includeInBundle = false
     }
 
+    // youtubedl-android ejecuta libpython.so desde la carpeta de librerías nativas: tienen que ir extraídas.
+    packaging { jniLibs { useLegacyPackaging = true } }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -122,6 +128,8 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.work.runtime.ktx)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    // yt-dlp solo en F-Droid y solo para vídeo (D-021). Sin el módulo ffmpeg: vídeo y audio separados los une AndroidAudioMuxer.
+    "fdroidImplementation"(libs.youtubedl.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

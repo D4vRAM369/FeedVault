@@ -50,12 +50,15 @@ class UrlNormalizerTest {
         assertTrue(UrlNormalizer.isShortLink("https://reddit.com/r/espanahabla/s/mYMNaerMGk"))
         assertTrue(UrlNormalizer.isShortLink("https://pin.it/6wtJyLGkM"))
         assertTrue(UrlNormalizer.isShortLink("https://redd.it/1y9iip4"))
+        assertTrue(UrlNormalizer.isShortLink("https://vm.tiktok.com/ZMabc"))
+        assertTrue(UrlNormalizer.isShortLink("https://tiktok.com/t/ZT8abc"))
     }
     @Test fun full_links_are_not_short() {
         // Si una URL normal redirige (p. ej. a un login), no se adopta: dos posts distintos se fusionarían.
         assertFalse(UrlNormalizer.isShortLink("https://instagram.com/p/DgfsMzmm5pY"))
         assertFalse(UrlNormalizer.isShortLink("https://reddit.com/r/espanahabla/comments/1y9iip4/titulo"))
         assertFalse(UrlNormalizer.isShortLink("https://example.com/s/abc"))
+        assertFalse(UrlNormalizer.isShortLink("https://tiktok.com/@tiktok/video/7502551047378832671"))
     }
     @Test fun network_detection() {
         assertEquals(Network.X, Network.fromCanonicalUrl("https://x.com/a/status/1"))
