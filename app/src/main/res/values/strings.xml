@@ -150,4 +150,26 @@
 
     <!-- Avisos -->
     <string name="action_undo">Undo</string>
+
+    <!-- Marea -->
+    <string name="nav_marea">Marea</string>
+    <plurals name="marea_counter">
+        <item quantity="one">%1$d of %2$d today</item>
+        <item quantity="other">%1$d of %2$d today</item>
+    </plurals>
+    <string name="marea_all">All tides</string>
+    <plurals name="marea_anniversary">
+        <item quantity="one">Saved %d year ago today</item>
+        <item quantity="other">Saved %d years ago today</item>
+    </plurals>
+    <string name="marea_saved_on">Saved %1$s</string>
+    <string name="marea_let_go">Let go</string>
+    <string name="marea_let_go_a11y">Archive. It won’t come back to Marea</string>
+    <string name="marea_let_go_done">Archived. It won’t return to Marea.</string>
+    <string name="marea_hint_next">Swipe up for the next tide</string>
+    <string name="marea_hint_last">That’s all for today</string>
+    <string name="marea_empty_title">The tide is out</string>
+    <string name="marea_empty_body">Marea brings back saves after they’ve rested a while. Save a few posts and come back tomorrow.</string>
+    <string name="marea_empty_category_body">You’ve seen everything in this category today. New tides arrive tomorrow.</string>
+    <string name="marea_go_library">Go to Library</string>
 </resources>

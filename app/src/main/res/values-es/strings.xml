@@ -153,4 +153,28 @@
 
     <!-- Avisos -->
     <string name="action_undo">Deshacer</string>
+
+    <!-- Marea -->
+    <string name="nav_marea">Marea</string>
+    <plurals name="marea_counter">
+        <item quantity="one">%1$d de %2$d hoy</item>
+        <item quantity="many">%1$d de %2$d hoy</item>
+        <item quantity="other">%1$d de %2$d hoy</item>
+    </plurals>
+    <string name="marea_all">Todas las mareas</string>
+    <plurals name="marea_anniversary">
+        <item quantity="one">Guardado hace %d año hoy</item>
+        <item quantity="many">Guardado hace %d años hoy</item>
+        <item quantity="other">Guardado hace %d años hoy</item>
+    </plurals>
+    <string name="marea_saved_on">Guardado el %1$s</string>
+    <string name="marea_let_go">Soltar</string>
+    <string name="marea_let_go_a11y">Archivar. No volverá a Marea</string>
+    <string name="marea_let_go_done">Archivado. No volverá a Marea.</string>
+    <string name="marea_hint_next">Desliza hacia arriba para la siguiente marea</string>
+    <string name="marea_hint_last">Eso es todo por hoy</string>
+    <string name="marea_empty_title">La marea está baja</string>
+    <string name="marea_empty_body">Marea te devuelve lo guardado cuando ha reposado un tiempo. Guarda unos cuantos posts y vuelve mañana.</string>
+    <string name="marea_empty_category_body">Hoy ya has visto todo lo de esta categoría. Mañana llega otra marea.</string>
+    <string name="marea_go_library">Ir a la Biblioteca</string>
 </resources>

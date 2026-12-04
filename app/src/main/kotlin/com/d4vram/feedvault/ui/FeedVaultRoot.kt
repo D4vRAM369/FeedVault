@@ -59,9 +59,12 @@ import com.d4vram.feedvault.ui.reader.ReaderViewModel
 import com.d4vram.feedvault.ui.search.SearchScreen
 import com.d4vram.feedvault.ui.search.SearchViewModel
 import com.d4vram.feedvault.ui.theme.Motion
+import com.d4vram.feedvault.ui.marea.MareaActions
+import com.d4vram.feedvault.ui.marea.MareaScreen
+import com.d4vram.feedvault.ui.marea.MareaViewModel
 
-/** Pestañas de la barra inferior. Marea llega en la fase 7 (no se muestra una pestaña vacía). */
-private enum class Tab { LIBRARY, SEARCH }
+/** Pestañas de la barra inferior. */
+private enum class Tab { LIBRARY, MAREA, SEARCH }
 
 /**
  * Raíz de la UI. Navegación con estado propio (dos pestañas + el lector encima): no justifica aún
@@ -93,6 +96,11 @@ fun FeedVaultRoot(container: AppContainer) {
     val search: SearchViewModel = viewModel(factory = viewModelFactory {
         initializer { SearchViewModel(container.postDao, container.recentSearches) }
     })
+
+    val marea: MareaViewModel = viewModel(factory = viewModelFactory {
+        initializer { MareaViewModel(container.postDao, container.organizeRepository, container.vaultRepository, container.settings) }
+    })
+    val letGoDone = stringResource(R.string.marea_let_go_done)
 
     val postActions = PostActions(
         open = { readerId = it },
@@ -147,6 +155,19 @@ fun FeedVaultRoot(container: AppContainer) {
                                 contentPadding = padding,
                             )
                         }
+                        Tab.MAREA -> {
+                            val state by marea.state.collectAsStateWithLifecycle()
+                            MareaScreen(
+                                state, marea,
+                                MareaActions(
+                                    organize = { id, mode -> organizing = id to mode },
+                                    openOriginal = { context.openUrl(it) },
+                                    notifyLetGo = { undo -> notify(letGoDone, undo) },
+                                    goToLibrary = { tab = Tab.LIBRARY },
+                                ),
+                                contentPadding = padding,
+                            )
+                        }
                         Tab.SEARCH -> {
                             val query by search.query.collectAsStateWithLifecycle()
                             val state by search.state.collectAsStateWithLifecycle()
@@ -182,6 +203,7 @@ private fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
     NavigationBar(containerColor = cs.surfaceContainer) {
         listOf(
             Triple(Tab.LIBRARY, R.string.nav_library, R.drawable.ic_shelves to R.drawable.ic_shelves_fill),
+            Triple(Tab.MAREA, R.string.nav_marea, R.drawable.ic_waves to R.drawable.ic_waves),
             Triple(Tab.SEARCH, R.string.nav_search, R.drawable.ic_search to R.drawable.ic_search),
         ).forEach { (tab, label, icons) ->
             val selected = tab == current
