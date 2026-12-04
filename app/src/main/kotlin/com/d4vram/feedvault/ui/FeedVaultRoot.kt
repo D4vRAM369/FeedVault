@@ -84,10 +84,10 @@ private val OverlaySaver = Saver<List<Overlay>, String>(
  * navigation-compose; si crecen las pantallas (ajustes, categorías, Marea), se migra.
  */
 @Composable
-fun FeedVaultRoot(container: AppContainer) {
+fun FeedVaultRoot(container: AppContainer, openPost: Long? = null) {
     val context = LocalContext.current
     var tab by rememberSaveable { mutableStateOf(Tab.LIBRARY) }
-    var readerId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var readerId by rememberSaveable { mutableStateOf(openPost) }
     /** Pila de pantallas encima de las pestañas (Ajustes → Categorías vuelve a Ajustes). */
     var overlays by rememberSaveable(stateSaver = OverlaySaver) { mutableStateOf(emptyList<Overlay>()) }
     val overlay = overlays.lastOrNull()

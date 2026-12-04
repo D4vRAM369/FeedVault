@@ -271,4 +271,23 @@
     <string name="onboarding_card_2_when">7 months ago</string>
     <string name="onboarding_card_3">How did sailors keep time at sea?</string>
     <string name="onboarding_card_3_when">14 months ago</string>
+
+    <!-- Share sheet -->
+    <string name="share_saved">Saved to FeedVault</string>
+    <string name="share_failed">Couldn’t save this link</string>
+    <string name="share_failed_body">This link doesn’t point to a post FeedVault can read. The link itself was kept in “Unsorted” so you don’t lose it.</string>
+    <string name="share_failed_no_link_body">What you shared has no web link. Share the post’s link instead.</string>
+    <string name="share_category">Add to a category · optional</string>
+    <plurals name="share_closes_in">
+        <item quantity="one">Closes in %d s</item>
+        <item quantity="other">Closes in %d s</item>
+    </plurals>
+    <string name="share_keep_using">Keep using the app</string>
+    <string name="share_open">Open</string>
+    <string name="share_done">Done</string>
+    <string name="share_text_only">text</string>
+    <plurals name="share_text_and_media">
+        <item quantity="one">text + %d attachment</item>
+        <item quantity="other">text + %d attachments</item>
+    </plurals>
 </resources>

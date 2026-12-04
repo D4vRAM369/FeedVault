@@ -2,31 +2,200 @@ package com.d4vram.feedvault.share
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.d4vram.feedvault.AppContainer
+import com.d4vram.feedvault.AppTheme
 import com.d4vram.feedvault.FeedVaultApp
+import com.d4vram.feedvault.MainActivity
 import com.d4vram.feedvault.R
+import com.d4vram.feedvault.data.SaveStatus
 import com.d4vram.feedvault.save.SaveOutcome
+import com.d4vram.feedvault.ui.components.FvIcon
+import com.d4vram.feedvault.ui.components.VaultGlyph
+import com.d4vram.feedvault.ui.components.categoryIcon
+import com.d4vram.feedvault.ui.format.displayName
+import com.d4vram.feedvault.ui.theme.CategoryHue
+import com.d4vram.feedvault.ui.theme.FeedVaultText
+import com.d4vram.feedvault.ui.theme.categoryColors
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Recibe «Compartir → FeedVault». Transparente y sin pantalla: guarda, avisa con un toast y se cierra,
- * para que el usuario siga en la app de la que venía. La extracción sigue en ExtractWorker.
+ * Recibe «Compartir → FeedVault». Transparente: guarda y muestra una hoja encima de la app de la que
+ * viene (progreso, guardado o fallido, categoría opcional). Al terminar bien se cierra sola a los 3 s.
+ * La extracción sigue en ExtractWorker aunque se cierre antes.
  */
 class ShareActivity : ComponentActivity() {
+    private val _outcome = MutableStateFlow<SaveOutcome?>(null)
+    /** Resultado de guardar (null mientras se inserta). Público para los tests. */
+    val outcome: StateFlow<SaveOutcome?> = _outcome
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val container = (application as FeedVaultApp).container
         val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
-        val repository = (application as FeedVaultApp).container.saveRepository
-        lifecycleScope.launch {
-            val message = when (repository.save(text)) {
-                SaveOutcome.NoUrl -> R.string.share_no_link
-                is SaveOutcome.AlreadySaved -> R.string.share_already_saved
-                is SaveOutcome.Enqueued -> R.string.share_saving
+        lifecycleScope.launch { _outcome.value = container.saveRepository.save(text) }
+        setContent {
+            AppTheme(this, container.settings) {
+                val outcome by outcome.collectAsStateWithLifecycle()
+                outcome?.let { ShareSheet(container, it, onClose = ::finish, onOpen = { id -> startActivity(MainActivity.openPost(this, id)); finish() }) }
             }
-            Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show()
-            finish()
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ShareSheet(container: AppContainer, outcome: SaveOutcome, onClose: () -> Unit, onOpen: (Long) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val scope = rememberCoroutineScope()
+    val postId = when (outcome) {
+        is SaveOutcome.Enqueued -> outcome.postId
+        is SaveOutcome.AlreadySaved -> outcome.postId
+        SaveOutcome.NoUrl -> null
+    }
+    val post by (postId?.let { container.postDao.observeWithMedia(it) } ?: kotlinx.coroutines.flow.flowOf(null)).collectAsStateWithLifecycle(null)
+    val categories by container.postDao.observeCategories().collectAsStateWithLifecycle(emptyList())
+    val status = post?.post?.status
+    val failed = outcome == SaveOutcome.NoUrl || status == SaveStatus.FAILED
+    val done = !failed && (outcome is SaveOutcome.AlreadySaved || status == SaveStatus.OK || status == SaveStatus.PARTIAL)
+    val categoryId = post?.post?.categoryId
+
+    // Cuenta atrás al terminar; elegir categoría la reinicia (clave) para no cerrarse en mitad del gesto.
+    var left by androidx.compose.runtime.remember { mutableIntStateOf(3) }
+    LaunchedEffect(done, categoryId) {
+        if (!done) return@LaunchedEffect
+        for (s in 3 downTo 1) { left = s; delay(1000) }
+        onClose()
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = cs.surfaceContainerLow,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+    ) {
+        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(Modifier.size(48.dp).background(cs.primaryContainer, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                    VaultGlyph(Modifier.size(34.dp), color = cs.onPrimaryContainer)
+                }
+                Column(Modifier.weight(1f)) {
+                    val title = when {
+                        failed -> R.string.share_failed
+                        outcome is SaveOutcome.AlreadySaved -> R.string.share_already_saved
+                        done -> R.string.share_saved
+                        else -> R.string.share_saving
+                    }
+                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    val sub = post?.let { p ->
+                        listOfNotNull(p.post.network.displayName(), p.post.authorHandle, if (done) mediaSummary(p.media.size) else null).joinToString(" · ")
+                    } ?: if (outcome == SaveOutcome.NoUrl) stringResource(R.string.share_no_link) else ""
+                    Text(sub, style = FeedVaultText.meta, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                when {
+                    done -> Badge(R.drawable.ic_check, cs.primaryContainer, cs.onPrimaryContainer)
+                    failed -> Badge(R.drawable.ic_priority_high, cs.errorContainer, cs.onErrorContainer)
+                }
+            }
+            if (!done && !failed) LinearProgressIndicator(Modifier.padding(horizontal = 20.dp).fillMaxWidth())
+            if (failed) {
+                Text(
+                    stringResource(if (postId == null) R.string.share_failed_no_link_body else R.string.share_failed_body),
+                    style = FeedVaultText.meta, color = cs.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth().background(cs.surfaceContainerHigh, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
+                )
+            } else if (postId != null && categories.isNotEmpty()) {
+                Text(stringResource(R.string.share_category).uppercase(), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp))
+                LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(categories, key = { it.id }) { cat ->
+                        val on = cat.id == categoryId
+                        val colors = categoryColors(CategoryHue.fromArgb(cat.colorArgb))
+                        Surface(
+                            onClick = { scope.launch { container.organizeRepository.moveTo(postId, if (on) null else cat.id) } },
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (on) colors.tint else Color.Transparent,
+                            contentColor = if (on) colors.ink else cs.onSurface,
+                            modifier = Modifier.height(40.dp).then(if (on) Modifier else Modifier.border(1.dp, cs.outlineVariant, RoundedCornerShape(10.dp))),
+                        ) {
+                            Row(Modifier.padding(start = 12.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FvIcon(categoryIcon(cat.icon), null, tint = colors.dot, size = 18.dp)
+                                Text(cat.name, style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    when {
+                        failed -> ""
+                        done -> pluralStringResource(R.plurals.share_closes_in, left, left)
+                        else -> stringResource(R.string.share_keep_using)
+                    },
+                    style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, modifier = Modifier.weight(1f),
+                )
+                if (failed && postId != null) {
+                    TextButton(onClick = { scope.launch { container.saveRepository.retry(postId) } }) { Text(stringResource(R.string.action_retry)) }
+                } else if (postId != null) {
+                    TextButton(onClick = { onOpen(postId) }) { Text(stringResource(R.string.share_open)) }
+                }
+                Button(onClick = onClose) { Text(stringResource(R.string.share_done)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Badge(icon: Int, bg: Color, fg: Color) =
+    Box(Modifier.size(40.dp).background(bg, CircleShape), contentAlignment = Alignment.Center) { FvIcon(icon, null, tint = fg) }
+
+@Composable
+private fun mediaSummary(n: Int): String =
+    if (n == 0) stringResource(R.string.share_text_only) else pluralStringResource(R.plurals.share_text_and_media, n, n)

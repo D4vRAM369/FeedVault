@@ -280,4 +280,25 @@
     <string name="onboarding_card_2_when">Hace 7 meses</string>
     <string name="onboarding_card_3">¿Cómo medían el tiempo los marineros en alta mar?</string>
     <string name="onboarding_card_3_when">Hace 14 meses</string>
+
+    <!-- Share sheet -->
+    <string name="share_saved">Guardado en FeedVault</string>
+    <string name="share_failed">No se pudo guardar este enlace</string>
+    <string name="share_failed_body">Este enlace no lleva a un post que FeedVault sepa leer. El enlace se ha guardado en «Sin ordenar» para que no lo pierdas.</string>
+    <string name="share_failed_no_link_body">Lo que has compartido no tiene un enlace web. Comparte el enlace del post.</string>
+    <string name="share_category">Añadir a una categoría · opcional</string>
+    <plurals name="share_closes_in">
+        <item quantity="one">Se cierra en %d s</item>
+        <item quantity="many">Se cierra en %d s</item>
+        <item quantity="other">Se cierra en %d s</item>
+    </plurals>
+    <string name="share_keep_using">Sigue usando la app</string>
+    <string name="share_open">Abrir</string>
+    <string name="share_done">Hecho</string>
+    <string name="share_text_only">texto</string>
+    <plurals name="share_text_and_media">
+        <item quantity="one">texto + %d adjunto</item>
+        <item quantity="many">texto + %d adjuntos</item>
+        <item quantity="other">texto + %d adjuntos</item>
+    </plurals>
 </resources>
