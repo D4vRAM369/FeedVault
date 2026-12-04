@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="share_saving">Guardando en FeedVault…</string>
+    <string name="share_already_saved">Ya está en tu archivo</string>
+    <string name="share_no_link">No hay ningún enlace que guardar</string>
+    <string name="action_retry">Reintentar</string>
 </resources>

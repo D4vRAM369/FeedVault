@@ -92,3 +92,9 @@ data class PostFts(
     val authorHandle: String?,
     val note: String?,
 )
+
+/** Post con sus medios, para las listas. */
+data class PostWithMedia(
+    @androidx.room.Embedded val post: Post,
+    @androidx.room.Relation(parentColumn = "id", entityColumn = "postId") val media: List<Media>,
+)

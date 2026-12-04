@@ -34,6 +34,10 @@ abstract class PostDao {
     @Query("SELECT * FROM Post ORDER BY savedAt DESC")
     abstract fun observeAll(): Flow<List<Post>>
 
+    @Transaction
+    @Query("SELECT * FROM Post ORDER BY savedAt DESC")
+    abstract fun observeAllWithMedia(): Flow<List<PostWithMedia>>
+
     @Query("SELECT Post.* FROM Post JOIN PostFts ON Post.id = PostFts.rowid WHERE PostFts MATCH :query ORDER BY Post.savedAt DESC")
     abstract suspend fun search(query: String): List<Post>
 
