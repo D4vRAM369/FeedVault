@@ -51,6 +51,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.d4vram.feedvault.AppContainer
 import com.d4vram.feedvault.MainActivity
+import com.d4vram.feedvault.extract.UpdateOutcome
+import com.d4vram.feedvault.extract.VideoTool
 import com.d4vram.feedvault.save.PreparedBackup
 import com.d4vram.feedvault.ui.format.formatDate
 import java.time.LocalDate
@@ -111,6 +113,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
             SwitchRow(R.string.settings_videos, soon, checked = true, enabled = false) {}
             SwitchRow(R.string.settings_wifi, soon, checked = false, enabled = false) {}
             NavRow(null, stringResource(R.string.settings_quality), soon, enabled = false, trailing = "720p") {}
+            container.videoTool?.let { VideoToolRows(it) }
 
             SectionLabel(R.string.nav_marea)
             SwitchRow(R.string.settings_reminder, soon, checked = false, enabled = false) {}
@@ -132,7 +135,9 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 FvIcon(R.drawable.ic_shield_lock, null, tint = cs.primary, size = 22.dp)
-                Text(stringResource(R.string.settings_privacy), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
+                val privacy = stringResource(R.string.settings_privacy) +
+                    (if (container.videoTool != null) " " + stringResource(R.string.settings_privacy_ytdlp) else "")
+                Text(privacy, style = FeedVaultText.meta, color = cs.onSurfaceVariant)
             }
         }
     }
@@ -218,6 +223,41 @@ private fun SectionLabel(label: Int, top: androidx.compose.ui.unit.Dp = 20.dp) =
     color = MaterialTheme.colorScheme.primary,
     modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = top, bottom = 8.dp),
 )
+
+/** yt-dlp (solo fdroid): versión en uso, «Actualizar ahora» e interruptor de la actualización diaria (D-021). */
+@Composable
+private fun VideoToolRows(tool: VideoTool) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var auto by remember { mutableStateOf(tool.autoUpdate) }
+    var busy by remember { mutableStateOf(false) }
+    var refresh by remember { mutableStateOf(0) }
+    val version by produceState<String?>(null, refresh) { value = tool.version() }
+    SwitchRow(R.string.settings_ytdlp_auto, stringResource(R.string.settings_ytdlp_auto_body), checked = auto, enabled = true) {
+        tool.autoUpdate = it
+        auto = it
+    }
+    val updated = stringResource(R.string.ytdlp_updated, "%s")
+    val upToDate = stringResource(R.string.ytdlp_up_to_date, "%s")
+    val failed = stringResource(R.string.ytdlp_failed, "%s")
+    NavRow(
+        R.drawable.ic_download, stringResource(R.string.settings_ytdlp_update),
+        if (busy) stringResource(R.string.settings_ytdlp_checking) else stringResource(R.string.settings_ytdlp_version, version ?: "—"),
+        enabled = !busy,
+    ) {
+        busy = true
+        scope.launch {
+            val text = when (val outcome = tool.updateNow()) {
+                is UpdateOutcome.Updated -> updated.replace("%s", outcome.version)
+                is UpdateOutcome.UpToDate -> upToDate.replace("%s", outcome.version)
+                is UpdateOutcome.Failed -> failed.replace("%s", outcome.reason)
+            }
+            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+            busy = false
+            refresh++
+        }
+    }
+}
 
 @Composable
 private fun SwitchRow(title: Int, body: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {

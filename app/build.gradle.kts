@@ -27,6 +27,8 @@ android {
         // Sin él, Reddit va por la vía anónima (.json → oEmbed).
         val local = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.reader()?.use { load(it) } }
         buildConfigField("String", "REDDIT_CLIENT_ID", "\"${local.getProperty("reddit.clientId", "")}\"")
+        // Actualización automática de yt-dlp (fdroid): activada en GitHub; la receta de F-Droid pasa -PytdlpAutoUpdate=false (D-021).
+        buildConfigField("boolean", "YTDLP_AUTO_UPDATE", providers.gradleProperty("ytdlpAutoUpdate").orNull?.toBoolean()?.toString() ?: "true")
         buildConfigField("String", "REDDIT_USERNAME", "\"${local.getProperty("reddit.username", "")}\"")
     }
 
@@ -78,7 +80,11 @@ android {
     }
 
     // youtubedl-android ejecuta libpython.so desde la carpeta de librerías nativas: tienen que ir extraídas.
-    packaging { jniLibs { useLegacyPackaging = true } }
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+        // Bouncy Castle trae la misma licencia en sus tres jars: se queda una.
+        resources { pickFirsts += listOf("META-INF/LICENSE.md", "META-INF/LICENSE.txt", "META-INF/NOTICE.md") }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -130,6 +136,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     // yt-dlp solo en F-Droid y solo para vídeo (D-021). Sin el módulo ffmpeg: vídeo y audio separados los une AndroidAudioMuxer.
     "fdroidImplementation"(libs.youtubedl.android)
+    // Firma GPG de cada yt-dlp descargado antes de usarlo (D-021).
+    "fdroidImplementation"(libs.bouncycastle.bcpg)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

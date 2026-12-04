@@ -50,6 +50,8 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
         )
     }
     val mediaDownloader by lazy { MediaDownloader(Http.client(), mediaRoot, muxer = com.d4vram.feedvault.save.AndroidAudioMuxer, localRoot = videoToolDir) }
+    /** yt-dlp (solo fdroid); null en play. */
+    val videoTool by lazy { StoreCapabilities.videoTool(appContext) }
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }
     val saveRepository by lazy { SaveRepository(postDao, workManager) }
     val vaultRepository by lazy { VaultRepository(postDao, mediaRoot) }

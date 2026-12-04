@@ -2,6 +2,7 @@ package com.d4vram.feedvault
 
 import android.content.Context
 import com.d4vram.feedvault.extract.Extractor
+import com.d4vram.feedvault.extract.VideoTool
 import com.d4vram.feedvault.model.Network
 import java.io.File
 
@@ -15,6 +16,9 @@ object StoreCapabilities {
     /** Sin yt-dlp en Play (D-021): el vídeo va por los extractores propios o se queda sin bajar. */
     @Suppress("UNUSED_PARAMETER")
     fun videoExtractors(context: Context, dir: File): List<Extractor> = emptyList()
+
+    @Suppress("UNUSED_PARAMETER")
+    fun videoTool(context: Context): VideoTool? = null
 
     /** Sin enlace de donación: Google puede tratarlo como pago fuera de Play (política de pagos). */
     const val SHOW_DONATE: Boolean = false

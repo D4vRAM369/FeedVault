@@ -2,6 +2,9 @@ package com.d4vram.feedvault
 
 import android.content.Context
 import com.d4vram.feedvault.extract.Extractor
+import com.d4vram.feedvault.extract.Http
+import com.d4vram.feedvault.extract.VideoTool
+import com.d4vram.feedvault.extract.YtDlpUpdater
 import com.d4vram.feedvault.extract.YtDlpExtractor
 import com.d4vram.feedvault.model.Network
 import java.io.File
@@ -12,6 +15,9 @@ object StoreCapabilities {
 
     /** Vídeo con yt-dlp (D-021). [dir]: carpeta temporal donde deja los archivos. */
     fun videoExtractors(context: Context, dir: File): List<Extractor> = listOf(YtDlpExtractor(context, dir))
+
+    /** yt-dlp y su actualización verificada (D-021). */
+    fun videoTool(context: Context): VideoTool? = YtDlpUpdater(context, Http.client())
 
     /** Enlace de donación (Buy Me a Coffee) en Acerca de. */
     const val SHOW_DONATE: Boolean = true

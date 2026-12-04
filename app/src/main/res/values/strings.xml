@@ -237,6 +237,15 @@
     <string name="settings_videos">Download videos</string>
     <string name="settings_wifi">Only on Wi‑Fi</string>
     <string name="settings_quality">Video quality</string>
+    <string name="settings_ytdlp_auto">Update yt-dlp automatically</string>
+    <string name="settings_ytdlp_auto_body">Once a day, on Wi‑Fi only. It downloads from github.com and checks the signature before using it.</string>
+    <string name="settings_ytdlp_update">Update yt-dlp now</string>
+    <string name="settings_ytdlp_version">Version in use: %1$s</string>
+    <string name="settings_ytdlp_checking">Checking…</string>
+    <string name="ytdlp_updated">yt-dlp updated to %1$s</string>
+    <string name="ytdlp_up_to_date">yt-dlp is up to date (%1$s)</string>
+    <string name="ytdlp_failed">Couldn\'t update yt-dlp: %1$s</string>
+    <string name="settings_privacy_ytdlp">Videos are downloaded with yt-dlp, which is updated from github.com.</string>
     <string name="settings_reminder">Daily Marea reminder</string>
     <string name="settings_storage">Storage &amp; backup</string>
     <plurals name="settings_saves">

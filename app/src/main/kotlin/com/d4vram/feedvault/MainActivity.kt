@@ -21,6 +21,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val container = (application as FeedVaultApp).container
         // Solo al crear: al girar, el lector abierto lo recuerda el propio estado guardado.
+        if (savedInstanceState == null) container.videoTool?.scheduleUpdates()
         val openPost = intent.getLongExtra(EXTRA_POST, -1L).takeIf { it > 0 && savedInstanceState == null }
         setContent {
             AppTheme(this, container.settings) {
