@@ -107,6 +107,19 @@ class LibraryQueriesTest {
         assertNull(dao.getById(id)!!.text)
     }
 
+    @Test fun threads_share_link_takes_the_post_url_and_drops_the_placeholder_title() = runTest {
+        // Un enlace threads.com/share/… dice quién lo compartió: al capturar se cambia por la URL del post.
+        val id = dao.insertOrGetId(post("https://threads.com/share/AbC123").copy(network = Network.THREADS, title = "Threads"))
+        val html = javaClass.getResource("/fixtures/threads/page_image.html")!!.readText()
+        val offline = okhttp3.OkHttpClient.Builder().addInterceptor { throw java.io.IOException("offline") }.build()
+        com.d4vram.feedvault.save.PageCapture(dao, com.d4vram.feedvault.save.MediaDownloader(offline, mediaRoot))
+            .save(id, html, "https://www.threads.com/@someone/post/DggKLJIJTM7?xmt=abc&slof=1")
+        val p = dao.getById(id)!!
+        assertEquals("https://threads.com/@someone/post/DggKLJIJTM7", p.canonicalUrl)
+        assertEquals("https://threads.com/@someone/post/DggKLJIJTM7", p.originalUrl)
+        assertNull(p.title)
+    }
+
     @Test fun delete_removes_row_and_files() = runTest {
         val id = dao.insertOrGetId(post("https://a.com/1"))
         val folder = File(mediaRoot, id.toString()).apply { mkdirs() }

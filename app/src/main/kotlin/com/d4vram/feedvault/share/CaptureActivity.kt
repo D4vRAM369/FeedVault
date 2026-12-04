@@ -6,6 +6,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.webkit.CookieManager
 import android.webkit.WebStorage
+import android.util.Log
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
@@ -72,7 +74,7 @@ class CaptureActivity : ComponentActivity() {
         val url = intent.getStringExtra(EXTRA_URL) ?: return finish()
         val auto = intent.getBooleanExtra(EXTRA_AUTO, false)
         network = Network.valueOf(intent.getStringExtra(EXTRA_NETWORK) ?: Network.REDDIT.name)
-        readyScript = PageCapture.readyScript(network, url)
+        readyScript = PageCapture.readyScript(network)
         val name = network.displayName()
         if (auto && savedInstanceState == null) lifecycleScope.launch { autoSave(container, postId) }
         setContent {
@@ -103,7 +105,15 @@ class CaptureActivity : ComponentActivity() {
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView, finishedUrl: String) { loaded = true }
+            override fun onPageFinished(view: WebView, finishedUrl: String) {
+                if (BuildConfig.DEBUG) Log.d("FeedVaultCapture", "page $finishedUrl")
+                loaded = true
+            }
+
+            // La web de Threads intenta abrir su app (`barcelona://…`, `intent://…`): en un WebView eso es una página de
+            // error que tapa el post. Solo se navega por http(s); lo demás se ignora y la página sigue donde estaba.
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
+                request.url.scheme !in setOf("http", "https")
         }
         loadUrl(url)
         webView = this

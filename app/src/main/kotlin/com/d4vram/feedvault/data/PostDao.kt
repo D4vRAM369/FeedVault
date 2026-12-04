@@ -43,6 +43,10 @@ abstract class PostDao {
         id: Long, title: String?, text: String?, authorName: String?, authorHandle: String?, publishedAt: Long?, status: SaveStatus,
     )
 
+    /** Un enlace que solo redirige (threads.com/share/…) se cambia por la URL del post: título de relleno fuera. */
+    @Query("UPDATE Post SET canonicalUrl = :url, originalUrl = :url, title = NULL WHERE id = :id")
+    abstract suspend fun adoptPostUrl(id: Long, url: String)
+
     @Query("UPDATE Post SET text = NULL WHERE id = :id")
     abstract suspend fun clearText(id: Long)
 

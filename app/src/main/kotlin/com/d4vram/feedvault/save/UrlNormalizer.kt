@@ -16,7 +16,7 @@ object UrlNormalizer {
     private val PINTEREST_HOST = Regex("""^(?:[a-z]{2}\.)?pinterest\.[a-z.]+$""")
     private val PINTEREST_PIN = Regex("""^/pin/(?:[^/]*--)?(\d+)""")
     private val REDDIT_POST = Regex("""^/r/[^/]+/comments/[a-z0-9]+""")
-    private val TRACKING_PARAMS = setOf("igsh", "igshid", "si", "s", "share_id", "ref", "ref_src", "fbclid", "gclid", "xmt", "mibextid")
+    private val TRACKING_PARAMS = setOf("igsh", "igshid", "si", "s", "share_id", "ref", "ref_src", "fbclid", "gclid", "xmt", "slof", "hwta", "mibextid")
 
     fun firstUrl(sharedText: String): String? =
         URL_IN_TEXT.find(sharedText)?.value?.trimEnd { it in TRAILING_PUNCTUATION }

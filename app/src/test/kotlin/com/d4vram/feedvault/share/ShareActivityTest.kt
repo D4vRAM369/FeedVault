@@ -103,8 +103,9 @@ class ShareActivityTest {
         assertTrue(!needsCapture(SaveOutcome.Enqueued(web), dao.getById(web)!!))
     }
 
-    @Test fun threads_ready_script_looks_for_the_post_code() {
-        val js = com.d4vram.feedvault.save.PageCapture.readyScript(Network.THREADS, "https://threads.com/@zuck/post/DIE2cjxy0hO")
-        assertTrue(js, "'\"DIE2cjxy0hO\"'" in js)
+    @Test fun threads_ready_script_takes_the_post_code_from_where_the_page_is() {
+        // Un enlace threads.com/share/… no trae el código: lo da la página al llegar a /@usuario/post/<código>.
+        val js = com.d4vram.feedvault.save.PageCapture.readyScript(Network.THREADS)
+        assertTrue(js, "location.pathname" in js)
     }
 }

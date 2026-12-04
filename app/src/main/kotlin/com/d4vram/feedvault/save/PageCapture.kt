@@ -19,7 +19,8 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
     /** [pageUrl]: dónde acabó el WebView (un enlace corto qr.ae solo dice qué respuesta es tras redirigir). */
     suspend fun save(postId: Long, html: String, pageUrl: String? = null): SaveStatus {
         val post = dao.getById(postId) ?: throw ExtractionException("Post deleted")
-        val p = parse(post.network, pageUrl?.takeIf { post.network == Network.QUORA } ?: post.canonicalUrl, html)
+        adoptThreadsPostUrl(post, pageUrl)
+        val p = parse(post.network, pageUrl?.takeIf { post.network == Network.QUORA || post.network == Network.THREADS } ?: post.canonicalUrl, html)
         val previous = dao.mediaFor(postId).mapNotNull { m -> m.localPath?.let { m.sourceUrl to it } }.toMap()
         val downloaded = downloader.download(postId, post.network, p.media, previous)
         dao.replaceMedia(postId, downloaded.media)
@@ -30,12 +31,25 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
         return status
     }
 
+    /**
+     * `threads.com/share/<id>` no dice qué post es y sí quién lo compartió (Threads enseña «Únete a <nombre>»):
+     * en cuanto la captura llega a `/@usuario/post/<código>`, el post se guarda con esa URL y sin el título «Threads»
+     * que le puso el extractor genérico. Si ese post ya estaba guardado, este se queda como está.
+     */
+    private suspend fun adoptThreadsPostUrl(post: com.d4vram.feedvault.data.Post, pageUrl: String?) {
+        if (post.network != Network.THREADS || post.canonicalUrl.toHttpUrlOrNull()?.pathSegments?.firstOrNull() != "share") return
+        val real = pageUrl?.let(UrlNormalizer::canonicalize)?.takeIf { threadsCode(it) != null } ?: return
+        if (dao.findByUrl(real) == null) dao.adoptPostUrl(post.id, real)
+    }
+
     companion object {
         fun supports(network: Network) = network == Network.REDDIT || network == Network.THREADS || network == Network.QUORA
 
         /** JavaScript que solo lee el DOM y devuelve true cuando el post ya está pintado. */
-        fun readyScript(network: Network, url: String): String = when (network) {
-            Network.THREADS -> "[...document.querySelectorAll('script[type=\"application/json\"]')].some(s => s.textContent.includes('\"${threadsCode(url)}\"'))"
+        fun readyScript(network: Network): String = when (network) {
+            // El código sale de donde está la página ahora: un enlace `threads.com/share/…` acaba en `/@usuario/post/<código>`.
+            Network.THREADS -> "(() => { const m = location.pathname.match(/\\/post\\/([^/]+)/); " +
+                "return m !== null && [...document.querySelectorAll('script[type=\"application/json\"]')].some(s => s.textContent.includes('\"' + m[1] + '\"')) })()"
             // Quora: con sus datos estructurados (pregunta) o, en una publicación, su og:title. Durante el reto de Cloudflare, ninguno.
             // Y sin el banner de cookies a la vista: si se guardara antes, la ventana se cierra sin que el usuario
             // pueda elegir y el banner vuelve la próxima vez (error #25). Nunca se pulsa por él.
