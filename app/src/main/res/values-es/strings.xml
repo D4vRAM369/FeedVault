@@ -407,6 +407,11 @@
         <item quantity="many">Se volverán a descargar %d posts, de uno en uno. Usa datos móviles salvo que elijas solo Wi-Fi. Lo ya guardado se queda si algo falla.</item>
         <item quantity="other">Se volverán a descargar %d posts, de uno en uno. Usa datos móviles salvo que elijas solo Wi-Fi. Lo ya guardado se queda si algo falla.</item>
     </plurals>
+    <plurals name="regenerate_needs_capture">
+        <item quantity="one">%d post de Quora necesita su página: ábrelo y toca «Completar desde Quora».</item>
+        <item quantity="many">%d posts de Quora necesitan su página: abre cada uno y toca «Completar desde Quora».</item>
+        <item quantity="other">%d posts de Quora necesitan su página: abre cada uno y toca «Completar desde Quora».</item>
+    </plurals>
     <string name="regenerate_include_all">Incluir todos los posts</string>
     <string name="regenerate_wifi_only">Solo con Wi-Fi</string>
     <string name="regenerate_start">Regenerar</string>

@@ -412,6 +412,7 @@ private fun RegenerateRows(container: AppContainer) {
     items?.let { list ->
         val exists: (String) -> Boolean = { container.vaultRepository.mediaFile(it).exists() }
         val ids = remember(list, all) { com.d4vram.feedvault.save.BulkRegenerate.candidates(list, all, exists) }
+        val captureOnly = remember(list, all) { com.d4vram.feedvault.save.BulkRegenerate.captureOnly(list, all, exists) }
         AlertDialog(
             onDismissRequest = { items = null },
             title = { Text(stringResource(R.string.regenerate_all)) },
@@ -421,6 +422,7 @@ private fun RegenerateRows(container: AppContainer) {
                         if (ids.isEmpty()) stringResource(R.string.regenerate_none)
                         else pluralStringResource(R.plurals.regenerate_confirm, ids.size, ids.size),
                     )
+                    if (captureOnly > 0) Text(pluralStringResource(R.plurals.regenerate_needs_capture, captureOnly, captureOnly))
                     CheckRow(stringResource(R.string.regenerate_include_all), all) { all = it }
                     CheckRow(stringResource(R.string.regenerate_wifi_only), wifiOnly) { wifiOnly = it }
                 }

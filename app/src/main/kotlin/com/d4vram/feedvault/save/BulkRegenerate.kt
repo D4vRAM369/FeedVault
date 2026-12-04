@@ -34,15 +34,25 @@ object BulkRegenerate {
 
     /**
      * Posts a regenerar. Por defecto, los que tienen algo que arreglar: PARCIAL, FALLIDO o algún medio sin
-     * archivo en el móvil. [all]: todos. Nunca los LOCAL (no hay enlace) ni los que se están guardando.
+     * archivo en el móvil. [all]: todos. Nunca los LOCAL (no hay enlace) ni los que se están guardando, ni los
+     * que solo la captura visible completa ([needsCapture]): el worker sacaría otra vez la vista previa y
+     * volverían a salir como arreglables en cada tanda.
      */
-    fun candidates(items: List<PostWithMedia>, all: Boolean, fileExists: (String) -> Boolean): List<Long> = items
+    fun candidates(items: List<PostWithMedia>, all: Boolean, fileExists: (String) -> Boolean): List<Long> =
+        pending(items, all, fileExists).filterNot { needsCapture(it.post.network) }.map { it.post.id }
+
+    /** Cuántos de los que habría que arreglar solo se completan abriéndolos y tocando «Completar desde…». */
+    fun captureOnly(items: List<PostWithMedia>, all: Boolean, fileExists: (String) -> Boolean): Int =
+        pending(items, all, fileExists).count { needsCapture(it.post.network) }
+
+    fun needsCapture(network: Network) = ExtractWorker.previewOnly(network, bySpecific = false)
+
+    private fun pending(items: List<PostWithMedia>, all: Boolean, fileExists: (String) -> Boolean) = items
         .filter { it.post.network != Network.LOCAL && it.post.status != SaveStatus.PENDING }
         .filter { item ->
             all || item.post.status == SaveStatus.PARTIAL || item.post.status == SaveStatus.FAILED ||
                 item.media.any { m -> m.localPath?.let(fileExists) != true }
         }
-        .map { it.post.id }
 
     fun enqueue(workManager: WorkManager, postIds: List<Long>, wifiOnly: Boolean) {
         if (postIds.isEmpty()) return

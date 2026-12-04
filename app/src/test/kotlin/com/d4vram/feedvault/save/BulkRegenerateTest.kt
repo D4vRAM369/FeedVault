@@ -27,6 +27,7 @@ class BulkRegenerateTest {
         item(5, SaveStatus.OK, path = "5/gone.jpg"), // archivo borrado
         item(6, SaveStatus.PENDING),
         item(7, SaveStatus.PARTIAL, network = Network.LOCAL),
+        item(8, SaveStatus.PARTIAL, network = Network.QUORA), // solo la captura visible lo completa
     )
     private val exists: (String) -> Boolean = { it != "5/gone.jpg" }
 
@@ -35,4 +36,7 @@ class BulkRegenerateTest {
 
     @Test fun all_still_skips_local_and_pending() =
         assertEquals(listOf(1L, 2L, 3L, 4L, 5L), BulkRegenerate.candidates(items, all = true, exists))
+
+    @Test fun quora_is_counted_apart_and_never_queued() =
+        assertEquals(1, BulkRegenerate.captureOnly(items, all = true, exists))
 }
