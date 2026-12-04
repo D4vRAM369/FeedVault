@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.work.WorkManager
 import com.d4vram.feedvault.data.FeedVaultDatabase
+import com.d4vram.feedvault.data.OrganizeRepository
 import com.d4vram.feedvault.data.VaultRepository
 import com.d4vram.feedvault.extract.ExtractorRegistry
 import com.d4vram.feedvault.extract.RedditExtractor
@@ -38,5 +39,7 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }
     val saveRepository by lazy { SaveRepository(postDao, workManager) }
     val vaultRepository by lazy { VaultRepository(postDao, mediaRoot) }
+    val organizeRepository by lazy { OrganizeRepository(postDao) }
+    val settings by lazy { AppSettings(appContext.getSharedPreferences("settings", Context.MODE_PRIVATE)) }
     val recentSearches by lazy { RecentSearches(appContext.getSharedPreferences("search", Context.MODE_PRIVATE)) }
 }

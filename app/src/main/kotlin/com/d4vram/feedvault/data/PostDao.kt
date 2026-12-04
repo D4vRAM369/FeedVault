@@ -125,4 +125,72 @@ abstract class PostDao {
 
     @Query("SELECT * FROM Category WHERE id = :id")
     abstract fun observeCategory(id: Long): Flow<Category?>
+
+    // ── Organizar (categorías, etiquetas, archivo) y Marea. Solo consultas: el esquema v1 no cambia. ──
+
+    @Query("UPDATE Post SET archived = :archived WHERE id = :id")
+    abstract suspend fun setArchived(id: Long, archived: Boolean)
+
+    @Query("UPDATE Post SET categoryId = :categoryId WHERE id = :id")
+    abstract suspend fun setCategory(id: Long, categoryId: Long?)
+
+    @Query("SELECT categoryId, COUNT(*) AS n FROM Post GROUP BY categoryId")
+    abstract fun observeCategoryCounts(): Flow<List<CategoryCount>>
+
+    @Query("SELECT tagId, COUNT(*) AS n FROM PostTagCrossRef GROUP BY tagId")
+    abstract fun observeTagCounts(): Flow<List<TagCount>>
+
+    @Insert
+    abstract suspend fun insertCategory(category: Category): Long
+
+    @Update
+    abstract suspend fun updateCategories(categories: List<Category>)
+
+    /** Sus posts pasan a «Sin categoría» solos: la clave foránea es ON DELETE SET NULL. */
+    @Query("DELETE FROM Category WHERE id = :id")
+    abstract suspend fun deleteCategory(id: Long)
+
+    @Query("SELECT * FROM Category ORDER BY position, name")
+    abstract suspend fun categories(): List<Category>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    protected abstract suspend fun insertTagIgnoring(tag: Tag): Long
+
+    /** Sin distinguir mayúsculas (la columna es NOCASE). */
+    @Query("SELECT * FROM Tag WHERE name = :name")
+    abstract suspend fun findTag(name: String): Tag?
+
+    /** Crea la etiqueta o devuelve la que ya se llama así. */
+    @Transaction
+    open suspend fun tagId(name: String): Long = insertTagIgnoring(Tag(name = name)).takeIf { it != -1L } ?: findTag(name)!!.id
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun addTag(link: PostTagCrossRef)
+
+    @Query("DELETE FROM PostTagCrossRef WHERE postId = :postId AND tagId = :tagId")
+    abstract suspend fun removeTag(postId: Long, tagId: Long)
+
+    @Query("UPDATE Tag SET name = :name WHERE id = :id")
+    abstract suspend fun renameTag(id: Long, name: String)
+
+    @Query("INSERT OR IGNORE INTO PostTagCrossRef (postId, tagId) SELECT postId, :into FROM PostTagCrossRef WHERE tagId = :from")
+    protected abstract suspend fun copyTagLinks(from: Long, into: Long)
+
+    @Query("DELETE FROM Tag WHERE id = :id")
+    protected abstract suspend fun deleteTag(id: Long)
+
+    /** Fusiona [from] en [into]: sus posts pasan a la otra etiqueta (sin duplicar) y [from] desaparece. */
+    @Transaction
+    open suspend fun mergeTags(from: Long, into: Long) {
+        if (from == into) return
+        copyTagLinks(from, into)
+        deleteTag(from) // sus enlaces caen en cascada
+    }
+
+    @Query("SELECT type, localPath FROM Media WHERE localPath IS NOT NULL")
+    abstract suspend fun storedMedia(): List<StoredMedia>
 }
+
+data class CategoryCount(val categoryId: Long?, val n: Int)
+data class TagCount(val tagId: Long, val n: Int)
+data class StoredMedia(val type: MediaType, val localPath: String)
