@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.work.WorkManager
 import com.d4vram.feedvault.data.FeedVaultDatabase
+import com.d4vram.feedvault.data.VaultRepository
 import com.d4vram.feedvault.extract.ExtractorRegistry
 import com.d4vram.feedvault.extract.RedditExtractor
 import com.d4vram.feedvault.extract.XExtractor
@@ -11,6 +12,7 @@ import com.d4vram.feedvault.extract.GenericExtractor
 import com.d4vram.feedvault.extract.Http
 import com.d4vram.feedvault.save.MediaDownloader
 import com.d4vram.feedvault.save.SaveRepository
+import com.d4vram.feedvault.ui.search.RecentSearches
 import java.io.File
 
 /**
@@ -19,6 +21,7 @@ import java.io.File
  */
 class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     private val appContext = context.applicationContext
+    private val mediaRoot by lazy { File(appContext.filesDir, "media") }
 
     val db: FeedVaultDatabase by lazy {
         Room.databaseBuilder(appContext, FeedVaultDatabase::class.java, "feedvault.db").build()
@@ -31,7 +34,9 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
             ExtractorRegistry(listOf(XExtractor(http), RedditExtractor(http)), GenericExtractor(http))
         }
     }
-    val mediaDownloader by lazy { MediaDownloader(Http.client(), File(appContext.filesDir, "media")) }
+    val mediaDownloader by lazy { MediaDownloader(Http.client(), mediaRoot) }
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }
     val saveRepository by lazy { SaveRepository(postDao, workManager) }
+    val vaultRepository by lazy { VaultRepository(postDao, mediaRoot) }
+    val recentSearches by lazy { RecentSearches(appContext.getSharedPreferences("search", Context.MODE_PRIVATE)) }
 }

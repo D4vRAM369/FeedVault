@@ -1,0 +1,175 @@
+package com.d4vram.feedvault.ui
+
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.d4vram.feedvault.AppContainer
+import com.d4vram.feedvault.R
+import com.d4vram.feedvault.share.ShareActivity
+import com.d4vram.feedvault.ui.components.FvIcon
+import com.d4vram.feedvault.ui.components.PostActions
+import com.d4vram.feedvault.ui.library.LibraryScreen
+import com.d4vram.feedvault.ui.library.LibraryViewModel
+import com.d4vram.feedvault.ui.reader.ReaderActions
+import com.d4vram.feedvault.ui.reader.ReaderScreen
+import com.d4vram.feedvault.ui.reader.ReaderViewModel
+import com.d4vram.feedvault.ui.search.SearchScreen
+import com.d4vram.feedvault.ui.search.SearchViewModel
+import com.d4vram.feedvault.ui.theme.Motion
+
+/** Pestañas de la barra inferior. Marea llega en la fase 7 (no se muestra una pestaña vacía). */
+private enum class Tab { LIBRARY, SEARCH }
+
+/**
+ * Raíz de la UI. Navegación con estado propio (dos pestañas + el lector encima): no justifica aún
+ * navigation-compose; si crecen las pantallas (ajustes, categorías, Marea), se migra.
+ */
+@Composable
+fun FeedVaultRoot(container: AppContainer) {
+    val context = LocalContext.current
+    var tab by rememberSaveable { mutableStateOf(Tab.LIBRARY) }
+    var readerId by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    val library: LibraryViewModel = viewModel(factory = viewModelFactory {
+        initializer { LibraryViewModel(container.postDao, container.vaultRepository, container.saveRepository) }
+    })
+    val search: SearchViewModel = viewModel(factory = viewModelFactory {
+        initializer { SearchViewModel(container.postDao, container.recentSearches) }
+    })
+
+    val postActions = PostActions(
+        open = { readerId = it },
+        retry = { library.retry(it) },
+        openOriginal = { context.openUrl(it) },
+        toggleFavorite = { id, fav -> library.setFavorite(id, fav) },
+    )
+
+    BackHandler(enabled = readerId == null && tab != Tab.LIBRARY) { tab = Tab.LIBRARY }
+
+    AnimatedContent(
+        targetState = readerId,
+        transitionSpec = {
+            val spec = tween<androidx.compose.ui.unit.IntOffset>(Motion.CAROUSEL_MS, easing = Motion.TideEasing)
+            if (targetState != null) {
+                (slideInVertically(spec) { it / 8 } + fadeIn(tween(Motion.CAROUSEL_MS))) togetherWith fadeOut(tween(200))
+            } else {
+                fadeIn(tween(200)) togetherWith (slideOutVertically(spec) { it / 8 } + fadeOut(tween(Motion.CAROUSEL_MS)))
+            }
+        },
+        label = "reader",
+    ) { id ->
+        if (id != null) {
+            BackHandler { readerId = null }
+            val vm: ReaderViewModel = viewModel(key = "reader-$id", factory = viewModelFactory {
+                initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository) }
+            })
+            val ui by vm.ui.collectAsStateWithLifecycle()
+            ReaderScreen(ui, vm, ReaderActions(back = { readerId = null }, openOriginal = { context.openUrl(it) }, share = { context.shareUrl(it) }))
+        } else {
+            Scaffold(
+                containerColor = MaterialTheme.colorScheme.surface,
+                bottomBar = { BottomBar(tab) { tab = it } },
+            ) { padding ->
+                Box(Modifier.fillMaxSize()) {
+                    when (tab) {
+                        Tab.LIBRARY -> {
+                            val state by library.state.collectAsStateWithLifecycle()
+                            val grid by library.grid.collectAsStateWithLifecycle()
+                            LibraryScreen(
+                                state = state, grid = grid, actions = postActions,
+                                onToggleLayout = library::toggleLayout, onClearFilters = library::clearFilters,
+                                onToggleFavorites = library::toggleFavorites, onNetwork = library::setNetwork,
+                                onTag = library::setTag, onCategory = library::toggleCategory,
+                                contentPadding = padding,
+                            )
+                        }
+                        Tab.SEARCH -> {
+                            val query by search.query.collectAsStateWithLifecycle()
+                            val state by search.state.collectAsStateWithLifecycle()
+                            val recent by search.recentSearches.collectAsStateWithLifecycle()
+                            SearchScreen(
+                                query = query, state = state, recent = recent,
+                                onQuery = search::setQuery, onClear = search::clearQuery, onSubmit = search::rememberQuery,
+                                onToggleFavorites = search::toggleFavorites, onToggleMedia = search::toggleMedia,
+                                onClearRecent = search::clearRecent, onOpen = { readerId = it },
+                                contentPadding = padding,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    NavigationBar(containerColor = cs.surfaceContainer) {
+        listOf(
+            Triple(Tab.LIBRARY, R.string.nav_library, R.drawable.ic_shelves to R.drawable.ic_shelves_fill),
+            Triple(Tab.SEARCH, R.string.nav_search, R.drawable.ic_search to R.drawable.ic_search),
+        ).forEach { (tab, label, icons) ->
+            val selected = tab == current
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onSelect(tab) },
+                icon = { FvIcon(if (selected) icons.second else icons.first, null) },
+                label = { Text(stringResource(label), style = MaterialTheme.typography.labelMedium) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = cs.onSecondaryContainer, indicatorColor = cs.secondaryContainer,
+                    selectedTextColor = cs.onSurface, unselectedIconColor = cs.onSurfaceVariant, unselectedTextColor = cs.onSurfaceVariant,
+                ),
+            )
+        }
+    }
+}
+
+/** Abre la URL original en el navegador o en la app de la red. */
+private fun Context.openUrl(url: String) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (_: ActivityNotFoundException) {
+        // Sin navegador: no hay nada razonable que hacer; el enlace sigue en el lector.
+    }
+}
+
+/** Comparte el enlace original (no la copia: los medios guardados no salen del móvil). */
+private fun Context.shareUrl(url: String) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
+    val chooser = Intent.createChooser(send, null)
+        // Sin «Guardar en FeedVault» en la lista: ya está guardado.
+        .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, ShareActivity::class.java)))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    startActivity(chooser)
+}

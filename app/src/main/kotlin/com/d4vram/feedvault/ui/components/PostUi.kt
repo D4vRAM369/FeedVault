@@ -1,0 +1,46 @@
+package com.d4vram.feedvault.ui.components
+
+import androidx.compose.runtime.Immutable
+import com.d4vram.feedvault.data.Category
+import com.d4vram.feedvault.data.Media
+import com.d4vram.feedvault.data.MediaType
+import com.d4vram.feedvault.data.Post
+import com.d4vram.feedvault.data.PostWithMedia
+import com.d4vram.feedvault.ui.theme.CategoryHue
+
+/** Un post listo para pintar: con sus medios ordenados y su categoría resuelta. */
+@Immutable
+data class PostUi(
+    val post: Post,
+    val media: List<Media>,
+    val category: Category?,
+) {
+    val id: Long get() = post.id
+
+    /** null = «Sin categoría». */
+    val hue: CategoryHue? = category?.let { CategoryHue.fromArgb(it.colorArgb) }
+
+    /** El medio que hace de portada (el primero del carrusel). */
+    val cover: Media? = media.firstOrNull()
+
+    val imageCount: Int = media.count { it.type != MediaType.VIDEO }
+
+    /** Medios que no llegaron a guardarse en el móvil (estado PARTIAL o vídeo que el flavor no descarga). */
+    val missingMedia: Int = media.count { it.localPath == null }
+
+    /** Texto principal; si la extracción aún no dio nada, el título o la propia URL. */
+    val excerpt: String = post.text?.takeIf { it.isNotBlank() } ?: post.title?.takeIf { it.isNotBlank() } ?: post.canonicalUrl
+
+    /** Autor visible; si no se conoce, el dominio de la URL. */
+    val author: String = post.authorName?.takeIf { it.isNotBlank() }
+        ?: post.authorHandle?.takeIf { it.isNotBlank() }
+        ?: post.canonicalUrl.substringAfter("://").substringBefore('/')
+
+    companion object {
+        fun from(item: PostWithMedia, categories: Map<Long, Category>) = PostUi(
+            post = item.post,
+            media = item.media.sortedBy { it.position },
+            category = item.post.categoryId?.let(categories::get),
+        )
+    }
+}

@@ -1,0 +1,390 @@
+package com.d4vram.feedvault.ui.reader
+
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import com.d4vram.feedvault.R
+import com.d4vram.feedvault.data.MediaType
+import com.d4vram.feedvault.data.SaveStatus
+import com.d4vram.feedvault.ui.components.CategoryTab
+import com.d4vram.feedvault.ui.components.FvIcon
+import com.d4vram.feedvault.ui.components.FvIconButton
+import com.d4vram.feedvault.ui.components.MediaPill
+import com.d4vram.feedvault.ui.components.NetworkBadge
+import com.d4vram.feedvault.ui.components.PostUi
+import com.d4vram.feedvault.ui.components.displayRatio
+import com.d4vram.feedvault.ui.components.localFile
+import com.d4vram.feedvault.ui.components.mediaFileOf
+import com.d4vram.feedvault.ui.format.displayName
+import com.d4vram.feedvault.ui.format.formatBytes
+import com.d4vram.feedvault.ui.format.formatDate
+import com.d4vram.feedvault.ui.format.initials
+import com.d4vram.feedvault.ui.theme.FeedVaultText
+import com.d4vram.feedvault.ui.theme.MediaScrim
+import com.d4vram.feedvault.ui.theme.Motion
+import com.d4vram.feedvault.ui.theme.categoryColors
+import kotlinx.coroutines.launch
+import java.io.File
+
+/** Lo que el lector necesita hacer fuera de sí mismo (intents del sistema y navegación). */
+class ReaderActions(
+    val back: () -> Unit,
+    val openOriginal: (String) -> Unit,
+    val share: (String) -> Unit,
+)
+
+@Composable
+fun ReaderScreen(ui: ReaderUi, vm: ReaderViewModel, actions: ReaderActions) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).statusBarsPadding()) {
+        val ready = ui as? ReaderUi.Ready
+        TopBar(ready?.state?.item, actions, onFavorite = { vm.setFavorite(it) })
+        when (ui) {
+            ReaderUi.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            ReaderUi.Gone -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.reader_gone), style = MaterialTheme.typography.titleLarge)
+            }
+            is ReaderUi.Ready -> ReaderBody(ui.state, vm, actions)
+        }
+    }
+}
+
+@Composable
+private fun TopBar(item: PostUi?, actions: ReaderActions, onFavorite: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        FvIconButton(R.drawable.ic_arrow_back, stringResource(R.string.action_back), actions.back, tint = MaterialTheme.colorScheme.onSurface)
+        Spacer(Modifier.weight(1f))
+        if (item != null) {
+            val fav = item.post.favorite
+            FvIconButton(
+                if (fav) R.drawable.ic_favorite_fill else R.drawable.ic_favorite,
+                stringResource(if (fav) R.string.favorite_remove else R.string.favorite_add),
+                { onFavorite(!fav) },
+                tint = if (fav) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FvIconButton(R.drawable.ic_share, stringResource(R.string.action_share), { actions.share(item.post.originalUrl) })
+        }
+    }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderActions) {
+    val item = state.item
+    val post = item.post
+    val cs = MaterialTheme.colorScheme
+    val colors = categoryColors(item.hue)
+    var editingNote by rememberSaveable { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
+        when (post.status) {
+            SaveStatus.PARTIAL -> if (item.missingMedia > 0) {
+                Banner(
+                    icon = R.drawable.ic_image_not_supported,
+                    title = pluralStringResource(R.plurals.reader_missing_title, item.missingMedia, item.missingMedia),
+                    body = stringResource(R.string.reader_missing_body),
+                    action = stringResource(R.string.action_try_again),
+                    onAction = vm::retry,
+                )
+            }
+            SaveStatus.PENDING -> Banner(R.drawable.ic_downloading, stringResource(R.string.reader_saving_title), stringResource(R.string.reader_saving_body), null, {})
+            SaveStatus.FAILED -> Banner(
+                R.drawable.ic_error, stringResource(R.string.card_failed_title),
+                post.failureReason ?: stringResource(R.string.card_failed_reason_default), stringResource(R.string.action_try_again), vm::retry,
+            )
+            SaveStatus.OK -> Unit
+        }
+
+        // Categoría · red, y autor.
+        Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CategoryTab(item.hue)
+                Text((item.category?.name ?: stringResource(R.string.category_unsorted)).uppercase(), style = FeedVaultText.overline, color = colors.ink)
+                Text("·", style = FeedVaultText.overline, color = cs.onSurfaceVariant)
+                NetworkBadge(post.network)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Avatar(item)
+                Column {
+                    Text(item.author, style = MaterialTheme.typography.titleMedium)
+                    val handle = post.authorHandle?.takeIf { it != item.author }
+                    val posted = post.publishedAt?.let { stringResource(R.string.reader_posted, formatDate(it)) }
+                    listOfNotNull(handle, posted).joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontSize = MaterialTheme.typography.bodySmall.fontSize * 13f / 12f), color = cs.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+
+        if (item.media.isNotEmpty()) MediaCarousel(item)
+
+        // Texto: título solo si aporta algo distinto del cuerpo (páginas web del extractor genérico).
+        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            val title = post.title?.takeIf { it.isNotBlank() && post.text?.startsWith(it.take(40)) != true }
+            title?.let { Text(it, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() }) }
+            post.text?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            if (title == null && post.text.isNullOrBlank()) {
+                Text(post.canonicalUrl, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
+            }
+
+            if (state.tags.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state.tags.forEach { tag ->
+                        Row(
+                            Modifier.height(32.dp).border(1.dp, cs.outlineVariant, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("#", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                            Text(tag.name, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+                        }
+                    }
+                }
+            }
+
+            NoteCard(post.note) { editingNote = true }
+
+            Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(cs.surfaceContainerLow)) {
+                ActionRow(R.drawable.ic_open_in_new, stringResource(R.string.action_open_original), cs.onSurface) { actions.openOriginal(post.originalUrl) }
+                HorizontalDivider(color = cs.outlineVariant)
+                ActionRow(R.drawable.ic_delete, stringResource(R.string.action_delete_from_vault), cs.error) { confirmDelete = true }
+            }
+
+            Text(
+                stringResource(
+                    R.string.reader_saved_meta,
+                    formatDate(post.savedAt),
+                    post.network.displayName(),
+                    formatBytes(state.mediaBytes),
+                    stringResource(if (item.missingMedia == 0 && post.status == SaveStatus.OK) R.string.reader_everything_offline else R.string.reader_text_only_partial),
+                ),
+                style = MaterialTheme.typography.bodySmall.copy(lineHeight = MaterialTheme.typography.bodySmall.fontSize * 1.5f),
+                color = cs.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+
+    if (editingNote) NoteDialog(post.note, onDismiss = { editingNote = false }) { vm.setNote(it); editingNote = false }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.delete_title)) },
+            text = { Text(stringResource(R.string.delete_body)) },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; vm.delete(actions.back) }) { Text(stringResource(R.string.action_delete), color = cs.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun Banner(icon: Int, title: String, body: String, action: String?, onAction: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Column(
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp).fillMaxWidth().background(cs.surfaceContainerHigh, MaterialTheme.shapes.large)
+            .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = if (action == null) 12.dp else 4.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(end = 8.dp)) {
+            FvIcon(icon, null, tint = if (icon == R.drawable.ic_downloading) cs.primary else cs.error, size = 22.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(body, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+            }
+        }
+        action?.let {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onAction) { Text(it, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Avatar(item: PostUi) {
+    val colors = categoryColors(item.hue)
+    val avatar = item.post.authorAvatarPath?.let { localFile(it) }
+    Box(Modifier.size(44.dp).clip(CircleShape).background(colors.tint), contentAlignment = Alignment.Center) {
+        if (avatar != null && avatar.exists()) {
+            AsyncImage(model = avatar, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else {
+            Text(initials(item.author), style = MaterialTheme.typography.titleMedium, color = colors.ink)
+        }
+    }
+}
+
+/** Carrusel con contador, flechas (no solo gesto: accesible), puntos y zoom. Transición «marea» de 420 ms. */
+@Composable
+private fun MediaCarousel(item: PostUi) {
+    val media = item.media
+    val pager = rememberPagerState { media.size }
+    val scope = rememberCoroutineScope()
+    var zoomFile by remember { mutableStateOf<File?>(null) }
+    val colors = categoryColors(item.hue)
+    val first = media.first()
+    val ratio = if (first.type == MediaType.VIDEO) first.displayRatio(default = 9f / 16f).coerceAtLeast(3f / 4f) else first.displayRatio()
+
+    Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp).fillMaxWidth().aspectRatio(ratio).clip(RoundedCornerShape(20.dp))) {
+        HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
+            val m = media[page]
+            val file = mediaFileOf(m)?.takeIf { it.exists() }
+            Box(
+                Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(colors.mediaTop, colors.mediaBottom))),
+                contentAlignment = Alignment.Center,
+            ) {
+                when {
+                    file != null && m.type == MediaType.VIDEO -> LocalVideoPlayer(file, Modifier.fillMaxSize())
+                    file != null -> AsyncImage(
+                        model = file, contentDescription = stringResource(R.string.reader_image_n, page + 1, media.size),
+                        contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
+                    )
+                    else -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FvIcon(R.drawable.ic_image_not_supported, null, tint = colors.placeholderInk, size = 28.dp)
+                        Text(
+                            stringResource(if (m.type == MediaType.VIDEO) R.string.reader_video_not_saved else R.string.reader_image_not_saved),
+                            style = FeedVaultText.meta, color = colors.placeholderInk,
+                        )
+                    }
+                }
+            }
+        }
+        if (media.size > 1) {
+            MediaPill("${pager.currentPage + 1}/${media.size}", Alignment.TopEnd, Modifier.padding(4.dp))
+            if (pager.currentPage > 0) {
+                FvIconButton(
+                    R.drawable.ic_chevron_left, stringResource(R.string.reader_previous_image),
+                    { scope.launch { pager.animateScrollToPage(pager.currentPage - 1, animationSpec = tween(Motion.CAROUSEL_MS, easing = Motion.TideEasing)) } },
+                    tint = Color.White,
+                    modifier = Modifier.align(Alignment.CenterStart).padding(8.dp).background(MediaScrim, CircleShape),
+                )
+            }
+            if (pager.currentPage < media.size - 1) {
+                FvIconButton(
+                    R.drawable.ic_chevron_right, stringResource(R.string.reader_next_image),
+                    { scope.launch { pager.animateScrollToPage(pager.currentPage + 1, animationSpec = tween(Motion.CAROUSEL_MS, easing = Motion.TideEasing)) } },
+                    tint = Color.White,
+                    modifier = Modifier.align(Alignment.CenterEnd).padding(8.dp).background(MediaScrim, CircleShape),
+                )
+            }
+        }
+        val current = media.getOrNull(pager.currentPage)
+        val currentFile = current?.let { mediaFileOf(it) }?.takeIf { it.exists() }
+        if (current != null && current.type != MediaType.VIDEO && currentFile != null) {
+            FvIconButton(
+                R.drawable.ic_zoom_in, stringResource(R.string.reader_zoom_image), { zoomFile = currentFile }, tint = Color.White,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp).background(MediaScrim, CircleShape),
+            )
+        }
+    }
+    if (media.size > 1) {
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.Center) {
+            repeat(media.size) { i ->
+                val on = i == pager.currentPage
+                Box(
+                    Modifier.padding(horizontal = 3.dp).width(if (on) 18.dp else 6.dp).height(6.dp)
+                        .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(3.dp)),
+                )
+            }
+        }
+    }
+    zoomFile?.let { ZoomableImageDialog(it) { zoomFile = null } }
+}
+
+@Composable
+private fun NoteCard(note: String?, onEdit: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().background(cs.surfaceContainerLow, MaterialTheme.shapes.large).padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.reader_your_note).uppercase(), style = FeedVaultText.overline, color = cs.onSurfaceVariant)
+            Text(
+                note ?: stringResource(R.string.reader_note_placeholder),
+                style = FeedVaultText.note,
+                color = if (note == null) cs.onSurfaceVariant else cs.onSurface,
+            )
+        }
+        FvIconButton(R.drawable.ic_edit_note, stringResource(R.string.reader_edit_note), onEdit, modifier = Modifier.padding(top = 0.dp))
+    }
+}
+
+@Composable
+private fun NoteDialog(note: String?, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var text by rememberSaveable { mutableStateOf(note.orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.reader_your_note)) },
+        text = {
+            OutlinedTextField(
+                value = text, onValueChange = { text = it },
+                placeholder = { Text(stringResource(R.string.reader_note_placeholder)) },
+                textStyle = FeedVaultText.note,
+                minLines = 3,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = { TextButton(onClick = { onSave(text) }) { Text(stringResource(R.string.action_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun ActionRow(icon: Int, label: String, color: Color, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = Color.Transparent, contentColor = color, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            FvIcon(icon, null, tint = if (color == MaterialTheme.colorScheme.error) color else MaterialTheme.colorScheme.onSurfaceVariant, size = 22.dp)
+            Text(label, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = MaterialTheme.typography.titleMedium.fontFamily, fontSize = MaterialTheme.typography.titleMedium.fontSize * 15f / 16f, lineHeight = MaterialTheme.typography.titleSmall.lineHeight, fontWeight = FontWeight.Medium), modifier = Modifier.weight(1f))
+        }
+    }
+}
