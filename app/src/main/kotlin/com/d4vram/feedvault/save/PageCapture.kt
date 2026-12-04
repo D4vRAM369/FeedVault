@@ -16,9 +16,10 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * Las redes con captura y cómo se reconoce en cada una que el post ya está en pantalla viven aquí.
  */
 class PageCapture(private val dao: PostDao, private val downloader: MediaDownloader) {
-    suspend fun save(postId: Long, html: String): SaveStatus {
+    /** [pageUrl]: dónde acabó el WebView (un enlace corto qr.ae solo dice qué respuesta es tras redirigir). */
+    suspend fun save(postId: Long, html: String, pageUrl: String? = null): SaveStatus {
         val post = dao.getById(postId) ?: throw ExtractionException("Post deleted")
-        val p = parse(post.network, post.canonicalUrl, html)
+        val p = parse(post.network, pageUrl?.takeIf { post.network == Network.QUORA } ?: post.canonicalUrl, html)
         val previous = dao.mediaFor(postId).mapNotNull { m -> m.localPath?.let { m.sourceUrl to it } }.toMap()
         val downloaded = downloader.download(postId, post.network, p.media, previous)
         dao.replaceMedia(postId, downloaded.media)
@@ -34,7 +35,10 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
         fun readyScript(network: Network, url: String): String = when (network) {
             Network.THREADS -> "[...document.querySelectorAll('script[type=\"application/json\"]')].some(s => s.textContent.includes('\"${threadsCode(url)}\"'))"
             // Quora: cuando están sus datos estructurados. Mientras se ve el reto de Cloudflare, no.
-            Network.QUORA -> "[...document.querySelectorAll('script[type=\"application/ld+json\"]')].some(s => s.textContent.includes('QAPage'))"
+            // Quora: con sus datos estructurados (pregunta) o, en una publicación, su og:title. Durante el reto de Cloudflare, ninguno.
+            Network.QUORA -> "document.readyState === 'complete' && !document.title.startsWith('Just a moment') && " +
+                "([...document.querySelectorAll('script[type=\"application/ld+json\"]')].some(s => s.textContent.includes('QAPage')) || " +
+                "document.querySelector('meta[property=\"og:title\"]') !== null)"
             else -> "document.querySelector('shreddit-post') !== null"
         }
 

@@ -73,7 +73,7 @@ object UrlNormalizer {
     fun isShortLink(canonicalUrl: String): Boolean {
         val url = canonicalUrl.toHttpUrlOrNull() ?: return false
         val segments = url.pathSegments
-        return url.host == "pin.it" || url.host == "redd.it" || url.host == "vm.tiktok.com" || url.host == "vt.tiktok.com" ||
+        return url.host == "pin.it" || url.host == "redd.it" || url.host == "qr.ae" || url.host == "vm.tiktok.com" || url.host == "vt.tiktok.com" ||
             (url.host == "tiktok.com" && segments.size == 2 && segments[0] == "t") ||
             url.host == "fb.watch" || (url.host == "facebook.com" && segments.size == 3 && segments[0] == "share") ||
             (url.host == "reddit.com" && segments.size == 4 && segments[0] == "r" && segments[2] == "s")

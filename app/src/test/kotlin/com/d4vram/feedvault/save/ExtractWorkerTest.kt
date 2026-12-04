@@ -258,4 +258,12 @@ class ExtractWorkerTest {
         app = testApp(ExtractorRegistry(emptyList(), FakeExtractor(Network.WEB, fails = false)))
         assertEquals(ListenableWorker.Result.success(), forced(999))
     }
+
+    @Test fun quora_from_the_generic_is_only_a_preview_and_stays_partial() = runTest {
+        app = testApp(ExtractorRegistry(emptyList(), FakeExtractor(Network.WEB, fails = false)))
+        val id = (app.container.saveRepository.save("https://es.quora.com/Pregunta/answer/Autora") as SaveOutcome.Enqueued).postId
+        assertEquals(Network.QUORA, app.container.postDao.getById(id)!!.network)
+        work(id)
+        assertEquals(SaveStatus.PARTIAL, app.container.postDao.getById(id)!!.status)
+    }
 }

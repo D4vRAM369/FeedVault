@@ -130,13 +130,14 @@ class CaptureActivity : ComponentActivity() {
     private fun save(container: com.d4vram.feedvault.AppContainer, postId: Long, auto: Boolean) {
         val view = webView ?: return
         saving = true
+        val pageUrl = view.url
         view.evaluateJavascript("document.documentElement.outerHTML") { result ->
             // evaluateJavascript devuelve el valor como literal JSON: una cadena entre comillas y con escapes.
             val html = runCatching { JSONArray("[$result]").getString(0) }.getOrDefault("")
             // Solo en la Dev: la última captura, para ajustar el lector si la red cambia su HTML.
             if (BuildConfig.DEBUG) runCatching { File(filesDir, "capture-last.html").writeText(html) }
             lifecycleScope.launch {
-                val status = runCatching { PageCapture(container.postDao, container.mediaDownloader).save(postId, html) }.getOrNull()
+                val status = runCatching { PageCapture(container.postDao, container.mediaDownloader).save(postId, html, pageUrl) }.getOrNull()
                 saving = false
                 val message = when (status) {
                     null -> R.string.capture_not_found

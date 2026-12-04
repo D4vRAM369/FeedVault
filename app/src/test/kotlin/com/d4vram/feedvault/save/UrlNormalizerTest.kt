@@ -47,6 +47,7 @@ class UrlNormalizerTest {
         )
     }
     @Test fun short_links_detected() {
+        assertTrue(UrlNormalizer.isShortLink("https://qr.ae/pAbC12"))
         assertTrue(UrlNormalizer.isShortLink("https://reddit.com/r/espanahabla/s/mYMNaerMGk"))
         assertTrue(UrlNormalizer.isShortLink("https://pin.it/6wtJyLGkM"))
         assertTrue(UrlNormalizer.isShortLink("https://redd.it/1y9iip4"))

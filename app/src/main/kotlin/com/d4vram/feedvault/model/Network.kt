@@ -27,7 +27,7 @@ fun Network.Companion.fromCanonicalUrl(url: String): Network {
         on("reddit.com", "redd.it") -> Network.REDDIT
         on("bsky.app") -> Network.BLUESKY
         on("pin.it") || PINTEREST_HOST.containsMatchIn(host) -> Network.PINTEREST
-        on("quora.com") -> Network.QUORA
+        on("quora.com", "qr.ae") -> Network.QUORA // qr.ae: enlace corto de la app de Quora
         on("tiktok.com") -> Network.TIKTOK // también vm.tiktok.com (enlaces cortos)
         on("facebook.com", "fb.watch") -> Network.FACEBOOK
         else -> Network.WEB

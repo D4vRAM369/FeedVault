@@ -51,4 +51,21 @@ class QuoraPageParserTest {
             assertEquals("No Quora question on the page", e.message)
         }
     }
+
+    @Test fun publication_without_structured_data_keeps_the_preview_as_partial() {
+        val post = QuoraPageParser.parse(page("post_og.html"), "https://es.quora.com/profile/Autora/Mi-gato-Robin")
+        assertEquals("Mi gato Robin", post.title)
+        assertEquals("Esta es una publicación de prueba con un texto recortado...", post.text)
+        assertEquals(listOf("https://qph.cf2.quoracdn.net/main-qimg-2222cccc"), post.media.map { it.url })
+        assertFalse(post.complete)
+    }
+
+    @Test fun publication_with_article_data_is_complete() {
+        val post = QuoraPageParser.parse(page("post_article.html"), "https://es.quora.com/profile/Autora/Mi-gato-Robin")
+        assertEquals("Mi gato Robin", post.title)
+        assertEquals("Primer párrafo.\n\nSegundo párrafo.", post.text)
+        assertEquals("Autora Ejemplo", post.authorName)
+        assertEquals(Instant.parse("2023-05-06T07:08:09Z").toEpochMilli(), post.publishedAt)
+        assertTrue(post.complete)
+    }
 }

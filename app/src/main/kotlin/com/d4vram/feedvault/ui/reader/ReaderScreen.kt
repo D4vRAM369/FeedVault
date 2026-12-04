@@ -212,7 +212,8 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     vm.setArchived(!post.archived)
                 }
                 HorizontalDivider(color = cs.outlineVariant)
-                if (com.d4vram.feedvault.save.PageCapture.supports(post.network) && post.status != SaveStatus.OK && post.status != SaveStatus.PENDING) {
+                // También con el post OK: una copia del genérico (Quora) puede parecer completa y no serlo.
+                if (com.d4vram.feedvault.save.PageCapture.supports(post.network) && post.status != SaveStatus.PENDING) {
                     ActionRow(R.drawable.ic_download, stringResource(R.string.reader_complete_from, post.network.displayName()), cs.onSurface) {
                         actions.completeFromPage(post.id, post.network, post.canonicalUrl)
                     }

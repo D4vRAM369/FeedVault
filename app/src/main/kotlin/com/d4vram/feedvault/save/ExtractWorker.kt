@@ -71,7 +71,8 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                 (!extracted.bySpecific || p.title.isNullOrBlank())
             dao.applyExtraction(
                 post.id, p.title, p.text, p.authorName, p.authorHandle, p.publishedAt,
-                status = if (extracted.usedFallback || downloaded.failedCount > 0 || empty || !p.complete) SaveStatus.PARTIAL else SaveStatus.OK,
+                // Una red con captura visible y sin extractor propio (Quora): lo del genérico es solo la vista previa.
+                status = if (extracted.usedFallback || downloaded.failedCount > 0 || empty || !p.complete || previewOnly(post.network, extracted.bySpecific)) SaveStatus.PARTIAL else SaveStatus.OK,
             )
             extracted.fallbackReason?.let { dao.setStatus(post.id, SaveStatus.PARTIAL, it) }
             Result.success()
@@ -97,6 +98,10 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         private const val MAX_ATTEMPTS = 3
 
         fun workName(postId: Long) = "extract-$postId"
+
+        /** Quora no se deja leer fuera de un navegador: sin la captura visible, lo guardado es solo la vista previa. */
+        internal fun previewOnly(network: com.d4vram.feedvault.model.Network, bySpecific: Boolean) =
+            !bySpecific && network == com.d4vram.feedvault.model.Network.QUORA
 
         fun enqueue(workManager: WorkManager, postId: Long, policy: ExistingWorkPolicy) {
             val request = OneTimeWorkRequestBuilder<ExtractWorker>()
