@@ -40,7 +40,11 @@ fun FeedVaultTheme(
         base
     }
     CompositionLocalProvider(LocalDarkTheme provides darkTheme) {
-        MaterialTheme(colorScheme = colors, typography = FeedVaultTypography, shapes = FeedVaultShapes, content = content)
+        MaterialTheme(colorScheme = colors, typography = FeedVaultTypography, shapes = FeedVaultShapes) {
+            // Las pantallas pintan su fondo con background(), no con Surface: sin esto el texto sin color
+            // explícito sale negro también en el tema oscuro.
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides colors.onSurface, content = content)
+        }
     }
 }
 
