@@ -52,9 +52,9 @@
 - [How it works](#how-it-works)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
-- [License](#license)
 - [Credits](#credits)
 - [Support](#support)
+- [License](#license)
 
 ## Why
 
@@ -116,7 +116,7 @@ Expected SHA-256: `f4a2e5aed4e1a14740262273437111102b1fafee257343baa2ad863a6df2b
 
 ## Build
 
-Requirements: JDK 21 and the Android SDK (compileSdk 37).
+Requirements: JDK 17 (the Kotlin toolchain the build uses) and the Android SDK (compileSdk 37).
 
 ```bash
 git clone https://github.com/D4vRAM369/FeedVault.git
@@ -160,10 +160,6 @@ Issues and ideas are welcome. For code, please open an issue first so we can agr
 - Extractor tests use small saved fixtures, never live network calls.
 - Every UI string goes in `strings.xml` in English and Spanish. Lint fails on missing translations.
 
-## License
-
-FeedVault is free software under the [GNU General Public License v3.0 or later](LICENSE). Bundled fonts are under the SIL Open Font License 1.1. Third-party libraries are listed in the app under *About & licenses*.
-
 ## Credits
 
 - **D4vRAM369**: author and maintainer.
@@ -174,3 +170,7 @@ FeedVault is free software under the [GNU General Public License v3.0 or later](
 ## Support
 
 If FeedVault is useful to you, you can [buy me a coffee](https://www.buymeacoffee.com/D4vRAM369). Thank you!
+
+## License
+
+[GPL-3.0-or-later](LICENSE) © D4vRAM369. Bundled fonts are under the SIL Open Font License 1.1. Third-party libraries are listed in the app under *About & licenses*.

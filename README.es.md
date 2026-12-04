@@ -52,9 +52,9 @@
 - [Cómo funciona](#cómo-funciona)
 - [Hoja de ruta](#hoja-de-ruta)
 - [Contribuir](#contribuir)
-- [Licencia](#licencia)
 - [Créditos](#créditos)
 - [Apoyo](#apoyo)
+- [Licencia](#licencia)
 
 ## Por qué
 
@@ -116,7 +116,7 @@ SHA-256 esperado: `f4a2e5aed4e1a14740262273437111102b1fafee257343baa2ad863a6df2b
 
 ## Compilar
 
-Requisitos: JDK 21 y el SDK de Android (compileSdk 37).
+Requisitos: JDK 17 (el toolchain de Kotlin que usa la build) y el SDK de Android (compileSdk 37).
 
 ```bash
 git clone https://github.com/D4vRAM369/FeedVault.git
@@ -160,10 +160,6 @@ Se agradecen issues e ideas. Para código, abre antes un issue para acordar el e
 - Los tests de los extractores usan fixtures pequeñas guardadas, nunca llamadas reales a la red.
 - Todo texto de la interfaz va en `strings.xml` en inglés y español. Lint falla si falta una traducción.
 
-## Licencia
-
-FeedVault es software libre bajo la [Licencia Pública General de GNU v3.0 o posterior](LICENSE). Las fuentes incluidas tienen licencia SIL Open Font License 1.1. Las bibliotecas de terceros aparecen en la app, en *Acerca de y licencias*.
-
 ## Créditos
 
 - **D4vRAM369**: autor y mantenedor.
@@ -174,3 +170,7 @@ FeedVault es software libre bajo la [Licencia Pública General de GNU v3.0 o pos
 ## Apoyo
 
 Si FeedVault te resulta útil, puedes [invitarme a un café](https://www.buymeacoffee.com/D4vRAM369). ¡Gracias!
+
+## Licencia
+
+[GPL-3.0-or-later](LICENSE) © D4vRAM369. Las fuentes incluidas tienen licencia SIL Open Font License 1.1. Las bibliotecas de terceros aparecen en la app, en *Acerca de y licencias*.
