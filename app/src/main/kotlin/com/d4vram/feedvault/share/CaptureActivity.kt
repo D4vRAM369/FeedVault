@@ -196,7 +196,12 @@ class CaptureActivity : ComponentActivity() {
             keep.forEach { (url, header) -> header?.split("; ")?.filter { '=' in it }?.forEach { cookies.setCookie(url, "$it; Max-Age=31536000") } }
             cookies.flush()
         }
-        WebStorage.getInstance().deleteAllData()
+        // El gestor de consentimiento de Quora también guarda la elección en el almacenamiento web (localStorage):
+        // se borra el de todas las webs menos el suyo. Antes se borraba todo y el banner volvía (error #24).
+        val storage = WebStorage.getInstance()
+        storage.getOrigins { origins ->
+            origins?.keys?.map { it.toString() }?.filterNot(::keepsStorage)?.forEach(storage::deleteOrigin)
+        }
         super.onDestroy()
     }
 
@@ -215,4 +220,10 @@ class CaptureActivity : ComponentActivity() {
             Intent(context, CaptureActivity::class.java).putExtra(EXTRA_POST, postId).putExtra(EXTRA_NETWORK, network.name)
                 .putExtra(EXTRA_URL, url).putExtra(EXTRA_AUTO, auto)
     }
+}
+
+/** Orígenes cuyo almacenamiento web sobrevive a la captura: Quora y su gestor de consentimiento (OneTrust). */
+internal fun keepsStorage(origin: String): Boolean {
+    val host = origin.substringAfter("://").substringBefore('/').substringBefore(':')
+    return listOf("quora.com", "cookielaw.org", "onetrust.com").any { host == it || host.endsWith(".$it") }
 }
