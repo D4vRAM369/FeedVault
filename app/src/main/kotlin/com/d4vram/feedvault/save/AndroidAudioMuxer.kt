@@ -31,8 +31,8 @@ object AndroidAudioMuxer : AudioMuxer {
                 while (true) {
                     val size = extractor.readSampleData(buffer, 0)
                     if (size < 0) break
-                    // SAMPLE_FLAG_SYNC y BUFFER_FLAG_KEY_FRAME valen lo mismo (1).
-                    info.set(0, size, extractor.sampleTime, extractor.sampleFlags and MediaCodec.BUFFER_FLAG_KEY_FRAME)
+                    val key = extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
+                    info.set(0, size, extractor.sampleTime, if (key) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
                     muxer.writeSampleData(track, buffer, info)
                     extractor.advance()
                 }
