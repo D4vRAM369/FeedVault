@@ -1,0 +1,131 @@
+{
+ "hasOtherReplies": true,
+ "thread": [
+  {
+   "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n2opitxdyc2j",
+   "depth": 0,
+   "value": {
+    "$type": "app.bsky.unspecced.defs#threadItemPost",
+    "post": {
+     "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n2opitxdyc2j",
+     "cid": "bafyreihjpuz225u5djer7b6oqj5aszoqcblsjogyzlkr2ipw65cz3sk45m",
+     "author": {
+      "did": "did:plc:z72i7hdynmk6r22z27h6tvur",
+      "handle": "bsky.app",
+      "displayName": "Bluesky"
+     },
+     "record": {
+      "$type": "app.bsky.feed.post",
+      "text": "v1.138 is live!\n\nView counts are available in beta! Now you can see how many people your posts are reaching. The numbers are private — they only appear on your own posts and only to you. To turn them on, enable beta features here: bsky.app/settings/bet.... Let us know what you think.",
+      "createdAt": "2026-11-19T18:33:36.813Z",
+      "facets": [
+       {
+        "features": [
+         {
+          "$type": "app.bsky.richtext.facet#link",
+          "uri": "https://bsky.app/settings/beta-features"
+         }
+        ],
+        "index": {
+         "byteEnd": 257,
+         "byteStart": 233
+        }
+       }
+      ]
+     },
+     "embed": {
+      "cid": "bafkreiavlqznqay24hdpwzzr7tjsy65gbjggiwug2djr6nfw7lszaztrk4",
+      "playlist": "https://video.bsky.app/watch/did%3Aplc%3Az72i7hdynmk6r22z27h6tvur/bafkreiavlqznqay24hdpwzzr7tjsy65gbjggiwug2djr6nfw7lszaztrk4/playlist.m3u8",
+      "thumbnail": "https://video.bsky.app/watch/did%3Aplc%3Az72i7hdynmk6r22z27h6tvur/bafkreiavlqznqay24hdpwzzr7tjsy65gbjggiwug2djr6nfw7lszaztrk4/thumbnail.jpg",
+      "alt": "A video demonstrating the new post views feature—now in beta. Hoagie the dog has posted, \"Day 47 of asking for a second breakfast. Morale remains high.\" We zoom in and see the view count pop up in small gray type between the date and the reply settings.",
+      "aspectRatio": {
+       "height": 1728,
+       "width": 1080
+      },
+      "presentation": "default",
+      "$type": "app.bsky.embed.video#view"
+     }
+    },
+    "opThread": true
+   }
+  },
+  {
+   "uri": "at://did:plc:otheruser0000000000000/app.bsky.feed.post/3zzzzzzzzzzzz",
+   "depth": 3,
+   "value": {
+    "$type": "app.bsky.unspecced.defs#threadItemPost",
+    "post": {
+     "uri": "at://did:plc:otheruser0000000000000/app.bsky.feed.post/3zzzzzzzzzzzz",
+     "cid": "bafyreicsvfroc5bk2rhhgrclzpxqjtxo427obs6axfowpahkkwtw5o4uea",
+     "author": {
+      "did": "did:plc:otheruser0000000000000",
+      "handle": "someone.example.com",
+      "displayName": "Someone"
+     },
+     "record": {
+      "$type": "app.bsky.feed.post",
+      "text": "Nice update!",
+      "createdAt": "2026-11-19T21:40:52.235Z"
+     }
+    },
+    "opThread": false
+   }
+  },
+  {
+   "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n2opitysuc2j",
+   "depth": 1,
+   "value": {
+    "$type": "app.bsky.unspecced.defs#threadItemPost",
+    "post": {
+     "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n2opitysuc2j",
+     "cid": "bafyreicukrrriqobyd7rnkyheos3afuubvwrqddmhvjjkxu4bpt6bz2jnq",
+     "author": {
+      "did": "did:plc:z72i7hdynmk6r22z27h6tvur",
+      "handle": "bsky.app",
+      "displayName": "Bluesky"
+     },
+     "record": {
+      "$type": "app.bsky.feed.post",
+      "text": "We’ve also made it easier to share posts from Bluesky. When you tap the arrow icon on mobile, you’ll now have the option of sharing directly to your other apps.",
+      "createdAt": "2026-11-19T18:33:36.814Z"
+     },
+     "embed": {
+      "cid": "bafkreiapzmyzxc72yow7zhko4fgykat7ppbcvnz4wv7okwcwnesbasy5um",
+      "playlist": "https://video.bsky.app/watch/did%3Aplc%3Az72i7hdynmk6r22z27h6tvur/bafkreiapzmyzxc72yow7zhko4fgykat7ppbcvnz4wv7okwcwnesbasy5um/playlist.m3u8",
+      "thumbnail": "https://video.bsky.app/watch/did%3Aplc%3Az72i7hdynmk6r22z27h6tvur/bafkreiapzmyzxc72yow7zhko4fgykat7ppbcvnz4wv7okwcwnesbasy5um/thumbnail.jpg",
+      "alt": "A video demonstrating the new share sheet. Kiki (a cat) has posted a snarling selfie with the text \"My face when someone says they're 'not really a cat person.' Send this to someone who needs to hear it.\" When the share button is tapped, we see the share sheet pop up with profile images of Kiki's animal friends, plus icons of messaging and social apps on Kiki's phone. Kiki chooses \"Messages\" and shares the post with Hoagie, a dog. Hoagie needed to hear it!",
+      "aspectRatio": {
+       "height": 1620,
+       "width": 1080
+      },
+      "presentation": "default",
+      "$type": "app.bsky.embed.video#view"
+     }
+    },
+    "opThread": true
+   }
+  },
+  {
+   "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n2ozugncr22j",
+   "depth": 2,
+   "value": {
+    "$type": "app.bsky.unspecced.defs#threadItemPost",
+    "post": {
+     "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n2ozugncr22j",
+     "cid": "bafyreidcyxhxojsqiicafyah4sa6qqf474nm7kamvfddkamqzywtzlrng4",
+     "author": {
+      "did": "did:plc:z72i7hdynmk6r22z27h6tvur",
+      "handle": "bsky.app",
+      "displayName": "Bluesky"
+     },
+     "record": {
+      "$type": "app.bsky.feed.post",
+      "text": "View counts—now available in beta—appear on posts from Nov 18 and later with 100+ views. \n\nAgain, they only appear on your own posts, and only you can see them. Enable beta features in settings to try them out, and let us know what you think.",
+      "createdAt": "2026-11-19T21:39:02.924Z"
+     }
+    },
+    "opThread": true
+   }
+  }
+ ]
+}

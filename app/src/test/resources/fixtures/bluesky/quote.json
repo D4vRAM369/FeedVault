@@ -1,0 +1,43 @@
+{
+ "hasOtherReplies": false,
+ "thread": [
+  {
+   "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n3fbpqxoj227",
+   "depth": 0,
+   "value": {
+    "$type": "app.bsky.unspecced.defs#threadItemPost",
+    "post": {
+     "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n3fbpqxoj227",
+     "cid": "bafyreidnn4x4zb2egxstpgwha4bfu2232mvq5ixygsevt4bvosvzynrsvu",
+     "author": {
+      "did": "did:plc:z72i7hdynmk6r22z27h6tvur",
+      "handle": "bsky.app",
+      "displayName": "Bluesky"
+     },
+     "record": {
+      "$type": "app.bsky.feed.post",
+      "text": "That's just science 👇",
+      "createdAt": "2026-11-28T17:58:10.156Z"
+     },
+     "embed": {
+      "$type": "app.bsky.embed.record#view",
+      "record": {
+       "$type": "app.bsky.embed.record#viewRecord",
+       "uri": "at://did:plc:quoted00000000000000000/app.bsky.feed.post/3yyyyyyyyyyyy",
+       "author": {
+        "did": "did:plc:quoted00000000000000000",
+        "handle": "quoted.example.com",
+        "displayName": "Quoted Author"
+       },
+       "value": {
+        "text": "Cats sleep 15 hours a day.",
+        "createdAt": "2026-11-28T17:55:23.430Z"
+       }
+      }
+     }
+    },
+    "opThread": true
+   }
+  }
+ ]
+}
