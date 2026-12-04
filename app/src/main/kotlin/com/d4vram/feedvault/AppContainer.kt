@@ -5,6 +5,8 @@ import androidx.room.Room
 import androidx.work.WorkManager
 import com.d4vram.feedvault.data.FeedVaultDatabase
 import com.d4vram.feedvault.extract.ExtractorRegistry
+import com.d4vram.feedvault.extract.RedditExtractor
+import com.d4vram.feedvault.extract.XExtractor
 import com.d4vram.feedvault.extract.GenericExtractor
 import com.d4vram.feedvault.extract.Http
 import com.d4vram.feedvault.save.MediaDownloader
@@ -23,8 +25,12 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     }
     val postDao by lazy { db.postDao() }
 
-    // Los extractores específicos de cada red llegan en la fase 5; de momento responde el genérico.
-    val registry: ExtractorRegistry by lazy { registry ?: ExtractorRegistry(emptyList(), GenericExtractor(Http.client())) }
+    // Uno por red; si no hay ninguno para la URL o falla, responde el genérico.
+    val registry: ExtractorRegistry by lazy {
+        registry ?: Http.client().let { http ->
+            ExtractorRegistry(listOf(XExtractor(http), RedditExtractor(http)), GenericExtractor(http))
+        }
+    }
     val mediaDownloader by lazy { MediaDownloader(Http.client(), File(appContext.filesDir, "media")) }
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }
     val saveRepository by lazy { SaveRepository(postDao, workManager) }
