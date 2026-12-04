@@ -412,4 +412,7 @@
     <string name="regenerate_start">Regenerar</string>
     <string name="regenerate_channel">Regenerar medios</string>
     <string name="regenerate_progress">Regenerando %1$d de %2$d</string>
+    <string name="settings_videos_body">Apagado: solo se guardan texto e imágenes</string>
+    <string name="settings_wifi_body">Con datos móviles los vídeos esperan; luego, «Regenerar medios» con wifi</string>
+    <string name="settings_quality_body">Máximo, para no llenar el móvil</string>
 </resources>

@@ -122,4 +122,23 @@ class MediaDownloaderTest {
         // sin localRoot (play) tampoco
         assertEquals(1, downloader.download(4, Network.WEB, listOf(ExtractedMedia(MediaType.IMAGE, secret.toURI().toString()))).failedCount)
     }
+
+    private fun videoAndImage() = listOf(ExtractedMedia(MediaType.VIDEO, server.url("/v").toString()), ExtractedMedia(MediaType.IMAGE, server.url("/i").toString()))
+
+    @Test fun wifi_only_on_mobile_data_defers_video_as_a_failure_and_keeps_images() = runTest {
+        image()
+        val result = MediaDownloader(Http.client(), tmp.root, videoPolicy = { VideoPolicy.DEFER }).download(7, Network.X, videoAndImage())
+        assertEquals(1, result.failedCount) // PARCIAL: «Regenerar medios» lo baja luego con wifi
+        assertEquals(null, result.media[0].localPath)
+        assertEquals("7/1.jpg", result.media[1].localPath)
+        assertEquals(1, server.requestCount) // el vídeo ni se pidió
+    }
+
+    @Test fun videos_off_skips_video_without_failing() = runTest {
+        image()
+        val result = MediaDownloader(Http.client(), tmp.root, videoPolicy = { VideoPolicy.SKIP }).download(8, Network.X, videoAndImage())
+        assertEquals(0, result.failedCount)
+        assertEquals(null, result.media[0].localPath)
+        assertEquals(1, server.requestCount)
+    }
 }

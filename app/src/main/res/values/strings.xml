@@ -399,4 +399,7 @@
     <string name="regenerate_start">Regenerate</string>
     <string name="regenerate_channel">Regenerating media</string>
     <string name="regenerate_progress">Regenerating %1$d of %2$d</string>
+    <string name="settings_videos_body">Off: only text and images are saved</string>
+    <string name="settings_wifi_body">On mobile data, videos wait; then use Regenerate media on Wi‑Fi</string>
+    <string name="settings_quality_body">Maximum, to save space on the phone</string>
 </resources>

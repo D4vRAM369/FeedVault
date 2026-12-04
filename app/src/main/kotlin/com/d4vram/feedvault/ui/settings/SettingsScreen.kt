@@ -82,7 +82,6 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
     val storage by produceState<com.d4vram.feedvault.data.StorageBreakdown?>(null, saves) {
         value = container.vaultRepository.storage(context.getDatabasePath("feedvault.db"))
     }
-    val soon = stringResource(R.string.settings_soon)
 
     Column(Modifier.fillMaxSize().background(cs.surface).statusBarsPadding()) {
         Row(Modifier.height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -111,9 +110,14 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
             )
 
             SectionLabel(R.string.settings_media)
-            SwitchRow(R.string.settings_videos, soon, checked = true, enabled = false) {}
-            SwitchRow(R.string.settings_wifi, soon, checked = false, enabled = false) {}
-            NavRow(null, stringResource(R.string.settings_quality), soon, enabled = false, trailing = "720p") {}
+            val video by settings.video.collectAsStateWithLifecycle()
+            SwitchRow(R.string.settings_videos, stringResource(R.string.settings_videos_body), checked = video.download, enabled = true) {
+                settings.setVideo(video.copy(download = it))
+            }
+            SwitchRow(R.string.settings_wifi, stringResource(R.string.settings_wifi_body), checked = video.wifiOnly, enabled = video.download) {
+                settings.setVideo(video.copy(wifiOnly = it))
+            }
+            NavRow(null, stringResource(R.string.settings_quality), stringResource(R.string.settings_quality_body), enabled = false, trailing = "720p") {}
             container.videoTool?.let { VideoToolRows(it) }
 
             SectionLabel(R.string.nav_marea)

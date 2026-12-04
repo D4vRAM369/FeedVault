@@ -11,6 +11,9 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 data class Appearance(val theme: ThemeMode = ThemeMode.SYSTEM, val dynamicColor: Boolean = false)
 
 /** Aviso diario de Marea: apagado por defecto (RF-17); [minuteOfDay] 0…1439, 9:00 por defecto. */
+/** Vídeos: [download] apagado = nunca se bajan; [wifiOnly] = con datos móviles se dejan para luego (D-028). */
+data class VideoSettings(val download: Boolean = true, val wifiOnly: Boolean = false)
+
 data class Reminder(val enabled: Boolean = false, val minuteOfDay: Int = 9 * 60)
 
 /**
@@ -44,6 +47,14 @@ class AppSettings(private val prefs: SharedPreferences) {
         _reminder.value = value
     }
 
+    private val _video = MutableStateFlow(VideoSettings(prefs.getBoolean(VIDEO_DOWNLOAD, true), prefs.getBoolean(VIDEO_WIFI_ONLY, false)))
+    val video: StateFlow<VideoSettings> = _video.asStateFlow()
+
+    fun setVideo(value: VideoSettings) {
+        prefs.edit().putBoolean(VIDEO_DOWNLOAD, value.download).putBoolean(VIDEO_WIFI_ONLY, value.wifiOnly).apply()
+        _video.value = value
+    }
+
     var onboardingDone: Boolean
         get() = prefs.getBoolean(ONBOARDING, false)
         set(value) = prefs.edit().putBoolean(ONBOARDING, value).apply()
@@ -65,5 +76,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val MAREA_IDS = "marea_ids"
         const val REMINDER = "marea_reminder"
         const val REMINDER_AT = "marea_reminder_at"
+        const val VIDEO_DOWNLOAD = "video_download"
+        const val VIDEO_WIFI_ONLY = "video_wifi_only"
     }
 }

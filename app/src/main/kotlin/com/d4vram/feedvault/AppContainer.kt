@@ -53,7 +53,19 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
             RedditAuth.userAgent(BuildConfig.VERSION_NAME, BuildConfig.REDDIT_USERNAME),
         )
     }
-    val mediaDownloader by lazy { MediaDownloader(Http.client(), mediaRoot, muxer = com.d4vram.feedvault.save.AndroidAudioMuxer, localRoot = videoToolDir) }
+    val mediaDownloader by lazy {
+        MediaDownloader(Http.client(), mediaRoot, muxer = com.d4vram.feedvault.save.AndroidAudioMuxer, localRoot = videoToolDir, videoPolicy = ::videoPolicy)
+    }
+
+    private fun videoPolicy(): com.d4vram.feedvault.save.VideoPolicy {
+        val video = settings.video.value
+        val metered = appContext.getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered ?: false
+        return when {
+            !video.download -> com.d4vram.feedvault.save.VideoPolicy.SKIP
+            video.wifiOnly && metered -> com.d4vram.feedvault.save.VideoPolicy.DEFER
+            else -> com.d4vram.feedvault.save.VideoPolicy.DOWNLOAD
+        }
+    }
     /** yt-dlp (solo fdroid); null en play. */
     val videoTool by lazy { StoreCapabilities.videoTool(appContext) }
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }

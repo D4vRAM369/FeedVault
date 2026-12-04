@@ -49,7 +49,7 @@ class YtDlpExtractor(private val context: Context, private val dir: File, privat
             addOption("--no-progress")
             addOption("-f", FORMAT)
             // h264 primero: MediaMuxer y cualquier móvil lo reproducen; AV1 y VP9 no siempre.
-            addOption("-S", "res:1080,vcodec:h264")
+            addOption("-S", "res:720,vcodec:h264") // tope de 720p (D-028): de sobra en un móvil y la mitad de espacio
             addOption("--max-filesize", "50M") // ponytail: mismo tope que MediaDownloader hasta los ajustes de vídeo
             addOption("-o", File(out, "%(id)s.%(ext)s").path)
             addOption("--dump-json")

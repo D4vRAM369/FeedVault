@@ -25,6 +25,8 @@ fun interface AudioMuxer {
     fun mux(video: File, audio: File, out: File): Boolean
 }
 
+enum class VideoPolicy { DOWNLOAD, DEFER, SKIP }
+
 /**
  * Descarga los medios de un post a `mediaRoot/<postId>/<posición>.<ext>`. Un medio roto no tumba al resto.
  * En la base de datos se guarda la ruta RELATIVA (`12/0.jpg`): sobrevive a cambios de usuario,
@@ -38,6 +40,8 @@ class MediaDownloader(
     private val muxer: AudioMuxer? = null,
     /** Carpeta donde otra herramienta (yt-dlp) deja archivos ya bajados: solo de aquí se aceptan URLs `file:`. */
     private val localRoot: File? = null,
+    /** Qué hacer ahora con un vídeo según los ajustes y la red (D-028). */
+    private val videoPolicy: () -> VideoPolicy = { VideoPolicy.DOWNLOAD },
 ) {
     fun file(localPath: String) = File(mediaRoot, localPath)
 
@@ -55,9 +59,15 @@ class MediaDownloader(
     ): DownloadResult = withContext(Dispatchers.IO) {
         val folder = File(mediaRoot, postId.toString())
         var failed = 0
+        val policy = if (items.any { it.type == MediaType.VIDEO }) videoPolicy() else VideoPolicy.DOWNLOAD
         val media = items.mapIndexed { position, item ->
-            val skip = item.type == MediaType.VIDEO && !StoreCapabilities.canDownloadVideo(network)
-            val path = if (skip) null else {
+            val video = item.type == MediaType.VIDEO
+            // Vídeos apagados en Ajustes (o la tienda no lo permite): no es un fallo, el post queda con lo demás.
+            val skip = video && (!StoreCapabilities.canDownloadVideo(network) || policy == VideoPolicy.SKIP)
+            // Solo Wi-Fi y con datos móviles: queda pendiente (PARCIAL) para «Regenerar medios» con Wi-Fi.
+            // Un archivo que ya bajó yt-dlp (`file:`) se acepta igual: esos datos ya se gastaron.
+            val deferred = video && policy == VideoPolicy.DEFER && !item.url.startsWith("file:")
+            val path = if (skip) null else if (deferred) existing[item.url] ?: null.also { failed++ } else {
                 fetch(item.url, folder, "$position")?.let { name -> withAudio(item, folder, name, position); "$postId/$name" }
                     ?: existing[item.url]
                     ?: null.also { failed++ }
