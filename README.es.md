@@ -37,7 +37,7 @@
   <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/6_onboarding.png" width="200" alt="Introducción: comparte cualquier post con FeedVault desde el menú Compartir">
 </p>
 
-> **Estado:** en desarrollo. Todavía no hay versión pública y de momento solo X y Reddit tienen extractor propio. El resto de webs se guarda con una copia básica (ver [Redes compatibles](#redes-compatibles)).
+> **Estado:** en desarrollo. Todavía no hay versión pública y de momento solo X, Reddit, Bluesky, Mastodon y Threads tienen extractor propio. El resto de webs se guarda con una copia básica (ver [Redes compatibles](#redes-compatibles)).
 
 ## Contenido
 
@@ -91,6 +91,9 @@ Permisos del APK:
 |---|:-:|:-:|:-:|---|
 | X / Twitter | ✓ | ✓ | ✓ | Extractor propio. |
 | Reddit | ✓ | ✓ | ✓ | Reddit bloquea las apps anónimas, así que FeedVault abre el post en una página visible y lo guarda al cargar. Si falla, puedes pegar el texto. |
+| Bluesky | ✓ | ✓ | ✓ | API pública, sin cuenta. Guarda el hilo del propio autor y los posts citados. |
+| Mastodon | ✓ | ✓ | ✓ | Cualquier instancia, por su API pública. Guarda el hilo del propio autor, los avisos de contenido y los posts citados. |
+| Threads | ✓ | — | — | Texto, autor y fecha desde la página pública de inserción. Las imágenes y el vídeo aún no se guardan, así que el post queda como parcial. |
 | Cualquier otra web | ✓ | Vista previa | — | Título, descripción e imagen de vista previa de los metadatos de la página. Las páginas que piden iniciar sesión se guardan como parciales, con el enlace. |
 
 Hay previstas Threads, Mastodon, Bluesky, Pinterest, Instagram y YouTube. FeedVault no se salta inicios de sesión, muros de pago ni protecciones contra bots.

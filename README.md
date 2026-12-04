@@ -37,7 +37,7 @@
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_onboarding.png" width="200" alt="Intro: share any post to FeedVault from the share sheet">
 </p>
 
-> **Status:** early development. There is no public release yet, and only X and Reddit have dedicated extractors so far. Other sites get a basic copy (see [Supported networks](#supported-networks)).
+> **Status:** early development. There is no public release yet, and only X, Reddit, Bluesky, Mastodon and Threads have dedicated extractors so far. Other sites get a basic copy (see [Supported networks](#supported-networks)).
 
 ## Contents
 
@@ -91,6 +91,9 @@ Permissions in the APK:
 |---|:-:|:-:|:-:|---|
 | X / Twitter | ✓ | ✓ | ✓ | Dedicated extractor. |
 | Reddit | ✓ | ✓ | ✓ | Reddit blocks anonymous apps, so FeedVault opens the post in a visible page and saves it once it loads. If that fails, you can paste the text. |
+| Bluesky | ✓ | ✓ | ✓ | Public API, no account. Saves the author's own thread and quoted posts. |
+| Mastodon | ✓ | ✓ | ✓ | Any instance, through its public API. Saves the author's own thread, content warnings and quoted posts. |
+| Threads | ✓ | — | — | Text, author and date from the public embed page. Images and video are not saved yet, so the post is marked partial. |
 | Any other site | ✓ | Preview | — | Title, description and preview image from the page metadata. Pages behind a login are saved as partial, with the link. |
 
 Threads, Mastodon, Bluesky, Pinterest, Instagram and YouTube are planned. FeedVault does not bypass logins, paywalls or bot protection.
