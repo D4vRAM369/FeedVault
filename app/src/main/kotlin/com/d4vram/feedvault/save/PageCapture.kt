@@ -42,6 +42,23 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
             else -> "document.querySelector('shreddit-post') !== null"
         }
 
+        /**
+         * Despliega lo recortado y fuerza la carga de imágenes perezosas; devuelve la longitud del texto para saber
+         * cuándo deja de crecer. Nunca hace clic en nada del banner de cookies (la elección es del usuario).
+         */
+        fun expandScript(network: Network): String? = when (network) {
+            Network.QUORA -> """(() => {
+                const banner = '#onetrust-consent-sdk, [id*="onetrust"], [role="dialog"], [aria-modal="true"]';
+                [...document.querySelectorAll('div, span, button, a')]
+                    .filter(e => e.children.length === 0 && /^(\((more|más)\)|continue reading|seguir leyendo|continuar leyendo)$/i.test(e.textContent.trim()))
+                    .filter(e => !e.closest(banner))
+                    .forEach(e => e.click());
+                window.scrollTo(0, document.body.scrollHeight);
+                return document.body.innerText.length;
+            })()"""
+            else -> null
+        }
+
         private fun parse(network: Network, url: String, html: String): ExtractedPost = when (network) {
             Network.THREADS -> ThreadsPageParser.parse(html, threadsCode(url) ?: throw ExtractionException("Not a post URL"))
             Network.QUORA -> QuoraPageParser.parse(html, url)

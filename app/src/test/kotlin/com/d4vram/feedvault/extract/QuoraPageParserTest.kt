@@ -68,4 +68,15 @@ class QuoraPageParserTest {
         assertEquals(Instant.parse("2023-05-06T07:08:09Z").toEpochMilli(), post.publishedAt)
         assertTrue(post.complete)
     }
+
+    @Test fun publication_reads_the_expanded_page_ignoring_the_cookie_banner_with_full_size_images() {
+        val post = QuoraPageParser.parse(page("post_dom.html"), "https://es.quora.com/profile/Autora/Mi-gato-Robin")
+        assertEquals("Mi gato Robin", post.title)
+        assertEquals("Este es mi gato. Primer párrafo completo de la publicación.\n\nSegundo párrafo, que solo aparece al desplegar.", post.text)
+        assertEquals(
+            listOf("https://qph.cf2.quoracdn.net/main-qimg-3333dddd", "https://qph.cf2.quoracdn.net/main-qimg-4444eeee"),
+            post.media.map { it.url },
+        )
+        assertTrue(post.complete)
+    }
 }

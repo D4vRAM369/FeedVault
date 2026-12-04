@@ -16,7 +16,7 @@ import org.jsoup.nodes.Document
  */
 object QuoraPageParser {
     fun parse(html: String, url: String): ExtractedPost {
-        val doc = Jsoup.parse(html, url)
+        val doc = Jsoup.parse(html, url).apply { select(BANNER).remove() } // el banner de cookies no es el post
         val question = qaPages(doc).firstNotNullOfOrNull { it.optJSONObject("mainEntity") }
             ?: return publication(doc) // una publicación (de un perfil o un espacio), no una pregunta
         val questionText = question.optString("name").trim().ifBlank { null }
@@ -30,7 +30,9 @@ object QuoraPageParser {
         }
         // Enlace a una respuesta que no está en la página: se guarda la pregunta y el post queda PARCIAL.
         val author = (answer ?: question).optJSONObject("author")
-        val body = (answer ?: question).optString("text").let(::plainText)
+        val ldBody = (answer ?: question).optString("text").let(::plainText)
+        // Si la página muestra esa misma respuesta más larga (desplegada), manda la página.
+        val body = answer?.let { mainBlock(doc) }?.text?.takeIf { ldBody != null && ldBody.take(40) in it && it.length > ldBody.length } ?: ldBody
         return ExtractedPost(
             network = Network.QUORA,
             title = questionText,
@@ -39,7 +41,7 @@ object QuoraPageParser {
             authorHandle = null, // Quora no tiene @usuario: el perfil es /profile/Nombre-Apellido
             publishedAt = (answer ?: question).optString("dateCreated").ifBlank { null }
                 ?.let { runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() },
-            media = if (answer != null) images(answer.optString("text"), doc) else emptyList(),
+            media = if (answer != null) images(answer.optString("text"), doc, body) else emptyList(),
             complete = slug == null || answer != null,
         )
     }
@@ -49,11 +51,16 @@ object QuoraPageParser {
      * og:description, og:image), marcada como incompleta. Una página de reto o error no tiene nada de eso y falla.
      */
     private fun publication(doc: Document): ExtractedPost {
+        // Reto de Cloudflare o página de error: nada de lo que hay es el post.
+        if (isErrorTitle(doc.title())) throw ExtractionException("No Quora question on the page")
         val article = ldObjects(doc).firstOrNull { it.optString("@type") in ARTICLE_TYPES && it.optString("articleBody").isNotBlank() }
         val title = (article?.optString("headline") ?: doc.meta("og:title"))?.trim()?.ifBlank { null }?.takeUnless(::isErrorTitle)
-        val text = article?.optString("articleBody")?.let(::plainText) ?: doc.meta("og:description")
+        val preview = doc.meta("og:description")
+        // Sin artículo: el bloque de párrafos más largo de la página, si dice más que la vista previa (que viene recortada).
+        val block = if (article == null) mainBlock(doc)?.takeIf { it.text.length > (preview?.length ?: 0) } else null
+        val text = article?.optString("articleBody")?.let(::plainText) ?: block?.text ?: preview
         if (title == null && text == null) throw ExtractionException("No Quora question on the page")
-        val image = doc.selectFirst("meta[property=og:image]")?.absUrl("content")?.takeIf { "main-qimg" in it }
+        val images = block?.images ?: listOfNotNull(doc.selectFirst("meta[property=og:image]")?.absUrl("content")?.takeIf { "main-qimg" in it }).map(::fullSize)
         return ExtractedPost(
             network = Network.QUORA,
             title = title,
@@ -62,8 +69,8 @@ object QuoraPageParser {
             authorHandle = null,
             publishedAt = article?.optString("datePublished")?.ifBlank { null }
                 ?.let { runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() },
-            media = listOfNotNull(image).map { ExtractedMedia(MediaType.IMAGE, it) },
-            complete = article != null, // la og:description sale recortada
+            media = images.map { ExtractedMedia(MediaType.IMAGE, it) },
+            complete = article != null || block != null, // la og:description sale recortada
         )
     }
 
@@ -90,12 +97,35 @@ object QuoraPageParser {
         }
     }
 
-    /** Imágenes de la respuesta: las `<img>` de su texto si viene en HTML; si no, la imagen de la página (og:image) si es de Quora. */
-    private fun images(answerText: String, doc: Document): List<ExtractedMedia> {
+    /**
+     * Imágenes de la respuesta: las `<img>` de su texto si viene en HTML; si no, las del bloque de la página que
+     * contiene esa respuesta; si no, la imagen de la página (og:image) si es de Quora. Siempre a tamaño completo.
+     */
+    private fun images(answerText: String, doc: Document, body: String?): List<ExtractedMedia> {
         val inText = Jsoup.parse(answerText, doc.location()).select("img[src]").map { it.absUrl("src") }
-        val urls = inText.ifEmpty { listOfNotNull(doc.selectFirst("meta[property=og:image]")?.absUrl("content")?.takeIf { "main-qimg" in it }) }
-        return urls.filter { it.toHttpUrlOrNull() != null }.distinct().map { ExtractedMedia(MediaType.IMAGE, it) }
+        val start = body?.take(40)
+        val inPage = mainBlock(doc)?.takeIf { start != null && start in it.text }?.images.orEmpty()
+        val urls = inText.ifEmpty { inPage }.ifEmpty { listOfNotNull(doc.selectFirst("meta[property=og:image]")?.absUrl("content")?.takeIf { "main-qimg" in it }) }
+        return urls.filter { it.toHttpUrlOrNull() != null }.map(::fullSize).distinct().map { ExtractedMedia(MediaType.IMAGE, it) }
     }
+
+    private class Block(val text: String, val images: List<String>)
+
+    /**
+     * El contenido que se ve: los párrafos agrupados por su contenedor, y gana el que más texto suma.
+     * ponytail: heurística sin clases de Quora (cambian); si coge otra cosa, mirar `capture-last.html` en la Dev.
+     */
+    private fun mainBlock(doc: Document): Block? {
+        val best = doc.select("p").groupBy { it.parent() }.maxByOrNull { (_, ps) -> ps.sumOf { it.text().length } } ?: return null
+        val text = best.value.map { it.text().trim() }.filter { it.isNotEmpty() }.joinToString("\n\n").ifBlank { return null }
+        val area = best.key?.parent() ?: best.key
+        val images = area?.select("img")?.mapNotNull { img -> (img.absUrl("src").takeIf { "main-qimg" in it } ?: img.absUrl("data-src").takeIf { "main-qimg" in it }) }
+            .orEmpty().map(::fullSize).distinct()
+        return Block(text, images)
+    }
+
+    /** `main-qimg-<id>-lq` (versión borrosa de carga) → `main-qimg-<id>`, la de tamaño completo. */
+    private fun fullSize(url: String) = url.replace(Regex("""-(lq|pjlq)(?=$|[?.])"""), "")
 
     /** El texto puede venir en HTML: párrafos separados por línea en blanco, sin etiquetas. */
     private fun plainText(text: String): String? {
@@ -108,6 +138,8 @@ object QuoraPageParser {
     /** `quora.com/<pregunta>/answer/<autor>` → `<autor>`. */
     private fun answerSlug(url: String): String? =
         url.toHttpUrlOrNull()?.pathSegments?.let { s -> s.indexOf("answer").takeIf { it >= 0 }?.let { s.getOrNull(it + 1) } }?.ifBlank { null }
+
+    private const val BANNER = "#onetrust-consent-sdk, [id*=onetrust], [role=dialog], [aria-modal=true]"
 
     private val ARTICLE_TYPES = setOf("Article", "SocialMediaPosting", "DiscussionForumPosting", "BlogPosting", "NewsArticle")
 

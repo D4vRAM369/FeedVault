@@ -82,7 +82,7 @@ class CaptureActivity : ComponentActivity() {
                     Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         FvIconButton(R.drawable.ic_arrow_back, stringResource(R.string.action_back), { finish() }, tint = cs.onSurface)
                         Text(stringResource(R.string.reader_complete_from, name), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        Button(onClick = { save(container, postId, auto) }, enabled = loaded && !saving, modifier = Modifier.padding(end = 8.dp)) {
+                        Button(onClick = { save(container, postId) }, enabled = loaded && !saving, modifier = Modifier.padding(end = 8.dp)) {
                             Text(stringResource(R.string.action_save))
                         }
                     }
@@ -109,14 +109,20 @@ class CaptureActivity : ComponentActivity() {
         webView = this
     }
 
-    /** Mira cada medio segundo si el post ya está pintado; solo lee el DOM, no toca la página. */
+    /**
+     * Mira cada medio segundo si el post ya está pintado. Si la página se recarga (al rechazar las cookies) o el
+     * guardado no encuentra el post, sigue mirando hasta el tiempo límite en vez de rendirse.
+     */
     private suspend fun autoSave(container: com.d4vram.feedvault.AppContainer, postId: Long) {
-        // Quora puede enseñar antes el reto de Cloudflare («Just a moment…»), que resuelve el usuario: más margen.
+        // Quora puede enseñar antes el reto de Cloudflare («Just a moment…») o su banner de cookies: más margen.
         val end = System.currentTimeMillis() + if (network == Network.QUORA) QUORA_TIMEOUT_MS else AUTO_TIMEOUT_MS
         while (System.currentTimeMillis() < end) {
             delay(500)
             if (saving) return // el usuario pulsó Guardar
-            if (loaded && hasPost()) return save(container, postId, auto = true)
+            if (loaded && hasPost()) {
+                expandAndSettle()
+                if (saveNow(container, postId) != null) return finish()
+            }
         }
         Toast.makeText(this, getString(R.string.capture_timeout, network.displayName()), Toast.LENGTH_LONG).show()
         finish()
@@ -127,33 +133,69 @@ class CaptureActivity : ComponentActivity() {
         view.evaluateJavascript(readyScript) { cont.resume(it == "true") }
     }
 
-    private fun save(container: com.d4vram.feedvault.AppContainer, postId: Long, auto: Boolean) {
-        val view = webView ?: return
-        saving = true
-        val pageUrl = view.url
-        view.evaluateJavascript("document.documentElement.outerHTML") { result ->
-            // evaluateJavascript devuelve el valor como literal JSON: una cadena entre comillas y con escapes.
-            val html = runCatching { JSONArray("[$result]").getString(0) }.getOrDefault("")
-            // Solo en la Dev: la última captura, para ajustar el lector si la red cambia su HTML.
-            if (BuildConfig.DEBUG) runCatching { File(filesDir, "capture-last.html").writeText(html) }
-            lifecycleScope.launch {
-                val status = runCatching { PageCapture(container.postDao, container.mediaDownloader).save(postId, html, pageUrl) }.getOrNull()
-                saving = false
-                val message = when (status) {
-                    null -> R.string.capture_not_found
-                    SaveStatus.OK -> R.string.capture_saved
-                    else -> R.string.capture_saved_partial
-                }
-                Toast.makeText(this@CaptureActivity, getString(message, network.displayName()), Toast.LENGTH_SHORT).show()
-                if (status != null || auto) finish()
-            }
+    /**
+     * Quora recorta las respuestas largas («(more)») y carga las imágenes al hacer scroll: se despliega lo recortado
+     * (nunca se toca el banner de cookies) y se espera a que el texto deje de crecer, como mucho [SETTLE_MS].
+     */
+    private suspend fun expandAndSettle() {
+        val script = PageCapture.expandScript(network) ?: return
+        var last = -1
+        var stable = 0
+        val end = System.currentTimeMillis() + SETTLE_MS
+        while (stable < 2 && System.currentTimeMillis() < end) {
+            val length = js(script).toIntOrNull() ?: return
+            stable = if (length == last) stable + 1 else 0
+            last = length
+            delay(700)
         }
     }
 
+    private suspend fun js(script: String): String = suspendCancellableCoroutine { cont ->
+        val view = webView ?: return@suspendCancellableCoroutine cont.resume("")
+        view.evaluateJavascript(script) { cont.resume(it ?: "") }
+    }
+
+    /** Lee el HTML ya pintado y lo guarda. null = no se encontró el post (página de reto, error, aún cargando). */
+    private suspend fun saveNow(container: com.d4vram.feedvault.AppContainer, postId: Long): SaveStatus? {
+        val pageUrl = webView?.url ?: return null
+        saving = true
+        // evaluateJavascript devuelve el valor como literal JSON: una cadena entre comillas y con escapes.
+        val html = runCatching { JSONArray("[${js("document.documentElement.outerHTML")}]").getString(0) }.getOrDefault("")
+        // Solo en la Dev: la última captura, para ajustar el lector si la red cambia su HTML.
+        if (BuildConfig.DEBUG) runCatching { File(filesDir, "capture-last.html").writeText(html) }
+        val status = runCatching { PageCapture(container.postDao, container.mediaDownloader).save(postId, html, pageUrl) }.getOrNull()
+        saving = false
+        if (status != null) {
+            val message = if (status == SaveStatus.OK) R.string.capture_saved else R.string.capture_saved_partial
+            Toast.makeText(this, getString(message, network.displayName()), Toast.LENGTH_SHORT).show()
+        }
+        return status
+    }
+
+    /** Botón Guardar: lo mismo que el automático, pero si no encuentra el post lo dice y deja la ventana abierta. */
+    private fun save(container: com.d4vram.feedvault.AppContainer, postId: Long) {
+        if (saving) return
+        lifecycleScope.launch {
+            saving = true
+            expandAndSettle()
+            if (saveNow(container, postId) != null) finish()
+            else Toast.makeText(this@CaptureActivity, getString(R.string.capture_not_found), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /**
+     * Cada captura empieza limpia (D-015), salvo las cookies de Quora: guardan lo que el usuario eligió en su banner
+     * de privacidad (y el reto de Cloudflare ya pasado). Sin esto, el banner salía en cada captura (error #23).
+     */
     override fun onDestroy() {
         webView?.destroy()
         webView = null
-        CookieManager.getInstance().removeAllCookies(null)
+        val cookies = CookieManager.getInstance()
+        val keep = KEEP_COOKIES_FOR.associateWith { cookies.getCookie(it) }
+        cookies.removeAllCookies {
+            keep.forEach { (url, header) -> header?.split("; ")?.filter { '=' in it }?.forEach { cookies.setCookie(url, "$it; Max-Age=31536000") } }
+            cookies.flush()
+        }
         WebStorage.getInstance().deleteAllData()
         super.onDestroy()
     }
@@ -165,6 +207,9 @@ class CaptureActivity : ComponentActivity() {
         private const val EXTRA_NETWORK = "network"
         private const val AUTO_TIMEOUT_MS = 20_000L
         private const val QUORA_TIMEOUT_MS = 60_000L
+        private const val SETTLE_MS = 8_000L
+        // ponytail: lista fija de subdominios de idioma; añadir el que falte si el banner vuelve a salir en otro.
+        private val KEEP_COOKIES_FOR = listOf("https://www.quora.com", "https://es.quora.com", "https://quora.com")
 
         fun intent(context: Context, postId: Long, network: Network, url: String, auto: Boolean = false): Intent =
             Intent(context, CaptureActivity::class.java).putExtra(EXTRA_POST, postId).putExtra(EXTRA_NETWORK, network.name)
