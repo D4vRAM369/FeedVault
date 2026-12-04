@@ -3,12 +3,15 @@ package com.d4vram.feedvault.data
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -46,15 +49,17 @@ class MigrationTest {
         return file
     }
 
-    private fun migrateAndCheck(version: Int) = runTest {
+    private fun migrateAndCheck(version: Int, vararg migrations: Migration = FeedVaultDatabase.MIGRATIONS) = runTest {
         val file = oldDatabase(version)
         val db = Room.databaseBuilder(context, FeedVaultDatabase::class.java, file.path)
-            .addMigrations(*FeedVaultDatabase.MIGRATIONS).allowMainThreadQueries().build()
+            .addMigrations(*migrations).allowMainThreadQueries().build()
         try {
             val dao = db.postDao()
             assertEquals(3, db.openHelper.readableDatabase.version)
             assertEquals(2, dao.search("gatito").size) // el índice FTS sigue lleno
             assertEquals(1, dao.mediaFor(1).size) // los medios no se borran en cascada
+            db.openHelper.writableDatabase.execSQL("PRAGMA foreign_keys = ON")
+            assertEquals(0, db.openHelper.readableDatabase.query("PRAGMA foreign_key_check").use { it.count })
             db.openHelper.readableDatabase.query("PRAGMA table_info(Post)").use { c ->
                 val columns = generateSequence { if (c.moveToNext()) c.getString(1) else null }.toList()
                 assertFalse("isStory" in columns)
@@ -69,4 +74,20 @@ class MigrationTest {
     @Test fun v1_reaches_v3_untouched() = migrateAndCheck(1)
 
     @Test fun v2_from_opencode_reaches_v3_keeping_posts_media_and_search() = migrateAndCheck(2)
+
+    /** Android anterior a 14 (SQLite < 3.35): sin DROP COLUMN, se reconstruye la tabla. */
+    @Test fun v2_on_old_sqlite_rebuilds_the_table_keeping_everything() = migrateAndCheck(
+        2,
+        FeedVaultDatabase.MIGRATION_1_3,
+        object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) = FeedVaultDatabase.rebuildPostWithoutIsStory(db)
+        },
+    )
+
+    @Test fun drop_column_needs_sqlite_3_35() {
+        assertTrue(FeedVaultDatabase.supportsDropColumn("3.35.0"))
+        assertTrue(FeedVaultDatabase.supportsDropColumn("3.46.1"))
+        assertFalse(FeedVaultDatabase.supportsDropColumn("3.32.2"))
+        assertFalse(FeedVaultDatabase.supportsDropColumn("3.22.0"))
+    }
 }
