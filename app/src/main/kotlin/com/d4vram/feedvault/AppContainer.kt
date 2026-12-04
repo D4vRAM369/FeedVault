@@ -15,6 +15,7 @@ import com.d4vram.feedvault.extract.Http
 import com.d4vram.feedvault.extract.InstagramExtractor
 import com.d4vram.feedvault.extract.MastodonExtractor
 import com.d4vram.feedvault.extract.ThreadsExtractor
+import com.d4vram.feedvault.extract.PinterestExtractor
 import com.d4vram.feedvault.save.MediaDownloader
 import com.d4vram.feedvault.save.SaveRepository
 import com.d4vram.feedvault.ui.search.RecentSearches
@@ -40,7 +41,7 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     // Uno por red; si no hay ninguno para la URL o falla, responde el genérico.
     val registry: ExtractorRegistry by lazy {
         registry ?: Http.client().let { http ->
-            val own = listOf(XExtractor(http), RedditExtractor(http, auth = redditAuth(http)), BlueskyExtractor(http), MastodonExtractor(http), ThreadsExtractor(http))
+            val own = listOf(XExtractor(http), RedditExtractor(http, auth = redditAuth(http)), BlueskyExtractor(http), MastodonExtractor(http), ThreadsExtractor(http), PinterestExtractor(http))
             // Instagram antes que yt-dlp: su página de incrustar es más rápida y también vale en play.
             ExtractorRegistry(listOf(InstagramExtractor(http)) + StoreCapabilities.videoExtractors(appContext, videoToolDir) + own, GenericExtractor(http))
         }

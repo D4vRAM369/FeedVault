@@ -1,0 +1,43 @@
+{
+ "status": "success",
+ "data": [
+  {
+   "id": "1000000000000000001",
+   "title": "Synthetic video pin",
+   "description": "",
+   "link": "",
+   "is_video": true,
+   "pinner": {
+    "full_name": "Test",
+    "profile_url": "https://www.pinterest.com/test/"
+   },
+   "images": {
+    "564x": {
+     "width": 564,
+     "height": 1002,
+     "url": "IMG_BASE/564x/aa/bb/cc/video.jpg"
+    }
+   },
+   "story_pin_data": null,
+   "videos": {
+    "video_list": {
+     "V_HLSV4": {
+      "url": "VID_BASE/hls/video.m3u8",
+      "width": 720,
+      "height": 1280
+     },
+     "V_720P": {
+      "url": "VID_BASE/720p/video.mp4",
+      "width": 720,
+      "height": 1280
+     },
+     "V_480P": {
+      "url": "VID_BASE/480p/video.mp4",
+      "width": 480,
+      "height": 854
+     }
+    }
+   }
+  }
+ ]
+}

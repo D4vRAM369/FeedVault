@@ -1,0 +1,69 @@
+{
+ "status": "success",
+ "data": [
+  {
+   "id": "487022147228103043",
+   "title": null,
+   "description": " ",
+   "link": null,
+   "is_video": false,
+   "videos": null,
+   "pinner": {
+    "full_name": "Pinterest UK",
+    "profile_url": "https://www.pinterest.com/PinterestUK/"
+   },
+   "images": {
+    "564x": {
+     "width": 564,
+     "height": 752,
+     "url": "IMG_BASE/564x/16/6a/e3/166ae33c178dd90364d5d17153191cf4.jpg"
+    }
+   },
+   "story_pin_data": {
+    "page_count": 2,
+    "metadata": {
+     "pin_title": "Autumn walks"
+    },
+    "pages": [
+     {
+      "video": null,
+      "image": {
+       "images": {
+        "originals": {
+         "width": 4284,
+         "height": 5712,
+         "url": "IMG_BASE/originals/16/6a/e3/166ae33c178dd90364d5d17153191cf4.jpg"
+        }
+       }
+      }
+     },
+     {
+      "video": {
+       "video_list": {
+        "V_EXP7": {
+         "url": "VID_BASE/exp7/page2.mp4",
+         "width": 1080,
+         "height": 1440
+        },
+        "V_HLSV3_MOBILE": {
+         "url": "VID_BASE/hls/page2.m3u8",
+         "width": 720,
+         "height": 960
+        }
+       }
+      },
+      "image": {
+       "images": {
+        "originals": {
+         "width": 1080,
+         "height": 1440,
+         "url": "IMG_BASE/originals/aa/bb/cc/page2-cover.jpg"
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
