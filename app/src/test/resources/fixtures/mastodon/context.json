@@ -1,0 +1,59 @@
+{
+ "ancestors": [],
+ "descendants": [
+  {
+   "id": "116929144745009058",
+   "created_at": "2026-07-16T10:19:14.924Z",
+   "in_reply_to_id": "116929144390213579",
+   "url": "https://mastodon.social/@Mastodon/116929144745009058",
+   "spoiler_text": "",
+   "content": "<p>By the way, did you know you can also subscribe to Mastodon feeds via RSS? I know, right!! </p><p>Check out this helpful guide from <span class=\"h-card\" translate=\"no\"><a href=\"https://social.growyourown.services/@FediTips\" class=\"u-url mention\">@<span>FediTips</span></a></span> to learn how: <a href=\"https://fedi.tips/following-mastodon-and-fediverse-accounts-through-rss/\" target=\"_blank\" rel=\"nofollow noopener\" translate=\"no\"><span class=\"invisible\">https://</span><span class=\"ellipsis\">fedi.tips/following-mastodon-a</span><span class=\"invisible\">nd-fediverse-accounts-through-rss/</span></a></p>",
+   "account": {
+    "id": "13179",
+    "username": "Mastodon",
+    "acct": "Mastodon",
+    "display_name": "Mastodon",
+    "url": "https://mastodon.social/@Mastodon"
+   },
+   "media_attachments": [],
+   "reblog": null,
+   "quote": null
+  },
+  {
+   "id": "116929900000000001",
+   "created_at": "2026-07-16T10:00:00.000Z",
+   "in_reply_to_id": "116929144745009058",
+   "url": "https://example.social/@someone/1",
+   "spoiler_text": "",
+   "content": "<p>Nice!</p>",
+   "account": {
+    "id": "999",
+    "username": "someone",
+    "acct": "someone@example.social",
+    "display_name": "Someone",
+    "url": "https://example.social/@someone"
+   },
+   "media_attachments": [],
+   "reblog": null,
+   "quote": null
+  },
+  {
+   "id": "116929900000000002",
+   "created_at": "2026-07-16T10:19:14.924Z",
+   "in_reply_to_id": "116929900000000001",
+   "url": "https://mastodon.social/@Mastodon/116929900000000002",
+   "spoiler_text": "",
+   "content": "<p>Thanks!</p>",
+   "account": {
+    "id": "13179",
+    "username": "Mastodon",
+    "acct": "Mastodon",
+    "display_name": "Mastodon",
+    "url": "https://mastodon.social/@Mastodon"
+   },
+   "media_attachments": [],
+   "reblog": null,
+   "quote": null
+  }
+ ]
+}

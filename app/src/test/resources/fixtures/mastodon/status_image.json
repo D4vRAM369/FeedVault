@@ -1,0 +1,31 @@
+{
+ "id": "116929144390213579",
+ "created_at": "2026-07-16T10:19:09.512Z",
+ "in_reply_to_id": null,
+ "url": "https://mastodon.social/@Mastodon/116929144390213579",
+ "spoiler_text": "",
+ "content": "<p>New in Mastodon 4.6: Newsletters 📬</p><p>Mastodon servers now support email newsletters, which allow people without a social web account to subscribe to your posts via email. This feature is opt-in at the server level.</p><p>We&#39;re building Mastodon for people and institutions that want independence from corporate-controlled social networks, so they can reach their audience directly wherever those people are. </p><p>Explore Mastodon 4.6&#39;s other new features: <a href=\"https://blog.joinmastodon.org/2026/06/mastodon-4.6/\" target=\"_blank\" rel=\"nofollow noopener\" translate=\"no\"><span class=\"invisible\">https://</span><span class=\"ellipsis\">blog.joinmastodon.org/2026/06/</span><span class=\"invisible\">mastodon-4.6/</span></a></p>",
+ "account": {
+  "id": "13179",
+  "username": "Mastodon",
+  "acct": "Mastodon",
+  "display_name": "Mastodon",
+  "url": "https://mastodon.social/@Mastodon"
+ },
+ "media_attachments": [
+  {
+   "id": "116929144353146667",
+   "type": "image",
+   "url": "https://files.mastodon.social/media_attachments/files/116/929/144/353/146/667/original/4541caf1a6f64af8.png",
+   "remote_url": null,
+   "meta": {
+    "original": {
+     "width": 734,
+     "height": 517
+    }
+   }
+  }
+ ],
+ "reblog": null,
+ "quote": null
+}

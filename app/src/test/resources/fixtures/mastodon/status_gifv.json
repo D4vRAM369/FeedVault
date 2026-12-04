@@ -1,0 +1,31 @@
+{
+ "id": "116839714185151652",
+ "created_at": "2026-06-30T15:15:52.875Z",
+ "in_reply_to_id": null,
+ "url": "https://mastodon.social/@Mastodon/116839714185151652",
+ "spoiler_text": "",
+ "content": "<p>Collections let you curate, share, and discover groups of profiles, to help you find the people and content that interests you. </p><p>Here&#39;s how they&#39;re different: <br />✅ You decide whether your profile can appear in Collections and you can remove yourself from a Collection at any time<br />✅ Limited to 25 profiles each, no mass-follow shortcuts, and transparency when Collection details change to keep them useful and spam-free</p><p>Learn more about Collections and other features in 4.6: <a href=\"https://blog.joinmastodon.org/2026/06/mastodon-4.6/\" target=\"_blank\" rel=\"nofollow noopener\" translate=\"no\"><span class=\"invisible\">https://</span><span class=\"ellipsis\">blog.joinmastodon.org/2026/06/</span><span class=\"invisible\">mastodon-4.6/</span></a></p>",
+ "account": {
+  "id": "13179",
+  "username": "Mastodon",
+  "acct": "Mastodon",
+  "display_name": "Mastodon",
+  "url": "https://mastodon.social/@Mastodon"
+ },
+ "media_attachments": [
+  {
+   "id": "116839714054675941",
+   "type": "gifv",
+   "url": "https://files.mastodon.social/media_attachments/files/116/839/714/054/675/941/original/3ae728d2fb7bb7f8.mp4",
+   "remote_url": null,
+   "meta": {
+    "original": {
+     "width": 1692,
+     "height": 1484
+    }
+   }
+  }
+ ],
+ "reblog": null,
+ "quote": null
+}

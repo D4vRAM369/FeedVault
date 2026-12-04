@@ -12,6 +12,7 @@ import com.d4vram.feedvault.extract.RedditExtractor
 import com.d4vram.feedvault.extract.XExtractor
 import com.d4vram.feedvault.extract.GenericExtractor
 import com.d4vram.feedvault.extract.Http
+import com.d4vram.feedvault.extract.MastodonExtractor
 import com.d4vram.feedvault.save.MediaDownloader
 import com.d4vram.feedvault.save.SaveRepository
 import com.d4vram.feedvault.ui.search.RecentSearches
@@ -34,7 +35,7 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     // Uno por red; si no hay ninguno para la URL o falla, responde el genérico.
     val registry: ExtractorRegistry by lazy {
         registry ?: Http.client().let { http ->
-            ExtractorRegistry(listOf(XExtractor(http), RedditExtractor(http, auth = redditAuth(http)), BlueskyExtractor(http)), GenericExtractor(http))
+            ExtractorRegistry(listOf(XExtractor(http), RedditExtractor(http, auth = redditAuth(http)), BlueskyExtractor(http), MastodonExtractor(http)), GenericExtractor(http))
         }
     }
     /** Sin client_id (builds de F-Droid, clones sin local.properties) no hay API: Reddit va por la vía anónima. */
