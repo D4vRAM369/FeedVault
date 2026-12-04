@@ -1,0 +1,11 @@
+package com.d4vram.feedvault
+
+import com.d4vram.feedvault.model.Network
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class StoreCapabilitiesTest {
+    @Test fun play_never_downloads_youtube_video() = assertFalse(StoreCapabilities.canDownloadVideo(Network.YOUTUBE))
+    @Test fun play_downloads_other_video() = assertTrue(StoreCapabilities.canDownloadVideo(Network.INSTAGRAM))
+}

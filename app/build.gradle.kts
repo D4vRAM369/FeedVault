@@ -1,0 +1,87 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+}
+
+android {
+    namespace = "com.d4vram.feedvault"
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "com.d4vram.feedvault"
+        manifestPlaceholders["appLabel"] = "@string/app_name"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Misma app, dos tiendas: lo que cambia entre ellas vive SOLO en StoreCapabilities (src/<flavor>/).
+    flavorDimensions += "store"
+    productFlavors {
+        create("fdroid") { dimension = "store" }
+        create("play") { dimension = "store" }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    // Con -Pdev la app se instala aparte ("FeedVault Dev") para no tocar la de uso diario.
+    // -Pdev=<id> usa otro applicationId (p. ej. uno desechable para tests de UI).
+    if (project.hasProperty("dev")) {
+        val devId = (project.property("dev") as String).ifBlank { "dev.d4vram.feedvault" }
+        androidComponents {
+            onVariants(selector().all()) {
+                it.applicationId.set(devId)
+                it.manifestPlaceholders.put("appLabel", "FeedVault Dev")
+            }
+        }
+    }
+
+    // F-Droid rechaza el bloque cifrado de metadatos de dependencias que añade Google.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures { compose = true }
+
+    // Declara los idiomas (carpetas values-xx) para Ajustes → Idiomas de aplicaciones.
+    androidResources { generateLocaleConfig = true }
+
+    testOptions { unitTests.isIncludeAndroidResources = true }
+}
+
+kotlin { jvmToolchain(17) }
+
+ksp {
+    // Esquema de Room versionado desde la v1: así cada migración futura se puede comprobar.
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+
+    testImplementation(libs.junit)
+}

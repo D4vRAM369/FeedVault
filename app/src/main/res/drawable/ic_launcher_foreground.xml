@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tres ondas (la marea) dentro de la zona segura de 66 dp del icono adaptativo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#5FB8A8" android:strokeWidth="5" android:strokeLineCap="round"
+        android:pathData="M34,44 q5,-6 10,0 t10,0 t10,0 t10,0" />
+    <path android:strokeColor="#5FB8A8" android:strokeWidth="5" android:strokeLineCap="round"
+        android:pathData="M34,56 q5,-6 10,0 t10,0 t10,0 t10,0" />
+    <path android:strokeColor="#E8826B" android:strokeWidth="5" android:strokeLineCap="round"
+        android:pathData="M34,68 q5,-6 10,0 t10,0 t10,0 t10,0" />
+</vector>
