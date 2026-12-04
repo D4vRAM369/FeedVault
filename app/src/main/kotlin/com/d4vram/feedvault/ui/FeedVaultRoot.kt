@@ -41,6 +41,9 @@ import kotlinx.coroutines.launch
 import com.d4vram.feedvault.ui.organize.OrganizeMode
 import com.d4vram.feedvault.ui.organize.OrganizeSheet
 import com.d4vram.feedvault.ui.organize.CategoriesScreen
+import com.d4vram.feedvault.ui.settings.AboutScreen
+import com.d4vram.feedvault.ui.settings.SettingsScreen
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -70,6 +73,11 @@ private enum class Tab { LIBRARY, MAREA, SEARCH }
 /** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
 private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING }
 
+private val OverlaySaver = Saver<List<Overlay>, String>(
+    save = { list -> list.joinToString(",") { it.name } },
+    restore = { s -> s.split(',').filter { it.isNotEmpty() }.map(Overlay::valueOf) },
+)
+
 /**
  * Raíz de la UI. Navegación con estado propio (dos pestañas + el lector encima): no justifica aún
  * navigation-compose; si crecen las pantallas (ajustes, categorías, Marea), se migra.
@@ -79,7 +87,11 @@ fun FeedVaultRoot(container: AppContainer) {
     val context = LocalContext.current
     var tab by rememberSaveable { mutableStateOf(Tab.LIBRARY) }
     var readerId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var overlay by rememberSaveable { mutableStateOf<Overlay?>(null) }
+    /** Pila de pantallas encima de las pestañas (Ajustes → Categorías vuelve a Ajustes). */
+    var overlays by rememberSaveable(stateSaver = OverlaySaver) { mutableStateOf(emptyList<Overlay>()) }
+    val overlay = overlays.lastOrNull()
+    val push: (Overlay) -> Unit = { overlays = overlays + it }
+    val pop: () -> Unit = { overlays = overlays.dropLast(1) }
     var organizing by rememberSaveable { mutableStateOf<Pair<Long, OrganizeMode>?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -143,9 +155,14 @@ fun FeedVaultRoot(container: AppContainer) {
                 ),
             )
         } else if (shown != null) {
-            BackHandler { overlay = null }
+            BackHandler(onBack = pop)
             when (shown) {
-                Overlay.CATEGORIES -> CategoriesScreen(container, onBack = { overlay = null }, notify = { notify(it, null) })
+                Overlay.CATEGORIES -> CategoriesScreen(container, onBack = pop, notify = { notify(it, null) })
+                Overlay.SETTINGS -> SettingsScreen(
+                    container, onBack = pop,
+                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) },
+                )
+                Overlay.ABOUT -> AboutScreen(onBack = pop)
                 else -> Unit
             }
         } else {

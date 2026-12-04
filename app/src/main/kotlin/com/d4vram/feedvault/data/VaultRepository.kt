@@ -35,5 +35,17 @@ class VaultRepository(
     /** Bytes de todos los medios del archivo (subtítulo de la biblioteca). */
     suspend fun totalMediaBytes(): Long = withContext(Dispatchers.IO) { sizeOf(mediaRoot) }
 
+    /** Desglose de Ajustes: imágenes (y GIF), vídeo y texto (la base de datos con su WAL). */
+    suspend fun storage(dbFile: File): StorageBreakdown = withContext(Dispatchers.IO) {
+        val bytes = postDao.storedMedia().groupBy { it.type == MediaType.VIDEO }
+            .mapValues { (_, list) -> list.sumOf { mediaFile(it.localPath).length() } }
+        val text = listOf("", "-wal", "-shm").sumOf { File(dbFile.path + it).length() }
+        StorageBreakdown(images = bytes[false] ?: 0L, video = bytes[true] ?: 0L, text = text)
+    }
+
     private fun sizeOf(dir: File): Long = if (!dir.exists()) 0L else dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+}
+
+data class StorageBreakdown(val images: Long, val video: Long, val text: Long) {
+    val total get() = images + video + text
 }

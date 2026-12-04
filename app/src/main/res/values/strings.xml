@@ -196,4 +196,48 @@
     <string name="tags_hint">Tags are free-form and color-less. Tap to rename or merge.</string>
     <string name="tags_rename_title">Rename tag</string>
     <string name="tags_merge_into">Or merge into</string>
+
+    <!-- Settings and about -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_soon">Coming soon</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_dynamic">Dynamic color</string>
+    <string name="settings_dynamic_body">Use colors from your wallpaper. Category colors stay fixed.</string>
+    <string name="settings_dynamic_unsupported">Needs Android 12 or later</string>
+    <string name="settings_media">Saving media</string>
+    <string name="settings_videos">Download videos</string>
+    <string name="settings_wifi">Only on Wi‑Fi</string>
+    <string name="settings_quality">Video quality</string>
+    <string name="settings_reminder">Daily Marea reminder</string>
+    <string name="settings_storage">Storage &amp; backup</string>
+    <plurals name="settings_saves">
+        <item quantity="one">%d save</item>
+        <item quantity="other">%d saves</item>
+    </plurals>
+    <string name="settings_storage_images">Images %1$s</string>
+    <string name="settings_storage_video">Video %1$s</string>
+    <string name="settings_storage_text">Text %1$s</string>
+    <string name="settings_export">Export backup</string>
+    <string name="settings_import">Import backup</string>
+    <plurals name="settings_categories_count">
+        <item quantity="one">%d category</item>
+        <item quantity="other">%d categories</item>
+    </plurals>
+    <plurals name="settings_tags_count">
+        <item quantity="one">%d tag</item>
+        <item quantity="other">%d tags</item>
+    </plurals>
+    <string name="settings_intro">Show intro again</string>
+    <string name="settings_intro_body">How saving works, privacy, Marea</string>
+    <string name="settings_about_body">Version %1$s · GPL‑3.0</string>
+    <string name="settings_privacy">FeedVault has no account and no server. It only connects to the networks to download the posts you share.</string>
+    <string name="about_title">About &amp; licenses</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_license">FeedVault is free software under the GNU General Public License, version 3 or later. You can use, study, share and change it.</string>
+    <string name="about_third_party">Third-party software</string>
+    <string name="about_apache">Apache License 2.0 unless noted.</string>
 </resources>

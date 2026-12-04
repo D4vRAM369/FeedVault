@@ -202,4 +202,51 @@
     <string name="tags_hint">Las etiquetas son libres y sin color. Toca para renombrar o fusionar.</string>
     <string name="tags_rename_title">Renombrar etiqueta</string>
     <string name="tags_merge_into">O fusionar en</string>
+
+    <!-- Settings and about -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_soon">Próximamente</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_dynamic">Color dinámico</string>
+    <string name="settings_dynamic_body">Usa los colores de tu fondo de pantalla. Los de las categorías no cambian.</string>
+    <string name="settings_dynamic_unsupported">Necesita Android 12 o posterior</string>
+    <string name="settings_media">Guardar medios</string>
+    <string name="settings_videos">Descargar vídeos</string>
+    <string name="settings_wifi">Solo con wifi</string>
+    <string name="settings_quality">Calidad de vídeo</string>
+    <string name="settings_reminder">Recordatorio diario de Marea</string>
+    <string name="settings_storage">Almacenamiento y copia</string>
+    <plurals name="settings_saves">
+        <item quantity="one">%d guardado</item>
+        <item quantity="many">%d guardados</item>
+        <item quantity="other">%d guardados</item>
+    </plurals>
+    <string name="settings_storage_images">Imágenes %1$s</string>
+    <string name="settings_storage_video">Vídeo %1$s</string>
+    <string name="settings_storage_text">Texto %1$s</string>
+    <string name="settings_export">Exportar copia</string>
+    <string name="settings_import">Importar copia</string>
+    <plurals name="settings_categories_count">
+        <item quantity="one">%d categoría</item>
+        <item quantity="many">%d categorías</item>
+        <item quantity="other">%d categorías</item>
+    </plurals>
+    <plurals name="settings_tags_count">
+        <item quantity="one">%d etiqueta</item>
+        <item quantity="many">%d etiquetas</item>
+        <item quantity="other">%d etiquetas</item>
+    </plurals>
+    <string name="settings_intro">Ver la introducción otra vez</string>
+    <string name="settings_intro_body">Cómo se guarda, privacidad, Marea</string>
+    <string name="settings_about_body">Versión %1$s · GPL‑3.0</string>
+    <string name="settings_privacy">FeedVault no tiene cuenta ni servidor. Solo se conecta a las redes para descargar los posts que compartes.</string>
+    <string name="about_title">Acerca de y licencias</string>
+    <string name="about_version">Versión %1$s</string>
+    <string name="about_license">FeedVault es software libre bajo la Licencia Pública General de GNU, versión 3 o posterior. Puedes usarlo, estudiarlo, compartirlo y modificarlo.</string>
+    <string name="about_third_party">Software de terceros</string>
+    <string name="about_apache">Licencia Apache 2.0 salvo que se indique otra.</string>
 </resources>
