@@ -1,0 +1,26 @@
+{
+ "__typename": "Tweet",
+ "lang": "es",
+ "id_str": "20",
+ "created_at": "2026-12-03T11:24:55.000Z",
+ "display_text_range": [
+  0,
+  51
+ ],
+ "text": "Primeros 280 caracteres de un hilo largo que sigue…",
+ "user": {
+  "id_str": "1",
+  "name": "Ana Prueba",
+  "screen_name": "anaprueba",
+  "profile_image_url_https": "https://pbs.twimg.com/profile_images/1/a_normal.jpg"
+ },
+ "entities": {
+  "hashtags": [],
+  "urls": [],
+  "user_mentions": [],
+  "symbols": []
+ },
+ "note_tweet": {
+  "id": "Tm90ZVR3ZWV0OjE="
+ }
+}

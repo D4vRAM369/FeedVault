@@ -1,0 +1,17 @@
+{
+ "__typename": "Tweet",
+ "lang": "es",
+ "id_str": "30",
+ "created_at": "2026-12-03T11:24:55.000Z",
+ "display_text_range": [
+  0,
+  25
+ ],
+ "text": "Solo texto, sin nada más.",
+ "user": {
+  "id_str": "1",
+  "name": "Ana Prueba",
+  "screen_name": "anaprueba",
+  "profile_image_url_https": "https://pbs.twimg.com/profile_images/1/a_normal.jpg"
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "__typename": "Tweet",
+ "lang": "es",
+ "id_str": "2128450402186387868",
+ "created_at": "2026-12-03T11:24:55.000Z",
+ "display_text_range": [
+  0,
+  44
+ ],
+ "text": "Pan &amp; café 🍞 receta: https://t.co/link01 https://t.co/media1",
+ "user": {
+  "id_str": "1",
+  "name": "Ana Prueba",
+  "screen_name": "anaprueba",
+  "profile_image_url_https": "https://pbs.twimg.com/profile_images/1/a_normal.jpg"
+ },
+ "entities": {
+  "hashtags": [],
+  "user_mentions": [],
+  "symbols": [],
+  "urls": [
+   {
+    "url": "https://t.co/link01",
+    "expanded_url": "https://example.com/receta",
+    "display_url": "example.com/receta",
+    "indices": [
+     25,
+     44
+    ]
+   }
+  ],
+  "media": [
+   {
+    "url": "https://t.co/media1",
+    "expanded_url": "https://x.com/anaprueba/status/2128450402186387868/photo/1",
+    "display_url": "pic.x.com/abc",
+    "indices": [
+     45,
+     64
+    ]
+   }
+  ]
+ },
+ "mediaDetails": [
+  {
+   "type": "photo",
+   "media_url_https": "https://pbs.twimg.com/media/FotoA.jpg",
+   "original_info": {
+    "width": 1200,
+    "height": 800
+   }
+  },
+  {
+   "type": "video",
+   "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/1/img/V.jpg",
+   "original_info": {
+    "width": 1280,
+    "height": 720
+   },
+   "video_info": {
+    "aspect_ratio": [
+     16,
+     9
+    ],
+    "variants": [
+     {
+      "content_type": "application/x-mpegURL",
+      "url": "https://video.twimg.com/amplify_video/1/pl/v.m3u8"
+     },
+     {
+      "bitrate": 632000,
+      "content_type": "video/mp4",
+      "url": "https://video.twimg.com/amplify_video/1/vid/480x270/low.mp4"
+     },
+     {
+      "bitrate": 2176000,
+      "content_type": "video/mp4",
+      "url": "https://video.twimg.com/amplify_video/1/vid/1280x720/high.mp4"
+     },
+     {
+      "bitrate": 950000,
+      "content_type": "video/mp4",
+      "url": "https://video.twimg.com/amplify_video/1/vid/640x360/mid.mp4"
+     }
+    ]
+   }
+  },
+  {
+   "type": "animated_gif",
+   "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/G.jpg",
+   "original_info": {
+    "width": 400,
+    "height": 300
+   },
+   "video_info": {
+    "variants": [
+     {
+      "content_type": "application/x-mpegURL",
+      "url": "https://video.twimg.com/tweet_video/G.m3u8"
+     }
+    ]
+   }
+  }
+ ]
+}
