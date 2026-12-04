@@ -15,7 +15,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONObject
 
 /**
- * Vídeo con yt-dlp, solo en `fdroid` y solo para vídeo (D-021). Por ahora TikTok.
+ * Vídeo con yt-dlp, solo en `fdroid` y solo para vídeo (D-021): TikTok, Reels de Instagram y Facebook.
  * yt-dlp baja el archivo a `dir/<uuid>/` y el post lleva URLs `file:`; MediaDownloader lo mueve a su sitio.
  * Sin ffmpeg: si vídeo y audio vienen separados (YouTube), yt-dlp deja los dos y los une AndroidAudioMuxer.
  */
@@ -60,16 +60,26 @@ class YtDlpExtractor(private val context: Context, private val dir: File) : Extr
         /** Un solo archivo http (no HLS: sin ffmpeg quedaría en .ts) o vídeo + audio m4a para unirlos aquí. */
         const val FORMAT = "bv*[ext=mp4][protocol^=http]+ba[ext=m4a][protocol^=http]/b[ext=mp4][protocol^=http]/b[ext=mp4]"
 
-        /** Vídeos de TikTok y sus enlaces cortos. Las fotos (`/photo/`) no: yt-dlp no baja carruseles de imágenes. */
+        /**
+         * Solo enlaces que son vídeo seguro. Las fotos de TikTok (`/photo/`) y los posts `/p/` de Instagram
+         * (pueden ser imágenes) siguen por el genérico: yt-dlp no baja imágenes.
+         */
         fun handles(url: String): Boolean {
             val u = UrlNormalizer.canonicalize(url)?.toHttpUrlOrNull() ?: return false
-            val s = u.pathSegments
+            val s = u.pathSegments.filter { it.isNotEmpty() }
             return when (u.host) {
                 "tiktok.com" -> "video" in s || s.firstOrNull() == "t"
-                "vm.tiktok.com", "vt.tiktok.com" -> true
+                "vm.tiktok.com", "vt.tiktok.com", "fb.watch" -> true
+                // instagram.com/reel/<code>, /reels/<code> y /<usuario>/reel/<code>
+                "instagram.com" -> s.size >= 2 && (s[0] in REEL || s.getOrNull(1) in REEL)
+                // facebook.com/reel/<id>, /watch?v=<id>, /<página>/videos/<id>, /share/r|v/<id>
+                "facebook.com" -> s.firstOrNull() in setOf("reel", "watch") || "videos" in s ||
+                    (s.firstOrNull() == "share" && s.getOrNull(1) in setOf("r", "v"))
                 else -> false
             }
         }
+
+        private val REEL = setOf("reel", "reels")
     }
 }
 

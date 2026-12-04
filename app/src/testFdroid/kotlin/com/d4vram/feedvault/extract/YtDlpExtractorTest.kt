@@ -28,6 +28,20 @@ class YtDlpExtractorTest {
         assertFalse(YtDlpExtractor.handles("https://example.com/video/1"))
     }
 
+    @Test fun handles_instagram_and_facebook_reels_but_not_photo_posts() {
+        assertTrue(YtDlpExtractor.handles("https://www.instagram.com/reel/DAbCdEfGhIj/?igsh=zz"))
+        assertTrue(YtDlpExtractor.handles("https://www.instagram.com/reels/DAbCdEfGhIj/"))
+        assertTrue(YtDlpExtractor.handles("https://www.instagram.com/instagram/reel/DAbCdEfGhIj/"))
+        assertFalse(YtDlpExtractor.handles("https://www.instagram.com/p/DgfsMzmm5pY/"))
+        assertFalse(YtDlpExtractor.handles("https://www.instagram.com/instagram/"))
+        assertTrue(YtDlpExtractor.handles("https://www.facebook.com/reel/1129/?mibextid=rS40aB7S"))
+        assertTrue(YtDlpExtractor.handles("https://m.facebook.com/watch/?v=1129"))
+        assertTrue(YtDlpExtractor.handles("https://www.facebook.com/Meta/videos/1129/"))
+        assertTrue(YtDlpExtractor.handles("https://www.facebook.com/share/r/1AbCdEf/"))
+        assertTrue(YtDlpExtractor.handles("https://fb.watch/abc123/"))
+        assertFalse(YtDlpExtractor.handles("https://www.facebook.com/Meta/posts/1129"))
+    }
+
     @Test fun tiktok_info_gives_text_author_date_and_the_video_file() {
         val video = tmp.newFile("7502551047378832671.mp4").apply { writeBytes(ByteArray(10)) }
         val post = parseYtDlpInfo(json, url, listOf(video))

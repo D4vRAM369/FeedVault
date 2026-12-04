@@ -52,6 +52,8 @@ class UrlNormalizerTest {
         assertTrue(UrlNormalizer.isShortLink("https://redd.it/1y9iip4"))
         assertTrue(UrlNormalizer.isShortLink("https://vm.tiktok.com/ZMabc"))
         assertTrue(UrlNormalizer.isShortLink("https://tiktok.com/t/ZT8abc"))
+        assertTrue(UrlNormalizer.isShortLink("https://fb.watch/abc123"))
+        assertTrue(UrlNormalizer.isShortLink("https://facebook.com/share/r/1AbCdEf"))
     }
     @Test fun full_links_are_not_short() {
         // Si una URL normal redirige (p. ej. a un login), no se adopta: dos posts distintos se fusionarían.
@@ -69,6 +71,8 @@ class UrlNormalizerTest {
         assertEquals(Network.PINTEREST, Network.fromCanonicalUrl("https://pinterest.es/pin/1"))
         assertEquals(Network.TIKTOK, Network.fromCanonicalUrl("https://tiktok.com/@tiktok/video/1"))
         assertEquals(Network.TIKTOK, Network.fromCanonicalUrl("https://vm.tiktok.com/ZMabc/"))
+        assertEquals(Network.FACEBOOK, Network.fromCanonicalUrl("https://facebook.com/reel/1129"))
+        assertEquals(Network.FACEBOOK, Network.fromCanonicalUrl("https://fb.watch/abc123"))
         assertEquals(Network.WEB, Network.fromCanonicalUrl("https://blog.example.com/p"))
     }
 }
