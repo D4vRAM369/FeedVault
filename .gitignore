@@ -1,0 +1,5 @@
+# Documentación interna (Chronicler), no se versiona
+docs/
+
+# Herramientas locales de agentes
+.omc/
