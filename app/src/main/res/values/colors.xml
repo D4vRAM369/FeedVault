@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Superficie del tema (Color.kt) para la ventana antes de Compose. -->
+    <color name="fv_surface">#F7F5F0</color>
+    <!-- Icono adaptativo (contrato visual): fondo tinta de mar, glifo vidrio de mar. -->
+    <color name="ic_launcher_background">#0E2A31</color>
+    <color name="ic_launcher_glyph">#8FE0CC</color>
+</resources>
