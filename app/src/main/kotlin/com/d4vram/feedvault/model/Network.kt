@@ -1,8 +1,11 @@
 package com.d4vram.feedvault.model
 
-/** Redes que FeedVault reconoce. WEB = cualquier otra URL (la cubre el extractor genérico). */
+/**
+ * Redes que FeedVault reconoce. WEB = cualquier otra URL (la cubre el extractor genérico).
+ * LOCAL = archivo compartido sin enlace (vídeo o foto de otra app); se guarda como texto, el esquema v1 no cambia.
+ */
 enum class Network {
-    THREADS, INSTAGRAM, X, YOUTUBE, REDDIT, BLUESKY, PINTEREST, MASTODON, QUORA, TIKTOK, FACEBOOK, WEB;
+    THREADS, INSTAGRAM, X, YOUTUBE, REDDIT, BLUESKY, PINTEREST, MASTODON, QUORA, TIKTOK, FACEBOOK, WEB, LOCAL;
 
     companion object
 }

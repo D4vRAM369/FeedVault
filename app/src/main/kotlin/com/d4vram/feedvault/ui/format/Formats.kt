@@ -72,6 +72,7 @@ fun Network.displayName(): String = when (this) {
     Network.TIKTOK -> "TikTok"
     Network.FACEBOOK -> "Facebook"
     Network.WEB -> "Web"
+    Network.LOCAL -> "Local"
 }
 
 /** Iniciales del autor para el avatar («Marisol Ortega» → «MO»; «u/pepe» → «P»). */

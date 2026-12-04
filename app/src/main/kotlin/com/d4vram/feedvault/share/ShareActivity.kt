@@ -101,8 +101,12 @@ class ShareActivity : ComponentActivity() {
     private fun save(intent: Intent) {
         val container = (application as FeedVaultApp).container
         val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+        val streams = intent.sharedStreams()
         lifecycleScope.launch {
-            val result = container.saveRepository.save(text)
+            val result = if (streams.isEmpty()) container.saveRepository.save(text) else {
+                // Vídeo o foto como archivo (p. ej. una historia bajada con otra app): eso ya es la copia.
+                container.saveRepository.saveFiles(text, copySharedFiles(contentResolver, streams, container.sharedFilesDir, intent.type))
+            }
             val postId = (result as? SaveOutcome.Enqueued)?.postId ?: (result as? SaveOutcome.AlreadySaved)?.postId
             val capture = postId?.let { container.postDao.getById(it) }?.takeIf { needsCapture(result, it) }
             if (capture != null) {

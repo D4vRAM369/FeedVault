@@ -74,4 +74,33 @@ class SaveRepositoryTest {
         assertEquals(SaveStatus.PENDING, container.postDao.getById(id)!!.status)
         assertEquals(WorkInfo.State.ENQUEUED, container.workManager.getWorkInfosForUniqueWork("extract-$id").get().single().state)
     }
+
+    private fun sharedVideo(bytes: String = "vídeo de prueba") =
+        SharedFile(java.io.File(container.sharedFilesDir, "t/${System.nanoTime()}.mp4").apply { parentFile!!.mkdirs(); writeText(bytes) }, com.d4vram.feedvault.data.MediaType.VIDEO)
+
+    @Test fun shared_file_without_link_is_a_complete_local_post() = runTest {
+        val id = (container.saveRepository.saveFiles("", listOf(sharedVideo())) as SaveOutcome.Enqueued).postId
+        val post = container.postDao.getById(id)!!
+        assertEquals(Network.LOCAL, post.network)
+        assertEquals(SaveStatus.OK, post.status)
+        assertTrue(post.canonicalUrl.startsWith("local:"))
+        val media = container.postDao.mediaFor(id).single()
+        assertTrue(container.mediaDownloader.file(media.localPath!!).readText() == "vídeo de prueba")
+    }
+
+    @Test fun same_file_shared_twice_is_not_duplicated() = runTest {
+        val first = container.saveRepository.saveFiles("", listOf(sharedVideo("igual"))) as SaveOutcome.Enqueued
+        assertEquals(SaveOutcome.AlreadySaved(first.postId), container.saveRepository.saveFiles("", listOf(sharedVideo("igual"))))
+    }
+
+    @Test fun shared_file_with_link_completes_a_partial_post() = runTest {
+        val story = "https://www.instagram.com/stories/instagram/3456789012345678901/"
+        val id = (container.saveRepository.save(story) as SaveOutcome.Enqueued).postId
+        container.postDao.setStatus(id, SaveStatus.PARTIAL, "login required")
+        assertEquals(SaveOutcome.Enqueued(id), container.saveRepository.saveFiles(story, listOf(sharedVideo())))
+        val post = container.postDao.getById(id)!!
+        assertEquals(SaveStatus.OK, post.status)
+        assertEquals(Network.INSTAGRAM, post.network)
+        assertEquals(1, container.postDao.mediaFor(id).size)
+    }
 }

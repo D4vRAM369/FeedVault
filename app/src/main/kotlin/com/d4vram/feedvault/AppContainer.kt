@@ -55,7 +55,9 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     /** yt-dlp (solo fdroid); null en play. */
     val videoTool by lazy { StoreCapabilities.videoTool(appContext) }
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }
-    val saveRepository by lazy { SaveRepository(postDao, workManager) }
+    val saveRepository by lazy { SaveRepository(postDao, workManager, mediaDownloader = { mediaDownloader }) }
+    /** Vídeos y fotos compartidos como archivo: se copian aquí y MediaDownloader los mueve a [mediaRoot]. */
+    val sharedFilesDir: File get() = File(videoToolDir, "shared")
     val vaultRepository by lazy { VaultRepository(postDao, mediaRoot) }
     val organizeRepository by lazy { OrganizeRepository(postDao) }
     val backup by lazy {
