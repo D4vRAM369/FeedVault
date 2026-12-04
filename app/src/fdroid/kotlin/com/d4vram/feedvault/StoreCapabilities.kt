@@ -14,7 +14,7 @@ object StoreCapabilities {
     fun canDownloadVideo(network: Network): Boolean = true
 
     /** Vídeo con yt-dlp (D-021). [dir]: carpeta temporal donde deja los archivos. */
-    fun videoExtractors(context: Context, dir: File): List<Extractor> = listOf(YtDlpExtractor(context, dir))
+    fun videoExtractors(context: Context, dir: File): List<Extractor> = listOf(YtDlpExtractor(context, dir, videoTool(context)))
 
     /** yt-dlp y su actualización verificada (D-021). */
     fun videoTool(context: Context): VideoTool? = YtDlpUpdater(context, Http.client())

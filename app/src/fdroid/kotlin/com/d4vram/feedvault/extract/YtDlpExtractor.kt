@@ -6,8 +6,10 @@ import com.d4vram.feedvault.model.Network
 import com.d4vram.feedvault.model.fromCanonicalUrl
 import com.d4vram.feedvault.save.UrlNormalizer
 import com.yausername.youtubedl_android.YoutubeDL
+import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import java.io.File
+import java.io.IOException
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
@@ -19,12 +21,24 @@ import org.json.JSONObject
  * yt-dlp baja el archivo a `dir/<uuid>/` y el post lleva URLs `file:`; MediaDownloader lo mueve a su sitio.
  * Sin ffmpeg: si vídeo y audio vienen separados (YouTube), yt-dlp deja los dos y los une AndroidAudioMuxer.
  */
-class YtDlpExtractor(private val context: Context, private val dir: File) : Extractor {
+class YtDlpExtractor(private val context: Context, private val dir: File, private val tool: VideoTool? = null) : Extractor {
     override val network = Network.TIKTOK // ponytail: la red real sale de la URL en parseYtDlpInfo
 
     override fun canHandle(url: String) = handles(url)
 
-    override suspend fun extract(url: String): ExtractedPost = runInterruptible(Dispatchers.IO) {
+    override suspend fun extract(url: String): ExtractedPost = try {
+        try {
+            download(url)
+        } catch (e: YoutubeDLException) {
+            // Instagram y TikTok cambian a menudo y un yt-dlp viejo deja de servir (el de la librería, o uno
+            // sin actualizar porque la revisión diaria espera al wifi). Si hay versión nueva verificada, se reintenta una vez.
+            if (tool?.autoUpdate == true && tool.updateNow() is UpdateOutcome.Updated) download(url) else throw e
+        }
+    } catch (e: YoutubeDLException) {
+        throw IOException(shortError(e.message))
+    }
+
+    private suspend fun download(url: String): ExtractedPost = runInterruptible(Dispatchers.IO) {
         val ytdl = YoutubeDL.getInstance()
         ytdl.init(context) // la primera vez descomprime Python (segundos); luego no hace nada
         cleanOld()
@@ -61,17 +75,17 @@ class YtDlpExtractor(private val context: Context, private val dir: File) : Extr
         const val FORMAT = "bv*[ext=mp4][protocol^=http]+ba[ext=m4a][protocol^=http]/b[ext=mp4][protocol^=http]/b[ext=mp4]"
 
         /**
-         * Solo enlaces que son vídeo seguro. Las fotos de TikTok (`/photo/`) y los posts `/p/` de Instagram
-         * (pueden ser imágenes) siguen por el genérico: yt-dlp no baja imágenes.
+         * Enlaces que suelen ser vídeo. Las fotos de TikTok (`/photo/`) siguen por el genérico: yt-dlp no baja imágenes.
          */
         fun handles(url: String): Boolean {
             val u = UrlNormalizer.canonicalize(url)?.toHttpUrlOrNull() ?: return false
             val s = u.pathSegments.filter { it.isNotEmpty() }
             return when (u.host) {
-                "tiktok.com" -> "video" in s || s.firstOrNull() == "t"
+                "tiktok.com" -> "video" in s || "story" in s || s.firstOrNull() == "t"
                 "vm.tiktok.com", "vt.tiktok.com", "fb.watch" -> true
-                // instagram.com/reel/<code>, /reels/<code> y /<usuario>/reel/<code>
-                "instagram.com" -> s.size >= 2 && (s[0] in REEL || s.getOrNull(1) in REEL)
+                // instagram.com/reel/<code>, /reels/<code>, /<usuario>/reel/<code> y /p/<code> (si es solo foto, yt-dlp
+                // falla y responde el genérico: así los posts de vídeo no se quedan sin bajar)
+                "instagram.com" -> s.size >= 2 && (s[0] in REEL || s.getOrNull(1) in REEL || s[0] == "p")
                 // facebook.com/reel/<id>, /watch?v=<id>, /<página>/videos/<id>, /share/r|v/<id>
                 "facebook.com" -> s.firstOrNull() in setOf("reel", "watch") || "videos" in s ||
                     (s.firstOrNull() == "share" && s.getOrNull(1) in setOf("r", "v"))
@@ -84,6 +98,12 @@ class YtDlpExtractor(private val context: Context, private val dir: File) : Extr
         private val REEL = setOf("reel", "reels")
     }
 }
+
+/** De todo lo que escribe yt-dlp (avisos de versión, de ffmpeg…) solo interesa la línea ERROR para failureReason. */
+internal fun shortError(message: String?): String =
+    message.orEmpty().lines().lastOrNull { it.startsWith("ERROR:") }?.removePrefix("ERROR:")?.trim()
+        ?: message.orEmpty().lines().lastOrNull { it.isNotBlank() }?.trim() ?: "yt-dlp failed"
+
 
 /** El JSON de `--dump-json` y los archivos que dejó yt-dlp → post. Sin vídeo (pasó del tope) queda incompleto. */
 internal fun parseYtDlpInfo(json: String, url: String, files: List<File>): ExtractedPost {
@@ -98,9 +118,10 @@ internal fun parseYtDlpInfo(json: String, url: String, files: List<File>): Extra
         // En TikTok e Instagram el título es la descripción repetida o «Video by …»: solo YouTube tiene título propio.
         title = if (network == Network.YOUTUBE) str("title") else null,
         text = str("description") ?: str("title").takeIf { network != Network.YOUTUBE },
-        authorName = str("channel") ?: str("uploader"),
-        // El primero que parezca un @usuario: en TikTok uploader_id es numérico y el usuario es uploader.
-        authorHandle = listOfNotNull(str("uploader_id"), str("uploader"))
+        // Instagram al revés que TikTok: uploader es el nombre visible y channel el usuario.
+        authorName = if (network == Network.INSTAGRAM) str("uploader") else str("channel") ?: str("uploader"),
+        // El primero que parezca un @usuario: en TikTok e Instagram uploader_id es numérico.
+        authorHandle = (if (network == Network.INSTAGRAM) listOfNotNull(str("channel")) else listOfNotNull(str("uploader_id"), str("uploader")))
             .map { it.removePrefix("@") }.firstOrNull { HANDLE.matches(it) && !it.all(Char::isDigit) }?.let { "@$it" },
         publishedAt = info.optLong("timestamp").takeIf { it > 0 }?.let { it * 1000 },
         media = listOfNotNull(video?.let {

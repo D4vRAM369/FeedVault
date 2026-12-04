@@ -23,6 +23,7 @@ class YtDlpExtractorTest {
         assertTrue(YtDlpExtractor.handles(url))
         assertTrue(YtDlpExtractor.handles("https://vm.tiktok.com/ZMabc/"))
         assertTrue(YtDlpExtractor.handles("https://www.tiktok.com/t/ZT8abc/"))
+        assertTrue(YtDlpExtractor.handles("https://www.tiktok.com/@tiktok/story/7502551047378832671"))
         assertFalse(YtDlpExtractor.handles("https://www.tiktok.com/@tiktok"))
         assertFalse(YtDlpExtractor.handles("https://www.tiktok.com/@tiktok/photo/7502551047378832671"))
         assertFalse(YtDlpExtractor.handles("https://example.com/video/1"))
@@ -32,7 +33,7 @@ class YtDlpExtractorTest {
         assertTrue(YtDlpExtractor.handles("https://www.instagram.com/reel/DAbCdEfGhIj/?igsh=zz"))
         assertTrue(YtDlpExtractor.handles("https://www.instagram.com/reels/DAbCdEfGhIj/"))
         assertTrue(YtDlpExtractor.handles("https://www.instagram.com/instagram/reel/DAbCdEfGhIj/"))
-        assertFalse(YtDlpExtractor.handles("https://www.instagram.com/p/DgfsMzmm5pY/"))
+        assertTrue("puede ser vídeo; si es foto responde el genérico", YtDlpExtractor.handles("https://www.instagram.com/p/DgfsMzmm5pY/"))
         assertFalse(YtDlpExtractor.handles("https://www.instagram.com/instagram/"))
         assertTrue(YtDlpExtractor.handles("https://www.facebook.com/reel/1129/?mibextid=rS40aB7S"))
         assertTrue(YtDlpExtractor.handles("https://m.facebook.com/watch/?v=1129"))
@@ -91,5 +92,25 @@ class YtDlpExtractorTest {
         assertTrue(post.media.isEmpty())
         assertFalse(post.complete)
         assertTrue(post.text != null)
+    }
+
+    @Test fun instagram_name_is_uploader_and_handle_is_channel() {
+        // Sintético con la forma que da yt-dlp para un Reel: uploader_id numérico, channel = usuario.
+        val info = """{"webpage_url":"https://www.instagram.com/reel/DAbCdEfGhIj/","title":"Video by instagram",
+            "description":"Hola","uploader":"Instagram","uploader_id":"25025320","channel":"instagram","timestamp":1700000000}"""
+        val post = parseYtDlpInfo(info, "https://www.instagram.com/reel/DAbCdEfGhIj/", listOf(tmp.newFile("a.mp4")))
+        assertEquals(Network.INSTAGRAM, post.network)
+        assertEquals("Instagram", post.authorName)
+        assertEquals("@instagram", post.authorHandle)
+        assertEquals("Hola", post.text)
+        assertNull(post.title)
+    }
+
+    @Test fun short_error_keeps_only_the_error_line() {
+        val raw = "WARNING: Your yt-dlp version (2025.11.12) is older than 90 days!\nWARNING: ffmpeg-location x does not exist!\n" +
+            "ERROR: [Instagram] abc: Requested content is not available, rate-limit reached or login required.\n"
+        assertEquals("[Instagram] abc: Requested content is not available, rate-limit reached or login required.", shortError(raw))
+        assertEquals("boom", shortError("boom\n"))
+        assertEquals("yt-dlp failed", shortError(null))
     }
 }
