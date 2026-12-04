@@ -139,7 +139,7 @@ class ExtractWorkerTest {
     @Test fun short_link_adopts_resolved_url() = runTest {
         genericApp(text = "t", resolvedUrl = "https://www.reddit.com/r/a/comments/1/titulo/?share_id=x&utm_source=share")
         val id = saveAndWork("https://www.reddit.com/r/a/s/CODE1")
-        assertEquals("https://reddit.com/r/a/comments/1/titulo", app.container.postDao.getById(id)!!.canonicalUrl)
+        assertEquals("https://reddit.com/r/a/comments/1", app.container.postDao.getById(id)!!.canonicalUrl)
     }
 
     @Test fun second_short_link_to_same_post_is_merged() = runTest {
@@ -147,7 +147,7 @@ class ExtractWorkerTest {
         val first = saveAndWork("https://www.reddit.com/r/a/s/CODE1")
         val second = saveAndWork("https://www.reddit.com/r/a/s/CODE2")
         assertNull(app.container.postDao.getById(second))
-        assertEquals(first, app.container.postDao.findByUrl("https://reddit.com/r/a/comments/1/titulo")!!.id)
+        assertEquals(first, app.container.postDao.findByUrl("https://reddit.com/r/a/comments/1")!!.id)
     }
 
     @Test fun redirect_of_normal_url_is_ignored() = runTest {

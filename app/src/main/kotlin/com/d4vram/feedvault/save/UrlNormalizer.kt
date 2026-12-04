@@ -15,6 +15,7 @@ object UrlNormalizer {
     private val HOST_ALIASES = mapOf("twitter.com" to "x.com", "threads.net" to "threads.com")
     private val PINTEREST_HOST = Regex("""^(?:[a-z]{2}\.)?pinterest\.[a-z.]+$""")
     private val PINTEREST_PIN = Regex("""^/pin/(?:[^/]*--)?(\d+)""")
+    private val REDDIT_POST = Regex("""^/r/[^/]+/comments/[a-z0-9]+""")
     private val TRACKING_PARAMS = setOf("igsh", "igshid", "si", "s", "share_id", "ref", "ref_src", "fbclid", "gclid", "xmt", "mibextid")
 
     fun firstUrl(sharedText: String): String? =
@@ -42,6 +43,10 @@ object UrlNormalizer {
 
         // X: el tuit es el id; ?s=, ?t=, ?a=… cambian en cada compartido.
         if (host == "x.com" && "/status/" in path) params.clear()
+
+        // Reddit: el post es /r/<sub>/comments/<id>; el título de la ruta es decorativo y a veces llega
+        // doblemente codificado (%25C3%25B1) desde el enlace de compartir, así que rompería los duplicados.
+        if (host == "reddit.com") REDDIT_POST.find(path)?.let { m -> path = m.value; params.clear() }
 
         if (host == "youtu.be") {
             host = "youtube.com"

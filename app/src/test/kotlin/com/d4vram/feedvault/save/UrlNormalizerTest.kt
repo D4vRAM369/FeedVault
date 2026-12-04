@@ -34,6 +34,11 @@ class UrlNormalizerTest {
         UrlNormalizer.canonicalize("https://www.pinterest.es/pin/celtic-knot-on-black--713187291001543425/"),
     )
     @Test fun x_status_drops_all_params() = assertEquals("https://x.com/a/status/1", UrlNormalizer.canonicalize("https://x.com/a/status/1?a=wsin38&s=09&lang=es"))
+    @Test fun reddit_post_drops_slug_and_params() = assertEquals(
+        "https://reddit.com/r/espanahabla/comments/1ycay06",
+        // El enlace de compartir redirige con el título doblemente codificado.
+        UrlNormalizer.canonicalize("https://www.reddit.com/r/espanahabla/comments/1ycay06/el_que_campa%25C3%25B1a/?share_id=x&utm_source=share"),
+    )
     @Test fun short_links_detected() {
         assertTrue(UrlNormalizer.isShortLink("https://reddit.com/r/espanahabla/s/mYMNaerMGk"))
         assertTrue(UrlNormalizer.isShortLink("https://pin.it/6wtJyLGkM"))
