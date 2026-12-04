@@ -56,6 +56,15 @@ class ExtractWorkerTest {
         assertTrue(app.container.mediaDownloader.file(media.localPath!!).exists())
     }
 
+    @Test fun specific_extractor_sets_network_unknown_from_the_url() = runTest {
+        // Mastodon no tiene dominio fijo: se guarda como WEB y su extractor lo corrige.
+        app = testApp(ExtractorRegistry(listOf(FakeExtractor(Network.MASTODON, fails = false)), FakeExtractor(Network.WEB, fails = false)))
+        val id = (app.container.saveRepository.save("https://mastodon.social/@a/1") as SaveOutcome.Enqueued).postId
+        assertEquals(Network.WEB, app.container.postDao.getById(id)!!.network)
+        work(id)
+        assertEquals(Network.MASTODON, app.container.postDao.getById(id)!!.network)
+    }
+
     @Test fun capture_finished_during_extraction_is_not_overwritten() = runTest {
         // La captura asistida de Reddit deja el post OK mientras el worker extrae: el worker no lo pisa.
         val (id, result) = run(specificFails = false, onExtract = {

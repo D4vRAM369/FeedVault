@@ -44,6 +44,7 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                     dao.setCanonicalUrl(post.id, resolved)
                 }
             if (dao.getById(post.id)?.status == SaveStatus.OK) return Result.success() // se completó mientras extraíamos
+            if (extracted.bySpecific && p.network != post.network) dao.setNetwork(post.id, p.network)
             val previous = dao.mediaFor(post.id).mapNotNull { m -> m.localPath?.let { m.sourceUrl to it } }.toMap()
             val downloaded = container.mediaDownloader.download(post.id, post.network, extracted.post.media, previous)
             dao.replaceMedia(post.id, downloaded.media)

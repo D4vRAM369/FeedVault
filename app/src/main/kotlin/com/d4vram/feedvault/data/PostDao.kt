@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.d4vram.feedvault.model.Network
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -44,6 +45,10 @@ abstract class PostDao {
 
     @Query("UPDATE Post SET canonicalUrl = :canonicalUrl WHERE id = :id")
     abstract suspend fun setCanonicalUrl(id: Long, canonicalUrl: String)
+
+    /** Mastodon no tiene host fijo: la red se sabe cuando responde su extractor. */
+    @Query("UPDATE Post SET network = :network WHERE id = :id")
+    abstract suspend fun setNetwork(id: Long, network: Network)
 
     @Query("UPDATE Post SET status = :status, failureReason = :failureReason WHERE id = :id")
     abstract suspend fun setStatus(id: Long, status: SaveStatus, failureReason: String?)
