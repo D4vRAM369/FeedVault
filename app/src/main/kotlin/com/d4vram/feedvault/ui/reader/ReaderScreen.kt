@@ -212,13 +212,6 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     vm.setArchived(!post.archived)
                 }
                 HorizontalDivider(color = cs.outlineVariant)
-                // También con el post OK: una copia del genérico (Quora) puede parecer completa y no serlo.
-                if (com.d4vram.feedvault.save.PageCapture.supports(post.network) && post.status != SaveStatus.PENDING) {
-                    ActionRow(R.drawable.ic_download, stringResource(R.string.reader_complete_from, post.network.displayName()), cs.onSurface) {
-                        actions.completeFromPage(post.id, post.network, post.canonicalUrl)
-                    }
-                    HorizontalDivider(color = cs.outlineVariant)
-                }
                 // Historia de Instagram sin copia: no hay forma sin sesión; Consejos explica cómo traerla como archivo.
                 if (com.d4vram.feedvault.StoreCapabilities.SHOW_STORY_TIP && post.status != SaveStatus.OK &&
                     com.d4vram.feedvault.ui.settings.isInstagramStory(post.canonicalUrl)
@@ -233,8 +226,13 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                 }
                 // Volver a extraer y bajar lo que falte o esté roto, en cualquier estado (también OK). Lo ya guardado no se
                 // pierde: el texto va con COALESCE y los archivos que no se puedan bajar de nuevo se conservan.
+                // Reddit, Threads y Quora: sin la página visible el worker solo saca la vista previa, así que se abre la
+                // captura (lo que antes era «Completar desde…»), también con el post OK.
                 if (post.status != SaveStatus.PENDING && post.network != com.d4vram.feedvault.model.Network.LOCAL) {
-                    ActionRow(R.drawable.ic_refresh, stringResource(R.string.reader_regenerate_media), cs.onSurface) { vm.retry() }
+                    ActionRow(R.drawable.ic_refresh, stringResource(R.string.reader_regenerate_media), cs.onSurface) {
+                        if (com.d4vram.feedvault.save.PageCapture.supports(post.network)) actions.completeFromPage(post.id, post.network, post.canonicalUrl)
+                        else vm.retry()
+                    }
                     HorizontalDivider(color = cs.outlineVariant)
                 }
                 ActionRow(R.drawable.ic_open_in_new, stringResource(R.string.action_open_original), cs.onSurface) { actions.openOriginal(post.originalUrl) }

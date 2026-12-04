@@ -41,7 +41,7 @@ object BulkRegenerate {
     fun candidates(items: List<PostWithMedia>, all: Boolean, fileExists: (String) -> Boolean): List<Long> =
         pending(items, all, fileExists).filterNot { needsCapture(it.post.network) }.map { it.post.id }
 
-    /** Cuántos de los que habría que arreglar solo se completan abriéndolos y tocando «Completar desde…». */
+    /** Cuántos de los que habría que arreglar solo se completan abriéndolos y tocando «Regenerar medios» en el lector. */
     fun captureOnly(items: List<PostWithMedia>, all: Boolean, fileExists: (String) -> Boolean): Int =
         pending(items, all, fileExists).count { needsCapture(it.post.network) }
 

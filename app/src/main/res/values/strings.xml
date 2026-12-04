@@ -395,8 +395,8 @@
         <item quantity="other">%d posts will be downloaded again, one at a time. It uses mobile data unless you choose Wi-Fi only. What is already saved stays if something fails.</item>
     </plurals>
     <plurals name="regenerate_needs_capture">
-        <item quantity="one">%d Quora post needs its page: open it and tap «Complete from Quora».</item>
-        <item quantity="other">%d Quora posts need their page: open each one and tap «Complete from Quora».</item>
+        <item quantity="one">%d Quora post needs its page: open it and tap «Regenerate media».</item>
+        <item quantity="other">%d Quora posts need their page: open each one and tap «Regenerate media».</item>
     </plurals>
     <string name="regenerate_include_all">Include all posts</string>
     <string name="regenerate_wifi_only">Wi-Fi only</string>
