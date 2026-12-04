@@ -349,6 +349,7 @@
     <string name="action_replace">Reemplazar</string>
     <plurals name="backup_import_body">
         <item quantity="one">La copia tiene %1$d post, del %2$s. Se borrará todo lo que hay ahora en FeedVault y la app se reiniciará.</item>
+        <item quantity="many">La copia tiene %1$d posts, del %2$s. Se borrará todo lo que hay ahora en FeedVault y la app se reiniciará.</item>
         <item quantity="other">La copia tiene %1$d posts, del %2$s. Se borrará todo lo que hay ahora en FeedVault y la app se reiniciará.</item>
     </plurals>
 </resources>
