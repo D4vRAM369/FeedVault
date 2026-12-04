@@ -1,0 +1,34 @@
+package com.d4vram.feedvault.save
+
+import com.d4vram.feedvault.model.Network
+import com.d4vram.feedvault.model.fromCanonicalUrl
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class UrlNormalizerTest {
+    @Test fun first_url_inside_text() = assertEquals("https://x.com/a/status/1", UrlNormalizer.firstUrl("Mira esto https://x.com/a/status/1 vía @b"))
+    @Test fun no_url_returns_null() = assertNull(UrlNormalizer.firstUrl("solo texto"))
+    @Test fun first_of_two_urls() = assertEquals("https://a.com/1", UrlNormalizer.firstUrl("https://a.com/1 y https://b.com/2"))
+    @Test fun trailing_punctuation_trimmed() = assertEquals("https://a.com/1", UrlNormalizer.firstUrl("(ver https://a.com/1)."))
+    @Test fun twitter_and_x_are_same() = assertEquals(UrlNormalizer.canonicalize("https://twitter.com/a/status/1?s=20&t=abc"), UrlNormalizer.canonicalize("https://x.com/a/status/1"))
+    @Test fun threads_net_to_com() = assertEquals("https://threads.com/@a/post/XYZ", UrlNormalizer.canonicalize("https://www.threads.net/@a/post/XYZ?xmt=1"))
+    @Test fun instagram_tracking_removed() = assertEquals("https://instagram.com/p/ABC", UrlNormalizer.canonicalize("https://www.instagram.com/p/ABC/?igsh=zz&utm_source=ig"))
+    @Test fun youtu_be_expanded() = assertEquals("https://youtube.com/watch?v=ID1", UrlNormalizer.canonicalize("https://youtu.be/ID1?si=qq"))
+    @Test fun shorts_kept() = assertEquals("https://youtube.com/shorts/ID1", UrlNormalizer.canonicalize("https://m.youtube.com/shorts/ID1?si=qq"))
+    @Test fun youtube_t_param_kept() = assertEquals("https://youtube.com/watch?t=30&v=ID1", UrlNormalizer.canonicalize("https://www.youtube.com/watch?v=ID1&t=30"))
+    @Test fun threads_link_wrapper_unwrapped() = assertEquals("https://example.com/a", UrlNormalizer.canonicalize("https://l.threads.com/?u=https%3A%2F%2Fexample.com%2Fa%3Futm_source%3Dthreads"))
+    @Test fun fragment_removed_and_params_sorted() = assertEquals("https://blog.example.com/p?a=1&b=2", UrlNormalizer.canonicalize("http://blog.example.com/p/?b=2&a=1#top"))
+    @Test fun root_path_kept() = assertEquals("https://example.com/", UrlNormalizer.canonicalize("https://example.com/"))
+    @Test fun non_http_rejected() = assertNull(UrlNormalizer.canonicalize("ftp://a.com/x"))
+    @Test fun garbage_rejected() = assertNull(UrlNormalizer.canonicalize("no es una url"))
+    @Test fun network_detection() {
+        assertEquals(Network.X, Network.fromCanonicalUrl("https://x.com/a/status/1"))
+        assertEquals(Network.THREADS, Network.fromCanonicalUrl("https://threads.com/@a/post/XYZ"))
+        assertEquals(Network.YOUTUBE, Network.fromCanonicalUrl("https://youtube.com/shorts/ID1"))
+        assertEquals(Network.REDDIT, Network.fromCanonicalUrl("https://old.reddit.com/r/a/comments/1"))
+        assertEquals(Network.BLUESKY, Network.fromCanonicalUrl("https://bsky.app/profile/a/post/1"))
+        assertEquals(Network.PINTEREST, Network.fromCanonicalUrl("https://pinterest.es/pin/1"))
+        assertEquals(Network.WEB, Network.fromCanonicalUrl("https://blog.example.com/p"))
+    }
+}
