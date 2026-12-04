@@ -40,6 +40,9 @@ object UrlNormalizer {
             PINTEREST_PIN.find(path)?.let { pin -> path = "/pin/${pin.groupValues[1]}"; params.clear() }
         }
 
+        // X: el tuit es el id; ?s=, ?t=, ?a=… cambian en cada compartido.
+        if (host == "x.com" && "/status/" in path) params.clear()
+
         if (host == "youtu.be") {
             host = "youtube.com"
             params += "v" to path.trim('/')

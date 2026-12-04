@@ -21,6 +21,8 @@ data class ExtractedPost(
     val media: List<ExtractedMedia>,
     /** URL tras las redirecciones, si el extractor la conoce. */
     val resolvedUrl: String? = null,
+    /** false si el extractor sabe que falta algo (texto recortado, vídeo sin audio): el post queda PARTIAL. */
+    val complete: Boolean = true,
 )
 
 data class ExtractedMedia(val type: MediaType, val url: String, val width: Int? = null, val height: Int? = null)

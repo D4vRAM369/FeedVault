@@ -33,6 +33,7 @@ class UrlNormalizerTest {
         "https://pinterest.com/pin/713187291001543425",
         UrlNormalizer.canonicalize("https://www.pinterest.es/pin/celtic-knot-on-black--713187291001543425/"),
     )
+    @Test fun x_status_drops_all_params() = assertEquals("https://x.com/a/status/1", UrlNormalizer.canonicalize("https://x.com/a/status/1?a=wsin38&s=09&lang=es"))
     @Test fun short_links_detected() {
         assertTrue(UrlNormalizer.isShortLink("https://reddit.com/r/espanahabla/s/mYMNaerMGk"))
         assertTrue(UrlNormalizer.isShortLink("https://pin.it/6wtJyLGkM"))

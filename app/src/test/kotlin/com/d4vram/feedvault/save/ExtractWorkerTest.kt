@@ -156,4 +156,10 @@ class ExtractWorkerTest {
         val id = saveAndWork("https://www.instagram.com/p/ABC/")
         assertEquals("https://instagram.com/p/ABC", app.container.postDao.getById(id)!!.canonicalUrl)
     }
+
+    @Test fun incomplete_extraction_sets_partial() = runTest {
+        app = testApp(ExtractorRegistry(emptyList(), FakeExtractor(Network.WEB, fails = false, complete = false)))
+        val id = saveAndWork("https://example.com/p")
+        assertEquals(SaveStatus.PARTIAL, app.container.postDao.getById(id)!!.status)
+    }
 }

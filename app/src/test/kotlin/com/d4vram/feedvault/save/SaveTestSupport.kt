@@ -21,12 +21,13 @@ class FakeExtractor(
     private val text: String? = "Texto del post",
     private val onExtract: suspend (url: String) -> Unit = {},
     private val resolvedUrl: String? = null,
+    private val complete: Boolean = true,
 ) : Extractor {
     override fun canHandle(url: String) = network == Network.WEB || url.contains(network.name.lowercase())
     override suspend fun extract(url: String): ExtractedPost {
         onExtract(url)
         if (fails) throw ExtractionException("$network no responde")
-        return ExtractedPost(network, "Título", text, "Autora", "@autora", 1000L, media, resolvedUrl)
+        return ExtractedPost(network, "Título", text, "Autora", "@autora", 1000L, media, resolvedUrl, complete)
     }
 }
 

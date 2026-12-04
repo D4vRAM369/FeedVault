@@ -48,7 +48,7 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             val empty = (p.text ?: post.text).isNullOrBlank() && downloaded.media.isEmpty()
             dao.applyExtraction(
                 post.id, p.title, p.text, p.authorName, p.authorHandle, p.publishedAt,
-                status = if (extracted.usedFallback || downloaded.failedCount > 0 || empty) SaveStatus.PARTIAL else SaveStatus.OK,
+                status = if (extracted.usedFallback || downloaded.failedCount > 0 || empty || !p.complete) SaveStatus.PARTIAL else SaveStatus.OK,
             )
             Result.success()
         } catch (e: CancellationException) {
