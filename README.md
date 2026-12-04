@@ -58,7 +58,7 @@
 
 ## Why
 
-Posts disappear: accounts get deleted, links break, platforms hide content behind a login. FeedVault keeps your own copy on your phone.
+You find interesting stuff on social media, but it gets lost in the endless scroll—or buried in Like/Saved lists across every platform. FeedVault solves that: it gathers the posts you care about from every platform you use. Posts disappear—accounts get deleted, links rot, platforms lock content behind logins. FeedVault keeps your own copy on your phone: no account, no trackers, fully self-hosted.
 
 ## Features
 
