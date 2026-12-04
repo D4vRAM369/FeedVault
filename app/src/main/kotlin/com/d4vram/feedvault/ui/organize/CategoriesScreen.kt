@@ -286,8 +286,9 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
                 Grid(CategoryHue.entries) { h ->
                     val on = h == hue
                     val c = categoryColors(h)
+                    val hueLabel = stringResource(h.label)
                     Box(
-                        Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = h.name },
+                        Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = hueLabel },
                         contentAlignment = Alignment.Center,
                     ) {
                         Surface(onClick = { hue = h }, shape = CircleShape, color = c.dot, modifier = Modifier.size(36.dp).then(if (on) Modifier.border(3.dp, cs.onSurface, CircleShape) else Modifier)) {
@@ -297,14 +298,15 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
                 }
             }
             Section(stringResource(R.string.categories_icon)) {
-                Grid(CATEGORY_ICONS) { (key, res) ->
+                Grid(CATEGORY_ICONS) { (key, res, labelRes) ->
                     val on = key == icon
+                    val iconLabel = stringResource(labelRes)
                     Surface(
                         onClick = { icon = key },
                         shape = RoundedCornerShape(14.dp),
                         color = if (on) colors.tint else Color.Transparent,
                         contentColor = if (on) colors.ink else cs.onSurfaceVariant,
-                        modifier = Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = key },
+                        modifier = Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = iconLabel },
                     ) { Box(contentAlignment = Alignment.Center) { FvIcon(res, null) } }
                 }
             }
