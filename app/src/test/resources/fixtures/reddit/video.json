@@ -1,0 +1,43 @@
+[
+ {
+  "kind": "Listing",
+  "data": {
+   "children": [
+    {
+     "kind": "t3",
+     "data": {
+      "subreddit": "prueba",
+      "author": "autora",
+      "created_utc": 1764761095.0,
+      "id": "abc",
+      "permalink": "/r/prueba/comments/abc/titulo/",
+      "is_self": false,
+      "selftext": "",
+      "title": "Vídeo",
+      "is_video": true,
+      "post_hint": "hosted:video",
+      "url": "https://v.redd.it/vid1",
+      "secure_media": {
+       "reddit_video": {
+        "bitrate_kbps": 2400,
+        "fallback_url": "https://v.redd.it/vid1/CMAF_720.mp4?source=fallback",
+        "height": 720,
+        "width": 1280,
+        "hls_url": "https://v.redd.it/vid1/HLSPlaylist.m3u8",
+        "dash_url": "https://v.redd.it/vid1/DASHPlaylist.mpd",
+        "has_audio": true,
+        "duration": 12
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "Listing",
+  "data": {
+   "children": []
+  }
+ }
+]

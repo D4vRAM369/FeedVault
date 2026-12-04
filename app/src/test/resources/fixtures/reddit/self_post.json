@@ -1,0 +1,30 @@
+[
+ {
+  "kind": "Listing",
+  "data": {
+   "children": [
+    {
+     "kind": "t3",
+     "data": {
+      "subreddit": "prueba",
+      "author": "autora",
+      "created_utc": 1764761095.0,
+      "id": "abc",
+      "permalink": "/r/prueba/comments/abc/titulo/",
+      "is_self": true,
+      "selftext": "Cuerpo con **markdown** & acentos.",
+      "title": "Título del post",
+      "post_hint": "self",
+      "url": "https://www.reddit.com/r/prueba/comments/abc/titulo/"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "Listing",
+  "data": {
+   "children": []
+  }
+ }
+]

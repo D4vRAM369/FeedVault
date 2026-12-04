@@ -1,0 +1,71 @@
+[
+ {
+  "kind": "Listing",
+  "data": {
+   "children": [
+    {
+     "kind": "t3",
+     "data": {
+      "subreddit": "prueba",
+      "author": "autora",
+      "created_utc": 1764761095.0,
+      "id": "abc",
+      "permalink": "/r/prueba/comments/abc/titulo/",
+      "is_self": false,
+      "selftext": "",
+      "title": "Galería",
+      "is_gallery": true,
+      "url": "https://www.reddit.com/gallery/abc",
+      "gallery_data": {
+       "items": [
+        {
+         "media_id": "img2",
+         "id": 1
+        },
+        {
+         "media_id": "bad",
+         "id": 2
+        },
+        {
+         "media_id": "img1",
+         "id": 3
+        }
+       ]
+      },
+      "media_metadata": {
+       "img1": {
+        "status": "valid",
+        "e": "Image",
+        "m": "image/jpg",
+        "s": {
+         "y": 600,
+         "x": 800,
+         "u": "https://preview.redd.it/img1.jpg?width=800&format=pjpg&auto=webp&s=1"
+        }
+       },
+       "bad": {
+        "status": "failed"
+       },
+       "img2": {
+        "status": "valid",
+        "e": "Image",
+        "m": "image/png",
+        "s": {
+         "y": 1080,
+         "x": 1920,
+         "u": "https://preview.redd.it/img2.png?width=1920&format=png&auto=webp&s=2"
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "Listing",
+  "data": {
+   "children": []
+  }
+ }
+]

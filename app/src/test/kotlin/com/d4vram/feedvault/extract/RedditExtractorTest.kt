@@ -1,0 +1,138 @@
+package com.d4vram.feedvault.extract
+
+import com.d4vram.feedvault.data.MediaType
+import com.d4vram.feedvault.model.Network
+import kotlinx.coroutines.test.runTest
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** org.json es de Android: Robolectric pone la implementación real en la JVM. */
+@RunWith(RobolectricTestRunner::class)
+class RedditExtractorTest {
+    private val server = MockWebServer()
+    private lateinit var extractor: RedditExtractor
+    private val postUrl = "https://www.reddit.com/r/prueba/comments/abc/titulo/"
+
+    @Before fun setUp() {
+        server.start()
+        extractor = RedditExtractor(Http.client(), server.url("/").toString().trimEnd('/'))
+    }
+    @After fun tearDown() = server.shutdown()
+
+    private fun serveFixture(name: String) = server.enqueue(
+        MockResponse().setHeader("Content-Type", "application/json")
+            .setBody(javaClass.getResource("/fixtures/reddit/$name")!!.readText()),
+    )
+
+    private suspend fun assertFails(block: suspend () -> Unit) {
+        try { block(); fail("se esperaba ExtractionException") } catch (_: ExtractionException) {}
+    }
+
+    @Test fun can_handle_comment_urls() {
+        assertTrue(extractor.canHandle("https://reddit.com/r/a/comments/abc/t"))
+        assertTrue(extractor.canHandle("https://redd.it/abc"))
+        assertTrue(extractor.canHandle("https://www.reddit.com/r/a/s/CODE"))
+        assertTrue(extractor.canHandle("https://old.reddit.com/r/a/comments/abc/t"))
+        assertFalse(extractor.canHandle("https://reddit.com/r/a"))
+        assertFalse(extractor.canHandle("https://example.com/r/a/comments/abc"))
+    }
+
+    @Test fun request_path() = runTest {
+        serveFixture("self_post.json")
+        extractor.extract(postUrl)
+        assertEquals("/comments/abc/.json?raw_json=1", server.takeRequest().path)
+    }
+
+    @Test fun redd_it_uses_id_directly() = runTest {
+        serveFixture("self_post.json")
+        val post = extractor.extract("https://redd.it/abc")
+        assertEquals("/comments/abc/.json?raw_json=1", server.takeRequest().path)
+        assertEquals("https://www.reddit.com/r/prueba/comments/abc/titulo/", post.resolvedUrl) // para deduplicar con el enlace largo
+    }
+
+    @Test fun short_link_is_followed() = runTest {
+        server.enqueue(MockResponse().setResponseCode(301).setHeader("Location", "/r/prueba/comments/abc/titulo/?share_id=x&utm_source=share"))
+        server.enqueue(MockResponse().setBody("<html>post</html>"))
+        serveFixture("self_post.json")
+        val post = extractor.extract("https://www.reddit.com/r/prueba/s/CODE")
+        assertEquals("/r/prueba/s/CODE", server.takeRequest().path)
+        server.takeRequest()
+        assertEquals("/comments/abc/.json?raw_json=1", server.takeRequest().path)
+        assertEquals("https://www.reddit.com/r/prueba/comments/abc/titulo/", post.resolvedUrl)
+    }
+
+    @Test fun short_link_not_resolving_to_a_post_throws() = runTest {
+        server.enqueue(MockResponse().setResponseCode(301).setHeader("Location", "/login"))
+        server.enqueue(MockResponse().setBody("<html>login</html>"))
+        assertFails { extractor.extract("https://www.reddit.com/r/prueba/s/CODE") }
+    }
+
+    @Test fun self_post() = runTest {
+        serveFixture("self_post.json")
+        val post = extractor.extract(postUrl)
+        assertEquals(Network.REDDIT, post.network)
+        assertEquals("Título del post", post.title)
+        assertEquals("Cuerpo con **markdown** & acentos.", post.text)
+        assertEquals("u/autora", post.authorHandle)
+        assertEquals(1764761095000L, post.publishedAt)
+        assertTrue(post.media.isEmpty())
+        assertTrue(post.complete)
+        assertNull(post.resolvedUrl) // URL larga: nada que resolver
+    }
+
+    @Test fun gallery_in_order_skipping_invalid() = runTest {
+        serveFixture("gallery.json")
+        assertEquals(
+            listOf(
+                ExtractedMedia(MediaType.IMAGE, "https://preview.redd.it/img2.png?width=1920&format=png&auto=webp&s=2", 1920, 1080),
+                ExtractedMedia(MediaType.IMAGE, "https://preview.redd.it/img1.jpg?width=800&format=pjpg&auto=webp&s=1", 800, 600),
+            ),
+            extractor.extract(postUrl).media,
+        )
+    }
+
+    @Test fun direct_image_post() = runTest {
+        serveFixture("image.json")
+        assertEquals(listOf(ExtractedMedia(MediaType.IMAGE, "https://i.redd.it/foto.jpg", 1000, 750)), extractor.extract(postUrl).media)
+    }
+
+    @Test fun video_without_audio_is_incomplete() = runTest {
+        serveFixture("video.json")
+        val post = extractor.extract(postUrl)
+        assertEquals(listOf(ExtractedMedia(MediaType.VIDEO, "https://v.redd.it/vid1/CMAF_720.mp4?source=fallback", 1280, 720)), post.media)
+        assertFalse(post.complete)
+    }
+
+    @Test fun link_post_has_no_media() = runTest {
+        serveFixture("link_post.json")
+        val post = extractor.extract(postUrl)
+        assertEquals("Artículo interesante", post.title)
+        assertNull(post.text)
+        assertTrue(post.media.isEmpty())
+    }
+
+    @Test fun blocked_403_throws() = runTest {
+        server.enqueue(MockResponse().setResponseCode(403).setBody("You've been blocked by network security."))
+        assertFails { extractor.extract(postUrl) }
+    }
+
+    @Test fun html_200_throws() = runTest {
+        server.enqueue(MockResponse().setHeader("Content-Type", "text/html").setBody("<html><body>blocked</body></html>"))
+        assertFails { extractor.extract(postUrl) }
+    }
+
+    @Test fun empty_listing_throws() = runTest {
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("[]"))
+        assertFails { extractor.extract(postUrl) }
+    }
+}

@@ -1,0 +1,106 @@
+package com.d4vram.feedvault.extract
+
+import com.d4vram.feedvault.data.MediaType
+import com.d4vram.feedvault.model.Network
+import com.d4vram.feedvault.save.UrlNormalizer
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+
+/**
+ * Posts de Reddit por su `.json` público: título, texto, autor, fecha, imagen, galería y vídeo.
+ * El vídeo de Reddit va sin audio (el audio es otra pista DASH): se guarda y el post queda incompleto.
+ */
+class RedditExtractor(
+    private val client: OkHttpClient,
+    private val baseUrl: String = "https://www.reddit.com",
+) : Extractor {
+    override val network = Network.REDDIT
+
+    override fun canHandle(url: String): Boolean {
+        val u = reddit(url) ?: return false
+        return idFrom(u) != null || isShareLink(u)
+    }
+
+    override suspend fun extract(url: String): ExtractedPost = withContext(Dispatchers.IO) {
+        val u = reddit(url) ?: throw ExtractionException("Not a Reddit URL")
+        val id = idFrom(u) ?: run {
+            // /r/x/s/<código>: enlace de compartir que redirige al post. Se sigue y se mira adónde lleva.
+            val final = client.newCall(Request.Builder().url(baseUrl + u.encodedPath).build()).execute().use { it.request.url }
+            COMMENTS_ID.find(final.encodedPath)?.groupValues?.get(1) ?: throw ExtractionException("Share link did not lead to a post")
+        }
+        val listing = client.newCall(Request.Builder().url("$baseUrl/comments/$id/.json?raw_json=1").build()).execute().use { response ->
+            // 403 = bloqueado por Reddit: no se esquiva, responde el genérico.
+            if (!response.isSuccessful) throw ExtractionException("HTTP ${response.code}")
+            try { JSONArray(response.body.string()) } catch (e: JSONException) { throw ExtractionException("Not JSON") }
+        }
+        val data = listing.optJSONObject(0)?.optJSONObject("data")?.optJSONArray("children")
+            ?.optJSONObject(0)?.optJSONObject("data") ?: throw ExtractionException("Empty listing")
+        val video = data.optJSONObject("secure_media")?.optJSONObject("reddit_video")
+            ?: data.optJSONObject("media")?.optJSONObject("reddit_video")
+        ExtractedPost(
+            network = Network.REDDIT,
+            title = data.optString("title").ifBlank { null },
+            text = data.optString("selftext").ifBlank { null },
+            authorName = null,
+            authorHandle = data.optString("author").ifBlank { null }?.let { "u/$it" },
+            publishedAt = data.optDouble("created_utc").takeIf { !it.isNaN() }?.let { (it * 1000).toLong() },
+            media = when {
+                video != null -> listOfNotNull(
+                    video.optString("fallback_url").ifBlank { null }
+                        ?.let { ExtractedMedia(MediaType.VIDEO, it, video.positiveInt("width"), video.positiveInt("height")) },
+                )
+                data.has("gallery_data") -> gallery(data)
+                data.optString("post_hint") == "image" -> listOfNotNull(directImage(data))
+                else -> emptyList() // texto o enlace externo: la web enlazada no es un medio del post
+            },
+            // Enlace corto (redd.it, /s/): la URL larga del post, para que el worker detecte duplicados.
+            resolvedUrl = if (u.host == "redd.it" || isShareLink(u)) data.optString("permalink").ifBlank { null }?.let { "https://www.reddit.com$it" } else null,
+            complete = video == null,
+        )
+    }
+
+    /** En el orden de `gallery_data`; se salta lo que Reddit no terminó de procesar. */
+    private fun gallery(data: JSONObject): List<ExtractedMedia> {
+        val items = data.optJSONObject("gallery_data")?.optJSONArray("items") ?: return emptyList()
+        val metadata = data.optJSONObject("media_metadata") ?: return emptyList()
+        return (0 until items.length()).mapNotNull { i ->
+            val meta = metadata.optJSONObject(items.getJSONObject(i).optString("media_id")) ?: return@mapNotNull null
+            if (meta.optString("status") != "valid") return@mapNotNull null
+            // ponytail: solo imágenes (s.u); las animadas de galería (s.mp4) se saltan, añadir si aparecen en uso real.
+            val s = meta.optJSONObject("s") ?: return@mapNotNull null
+            s.optString("u").ifBlank { null }?.let { ExtractedMedia(MediaType.IMAGE, it, s.positiveInt("x"), s.positiveInt("y")) }
+        }
+    }
+
+    private fun directImage(data: JSONObject): ExtractedMedia? {
+        val url = data.optString("url_overridden_by_dest").ifBlank { null } ?: return null
+        val source = data.optJSONObject("preview")?.optJSONArray("images")?.optJSONObject(0)?.optJSONObject("source")
+        val type = if (url.substringBefore('?').endsWith(".gif")) MediaType.GIF else MediaType.IMAGE
+        return ExtractedMedia(type, url, source?.positiveInt("width"), source?.positiveInt("height"))
+    }
+
+    private fun JSONObject.positiveInt(name: String) = optInt(name).takeIf { it > 0 }
+
+    private fun reddit(url: String): HttpUrl? {
+        val u = UrlNormalizer.canonicalize(url)?.toHttpUrlOrNull() ?: return null
+        return u.takeIf { it.host == "redd.it" || it.host == "reddit.com" || it.host.endsWith(".reddit.com") }
+    }
+
+    private fun idFrom(u: HttpUrl): String? =
+        if (u.host == "redd.it") u.pathSegments.firstOrNull()?.takeIf { ID.matches(it) }
+        else COMMENTS_ID.find(u.encodedPath)?.groupValues?.get(1)
+
+    private fun isShareLink(u: HttpUrl) = u.pathSegments.let { it.size == 4 && it[0] == "r" && it[2] == "s" }
+
+    private companion object {
+        val ID = Regex("[a-z0-9]+")
+        val COMMENTS_ID = Regex("""/comments/([a-z0-9]+)""")
+    }
+}

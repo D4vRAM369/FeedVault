@@ -1,0 +1,44 @@
+[
+ {
+  "kind": "Listing",
+  "data": {
+   "children": [
+    {
+     "kind": "t3",
+     "data": {
+      "subreddit": "prueba",
+      "author": "autora",
+      "created_utc": 1764761095.0,
+      "id": "abc",
+      "permalink": "/r/prueba/comments/abc/titulo/",
+      "is_self": false,
+      "selftext": "",
+      "title": "Artículo interesante",
+      "post_hint": "link",
+      "domain": "example.com",
+      "url_overridden_by_dest": "https://example.com/articulo",
+      "url": "https://example.com/articulo",
+      "thumbnail": "https://b.thumbs.redditmedia.com/t.jpg",
+      "preview": {
+       "images": [
+        {
+         "source": {
+          "url": "https://external-preview.redd.it/p.jpg",
+          "width": 640,
+          "height": 360
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "Listing",
+  "data": {
+   "children": []
+  }
+ }
+]
