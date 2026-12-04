@@ -20,6 +20,9 @@ class GenericExtractor(private val client: OkHttpClient) : Extractor {
 
     override suspend fun extract(url: String): ExtractedPost = withContext(Dispatchers.IO) {
         client.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            // Reto anti-bots (Cloudflare «Just a moment…»): no es un error que se arregle reintentando ni un contenido
+            // que guardar. Post vacío → PARCIAL con su enlace, sin el texto del reto.
+            if (isChallenge(response)) return@use ExtractedPost(Network.fromCanonicalUrl(url), null, null, null, null, null, emptyList(), complete = false)
             if (!response.isSuccessful) throw ExtractionException("HTTP ${response.code}")
             val finalUrl = response.request.url.toString()
             val contentType = response.body.contentType()
@@ -60,7 +63,7 @@ class GenericExtractor(private val client: OkHttpClient) : Extractor {
             .distinct().map { ExtractedMedia(MediaType.IMAGE, it) }
         return ExtractedPost(
             network = network,
-            title = doc.meta("og:title") ?: doc.title().takeIf { it.isNotBlank() },
+            title = (doc.meta("og:title") ?: doc.title().takeIf { it.isNotBlank() })?.takeUnless(::isErrorTitle),
             text = text,
             authorName = doc.meta("author"),
             authorHandle = null,
@@ -70,6 +73,9 @@ class GenericExtractor(private val client: OkHttpClient) : Extractor {
             complete = text != null || images.isNotEmpty(),
         )
     }
+
+    private fun isChallenge(response: okhttp3.Response) =
+        response.header("cf-mitigated") == "challenge" || (response.code in setOf(403, 503) && response.header("Server").equals("cloudflare", ignoreCase = true))
 
     /** Texto de una página de error o de «activa JavaScript» que algunas webs sirven en vez del contenido. */
     private fun isPlaceholder(text: String): Boolean = text.length < 300 && PLACEHOLDERS.any { text.contains(it, ignoreCase = true) }
@@ -84,4 +90,12 @@ private val PLACEHOLDERS = listOf(
     "JavaScript is not available.",
     "Please enable JavaScript",
     "You need to enable JavaScript to run this app.",
+    "Enable JavaScript and cookies to continue", // Cloudflare
+    "Verifying you are human", // Cloudflare
+    "Checking your browser", // Cloudflare
 )
+
+/** Títulos de páginas de reto o de error que no son el post (y no deben quedar como título guardado). */
+internal fun isErrorTitle(title: String): Boolean = title.trim().trimEnd('.', '…').lowercase() in ERROR_TITLES
+
+private val ERROR_TITLES = setOf("just a moment", "attention required! | cloudflare", "access denied", "403 forbidden", "please wait")

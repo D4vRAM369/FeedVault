@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -131,5 +132,16 @@ class SaveRepositoryTest {
         assertEquals(SaveStatus.PENDING, container.postDao.getById(fresh)!!.status)
         // «alive» es igual de viejo pero tiene trabajo encolado: no se toca.
         assertEquals(SaveStatus.PENDING, container.postDao.getById(alive)!!.status)
+    }
+
+    @Test fun startup_clears_error_page_titles_and_texts_saved_before() = runTest {
+        val id = pendingPost("https://quora.com/q", savedAt = 1)
+        container.postDao.applyExtraction(id, "Just a moment...", "Enable JavaScript and cookies to continue", null, null, null, SaveStatus.PARTIAL)
+        val good = pendingPost("https://a.com/good", savedAt = 1)
+        container.postDao.applyExtraction(good, "Just a moment of calm", "texto", null, null, null, SaveStatus.OK)
+        container.saveRepository.recoverStuck(startedAt = 4_000)
+        assertNull(container.postDao.getById(id)!!.title)
+        assertNull(container.postDao.getById(id)!!.text)
+        assertEquals("Just a moment of calm", container.postDao.getById(good)!!.title)
     }
 }

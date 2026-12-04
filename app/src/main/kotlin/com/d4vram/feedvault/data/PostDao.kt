@@ -53,6 +53,19 @@ abstract class PostDao {
     @Query("UPDATE Post SET status = :status, failureReason = :failureReason WHERE id = :id")
     abstract suspend fun setStatus(id: Long, status: SaveStatus, failureReason: String?)
 
+    /** Quita títulos y textos de páginas de reto o error (Cloudflare «Just a moment…») guardados por versiones anteriores. */
+    @Query(
+        """UPDATE Post SET title = NULL WHERE lower(trim(title)) IN
+           ('just a moment...', 'just a moment…', 'just a moment', 'attention required! | cloudflare', 'access denied', '403 forbidden')""",
+    )
+    abstract suspend fun clearErrorTitles()
+
+    @Query(
+        """UPDATE Post SET text = NULL WHERE length(text) < 300 AND (text LIKE '%Enable JavaScript and cookies to continue%'
+           OR text LIKE '%Verifying you are human%' OR text LIKE '%Checking your browser%')""",
+    )
+    abstract suspend fun clearErrorTexts()
+
     @Query("SELECT id FROM Post WHERE status = 'PENDING' AND savedAt < :before")
     abstract suspend fun pendingIdsSavedBefore(before: Long): List<Long>
 

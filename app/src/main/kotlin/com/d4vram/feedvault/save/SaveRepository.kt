@@ -72,6 +72,8 @@ class SaveRepository(
      * ponytail: un retry pulsado en el mismo milisegundo del arranque podría marcarse; no compensa un candado.
      */
     suspend fun recoverStuck(startedAt: Long) = withContext(Dispatchers.IO) {
+        postDao.clearErrorTitles()
+        postDao.clearErrorTexts()
         for (id in postDao.pendingIdsSavedBefore(startedAt)) {
             val alive = workManager.getWorkInfosForUniqueWork(ExtractWorker.workName(id)).get().any { !it.state.isFinished }
             if (!alive) postDao.setStatus(id, SaveStatus.FAILED, REASON_INTERRUPTED)

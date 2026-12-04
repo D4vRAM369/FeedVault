@@ -44,6 +44,23 @@ class GenericExtractorTest {
         assertFalse(post.complete)
     }
 
+    @Test fun cloudflare_challenge_is_an_empty_partial_post_not_an_error() = runTest {
+        server.enqueue(MockResponse().setResponseCode(403).setHeader("Server", "cloudflare").setHeader("cf-mitigated", "challenge")
+            .setHeader("Content-Type", "text/html").setBody("<html><head><title>Just a moment...</title></head><body><p>Enable JavaScript and cookies to continue</p></body></html>"))
+        val post = extractor.extract(url())
+        assertNull(post.title)
+        assertNull(post.text)
+        assertTrue(post.media.isEmpty())
+        assertFalse(post.complete)
+    }
+
+    @Test fun challenge_title_served_with_200_is_not_kept() = runTest {
+        serve("<html><head><title>Just a moment...</title></head><body><p>Verifying you are human. This may take a few seconds.</p></body></html>")
+        val post = extractor.extract(url())
+        assertNull(post.title)
+        assertNull(post.text)
+    }
+
     @Test fun reports_url_after_redirects() = runTest {
         server.enqueue(MockResponse().setResponseCode(301).setHeader("Location", "/final"))
         serve(fixture("no_og.html"))
