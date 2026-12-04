@@ -32,7 +32,8 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     private val videoToolDir by lazy { File(appContext.cacheDir, "ytdlp") }
 
     val db: FeedVaultDatabase by lazy {
-        Room.databaseBuilder(appContext, FeedVaultDatabase::class.java, "feedvault.db").build()
+        Room.databaseBuilder(appContext, FeedVaultDatabase::class.java, "feedvault.db")
+            .addMigrations(*FeedVaultDatabase.MIGRATIONS).build()
     }
     val postDao by lazy { db.postDao() }
 
