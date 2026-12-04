@@ -14,7 +14,11 @@ object Http {
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .writeTimeout(15, TimeUnit.SECONDS)
-            .addInterceptor { chain -> chain.proceed(chain.request().newBuilder().header("User-Agent", USER_AGENT).build()) }
+            // Solo si la petición no trae el suyo: la API de Reddit exige un User-Agent que identifique la app.
+            .addInterceptor { chain ->
+                val request = chain.request()
+                chain.proceed(if (request.header("User-Agent") != null) request else request.newBuilder().header("User-Agent", USER_AGENT).build())
+            }
             .build() // sigue redirecciones por defecto
     }
 

@@ -16,12 +16,17 @@ import org.json.JSONException
 import org.json.JSONObject
 
 /**
- * Posts de Reddit por su `.json` público: título, texto, autor, fecha, imagen, galería y vídeo.
+ * Posts de Reddit: título, texto, autor, fecha, imagen, galería y vídeo. Por orden:
+ * 1. API oficial (oauth.reddit.com) si hay client_id ([auth]);
+ * 2. el `.json` público;
+ * 3. si Reddit lo bloquea (403), el oEmbed oficial: solo título y autor.
  * El vídeo de Reddit va sin audio (el audio es otra pista DASH): se guarda y el post queda incompleto.
  */
 class RedditExtractor(
     private val client: OkHttpClient,
     private val baseUrl: String = "https://www.reddit.com",
+    private val auth: RedditAuth? = null,
+    private val oauthUrl: String = "https://oauth.reddit.com",
 ) : Extractor {
     override val network = Network.REDDIT
 
@@ -36,7 +41,7 @@ class RedditExtractor(
         val postUrl = if (idFrom(u) != null) u
         else client.newCall(Request.Builder().url(baseUrl + u.encodedPath).build()).execute().use { it.request.url }
         val id = idFrom(postUrl) ?: throw ExtractionException("Share link did not lead to a post")
-        val listing = client.newCall(Request.Builder().url("$baseUrl/comments/$id/.json?raw_json=1&limit=1&depth=1").build()).execute().use { response ->
+        val listing = auth?.let { oauthListing(it, id) } ?: client.newCall(Request.Builder().url("$baseUrl/comments/$id/.json?raw_json=1&limit=1&depth=1").build()).execute().use { response ->
             // 403 = Reddit bloquea el .json anónimo («blocked by network security»). No se esquiva:
             // se pide el oEmbed oficial, que da título y autor, y el post queda incompleto.
             if (response.code == 403) return@use null
@@ -69,6 +74,25 @@ class RedditExtractor(
             complete = video == null && !skipped,
         )
     }
+
+    /**
+     * El mismo listado por la API oficial. Un 401 renueva el token una vez. Cualquier otro fallo
+     * devuelve null y se sigue por la vía anónima: la API nunca deja un post peor que sin ella.
+     */
+    private fun oauthListing(auth: RedditAuth, id: String): JSONArray? = runCatching {
+        repeat(2) { attempt ->
+            val request = Request.Builder().url("$oauthUrl/comments/$id?raw_json=1&limit=1&depth=1")
+                .header("Authorization", "Bearer ${auth.token()}")
+                .header("User-Agent", auth.userAgent)
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (response.code == 401 && attempt == 0) { auth.invalidate(); return@use }
+                if (!response.isSuccessful) return null
+                return JSONArray(response.body.cappedString())
+            }
+        }
+        null
+    }.getOrNull()
 
     /** Título y autor del endpoint oEmbed (público y oficial). Sin texto ni medios: copia incompleta. */
     private fun oembed(postUrl: HttpUrl): ExtractedPost {

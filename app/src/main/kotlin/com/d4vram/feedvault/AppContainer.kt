@@ -15,6 +15,7 @@ import com.d4vram.feedvault.save.MediaDownloader
 import com.d4vram.feedvault.save.SaveRepository
 import com.d4vram.feedvault.ui.search.RecentSearches
 import java.io.File
+import com.d4vram.feedvault.extract.RedditAuth
 
 /**
  * Dependencias de la app, creadas a mano y sin librería de inyección.
@@ -32,8 +33,15 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     // Uno por red; si no hay ninguno para la URL o falla, responde el genérico.
     val registry: ExtractorRegistry by lazy {
         registry ?: Http.client().let { http ->
-            ExtractorRegistry(listOf(XExtractor(http), RedditExtractor(http)), GenericExtractor(http))
+            ExtractorRegistry(listOf(XExtractor(http), RedditExtractor(http, auth = redditAuth(http))), GenericExtractor(http))
         }
+    }
+    /** Sin client_id (builds de F-Droid, clones sin local.properties) no hay API: Reddit va por la vía anónima. */
+    private fun redditAuth(http: okhttp3.OkHttpClient): RedditAuth? = BuildConfig.REDDIT_CLIENT_ID.takeIf { it.isNotBlank() }?.let {
+        RedditAuth(
+            http, it, appContext.getSharedPreferences("reddit", Context.MODE_PRIVATE),
+            RedditAuth.userAgent(BuildConfig.VERSION_NAME, BuildConfig.REDDIT_USERNAME),
+        )
     }
     val mediaDownloader by lazy { MediaDownloader(Http.client(), mediaRoot) }
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }

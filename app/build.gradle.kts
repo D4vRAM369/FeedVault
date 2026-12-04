@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -17,6 +19,12 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // API de Reddit: client_id de una «installed app» (sin secreto) desde local.properties, fuera de git.
+        // Sin él, Reddit va por la vía anónima (.json → oEmbed).
+        val local = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.reader()?.use { load(it) } }
+        buildConfigField("String", "REDDIT_CLIENT_ID", "\"${local.getProperty("reddit.clientId", "")}\"")
+        buildConfigField("String", "REDDIT_USERNAME", "\"${local.getProperty("reddit.username", "")}\"")
     }
 
     // Misma app, dos tiendas: lo que cambia entre ellas vive SOLO en StoreCapabilities (src/<flavor>/).
@@ -57,7 +65,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 
     // Declara los idiomas (carpetas values-xx) para Ajustes → Idiomas de aplicaciones.
     androidResources { generateLocaleConfig = true }
