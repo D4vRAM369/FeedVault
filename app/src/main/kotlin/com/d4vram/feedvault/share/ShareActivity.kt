@@ -55,6 +55,7 @@ import com.d4vram.feedvault.MainActivity
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.data.SaveStatus
 import com.d4vram.feedvault.model.Network
+import com.d4vram.feedvault.save.PageCapture
 import com.d4vram.feedvault.save.SaveOutcome
 import com.d4vram.feedvault.ui.components.FvIcon
 import com.d4vram.feedvault.ui.components.VaultGlyph
@@ -103,9 +104,9 @@ class ShareActivity : ComponentActivity() {
         lifecycleScope.launch {
             val result = container.saveRepository.save(text)
             val postId = (result as? SaveOutcome.Enqueued)?.postId ?: (result as? SaveOutcome.AlreadySaved)?.postId
-            val reddit = postId?.let { container.postDao.getById(it) }?.takeIf { needsRedditCapture(result, it) }
-            if (reddit != null) {
-                startActivity(RedditCaptureActivity.intent(this@ShareActivity, reddit.id, reddit.canonicalUrl, auto = true))
+            val capture = postId?.let { container.postDao.getById(it) }?.takeIf { needsCapture(result, it) }
+            if (capture != null) {
+                startActivity(CaptureActivity.intent(this@ShareActivity, capture.id, capture.network, capture.canonicalUrl, auto = true))
                 finish()
             } else {
                 _outcome.value = result
@@ -115,12 +116,12 @@ class ShareActivity : ComponentActivity() {
 }
 
 /**
- * Reddit va a la captura visible, que se guarda sola al aparecer el post (D-015): si es nuevo, y también
+ * Reddit y Threads van a la captura visible, que se guarda sola al aparecer el post (D-015): si es nuevo, y también
  * si ya estaba pero sin copia completa (PARCIAL o FALLIDO), porque volver a compartir es pedir otro intento.
  * Uno OK o aún PENDIENTE muestra el aviso normal.
  */
-internal fun needsRedditCapture(result: SaveOutcome, post: com.d4vram.feedvault.data.Post): Boolean =
-    post.network == Network.REDDIT &&
+internal fun needsCapture(result: SaveOutcome, post: com.d4vram.feedvault.data.Post): Boolean =
+    PageCapture.supports(post.network) &&
         (result is SaveOutcome.Enqueued || post.status == SaveStatus.PARTIAL || post.status == SaveStatus.FAILED)
 
 @OptIn(ExperimentalMaterial3Api::class)

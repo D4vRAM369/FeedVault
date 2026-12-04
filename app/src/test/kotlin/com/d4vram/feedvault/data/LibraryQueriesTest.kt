@@ -91,7 +91,7 @@ class LibraryQueriesTest {
     @Test fun reddit_capture_fills_partial_post() = runTest {
         val id = dao.insertOrGetId(post("https://www.reddit.com/r/ejemplo/comments/abc123/").copy(network = Network.REDDIT, status = SaveStatus.PARTIAL, title = "solo título"))
         val html = javaClass.getResource("/fixtures/reddit/page_text.html")!!.readText()
-        val capture = com.d4vram.feedvault.save.RedditCapture(dao, com.d4vram.feedvault.save.MediaDownloader(com.d4vram.feedvault.extract.Http.client(), mediaRoot))
+        val capture = com.d4vram.feedvault.save.PageCapture(dao, com.d4vram.feedvault.save.MediaDownloader(com.d4vram.feedvault.extract.Http.client(), mediaRoot))
         assertEquals(SaveStatus.OK, capture.save(id, html))
         val p = dao.getById(id)!!
         assertEquals("Programación con IA: lo que aprendí", p.title)

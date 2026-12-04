@@ -83,7 +83,7 @@ class ReaderActions(
     val share: (String) -> Unit,
     val organize: (OrganizeMode) -> Unit,
     /** Abre el post en el WebView de captura asistida (Reddit sin API). */
-    val completeFromReddit: (postId: Long, url: String) -> Unit = { _, _ -> },
+    val completeFromPage: (postId: Long, network: com.d4vram.feedvault.model.Network, url: String) -> Unit = { _, _, _ -> },
 )
 
 @Composable
@@ -202,9 +202,9 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                 HorizontalDivider(color = cs.outlineVariant)
                 ActionRow(R.drawable.ic_sell, stringResource(R.string.reader_tags), cs.onSurface) { actions.organize(OrganizeMode.TAGS) }
                 HorizontalDivider(color = cs.outlineVariant)
-                if (post.network == com.d4vram.feedvault.model.Network.REDDIT && post.status != SaveStatus.OK && post.status != SaveStatus.PENDING) {
-                    ActionRow(R.drawable.ic_download, stringResource(R.string.reader_complete_reddit), cs.onSurface) {
-                        actions.completeFromReddit(post.id, post.canonicalUrl)
+                if (com.d4vram.feedvault.save.PageCapture.supports(post.network) && post.status != SaveStatus.OK && post.status != SaveStatus.PENDING) {
+                    ActionRow(R.drawable.ic_download, stringResource(R.string.reader_complete_from, post.network.displayName()), cs.onSurface) {
+                        actions.completeFromPage(post.id, post.network, post.canonicalUrl)
                     }
                     HorizontalDivider(color = cs.outlineVariant)
                 }

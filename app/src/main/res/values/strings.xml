@@ -322,13 +322,13 @@
     </plurals>
     <string name="reader_paste_text">Paste text</string>
     <string name="reader_paste_text_hint">Paste the post text here</string>
-    <string name="reader_complete_reddit">Complete from Reddit</string>
+    <string name="reader_complete_from">Complete from %1$s</string>
     <string name="capture_hint">Wait for the post to load, then tap Save.</string>
-    <string name="capture_saved">Saved from Reddit</string>
+    <string name="capture_saved">Saved from %1$s</string>
     <string name="capture_saved_partial">Saved, but something is still missing</string>
     <string name="capture_not_found">Couldn\'t find the post on this page. Wait for it to load and try again.</string>
-    <string name="capture_hint_auto">Saving from Reddit as soon as the post appears…</string>
-    <string name="capture_timeout">Reddit didn\'t show the post in time. It\'s saved as partial: open it and tap Complete from Reddit.</string>
+    <string name="capture_hint_auto">Saving from %1$s as soon as the post appears…</string>
+    <string name="capture_timeout">%1$s didn\'t show the post in time. It\'s saved as partial: open it and tap Complete from %1$s.</string>
     <string name="settings_export_body">A .zip with all your posts and their media</string>
     <string name="settings_import_body">Replaces everything in FeedVault</string>
     <string name="backup_working">Working…</string>

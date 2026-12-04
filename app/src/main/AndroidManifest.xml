@@ -33,9 +33,9 @@
             </intent-filter>
         </activity>
 
-        <!-- «Completar desde Reddit»: el post en un WebView que el usuario ve y guarda (D-015). -->
+        <!-- «Completar desde Reddit/Threads»: el post en un WebView que el usuario ve y guarda (D-015). -->
         <activity
-            android:name=".share.RedditCaptureActivity"
+            android:name=".share.CaptureActivity"
             android:exported="false" />
     </application>
 </manifest>

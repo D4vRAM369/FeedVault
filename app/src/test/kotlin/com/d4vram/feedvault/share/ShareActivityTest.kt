@@ -72,18 +72,25 @@ class ShareActivityTest {
         assertEquals(1, posts().size)
     }
 
-    @Test fun reddit_capture_only_when_new_or_incomplete() = runBlocking {
+    @Test fun capture_only_when_new_or_incomplete() = runBlocking {
         val id = (app.container.saveRepository.save("https://www.reddit.com/r/a/comments/1/t") as SaveOutcome.Enqueued).postId
         val dao = app.container.postDao
         fun post() = runBlocking { dao.getById(id)!! }
-        assertTrue(needsRedditCapture(SaveOutcome.Enqueued(id), post()))
+        assertTrue(needsCapture(SaveOutcome.Enqueued(id), post()))
         val again = SaveOutcome.AlreadySaved(id)
         for ((status, capture) in listOf(SaveStatus.PARTIAL to true, SaveStatus.FAILED to true, SaveStatus.OK to false, SaveStatus.PENDING to false)) {
             dao.setStatus(id, status, null)
-            assertEquals(status.name, capture, needsRedditCapture(again, post()))
+            assertEquals(status.name, capture, needsCapture(again, post()))
         }
-        // Otra red: nunca captura de Reddit.
+        // Threads también; cualquier otra red, nunca.
+        val threads = (app.container.saveRepository.save("https://www.threads.net/@zuck/post/DIE2cjxy0hO") as SaveOutcome.Enqueued).postId
+        assertTrue(needsCapture(SaveOutcome.Enqueued(threads), dao.getById(threads)!!))
         val web = (app.container.saveRepository.save("https://blog.example.com/p") as SaveOutcome.Enqueued).postId
-        assertTrue(!needsRedditCapture(SaveOutcome.Enqueued(web), dao.getById(web)!!))
+        assertTrue(!needsCapture(SaveOutcome.Enqueued(web), dao.getById(web)!!))
+    }
+
+    @Test fun threads_ready_script_looks_for_the_post_code() {
+        val js = com.d4vram.feedvault.save.PageCapture.readyScript(Network.THREADS, "https://threads.com/@zuck/post/DIE2cjxy0hO")
+        assertTrue(js, "'\"DIE2cjxy0hO\"'" in js)
     }
 }

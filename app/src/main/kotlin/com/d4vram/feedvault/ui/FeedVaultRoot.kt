@@ -157,7 +157,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null) {
                 ReaderActions(
                     back = { readerId = null }, openOriginal = { context.openUrl(it) }, share = { context.shareUrl(it) },
                     organize = { mode -> organizing = id to mode },
-                    completeFromReddit = { postId, url -> context.startActivity(com.d4vram.feedvault.share.RedditCaptureActivity.intent(context, postId, url)) },
+                    completeFromPage = { postId, network, url -> context.startActivity(com.d4vram.feedvault.share.CaptureActivity.intent(context, postId, network, url)) },
                 ),
             )
         } else if (shown != null) {

@@ -39,7 +39,9 @@ import com.d4vram.feedvault.BuildConfig
 import com.d4vram.feedvault.FeedVaultApp
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.data.SaveStatus
-import com.d4vram.feedvault.save.RedditCapture
+import com.d4vram.feedvault.model.Network
+import com.d4vram.feedvault.save.PageCapture
+import com.d4vram.feedvault.ui.format.displayName
 import com.d4vram.feedvault.ui.components.FvIconButton
 import java.io.File
 import kotlin.coroutines.resume
@@ -49,24 +51,29 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONArray
 
 /**
- * «Completar desde Reddit» (D-015): el post en un WebView visible, tal cual lo sirve Reddit a un navegador.
+ * «Completar desde Reddit/Threads» (D-015): el post en un WebView visible, tal cual lo sirve la red a un navegador.
  * No se toca el User-Agent ni se inyecta nada mientras carga; al pulsar Guardar se lee el HTML ya pintado.
  * Las cookies y el almacenamiento web se borran al salir: cada captura empieza limpia.
- * Con [EXTRA_AUTO] (al compartir desde Reddit) se guarda sola en cuanto aparece el post; si en
+ * Con [EXTRA_AUTO] (al compartir) se guarda sola en cuanto aparece el post; si en
  * [AUTO_TIMEOUT_MS] no aparece (login, red lenta), se cierra y el post queda como lo deje ExtractWorker.
  */
-class RedditCaptureActivity : ComponentActivity() {
+class CaptureActivity : ComponentActivity() {
     private var webView: WebView? = null
     private var loaded by mutableStateOf(false)
     private var saving by mutableStateOf(false)
+    private var network = Network.REDDIT
+    private var readyScript = ""
 
-    @SuppressLint("SetJavaScriptEnabled") // la web de Reddit no pinta el post sin JS
+    @SuppressLint("SetJavaScriptEnabled") // ni Reddit ni Threads pintan el post sin JS
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as FeedVaultApp).container
         val postId = intent.getLongExtra(EXTRA_POST, -1L)
         val url = intent.getStringExtra(EXTRA_URL) ?: return finish()
         val auto = intent.getBooleanExtra(EXTRA_AUTO, false)
+        network = Network.valueOf(intent.getStringExtra(EXTRA_NETWORK) ?: Network.REDDIT.name)
+        readyScript = PageCapture.readyScript(network, url)
+        val name = network.displayName()
         if (auto && savedInstanceState == null) lifecycleScope.launch { autoSave(container, postId) }
         setContent {
             AppTheme(this, container.settings) {
@@ -74,13 +81,13 @@ class RedditCaptureActivity : ComponentActivity() {
                 Column(Modifier.fillMaxSize().background(cs.surface).statusBarsPadding().navigationBarsPadding()) {
                     Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         FvIconButton(R.drawable.ic_arrow_back, stringResource(R.string.action_back), { finish() }, tint = cs.onSurface)
-                        Text(stringResource(R.string.reader_complete_reddit), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.reader_complete_from, name), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         Button(onClick = { save(container, postId, auto) }, enabled = loaded && !saving, modifier = Modifier.padding(end = 8.dp)) {
                             Text(stringResource(R.string.action_save))
                         }
                     }
                     Text(
-                        stringResource(if (auto) R.string.capture_hint_auto else R.string.capture_hint), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
+                        if (auto) stringResource(R.string.capture_hint_auto, name) else stringResource(R.string.capture_hint), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                     )
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -102,7 +109,7 @@ class RedditCaptureActivity : ComponentActivity() {
         webView = this
     }
 
-    /** Mira cada medio segundo si Reddit ya pintó `<shreddit-post>`; solo lee el DOM, no toca la página. */
+    /** Mira cada medio segundo si el post ya está pintado; solo lee el DOM, no toca la página. */
     private suspend fun autoSave(container: com.d4vram.feedvault.AppContainer, postId: Long) {
         val end = System.currentTimeMillis() + AUTO_TIMEOUT_MS
         while (System.currentTimeMillis() < end) {
@@ -110,13 +117,13 @@ class RedditCaptureActivity : ComponentActivity() {
             if (saving) return // el usuario pulsó Guardar
             if (loaded && hasPost()) return save(container, postId, auto = true)
         }
-        Toast.makeText(this, R.string.capture_timeout, Toast.LENGTH_LONG).show()
+        Toast.makeText(this, getString(R.string.capture_timeout, network.displayName()), Toast.LENGTH_LONG).show()
         finish()
     }
 
     private suspend fun hasPost(): Boolean = suspendCancellableCoroutine { cont ->
         val view = webView ?: return@suspendCancellableCoroutine cont.resume(false)
-        view.evaluateJavascript("document.querySelector('shreddit-post') !== null") { cont.resume(it == "true") }
+        view.evaluateJavascript(readyScript) { cont.resume(it == "true") }
     }
 
     private fun save(container: com.d4vram.feedvault.AppContainer, postId: Long, auto: Boolean) {
@@ -125,17 +132,17 @@ class RedditCaptureActivity : ComponentActivity() {
         view.evaluateJavascript("document.documentElement.outerHTML") { result ->
             // evaluateJavascript devuelve el valor como literal JSON: una cadena entre comillas y con escapes.
             val html = runCatching { JSONArray("[$result]").getString(0) }.getOrDefault("")
-            // Solo en la Dev: la última captura, para ajustar el lector si Reddit cambia su HTML.
+            // Solo en la Dev: la última captura, para ajustar el lector si la red cambia su HTML.
             if (BuildConfig.DEBUG) runCatching { File(filesDir, "capture-last.html").writeText(html) }
             lifecycleScope.launch {
-                val status = runCatching { RedditCapture(container.postDao, container.mediaDownloader).save(postId, html) }.getOrNull()
+                val status = runCatching { PageCapture(container.postDao, container.mediaDownloader).save(postId, html) }.getOrNull()
                 saving = false
                 val message = when (status) {
                     null -> R.string.capture_not_found
                     SaveStatus.OK -> R.string.capture_saved
                     else -> R.string.capture_saved_partial
                 }
-                Toast.makeText(this@RedditCaptureActivity, message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@CaptureActivity, getString(message, network.displayName()), Toast.LENGTH_SHORT).show()
                 if (status != null || auto) finish()
             }
         }
@@ -153,9 +160,11 @@ class RedditCaptureActivity : ComponentActivity() {
         private const val EXTRA_POST = "post_id"
         private const val EXTRA_URL = "url"
         private const val EXTRA_AUTO = "auto"
+        private const val EXTRA_NETWORK = "network"
         private const val AUTO_TIMEOUT_MS = 20_000L
 
-        fun intent(context: Context, postId: Long, url: String, auto: Boolean = false): Intent =
-            Intent(context, RedditCaptureActivity::class.java).putExtra(EXTRA_POST, postId).putExtra(EXTRA_URL, url).putExtra(EXTRA_AUTO, auto)
+        fun intent(context: Context, postId: Long, network: Network, url: String, auto: Boolean = false): Intent =
+            Intent(context, CaptureActivity::class.java).putExtra(EXTRA_POST, postId).putExtra(EXTRA_NETWORK, network.name)
+                .putExtra(EXTRA_URL, url).putExtra(EXTRA_AUTO, auto)
     }
 }
