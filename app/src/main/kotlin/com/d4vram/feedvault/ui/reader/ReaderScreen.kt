@@ -225,6 +225,12 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     ActionRow(R.drawable.ic_notes, stringResource(R.string.reader_paste_text), cs.onSurface) { pastingText = true }
                     HorizontalDivider(color = cs.outlineVariant)
                 }
+                // Volver a extraer y bajar lo que falte o esté roto, en cualquier estado (también OK). Lo ya guardado no se
+                // pierde: el texto va con COALESCE y los archivos que no se puedan bajar de nuevo se conservan.
+                if (post.status != SaveStatus.PENDING && post.network != com.d4vram.feedvault.model.Network.LOCAL) {
+                    ActionRow(R.drawable.ic_refresh, stringResource(R.string.reader_regenerate_media), cs.onSurface) { vm.retry() }
+                    HorizontalDivider(color = cs.outlineVariant)
+                }
                 ActionRow(R.drawable.ic_open_in_new, stringResource(R.string.action_open_original), cs.onSurface) { actions.openOriginal(post.originalUrl) }
                 HorizontalDivider(color = cs.outlineVariant)
                 ActionRow(R.drawable.ic_delete, stringResource(R.string.action_delete_from_vault), cs.error) { confirmDelete = true }

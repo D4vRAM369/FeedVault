@@ -376,4 +376,5 @@
     <string name="action_pause">Pause</string>
     <string name="card_paused_reason">Paused. The link is kept: tap Retry to save it.</string>
     <string name="card_interrupted_reason">Saving was interrupted. The link is kept: tap Retry to save it.</string>
+    <string name="reader_regenerate_media">Regenerate media</string>
 </resources>
