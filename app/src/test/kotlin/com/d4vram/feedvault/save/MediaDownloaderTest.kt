@@ -46,9 +46,9 @@ class MediaDownloaderTest {
     @Test fun files_land_in_post_folder_with_position_names() = runTest {
         image("image/jpeg"); image("image/png")
         val result = downloader.download(42, Network.WEB, items(2))
-        assertEquals(listOf(File(tmp.root, "42/0.jpg").path, File(tmp.root, "42/1.png").path), result.media.map { it.localPath })
+        assertEquals(listOf("42/0.jpg", "42/1.png"), result.media.map { it.localPath })
         assertEquals(listOf(0, 1), result.media.map { it.position })
-        assertTrue(result.media.all { it.postId == 42L && File(it.localPath!!).length() == 64L })
+        assertTrue(result.media.all { it.postId == 42L && downloader.file(it.localPath!!).length() == 64L })
     }
 
     @Test fun no_part_files_left_after_failure() = runTest {
@@ -58,5 +58,27 @@ class MediaDownloaderTest {
         val result = downloader.download(7, Network.WEB, items(2))
         assertEquals(1, result.failedCount)
         assertTrue(File(tmp.root, "7").listFiles()!!.none { it.name.endsWith(".part") })
+    }
+
+    @Test fun non_http_url_counts_as_failure_without_throwing() = runTest {
+        val result = downloader.download(3, Network.WEB, listOf(ExtractedMedia(MediaType.IMAGE, "data:image/png;base64,AAAA")))
+        assertEquals(1, result.failedCount)
+    }
+
+    @Test fun media_over_size_cap_fails_and_leaves_no_file() = runTest {
+        image() // 64 bytes
+        val result = MediaDownloader(Http.client(), tmp.root, maxBytes = 10).download(5, Network.WEB, items(1))
+        assertEquals(1, result.failedCount)
+        assertTrue(File(tmp.root, "5").listFiles().orEmpty().isEmpty())
+    }
+
+    @Test fun failed_redownload_keeps_previous_file() = runTest {
+        image()
+        val first = downloader.download(9, Network.WEB, items(1)).media.single().localPath!!
+        notFound()
+        val again = downloader.download(9, Network.WEB, items(1), existing = mapOf(items(1).single().url to first))
+        assertEquals(0, again.failedCount)
+        assertEquals(first, again.media.single().localPath)
+        assertTrue(downloader.file(first).exists())
     }
 }

@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "306b9e03be801c1f8b05117686912a8b",
+    "identityHash": "14a2955cb61aad12eb3cb05e715f5b58",
     "entities": [
       {
         "tableName": "Post",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `canonicalUrl` TEXT NOT NULL, `network` TEXT NOT NULL, `title` TEXT, `text` TEXT, `authorName` TEXT, `authorHandle` TEXT, `authorAvatarPath` TEXT, `publishedAt` INTEGER, `savedAt` INTEGER NOT NULL, `status` TEXT NOT NULL, `failureReason` TEXT, `categoryId` INTEGER, `favorite` INTEGER NOT NULL, `archived` INTEGER NOT NULL, `openCount` INTEGER NOT NULL, `lastSeenAt` INTEGER, `note` TEXT, FOREIGN KEY(`categoryId`) REFERENCES `Category`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `canonicalUrl` TEXT NOT NULL, `originalUrl` TEXT NOT NULL, `network` TEXT NOT NULL, `title` TEXT, `text` TEXT, `authorName` TEXT, `authorHandle` TEXT, `authorAvatarPath` TEXT, `publishedAt` INTEGER, `savedAt` INTEGER NOT NULL, `status` TEXT NOT NULL, `failureReason` TEXT, `categoryId` INTEGER, `favorite` INTEGER NOT NULL, `archived` INTEGER NOT NULL, `openCount` INTEGER NOT NULL, `lastSeenAt` INTEGER, `note` TEXT, FOREIGN KEY(`categoryId`) REFERENCES `Category`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
         "fields": [
           {
             "fieldPath": "id",
@@ -17,6 +17,12 @@
           {
             "fieldPath": "canonicalUrl",
             "columnName": "canonicalUrl",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originalUrl",
+            "columnName": "originalUrl",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -424,7 +430,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '306b9e03be801c1f8b05117686912a8b')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '14a2955cb61aad12eb3cb05e715f5b58')"
     ]
   }
 }

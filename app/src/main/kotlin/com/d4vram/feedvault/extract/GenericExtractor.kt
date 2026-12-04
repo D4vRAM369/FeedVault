@@ -6,6 +6,7 @@ import com.d4vram.feedvault.model.fromCanonicalUrl
 import java.time.OffsetDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.ResponseBody
@@ -54,7 +55,8 @@ class GenericExtractor(private val client: OkHttpClient) : Extractor {
             if (paragraphs.length > (description?.length ?: 0)) paragraphs else description
         }
         val images = doc.select("meta[property=og:image]").map { it.absUrl("content") }
-            .filter { it.isNotEmpty() }.distinct().map { ExtractedMedia(MediaType.IMAGE, it) }
+            .filter { it.toHttpUrlOrNull() != null } // fuera data:, ftp:, javascript:…
+            .distinct().map { ExtractedMedia(MediaType.IMAGE, it) }
         return ExtractedPost(
             network = network,
             title = doc.meta("og:title") ?: doc.title().takeIf { it.isNotBlank() },

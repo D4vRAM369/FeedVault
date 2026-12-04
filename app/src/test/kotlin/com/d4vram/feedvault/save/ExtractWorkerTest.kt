@@ -32,15 +32,17 @@ class ExtractWorkerTest {
     }
 
     /** Guarda una URL de x.com (sin encolar trabajo real) y ejecuta el worker con el intento indicado. */
-    private suspend fun run(specificFails: Boolean, genericFails: Boolean = false, attempt: Int = 0, media: List<ExtractedMedia> = emptyList()): Pair<Long, ListenableWorker.Result> {
-        app = testApp(ExtractorRegistry(listOf(FakeExtractor(Network.X, specificFails, media)), FakeExtractor(Network.WEB, genericFails)))
+    private suspend fun run(specificFails: Boolean, genericFails: Boolean = false, attempt: Int = 0, media: List<ExtractedMedia> = emptyList(), onExtract: suspend (String) -> Unit = {}): Pair<Long, ListenableWorker.Result> {
+        app = testApp(ExtractorRegistry(listOf(FakeExtractor(Network.X, specificFails, media, onExtract = onExtract)), FakeExtractor(Network.WEB, genericFails)))
         val id = (app.container.saveRepository.save("https://x.com/a/status/1") as SaveOutcome.Enqueued).postId
-        val worker = TestListenableWorkerBuilder<ExtractWorker>(app)
-            .setInputData(workDataOf(ExtractWorker.KEY_POST_ID to id))
-            .setRunAttemptCount(attempt)
-            .build()
-        return id to worker.doWork()
+        return id to work(id, attempt)
     }
+
+    private suspend fun work(id: Long, attempt: Int = 0) = TestListenableWorkerBuilder<ExtractWorker>(app)
+        .setInputData(workDataOf(ExtractWorker.KEY_POST_ID to id))
+        .setRunAttemptCount(attempt)
+        .build()
+        .doWork()
 
     @Test fun successful_extraction_sets_ok_and_stores_media() = runTest {
         server.enqueue(MockResponse().setHeader("Content-Type", "image/jpeg").setBody(Buffer().write(ByteArray(10))))
@@ -51,7 +53,7 @@ class ExtractWorkerTest {
         assertEquals("Texto del post", post.text)
         assertEquals("@autora", post.authorHandle)
         val media = app.container.postDao.mediaFor(id).single()
-        assertTrue(File(media.localPath!!).exists())
+        assertTrue(app.container.mediaDownloader.file(media.localPath!!).exists())
     }
 
     @Test fun fallback_sets_partial() = runTest {
@@ -81,5 +83,39 @@ class ExtractWorkerTest {
         val post = app.container.postDao.getById(id)!!
         assertEquals(SaveStatus.PENDING, post.status)
         assertNull(post.failureReason)
+    }
+
+    @Test fun worker_fetches_the_url_as_shared() = runTest {
+        var fetched: String? = null
+        app = testApp(ExtractorRegistry(emptyList(), FakeExtractor(Network.WEB, fails = false, onExtract = { fetched = it })))
+        val id = (app.container.saveRepository.save("https://www.example.com/p/?ref=x") as SaveOutcome.Enqueued).postId
+        work(id)
+        assertEquals("https://www.example.com/p/?ref=x", fetched)
+    }
+
+    @Test fun organization_changes_during_extraction_are_kept() = runTest {
+        val (id, _) = run(specificFails = false, onExtract = {
+            val dao = app.container.postDao
+            dao.update(dao.findByUrl("https://x.com/a/status/1")!!.copy(favorite = true, note = "mi nota"))
+        })
+        val post = app.container.postDao.getById(id)!!
+        assertEquals(SaveStatus.OK, post.status)
+        assertTrue(post.favorite)
+        assertEquals("mi nota", post.note)
+    }
+
+    @Test fun retry_does_not_erase_previous_copy() = runTest {
+        server.enqueue(MockResponse().setHeader("Content-Type", "image/jpeg").setBody(Buffer().write(ByteArray(10))))
+        val media = listOf(ExtractedMedia(MediaType.IMAGE, server.url("/i").toString()))
+        val (id, _) = run(specificFails = false, media = media)
+        val firstPath = app.container.postDao.mediaFor(id).single().localPath!!
+        // Segundo intento: el original ya no da texto y la imagen da 404.
+        app.container = com.d4vram.feedvault.AppContainer(app, ExtractorRegistry(listOf(FakeExtractor(Network.X, false, media, text = null)), FakeExtractor(Network.WEB, false)))
+        server.enqueue(MockResponse().setResponseCode(404))
+        work(id)
+        val post = app.container.postDao.getById(id)!!
+        assertEquals("Texto del post", post.text)
+        assertEquals(firstPath, app.container.postDao.mediaFor(id).single().localPath)
+        assertTrue(app.container.mediaDownloader.file(firstPath).exists())
     }
 }

@@ -23,6 +23,8 @@ enum class MediaType { IMAGE, VIDEO, GIF }
 data class Post(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val canonicalUrl: String,
+    /** La URL tal como se compartió: la que se descarga y la que abre «Ver original». */
+    val originalUrl: String,
     val network: Network,
     val title: String?,
     val text: String?,
@@ -69,7 +71,8 @@ data class Category(
 @Entity(indices = [Index(value = ["name"], unique = true)])
 data class Tag(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val name: String,
+    // NOCASE: «Cocina» y «cocina» son la misma etiqueta (cambiarlo después exigiría reconstruir la tabla).
+    @androidx.room.ColumnInfo(collate = androidx.room.ColumnInfo.NOCASE) val name: String,
 )
 
 @Entity(

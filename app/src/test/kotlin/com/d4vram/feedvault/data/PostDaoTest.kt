@@ -27,7 +27,7 @@ class PostDaoTest {
     @After fun tearDown() = db.close()
 
     private fun post(url: String, text: String? = null, categoryId: Long? = null) = Post(
-        canonicalUrl = url, network = Network.WEB, title = null, text = text, authorName = null,
+        canonicalUrl = url, originalUrl = url, network = Network.WEB, title = null, text = text, authorName = null,
         authorHandle = null, authorAvatarPath = null, publishedAt = null, savedAt = 1L,
         status = SaveStatus.PENDING, failureReason = null, categoryId = categoryId,
     )
@@ -63,6 +63,12 @@ class PostDaoTest {
         assertEquals(1, dao.mediaFor(id).size)
         dao.delete(dao.getById(id)!!)
         assertEquals(0, dao.mediaFor(id).size)
+    }
+
+    @Test(expected = android.database.sqlite.SQLiteConstraintException::class)
+    fun tag_names_are_unique_ignoring_case() {
+        sql("INSERT INTO Tag (name) VALUES ('Cocina')")
+        sql("INSERT INTO Tag (name) VALUES ('cocina')")
     }
 
     @Test fun deleting_category_keeps_post_with_null_category() = runTest {

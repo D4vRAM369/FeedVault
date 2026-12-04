@@ -27,16 +27,14 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val post = dao.getById(inputData.getLong(KEY_POST_ID, -1)) ?: return Result.failure()
 
         return try {
-            val extracted = container.registry.extract(post.canonicalUrl)
-            val downloaded = container.mediaDownloader.download(post.id, post.network, extracted.post.media)
+            val extracted = container.registry.extract(post.originalUrl)
+            val previous = dao.mediaFor(post.id).mapNotNull { m -> m.localPath?.let { m.sourceUrl to it } }.toMap()
+            val downloaded = container.mediaDownloader.download(post.id, post.network, extracted.post.media, previous)
             dao.replaceMedia(post.id, downloaded.media)
             val p = extracted.post
-            dao.update(
-                post.copy(
-                    title = p.title, text = p.text, authorName = p.authorName, authorHandle = p.authorHandle,
-                    publishedAt = p.publishedAt, failureReason = null,
-                    status = if (extracted.usedFallback || downloaded.failedCount > 0) SaveStatus.PARTIAL else SaveStatus.OK,
-                ),
+            dao.applyExtraction(
+                post.id, p.title, p.text, p.authorName, p.authorHandle, p.publishedAt,
+                status = if (extracted.usedFallback || downloaded.failedCount > 0) SaveStatus.PARTIAL else SaveStatus.OK,
             )
             Result.success()
         } catch (e: CancellationException) {
@@ -44,7 +42,7 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         } catch (e: Exception) {
             // Cualquier fallo (red caída, 404, HTML raro) se reintenta; al tercero se da por perdido.
             if (runAttemptCount < MAX_ATTEMPTS - 1) return Result.retry()
-            dao.update(post.copy(status = SaveStatus.FAILED, failureReason = e.message ?: e.javaClass.simpleName))
+            dao.setStatus(post.id, SaveStatus.FAILED, e.message ?: e.javaClass.simpleName)
             Result.success()
         }
     }

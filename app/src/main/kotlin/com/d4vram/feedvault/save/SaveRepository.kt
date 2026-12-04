@@ -21,11 +21,21 @@ class SaveRepository(
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     suspend fun save(sharedText: String): SaveOutcome {
-        val url = UrlNormalizer.firstUrl(sharedText)?.let(UrlNormalizer::canonicalize) ?: return SaveOutcome.NoUrl
-        postDao.findByUrl(url)?.let { return SaveOutcome.AlreadySaved(it.id) }
+        val shared = UrlNormalizer.firstUrl(sharedText) ?: return SaveOutcome.NoUrl
+        val url = UrlNormalizer.canonicalize(shared) ?: return SaveOutcome.NoUrl
+        postDao.findByUrl(url)?.let { existing ->
+            // Compartirlo otra vez lo «despierta»: un PENDING huérfano (proceso muerto antes de encolar)
+            // se encola (KEEP no duplica si ya estaba) y un FAILED se reintenta.
+            when (existing.status) {
+                SaveStatus.PENDING -> ExtractWorker.enqueue(workManager, existing.id, ExistingWorkPolicy.KEEP)
+                SaveStatus.FAILED -> retry(existing.id)
+                SaveStatus.OK, SaveStatus.PARTIAL -> Unit
+            }
+            return SaveOutcome.AlreadySaved(existing.id)
+        }
         val id = postDao.insertOrGetId(
             Post(
-                canonicalUrl = url, network = Network.fromCanonicalUrl(url), title = null, text = null,
+                canonicalUrl = url, originalUrl = shared, network = Network.fromCanonicalUrl(url), title = null, text = null,
                 authorName = null, authorHandle = null, authorAvatarPath = null, publishedAt = null,
                 savedAt = now(), status = SaveStatus.PENDING, failureReason = null, categoryId = null,
             ),
@@ -35,8 +45,7 @@ class SaveRepository(
     }
 
     suspend fun retry(postId: Long) {
-        val post = postDao.getById(postId) ?: return
-        postDao.update(post.copy(status = SaveStatus.PENDING, failureReason = null))
+        postDao.setStatus(postId, SaveStatus.PENDING, null)
         ExtractWorker.enqueue(workManager, postId, ExistingWorkPolicy.REPLACE)
     }
 }

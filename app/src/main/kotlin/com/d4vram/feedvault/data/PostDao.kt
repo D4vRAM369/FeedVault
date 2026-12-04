@@ -28,6 +28,23 @@ abstract class PostDao {
     @Update
     abstract suspend fun update(post: Post)
 
+    /**
+     * Escribe solo lo extraído, sin tocar lo que el usuario haya cambiado mientras tanto (categoría,
+     * favorito, nota). COALESCE: un reintento que ya no encuentra texto no borra el que teníamos.
+     */
+    @Query(
+        """UPDATE Post SET title = COALESCE(:title, title), text = COALESCE(:text, text),
+           authorName = COALESCE(:authorName, authorName), authorHandle = COALESCE(:authorHandle, authorHandle),
+           publishedAt = COALESCE(:publishedAt, publishedAt), status = :status, failureReason = NULL
+           WHERE id = :id""",
+    )
+    abstract suspend fun applyExtraction(
+        id: Long, title: String?, text: String?, authorName: String?, authorHandle: String?, publishedAt: Long?, status: SaveStatus,
+    )
+
+    @Query("UPDATE Post SET status = :status, failureReason = :failureReason WHERE id = :id")
+    abstract suspend fun setStatus(id: Long, status: SaveStatus, failureReason: String?)
+
     @Delete
     abstract suspend fun delete(post: Post)
 

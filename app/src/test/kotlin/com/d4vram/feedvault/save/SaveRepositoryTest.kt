@@ -43,6 +43,30 @@ class SaveRepositoryTest {
         assertEquals(SaveOutcome.AlreadySaved(first.postId), container.saveRepository.save("https://x.com/a/status/1"))
     }
 
+    @Test fun original_url_is_kept_as_shared() = runTest {
+        val id = (container.saveRepository.save("Mira https://www.threads.net/@a/post/XYZ?xmt=1") as SaveOutcome.Enqueued).postId
+        val post = container.postDao.getById(id)!!
+        assertEquals("https://www.threads.net/@a/post/XYZ?xmt=1", post.originalUrl)
+        assertEquals("https://threads.com/@a/post/XYZ", post.canonicalUrl)
+    }
+
+    @Test fun sharing_orphan_pending_post_again_enqueues_it() = runTest {
+        // Post PENDING sin trabajo (p. ej. el proceso murió entre insertar y encolar).
+        val id = container.postDao.insertOrGetId(
+            com.d4vram.feedvault.data.Post(canonicalUrl = "https://a.com/1", originalUrl = "https://a.com/1", network = Network.WEB, title = null, text = null,
+                authorName = null, authorHandle = null, authorAvatarPath = null, publishedAt = null, savedAt = 1, status = SaveStatus.PENDING, failureReason = null, categoryId = null),
+        )
+        assertEquals(SaveOutcome.AlreadySaved(id), container.saveRepository.save("https://a.com/1"))
+        assertEquals(WorkInfo.State.ENQUEUED, container.workManager.getWorkInfosForUniqueWork("extract-$id").get().single().state)
+    }
+
+    @Test fun sharing_failed_post_again_retries_it() = runTest {
+        val id = (container.saveRepository.save("https://a.com/1") as SaveOutcome.Enqueued).postId
+        container.postDao.update(container.postDao.getById(id)!!.copy(status = SaveStatus.FAILED, failureReason = "HTTP 404"))
+        assertEquals(SaveOutcome.AlreadySaved(id), container.saveRepository.save("https://a.com/1"))
+        assertEquals(SaveStatus.PENDING, container.postDao.getById(id)!!.status)
+    }
+
     @Test fun retry_sets_pending_and_reenqueues() = runTest {
         val id = (container.saveRepository.save("https://a.com/1") as SaveOutcome.Enqueued).postId
         container.postDao.update(container.postDao.getById(id)!!.copy(status = SaveStatus.FAILED, failureReason = "HTTP 404"))

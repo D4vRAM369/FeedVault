@@ -53,6 +53,11 @@ class GenericExtractorTest {
         assertTrue(post.media.isEmpty())
     }
 
+    @Test fun non_http_og_images_are_dropped() = runTest {
+        serve("""<html><head><meta property="og:image" content="data:image/png;base64,AAAA"><meta property="og:image" content="https://cdn.example.com/ok.jpg"></head></html>""")
+        assertEquals(listOf("https://cdn.example.com/ok.jpg"), extractor.extract(url()).media.map { it.url })
+    }
+
     @Test fun direct_image_url_returns_single_image_media() = runTest {
         serve("jpegbytes", type = "image/jpeg")
         val post = extractor.extract(url())
