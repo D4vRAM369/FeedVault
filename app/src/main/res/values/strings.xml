@@ -297,4 +297,6 @@
     <string name="capture_saved">Saved from Reddit</string>
     <string name="capture_saved_partial">Saved, but something is still missing</string>
     <string name="capture_not_found">Couldn\'t find the post on this page. Wait for it to load and try again.</string>
+    <string name="capture_hint_auto">Saving from Reddit as soon as the post appears…</string>
+    <string name="capture_timeout">Reddit didn\'t show the post in time. It\'s saved as partial: open it and tap Complete from Reddit.</string>
 </resources>

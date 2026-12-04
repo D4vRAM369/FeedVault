@@ -56,6 +56,18 @@ class ExtractWorkerTest {
         assertTrue(app.container.mediaDownloader.file(media.localPath!!).exists())
     }
 
+    @Test fun capture_finished_during_extraction_is_not_overwritten() = runTest {
+        // La captura asistida de Reddit deja el post OK mientras el worker extrae: el worker no lo pisa.
+        val (id, result) = run(specificFails = false, onExtract = {
+            val dao = app.container.postDao
+            dao.setStatus(dao.findByUrl("https://x.com/a/status/1")!!.id, SaveStatus.OK, null)
+        })
+        assertEquals(ListenableWorker.Result.success(), result)
+        val post = app.container.postDao.getById(id)!!
+        assertEquals(SaveStatus.OK, post.status)
+        assertEquals(null, post.text)
+    }
+
     @Test fun fallback_sets_partial() = runTest {
         val (id, result) = run(specificFails = true)
         assertEquals(ListenableWorker.Result.success(), result)

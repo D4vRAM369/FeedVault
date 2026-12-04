@@ -53,6 +53,7 @@ import com.d4vram.feedvault.FeedVaultApp
 import com.d4vram.feedvault.MainActivity
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.data.SaveStatus
+import com.d4vram.feedvault.model.Network
 import com.d4vram.feedvault.save.SaveOutcome
 import com.d4vram.feedvault.ui.components.FvIcon
 import com.d4vram.feedvault.ui.components.VaultGlyph
@@ -80,7 +81,17 @@ class ShareActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val container = (application as FeedVaultApp).container
         val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
-        lifecycleScope.launch { _outcome.value = container.saveRepository.save(text) }
+        lifecycleScope.launch {
+            val result = container.saveRepository.save(text)
+            // Reddit nuevo: directo a la captura visible, que se guarda sola al aparecer el post (D-015).
+            val reddit = (result as? SaveOutcome.Enqueued)?.let { container.postDao.getById(it.postId) }?.takeIf { it.network == Network.REDDIT }
+            if (reddit != null) {
+                startActivity(RedditCaptureActivity.intent(this@ShareActivity, reddit.id, reddit.canonicalUrl, auto = true))
+                finish()
+            } else {
+                _outcome.value = result
+            }
+        }
         setContent {
             AppTheme(this, container.settings) {
                 val outcome by outcome.collectAsStateWithLifecycle()

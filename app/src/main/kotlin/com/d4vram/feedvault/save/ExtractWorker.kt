@@ -25,6 +25,8 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val container = (applicationContext as FeedVaultApp).container
         val dao = container.postDao
         val post = dao.getById(inputData.getLong(KEY_POST_ID, -1)) ?: return Result.failure()
+        // Ya completo por otra vía (captura asistida de Reddit): no se pisa con una extracción peor.
+        if (post.status == SaveStatus.OK) return Result.success()
 
         return try {
             val extracted = container.registry.extract(post.originalUrl)
@@ -41,6 +43,7 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                     }
                     dao.setCanonicalUrl(post.id, resolved)
                 }
+            if (dao.getById(post.id)?.status == SaveStatus.OK) return Result.success() // se completó mientras extraíamos
             val previous = dao.mediaFor(post.id).mapNotNull { m -> m.localPath?.let { m.sourceUrl to it } }.toMap()
             val downloaded = container.mediaDownloader.download(post.id, post.network, extracted.post.media, previous)
             dao.replaceMedia(post.id, downloaded.media)

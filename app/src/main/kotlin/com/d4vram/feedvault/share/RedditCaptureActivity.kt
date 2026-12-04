@@ -42,13 +42,18 @@ import com.d4vram.feedvault.data.SaveStatus
 import com.d4vram.feedvault.save.RedditCapture
 import com.d4vram.feedvault.ui.components.FvIconButton
 import java.io.File
+import kotlin.coroutines.resume
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONArray
 
 /**
  * «Completar desde Reddit» (D-015): el post en un WebView visible, tal cual lo sirve Reddit a un navegador.
  * No se toca el User-Agent ni se inyecta nada mientras carga; al pulsar Guardar se lee el HTML ya pintado.
  * Las cookies y el almacenamiento web se borran al salir: cada captura empieza limpia.
+ * Con [EXTRA_AUTO] (al compartir desde Reddit) se guarda sola en cuanto aparece el post; si en
+ * [AUTO_TIMEOUT_MS] no aparece (login, red lenta), se cierra y el post queda como lo deje ExtractWorker.
  */
 class RedditCaptureActivity : ComponentActivity() {
     private var webView: WebView? = null
@@ -61,6 +66,8 @@ class RedditCaptureActivity : ComponentActivity() {
         val container = (application as FeedVaultApp).container
         val postId = intent.getLongExtra(EXTRA_POST, -1L)
         val url = intent.getStringExtra(EXTRA_URL) ?: return finish()
+        val auto = intent.getBooleanExtra(EXTRA_AUTO, false)
+        if (auto && savedInstanceState == null) lifecycleScope.launch { autoSave(container, postId) }
         setContent {
             AppTheme(this, container.settings) {
                 val cs = MaterialTheme.colorScheme
@@ -68,12 +75,12 @@ class RedditCaptureActivity : ComponentActivity() {
                     Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         FvIconButton(R.drawable.ic_arrow_back, stringResource(R.string.action_back), { finish() }, tint = cs.onSurface)
                         Text(stringResource(R.string.reader_complete_reddit), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        Button(onClick = { save(container, postId) }, enabled = loaded && !saving, modifier = Modifier.padding(end = 8.dp)) {
+                        Button(onClick = { save(container, postId, auto) }, enabled = loaded && !saving, modifier = Modifier.padding(end = 8.dp)) {
                             Text(stringResource(R.string.action_save))
                         }
                     }
                     Text(
-                        stringResource(R.string.capture_hint), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
+                        stringResource(if (auto) R.string.capture_hint_auto else R.string.capture_hint), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                     )
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -95,7 +102,24 @@ class RedditCaptureActivity : ComponentActivity() {
         webView = this
     }
 
-    private fun save(container: com.d4vram.feedvault.AppContainer, postId: Long) {
+    /** Mira cada medio segundo si Reddit ya pintó `<shreddit-post>`; solo lee el DOM, no toca la página. */
+    private suspend fun autoSave(container: com.d4vram.feedvault.AppContainer, postId: Long) {
+        val end = System.currentTimeMillis() + AUTO_TIMEOUT_MS
+        while (System.currentTimeMillis() < end) {
+            delay(500)
+            if (saving) return // el usuario pulsó Guardar
+            if (loaded && hasPost()) return save(container, postId, auto = true)
+        }
+        Toast.makeText(this, R.string.capture_timeout, Toast.LENGTH_LONG).show()
+        finish()
+    }
+
+    private suspend fun hasPost(): Boolean = suspendCancellableCoroutine { cont ->
+        val view = webView ?: return@suspendCancellableCoroutine cont.resume(false)
+        view.evaluateJavascript("document.querySelector('shreddit-post') !== null") { cont.resume(it == "true") }
+    }
+
+    private fun save(container: com.d4vram.feedvault.AppContainer, postId: Long, auto: Boolean) {
         val view = webView ?: return
         saving = true
         view.evaluateJavascript("document.documentElement.outerHTML") { result ->
@@ -112,7 +136,7 @@ class RedditCaptureActivity : ComponentActivity() {
                     else -> R.string.capture_saved_partial
                 }
                 Toast.makeText(this@RedditCaptureActivity, message, Toast.LENGTH_SHORT).show()
-                if (status != null) finish()
+                if (status != null || auto) finish()
             }
         }
     }
@@ -128,8 +152,10 @@ class RedditCaptureActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_POST = "post_id"
         private const val EXTRA_URL = "url"
+        private const val EXTRA_AUTO = "auto"
+        private const val AUTO_TIMEOUT_MS = 20_000L
 
-        fun intent(context: Context, postId: Long, url: String): Intent =
-            Intent(context, RedditCaptureActivity::class.java).putExtra(EXTRA_POST, postId).putExtra(EXTRA_URL, url)
+        fun intent(context: Context, postId: Long, url: String, auto: Boolean = false): Intent =
+            Intent(context, RedditCaptureActivity::class.java).putExtra(EXTRA_POST, postId).putExtra(EXTRA_URL, url).putExtra(EXTRA_AUTO, auto)
     }
 }
