@@ -108,11 +108,14 @@ class RedditExtractorTest {
         assertEquals(listOf(ExtractedMedia(MediaType.IMAGE, "https://i.redd.it/foto.jpg", 1000, 750)), extractor.extract(postUrl).media)
     }
 
-    @Test fun video_without_audio_is_incomplete() = runTest {
+    @Test fun video_carries_audio_candidates() = runTest {
         serveFixture("video.json")
         val post = extractor.extract(postUrl)
-        assertEquals(listOf(ExtractedMedia(MediaType.VIDEO, "https://v.redd.it/vid1/CMAF_720.mp4?source=fallback", 1280, 720)), post.media)
-        assertFalse(post.complete)
+        val video = post.media.single()
+        assertEquals("https://v.redd.it/vid1/CMAF_720.mp4?source=fallback", video.url)
+        assertEquals("https://v.redd.it/vid1/CMAF_AUDIO_128.mp4", video.audioUrls.first())
+        assertTrue(video.audioUrls.contains("https://v.redd.it/vid1/DASH_AUDIO_64.mp4"))
+        assertTrue(post.complete)
     }
 
     @Test fun link_post_has_no_media() = runTest {

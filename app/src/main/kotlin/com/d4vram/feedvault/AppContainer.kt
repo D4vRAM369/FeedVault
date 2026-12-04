@@ -43,7 +43,7 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
             RedditAuth.userAgent(BuildConfig.VERSION_NAME, BuildConfig.REDDIT_USERNAME),
         )
     }
-    val mediaDownloader by lazy { MediaDownloader(Http.client(), mediaRoot) }
+    val mediaDownloader by lazy { MediaDownloader(Http.client(), mediaRoot, muxer = com.d4vram.feedvault.save.AndroidAudioMuxer) }
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }
     val saveRepository by lazy { SaveRepository(postDao, workManager) }
     val vaultRepository by lazy { VaultRepository(postDao, mediaRoot) }

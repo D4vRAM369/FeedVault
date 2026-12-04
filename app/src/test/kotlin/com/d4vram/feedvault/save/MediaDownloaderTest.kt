@@ -51,6 +51,23 @@ class MediaDownloaderTest {
         assertTrue(result.media.all { it.postId == 42L && downloader.file(it.localPath!!).length() == 64L })
     }
 
+    @Test fun video_gets_first_existing_audio_muxed_in() = runTest {
+        val calls = mutableListOf<String>()
+        val muxing = MediaDownloader(Http.client(), tmp.root, muxer = { video, audio, out ->
+            calls += "${video.name}+${audio.name}"
+            out.writeBytes(video.readBytes() + audio.readBytes()); true
+        })
+        server.enqueue(MockResponse().setHeader("Content-Type", "video/mp4").setBody(Buffer().write(ByteArray(10))))
+        notFound()
+        server.enqueue(MockResponse().setHeader("Content-Type", "video/mp4").setBody(Buffer().write(ByteArray(5))))
+        val item = ExtractedMedia(MediaType.VIDEO, server.url("/v").toString(), audioUrls = listOf(server.url("/a1").toString(), server.url("/a2").toString()))
+        val result = muxing.download(9, Network.REDDIT, listOf(item))
+        assertEquals(listOf("0.mp4+0-audio.mp4"), calls)
+        assertEquals("9/0.mp4", result.media.single().localPath)
+        assertEquals(15L, muxing.file("9/0.mp4").length())
+        assertEquals(listOf("0.mp4"), File(tmp.root, "9").list()!!.toList())
+    }
+
     @Test fun no_part_files_left_after_failure() = runTest {
         image()
         server.enqueue(MockResponse().setHeader("Content-Type", "image/jpeg").setBody(Buffer().write(ByteArray(1024))).setBodyDelay(0, java.util.concurrent.TimeUnit.MILLISECONDS)

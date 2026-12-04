@@ -20,7 +20,7 @@ import org.json.JSONObject
  * 1. API oficial (oauth.reddit.com) si hay client_id ([auth]);
  * 2. el `.json` público;
  * 3. si Reddit lo bloquea (403), el oEmbed oficial: solo título y autor.
- * El vídeo de Reddit va sin audio (el audio es otra pista DASH): se guarda y el post queda incompleto.
+ * El vídeo de Reddit trae el audio en otra pista: se pasan sus URLs candidatas y MediaDownloader los une.
  */
 class RedditExtractor(
     private val client: OkHttpClient,
@@ -63,7 +63,7 @@ class RedditExtractor(
             media = when {
                 video != null -> listOfNotNull(
                     video.optString("fallback_url").ifBlank { null }
-                        ?.let { ExtractedMedia(MediaType.VIDEO, it, video.positiveInt("width"), video.positiveInt("height")) },
+                        ?.let { ExtractedMedia(MediaType.VIDEO, it, video.positiveInt("width"), video.positiveInt("height"), audioUrls(it)) },
                 )
                 data.optJSONObject("gallery_data") != null -> gallery(data).also { skipped = it.size < galleryCount(data) }
                 data.optString("post_hint") == "image" -> listOfNotNull(directImage(data))
@@ -71,7 +71,7 @@ class RedditExtractor(
             },
             // Enlace corto (redd.it, /s/): la URL larga del post, para que el worker detecte duplicados.
             resolvedUrl = if (u.host == "redd.it" || isShareLink(u)) data.optString("permalink").ifBlank { null }?.let { "https://www.reddit.com$it" } else null,
-            complete = video == null && !skipped,
+            complete = !skipped,
         )
     }
 
@@ -152,8 +152,21 @@ class RedditExtractor(
 
     private fun isShareLink(u: HttpUrl) = u.pathSegments.let { it.size == 4 && it[0] == "r" && it[2] == "s" }
 
-    private companion object {
-        val ID = Regex("[a-z0-9]+")
-        val COMMENTS_ID = Regex("""/comments/([a-z0-9]+)""")
+    companion object {
+        /**
+         * Pistas de audio posibles junto a un vídeo de v.redd.it (`…/CMAF_720.mp4`). Reddit ha usado
+         * varios nombres; las que no existen dan 404 y se prueba la siguiente. Un vídeo mudo no tiene ninguna.
+         */
+        fun audioUrls(videoUrl: String): List<String> {
+            val u = videoUrl.toHttpUrlOrNull()?.takeIf { it.host == "v.redd.it" && it.pathSegments.size == 2 } ?: return emptyList()
+            val base = "https://v.redd.it/${u.pathSegments[0]}/"
+            val names = listOf("CMAF_AUDIO_128.mp4", "CMAF_AUDIO_64.mp4", "DASH_AUDIO_128.mp4", "DASH_AUDIO_64.mp4", "DASH_audio.mp4", "audio")
+            // Primero las de la misma familia (CMAF_ o DASH_) que el vídeo.
+            val family = u.pathSegments[1].substringBefore('_')
+            return names.sortedByDescending { it.startsWith(family) }.map { base + it }
+        }
+
+        private val ID = Regex("[a-z0-9]+")
+        private val COMMENTS_ID = Regex("""/comments/([a-z0-9]+)""")
     }
 }

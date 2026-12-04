@@ -25,7 +25,14 @@ data class ExtractedPost(
     val complete: Boolean = true,
 )
 
-data class ExtractedMedia(val type: MediaType, val url: String, val width: Int? = null, val height: Int? = null)
+/** [audioUrls]: vídeo sin sonido con el audio aparte (Reddit); el primero que exista se une al vídeo. */
+data class ExtractedMedia(
+    val type: MediaType,
+    val url: String,
+    val width: Int? = null,
+    val height: Int? = null,
+    val audioUrls: List<String> = emptyList(),
+)
 
 /** Fallo definitivo (404, tipo no soportado…). Un IOException, en cambio, es temporal y se reintenta. */
 class ExtractionException(message: String) : Exception(message)

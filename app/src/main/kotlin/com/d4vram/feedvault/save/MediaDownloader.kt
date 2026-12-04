@@ -20,6 +20,11 @@ import okio.sink
 
 data class DownloadResult(val media: List<Media>, val failedCount: Int)
 
+/** Une un vídeo sin sonido y su pista de audio en un mp4. false si no se pudo (el vídeo se queda mudo). */
+fun interface AudioMuxer {
+    fun mux(video: File, audio: File, out: File): Boolean
+}
+
 /**
  * Descarga los medios de un post a `mediaRoot/<postId>/<posición>.<ext>`. Un medio roto no tumba al resto.
  * En la base de datos se guarda la ruta RELATIVA (`12/0.jpg`): sobrevive a cambios de usuario,
@@ -30,6 +35,7 @@ class MediaDownloader(
     private val mediaRoot: File,
     // ponytail: tope fijo hasta la fase de vídeo (calidad 720p, solo Wi-Fi, ajustes).
     private val maxBytes: Long = 50L * 1024 * 1024,
+    private val muxer: AudioMuxer? = null,
 ) {
     fun file(localPath: String) = File(mediaRoot, localPath)
 
@@ -50,7 +56,7 @@ class MediaDownloader(
         val media = items.mapIndexed { position, item ->
             val skip = item.type == MediaType.VIDEO && !StoreCapabilities.canDownloadVideo(network)
             val path = if (skip) null else {
-                fetch(item.url, folder, position)?.let { "$postId/$it" }
+                fetch(item.url, folder, "$position")?.let { name -> withAudio(item, folder, name, position); "$postId/$name" }
                     ?: existing[item.url]
                     ?: null.also { failed++ }
             }
@@ -62,12 +68,27 @@ class MediaDownloader(
         DownloadResult(media, failed)
     }
 
+    /** Baja la primera pista de audio que exista y la une al vídeo, que se reemplaza. Si algo falla, queda mudo. */
+    private suspend fun withAudio(item: ExtractedMedia, folder: File, name: String, position: Int) {
+        val muxer = muxer ?: return
+        if (item.audioUrls.isEmpty()) return
+        val audio = item.audioUrls.firstNotNullOfOrNull { fetch(it, folder, "$position-audio") }?.let { File(folder, it) } ?: return
+        val video = File(folder, name)
+        val out = File(folder, "$position.mux")
+        try {
+            if (muxer.mux(video, audio, out)) out.renameTo(video)
+        } finally {
+            audio.delete()
+            out.delete()
+        }
+    }
+
     /**
      * Escribe a un `.part` y lo renombra al acabar: nunca queda un archivo a medias con nombre final.
      * Devuelve el nombre del archivo, o null si falla (URL no http, HTTP de error, red, demasiado grande).
      */
-    private suspend fun fetch(url: String, folder: File, position: Int): String? {
-        val part = File(folder, "$position.part")
+    private suspend fun fetch(url: String, folder: File, base: String): String? {
+        val part = File(folder, "$base.part")
         try {
             val call = client.newCall(Request.Builder().url(url).build())
             call.execute().use { response ->
@@ -88,7 +109,7 @@ class MediaDownloader(
                         sink.write(chunk, read)
                     }
                 }
-                val target = File(folder, "$position.${extension(body.contentType())}")
+                val target = File(folder, "$base.${extension(body.contentType())}")
                 return if (part.renameTo(target)) target.name else null
             }
         } catch (e: CancellationException) {
