@@ -66,6 +66,20 @@ class ShareActivityTest {
         assertEquals(setOf("https://a.example.com/1", "https://b.example.com/2"), posts().map { it.canonicalUrl }.toSet())
     }
 
+    @Test fun second_share_is_saved_even_if_the_sheet_closes_right_away() {
+        // Dos enlaces en menos de un segundo y la hoja se cierra enseguida (p. ej. abre la captura de Reddit).
+        val first = Intent(app, ShareActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "https://a.example.com/1")
+        val controller = Robolectric.buildActivity(ShareActivity::class.java, first).create()
+        controller.newIntent(Intent(first).putExtra(Intent.EXTRA_TEXT, "https://b.example.com/2"))
+        controller.pause().stop().destroy()
+        repeat(200) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (posts().size == 2) return
+            Thread.sleep(10)
+        }
+        assertEquals(setOf("https://a.example.com/1", "https://b.example.com/2"), posts().map { it.canonicalUrl }.toSet())
+    }
+
     @Test fun share_same_url_twice_reports_already_saved() {
         share("https://twitter.com/a/status/1")
         assertTrue(share("https://x.com/a/status/1") is SaveOutcome.AlreadySaved)

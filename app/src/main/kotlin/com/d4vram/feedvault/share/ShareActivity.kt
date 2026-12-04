@@ -67,7 +67,9 @@ import com.d4vram.feedvault.ui.theme.categoryColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Recibe «Compartir → FeedVault». Transparente: guarda y muestra una hoja encima de la app de la que
@@ -102,11 +104,18 @@ class ShareActivity : ComponentActivity() {
         val container = (application as FeedVaultApp).container
         val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
         val streams = intent.sharedStreams()
-        lifecycleScope.launch {
-            val result = if (streams.isEmpty()) container.saveRepository.save(text) else {
-                // Vídeo o foto como archivo (p. ej. una historia bajada con otra app): eso ya es la copia.
-                container.saveRepository.saveFiles(text, copySharedFiles(contentResolver, streams, container.sharedFilesDir, intent.type))
+        val resolver = contentResolver
+        // El guardado corre fuera de la hoja (appScope): cerrarla no lo cancela. Solo el aviso depende de ella.
+        val saving = container.appScope.async {
+            container.shareLock.withLock {
+                if (streams.isEmpty()) container.saveRepository.save(text) else {
+                    // Vídeo o foto como archivo (p. ej. una historia bajada con otra app): eso ya es la copia.
+                    container.saveRepository.saveFiles(text, copySharedFiles(resolver, streams, container.sharedFilesDir, intent.type))
+                }
             }
+        }
+        lifecycleScope.launch {
+            val result = saving.await()
             val postId = (result as? SaveOutcome.Enqueued)?.postId ?: (result as? SaveOutcome.AlreadySaved)?.postId
             val capture = postId?.let { container.postDao.getById(it) }?.takeIf { needsCapture(result, it) }
             if (capture != null) {

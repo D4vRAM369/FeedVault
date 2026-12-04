@@ -69,6 +69,13 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     /** yt-dlp (solo fdroid); null en play. */
     val videoTool by lazy { StoreCapabilities.videoTool(appContext) }
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }
+    /**
+     * Para guardar lo compartido: vive lo que el proceso, no lo que la hoja. Si la hoja se cierra (abre la captura,
+     * el usuario la descarta) con un segundo enlace a medio guardar, ese guardado termina igual.
+     */
+    val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+    /** Dos enlaces compartidos casi a la vez se guardan de uno en uno, en el orden en que llegaron. */
+    val shareLock = kotlinx.coroutines.sync.Mutex()
     val saveRepository by lazy { SaveRepository(postDao, workManager, mediaDownloader = { mediaDownloader }) }
     /** Vídeos y fotos compartidos como archivo: se copian aquí y MediaDownloader los mueve a [mediaRoot]. */
     val sharedFilesDir: File get() = File(videoToolDir, "shared")
