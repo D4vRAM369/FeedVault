@@ -39,6 +39,13 @@ class UrlNormalizerTest {
         // El enlace de compartir redirige con el título doblemente codificado.
         UrlNormalizer.canonicalize("https://www.reddit.com/r/espanahabla/comments/1ycay06/el_que_campa%25C3%25B1a/?share_id=x&utm_source=share"),
     )
+    @Test fun reddit_slug_never_survives_any_encoding() {
+        // Ningún slug (ni crudo, ni %C3, ni %25C3) llega a la URL guardada: si llegara, cada codificación sería un duplicado.
+        for (slug in listOf("campaña", "campa%C3%B1a", "campa%25C3%25B1a", "campa%2525C3%2525B1a")) assertEquals(
+            "https://reddit.com/r/a/comments/1y",
+            UrlNormalizer.canonicalize("https://old.reddit.com/r/a/comments/1y/$slug/"),
+        )
+    }
     @Test fun short_links_detected() {
         assertTrue(UrlNormalizer.isShortLink("https://reddit.com/r/espanahabla/s/mYMNaerMGk"))
         assertTrue(UrlNormalizer.isShortLink("https://pin.it/6wtJyLGkM"))

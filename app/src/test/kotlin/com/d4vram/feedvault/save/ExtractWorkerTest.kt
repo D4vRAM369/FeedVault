@@ -154,6 +154,15 @@ class ExtractWorkerTest {
         assertEquals("https://reddit.com/r/a/comments/1", app.container.postDao.getById(id)!!.canonicalUrl)
     }
 
+    @Test fun redirect_with_double_encoded_slug_stores_clean_url() = runTest {
+        // Caso real: el enlace corto redirige a una URL con el título codificado dos veces (%25C3).
+        genericApp(text = "t", resolvedUrl = "https://www.reddit.com/r/a/comments/1/el_que_campa%25C3%25B1a/?share_id=x")
+        val id = saveAndWork("https://www.reddit.com/r/a/s/CODE1")
+        val url = app.container.postDao.getById(id)!!.canonicalUrl
+        assertEquals("https://reddit.com/r/a/comments/1", url)
+        assertTrue(!url.contains('%'))
+    }
+
     @Test fun second_short_link_to_same_post_is_merged() = runTest {
         genericApp(text = "t", resolvedUrl = "https://www.reddit.com/r/a/comments/1/titulo/")
         val first = saveAndWork("https://www.reddit.com/r/a/s/CODE1")

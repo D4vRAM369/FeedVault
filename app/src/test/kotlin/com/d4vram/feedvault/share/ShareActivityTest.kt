@@ -2,6 +2,7 @@ package com.d4vram.feedvault.share
 
 import android.content.Intent
 import android.os.Looper
+import com.d4vram.feedvault.data.SaveStatus
 import com.d4vram.feedvault.extract.ExtractorRegistry
 import com.d4vram.feedvault.model.Network
 import com.d4vram.feedvault.save.FakeExtractor
@@ -57,5 +58,20 @@ class ShareActivityTest {
         share("https://twitter.com/a/status/1")
         assertTrue(share("https://x.com/a/status/1") is SaveOutcome.AlreadySaved)
         assertEquals(1, posts().size)
+    }
+
+    @Test fun reddit_capture_only_when_new_or_incomplete() = runBlocking {
+        val id = (app.container.saveRepository.save("https://www.reddit.com/r/a/comments/1/t") as SaveOutcome.Enqueued).postId
+        val dao = app.container.postDao
+        fun post() = runBlocking { dao.getById(id)!! }
+        assertTrue(needsRedditCapture(SaveOutcome.Enqueued(id), post()))
+        val again = SaveOutcome.AlreadySaved(id)
+        for ((status, capture) in listOf(SaveStatus.PARTIAL to true, SaveStatus.FAILED to true, SaveStatus.OK to false, SaveStatus.PENDING to false)) {
+            dao.setStatus(id, status, null)
+            assertEquals(status.name, capture, needsRedditCapture(again, post()))
+        }
+        // Otra red: nunca captura de Reddit.
+        val web = (app.container.saveRepository.save("https://blog.example.com/p") as SaveOutcome.Enqueued).postId
+        assertTrue(!needsRedditCapture(SaveOutcome.Enqueued(web), dao.getById(web)!!))
     }
 }

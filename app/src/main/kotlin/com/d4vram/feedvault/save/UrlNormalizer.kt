@@ -46,6 +46,8 @@ object UrlNormalizer {
 
         // Reddit: el post es /r/<sub>/comments/<id>; el título de la ruta es decorativo y a veces llega
         // doblemente codificado (%25C3%25B1) desde el enlace de compartir, así que rompería los duplicados.
+        // old./new./np.reddit.com son el mismo post: sin esto, ni el host ni el slug se normalizaban.
+        if (host.endsWith(".reddit.com")) host = "reddit.com"
         if (host == "reddit.com") REDDIT_POST.find(path)?.let { m -> path = m.value; params.clear() }
 
         if (host == "youtu.be") {

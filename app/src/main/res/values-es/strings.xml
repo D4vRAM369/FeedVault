@@ -196,6 +196,31 @@
     <string name="categories_name">Nombre</string>
     <string name="categories_color">Color</string>
     <string name="categories_icon">Icono</string>
+    <!-- Nombres que lee TalkBack en la hoja de categoría -->
+    <string name="hue_tide">Turquesa</string>
+    <string name="hue_kelp">Verde</string>
+    <string name="hue_moss">Musgo</string>
+    <string name="hue_sand">Arena</string>
+    <string name="hue_amber">Ámbar</string>
+    <string name="hue_clay">Arcilla</string>
+    <string name="hue_coral">Coral</string>
+    <string name="hue_rose">Rosa</string>
+    <string name="hue_plum">Ciruela</string>
+    <string name="hue_harbor">Azul</string>
+    <string name="hue_lagoon">Laguna</string>
+    <string name="hue_slate">Pizarra</string>
+    <string name="icon_menu_book">Libro</string>
+    <string name="icon_sailing">Vela</string>
+    <string name="icon_draw">Dibujo</string>
+    <string name="icon_skillet">Cocina</string>
+    <string name="icon_school">Estudio</string>
+    <string name="icon_eco">Naturaleza</string>
+    <string name="icon_chair">Hogar</string>
+    <string name="icon_terminal">Código</string>
+    <string name="icon_music_note">Música</string>
+    <string name="icon_fitness_center">Deporte</string>
+    <string name="icon_lightbulb">Ideas</string>
+    <string name="icon_bookmark">Marcador</string>
     <string name="categories_deleted">Categoría borrada. Sus guardados pasan a Sin ordenar.</string>
     <string name="categories_empty_title">Aún no hay categorías</string>
     <string name="categories_empty_body">Las categorías dan a cada guardado un color y un sitio. Empieza con unas pocas amplias: Lectura, Recetas, Viajes.</string>
@@ -310,4 +335,15 @@
     <string name="capture_not_found">No encuentro el post en esta página. Espera a que cargue y vuelve a probar.</string>
     <string name="capture_hint_auto">Guardando desde Reddit en cuanto aparezca el post…</string>
     <string name="capture_timeout">Reddit no mostró el post a tiempo. Queda guardado como parcial: ábrelo y pulsa Completar desde Reddit.</string>
+    <string name="settings_export_body">Un .zip con todos tus posts y sus medios</string>
+    <string name="settings_import_body">Reemplaza todo lo que hay en FeedVault</string>
+    <string name="backup_working">Trabajando…</string>
+    <string name="backup_exported">Copia guardada</string>
+    <string name="backup_failed">No se pudo: %1$s</string>
+    <string name="backup_import_title">¿Reemplazar tu archivo?</string>
+    <string name="action_replace">Reemplazar</string>
+    <plurals name="backup_import_body">
+        <item quantity="one">La copia tiene %1$d post, del %2$s. Se borrará todo lo que hay ahora en FeedVault y la app se reiniciará.</item>
+        <item quantity="other">La copia tiene %1$d posts, del %2$s. Se borrará todo lo que hay ahora en FeedVault y la app se reiniciará.</item>
+    </plurals>
 </resources>

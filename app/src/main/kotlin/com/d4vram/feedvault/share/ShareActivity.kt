@@ -83,8 +83,8 @@ class ShareActivity : ComponentActivity() {
         val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
         lifecycleScope.launch {
             val result = container.saveRepository.save(text)
-            // Reddit nuevo: directo a la captura visible, que se guarda sola al aparecer el post (D-015).
-            val reddit = (result as? SaveOutcome.Enqueued)?.let { container.postDao.getById(it.postId) }?.takeIf { it.network == Network.REDDIT }
+            val postId = (result as? SaveOutcome.Enqueued)?.postId ?: (result as? SaveOutcome.AlreadySaved)?.postId
+            val reddit = postId?.let { container.postDao.getById(it) }?.takeIf { needsRedditCapture(result, it) }
             if (reddit != null) {
                 startActivity(RedditCaptureActivity.intent(this@ShareActivity, reddit.id, reddit.canonicalUrl, auto = true))
                 finish()
@@ -100,6 +100,15 @@ class ShareActivity : ComponentActivity() {
         }
     }
 }
+
+/**
+ * Reddit va a la captura visible, que se guarda sola al aparecer el post (D-015): si es nuevo, y también
+ * si ya estaba pero sin copia completa (PARCIAL o FALLIDO), porque volver a compartir es pedir otro intento.
+ * Uno OK o aún PENDIENTE muestra el aviso normal.
+ */
+internal fun needsRedditCapture(result: SaveOutcome, post: com.d4vram.feedvault.data.Post): Boolean =
+    post.network == Network.REDDIT &&
+        (result is SaveOutcome.Enqueued || post.status == SaveStatus.PARTIAL || post.status == SaveStatus.FAILED)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

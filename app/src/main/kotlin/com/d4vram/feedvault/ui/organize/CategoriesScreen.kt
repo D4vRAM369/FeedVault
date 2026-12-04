@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -270,7 +271,7 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
         containerColor = cs.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
-        Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Column(Modifier.imePadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(if (category == null) R.string.categories_new else R.string.categories_edit_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 FvIconButton(R.drawable.ic_close, stringResource(R.string.action_close), onDismiss)
@@ -285,8 +286,9 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
                 Grid(CategoryHue.entries) { h ->
                     val on = h == hue
                     val c = categoryColors(h)
+                    val hueLabel = stringResource(h.label)
                     Box(
-                        Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = h.name },
+                        Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = hueLabel },
                         contentAlignment = Alignment.Center,
                     ) {
                         Surface(onClick = { hue = h }, shape = CircleShape, color = c.dot, modifier = Modifier.size(36.dp).then(if (on) Modifier.border(3.dp, cs.onSurface, CircleShape) else Modifier)) {
@@ -296,14 +298,15 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
                 }
             }
             Section(stringResource(R.string.categories_icon)) {
-                Grid(CATEGORY_ICONS) { (key, res) ->
+                Grid(CATEGORY_ICONS) { (key, res, labelRes) ->
                     val on = key == icon
+                    val iconLabel = stringResource(labelRes)
                     Surface(
                         onClick = { icon = key },
                         shape = RoundedCornerShape(14.dp),
                         color = if (on) colors.tint else Color.Transparent,
                         contentColor = if (on) colors.ink else cs.onSurfaceVariant,
-                        modifier = Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = key },
+                        modifier = Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = iconLabel },
                     ) { Box(contentAlignment = Alignment.Center) { FvIcon(res, null) } }
                 }
             }

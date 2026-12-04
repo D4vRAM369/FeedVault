@@ -1,5 +1,7 @@
 package com.d4vram.feedvault.ui.theme
 
+import androidx.annotation.StringRes
+import com.d4vram.feedvault.R
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import kotlin.math.cos
@@ -10,9 +12,11 @@ import kotlin.math.sin
  * Las 12 tonalidades de categoría del contrato visual. Cada una es un solo tono OKLCH; la luminosidad
  * la fija el tema, así todas cumplen AA como texto sobre su propio tinte en claro y en oscuro.
  */
-enum class CategoryHue(val hue: Float, val chroma: Float = 0.11f) {
-    Tide(185f), Kelp(145f), Moss(115f), Sand(85f), Amber(62f), Clay(45f, 0.07f),
-    Coral(30f), Rose(355f), Plum(320f), Harbor(255f), Lagoon(220f), Slate(240f, 0.03f);
+enum class CategoryHue(val hue: Float, @StringRes val label: Int, val chroma: Float = 0.11f) {
+    Tide(185f, R.string.hue_tide), Kelp(145f, R.string.hue_kelp), Moss(115f, R.string.hue_moss),
+    Sand(85f, R.string.hue_sand), Amber(62f, R.string.hue_amber), Clay(45f, R.string.hue_clay, 0.07f),
+    Coral(30f, R.string.hue_coral), Rose(355f, R.string.hue_rose), Plum(320f, R.string.hue_plum),
+    Harbor(255f, R.string.hue_harbor), Lagoon(220f, R.string.hue_lagoon), Slate(240f, R.string.hue_slate, 0.03f);
 
     /**
      * Color que se guarda en `Category.colorArgb`: el punto del tema claro. Guardar el tono por nombre
