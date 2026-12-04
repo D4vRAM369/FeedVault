@@ -50,13 +50,13 @@ class RedditExtractorTest {
     @Test fun request_path() = runTest {
         serveFixture("self_post.json")
         extractor.extract(postUrl)
-        assertEquals("/comments/abc/.json?raw_json=1", server.takeRequest().path)
+        assertEquals("/comments/abc/.json?raw_json=1&limit=1&depth=1", server.takeRequest().path)
     }
 
     @Test fun redd_it_uses_id_directly() = runTest {
         serveFixture("self_post.json")
         val post = extractor.extract("https://redd.it/abc")
-        assertEquals("/comments/abc/.json?raw_json=1", server.takeRequest().path)
+        assertEquals("/comments/abc/.json?raw_json=1&limit=1&depth=1", server.takeRequest().path)
         assertEquals("https://www.reddit.com/r/prueba/comments/abc/titulo/", post.resolvedUrl) // para deduplicar con el enlace largo
     }
 
@@ -67,7 +67,7 @@ class RedditExtractorTest {
         val post = extractor.extract("https://www.reddit.com/r/prueba/s/CODE")
         assertEquals("/r/prueba/s/CODE", server.takeRequest().path)
         server.takeRequest()
-        assertEquals("/comments/abc/.json?raw_json=1", server.takeRequest().path)
+        assertEquals("/comments/abc/.json?raw_json=1&limit=1&depth=1", server.takeRequest().path)
         assertEquals("https://www.reddit.com/r/prueba/comments/abc/titulo/", post.resolvedUrl)
     }
 
@@ -92,13 +92,15 @@ class RedditExtractorTest {
 
     @Test fun gallery_in_order_skipping_invalid() = runTest {
         serveFixture("gallery.json")
+        val post = extractor.extract(postUrl)
         assertEquals(
             listOf(
                 ExtractedMedia(MediaType.IMAGE, "https://preview.redd.it/img2.png?width=1920&format=png&auto=webp&s=2", 1920, 1080),
                 ExtractedMedia(MediaType.IMAGE, "https://preview.redd.it/img1.jpg?width=800&format=pjpg&auto=webp&s=1", 800, 600),
             ),
-            extractor.extract(postUrl).media,
+            post.media,
         )
+        assertFalse(post.complete) // un elemento sin procesar: falta un medio
     }
 
     @Test fun direct_image_post() = runTest {
@@ -133,6 +135,12 @@ class RedditExtractorTest {
 
     @Test fun empty_listing_throws() = runTest {
         server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("[]"))
+        assertFails { extractor.extract(postUrl) }
+    }
+
+    @Test fun oversized_response_throws() = runTest {
+        // Más de Http.MAX_HTML_BYTES: se corta la lectura y el JSON queda roto.
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(" ".repeat(Http.MAX_HTML_BYTES) + javaClass.getResource("/fixtures/reddit/self_post.json")!!.readText()))
         assertFails { extractor.extract(postUrl) }
     }
 }

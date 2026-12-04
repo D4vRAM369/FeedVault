@@ -45,11 +45,14 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             val downloaded = container.mediaDownloader.download(post.id, post.network, extracted.post.media, previous)
             dao.replaceMedia(post.id, downloaded.media)
             // Sin texto ni medios (muro de login, página vacía) no es una copia: PARTIAL para poder reintentar.
-            val empty = (p.text ?: post.text).isNullOrBlank() && downloaded.media.isEmpty()
+            // El título solo cuenta si viene del extractor de la red (un enlace de Reddit); del genérico suele ser «Instagram».
+            val empty = (p.text ?: post.text).isNullOrBlank() && downloaded.media.isEmpty() &&
+                (!extracted.bySpecific || p.title.isNullOrBlank())
             dao.applyExtraction(
                 post.id, p.title, p.text, p.authorName, p.authorHandle, p.publishedAt,
                 status = if (extracted.usedFallback || downloaded.failedCount > 0 || empty || !p.complete) SaveStatus.PARTIAL else SaveStatus.OK,
             )
+            extracted.fallbackReason?.let { dao.setStatus(post.id, SaveStatus.PARTIAL, it) }
             Result.success()
         } catch (e: CancellationException) {
             throw e

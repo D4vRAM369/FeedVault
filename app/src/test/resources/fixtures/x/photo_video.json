@@ -84,22 +84,6 @@
      }
     ]
    }
-  },
-  {
-   "type": "animated_gif",
-   "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/G.jpg",
-   "original_info": {
-    "width": 400,
-    "height": 300
-   },
-   "video_info": {
-    "variants": [
-     {
-      "content_type": "application/x-mpegURL",
-      "url": "https://video.twimg.com/tweet_video/G.m3u8"
-     }
-    ]
-   }
   }
  ]
 }

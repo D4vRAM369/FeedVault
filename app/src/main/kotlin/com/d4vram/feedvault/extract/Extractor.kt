@@ -30,7 +30,13 @@ data class ExtractedMedia(val type: MediaType, val url: String, val width: Int? 
 /** Fallo definitivo (404, tipo no soportado…). Un IOException, en cambio, es temporal y se reintenta. */
 class ExtractionException(message: String) : Exception(message)
 
-data class RegistryResult(val post: ExtractedPost, val usedFallback: Boolean)
+/** [bySpecific]: respondió el extractor de la red. [fallbackReason]: por qué falló, si cayó al genérico. */
+data class RegistryResult(
+    val post: ExtractedPost,
+    val usedFallback: Boolean,
+    val bySpecific: Boolean = false,
+    val fallbackReason: String? = null,
+)
 
 /** Elige el extractor de la red; si falla o no hay ninguno, responde el genérico. */
 class ExtractorRegistry(private val specific: List<Extractor>, private val generic: Extractor) {
@@ -38,11 +44,11 @@ class ExtractorRegistry(private val specific: List<Extractor>, private val gener
         val extractor = specific.firstOrNull { it.canHandle(url) }
             ?: return RegistryResult(generic.extract(url), usedFallback = false)
         return try {
-            RegistryResult(extractor.extract(url), usedFallback = false)
+            RegistryResult(extractor.extract(url), usedFallback = false, bySpecific = true)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            RegistryResult(generic.extract(url), usedFallback = true)
+            RegistryResult(generic.extract(url), usedFallback = true, fallbackReason = e.message ?: e.javaClass.simpleName)
         }
     }
 }

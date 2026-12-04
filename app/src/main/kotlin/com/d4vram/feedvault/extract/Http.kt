@@ -2,6 +2,7 @@ package com.d4vram.feedvault.extract
 
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
 
 object Http {
     /** Navegador móvil genérico: muchas redes sirven una página vacía a clientes desconocidos. */
@@ -18,4 +19,11 @@ object Http {
     }
 
     fun client(): OkHttpClient = shared
+
+    /** Como mucho MAX_HTML_BYTES: una respuesta gigante no puede tumbar la app (si se corta, el JSON queda roto y falla). */
+    fun ResponseBody.cappedString(): String {
+        val source = source()
+        source.request(MAX_HTML_BYTES.toLong())
+        return source.buffer.readString(minOf(source.buffer.size, MAX_HTML_BYTES.toLong()), Charsets.UTF_8)
+    }
 }

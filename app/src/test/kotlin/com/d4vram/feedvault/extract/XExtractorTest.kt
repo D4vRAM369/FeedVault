@@ -40,9 +40,11 @@ class XExtractorTest {
     }
 
     @Test fun token_matches_react_tweet_algorithm() {
-        assertEquals("6dq", syndicationToken("20"))
-        assertEquals("3unkjt2ir2etfr", syndicationToken("1588866345678901234"))
-        assertEquals("55qq2hsyb5lz1w", syndicationToken("2128450402186387868"))
+        // Valores de node: ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "")
+        assertEquals("6dq1a2xwd93", syndicationToken("20"))
+        assertEquals("138spvehogpo", syndicationToken("123"))
+        assertEquals("3unkjt2ir2f", syndicationToken("1588866345678901234"))
+        assertEquals("55qq2hsyb5m", syndicationToken("2128450402186387868"))
     }
 
     @Test fun can_handle_status_urls_only() {
@@ -55,7 +57,7 @@ class XExtractorTest {
     @Test fun request_uses_id_and_token() = runTest {
         serveFixture("text_only.json")
         extractor.extract("https://x.com/a/status/123?s=20")
-        assertEquals("/tweet-result?id=123&token=${syndicationToken("123")}&lang=es", server.takeRequest().path)
+        assertEquals("/tweet-result?id=123&token=138spvehogpo&lang=es", server.takeRequest().path)
     }
 
     @Test fun photo_and_video_tweet() = runTest {
@@ -77,9 +79,27 @@ class XExtractorTest {
         assertTrue(post.complete)
     }
 
-    @Test fun hls_only_video_is_skipped() = runTest {
-        serveFixture("photo_video.json") // el animated_gif de la fixture solo trae .m3u8
-        assertTrue(extract().media.none { it.type == MediaType.GIF })
+    @Test fun hls_only_video_is_skipped_and_marks_incomplete() = runTest {
+        serveFixture("hls_only.json") // foto + animated_gif que solo trae .m3u8
+        val post = extract("40")
+        assertEquals(listOf(MediaType.IMAGE), post.media.map { it.type })
+        assertFalse(post.complete) // falta un medio: no es copia entera
+    }
+
+    private fun serveJson(json: String) = server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(json))
+    private val user = "\"user\":{\"name\":\"Ana\",\"screen_name\":\"ana\"}"
+
+    @Test fun url_entity_without_tco_is_ignored() = runTest {
+        serveJson("""{"__typename":"Tweet","id_str":"1","text":"Hola","created_at":"2026-12-03T11:24:55.000Z",$user,
+            "entities":{"urls":[{"expanded_url":"https://example.com"},{"url":"https://t.co/x","expanded_url":null}]}}""")
+        assertEquals("Hola", extract("1").text)
+    }
+
+    @Test fun article_tweet_is_incomplete() = runTest {
+        // Artículo de X (texto largo aparte): el embed solo trae el enlace.
+        serveJson("""{"__typename":"Tweet","id_str":"1","text":"https://t.co/art","display_text_range":[0,16],"created_at":"2026-12-03T11:24:55.000Z",$user,
+            "entities":{"urls":[{"url":"https://t.co/art","expanded_url":"http://x.com/i/article/2122340667510960129"}]}}""")
+        assertFalse(extract("1").complete)
     }
 
     @Test fun long_note_tweet_is_incomplete() = runTest {

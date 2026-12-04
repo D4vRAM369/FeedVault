@@ -1,6 +1,7 @@
 package com.d4vram.feedvault.extract
 
 import com.d4vram.feedvault.data.MediaType
+import com.d4vram.feedvault.extract.Http.cappedString
 import com.d4vram.feedvault.model.Network
 import com.d4vram.feedvault.save.UrlNormalizer
 import java.time.Instant
@@ -32,20 +33,23 @@ class XExtractor(
         val request = Request.Builder().url("$baseUrl/tweet-result?id=$id&token=${syndicationToken(id)}&lang=es").build()
         val json = client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw ExtractionException("HTTP ${response.code}")
-            try { JSONObject(response.body.string()) } catch (e: JSONException) { throw ExtractionException("Not JSON") }
+            try { JSONObject(response.body.cappedString()) } catch (e: JSONException) { throw ExtractionException("Not JSON") }
         }
         // Borrado, protegido o respuesta vacía: que responda el genérico.
         if (json.optString("__typename") != "Tweet" || !json.has("text")) throw ExtractionException("Post unavailable")
         val user = json.optJSONObject("user")
+        val text = text(json)
+        val media = media(json)
         ExtractedPost(
             network = Network.X,
             title = null,
-            text = text(json),
+            text = text.ifBlank { null },
             authorName = user?.optString("name")?.ifBlank { null },
             authorHandle = user?.optString("screen_name")?.ifBlank { null }?.let { "@$it" },
             publishedAt = json.optString("created_at").ifBlank { null }?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() },
-            media = media(json),
-            complete = !json.has("note_tweet"),
+            media = media,
+            // Tuit largo (note_tweet), artículo de X (solo trae el enlace) o algún medio sin mp4: copia incompleta.
+            complete = !json.has("note_tweet") && ARTICLE !in text && media.size == mediaCount(json),
         )
     }
 
@@ -61,12 +65,15 @@ class XExtractor(
         json.optJSONObject("entities")?.optJSONArray("urls")?.let { urls ->
             for (i in 0 until urls.length()) {
                 val u = urls.getJSONObject(i)
-                val expanded = u.optString("expanded_url").ifBlank { null } ?: continue
-                text = text.replace(u.optString("url"), expanded)
+                val short = u.optString("url").takeIf { it.startsWith("https://t.co/") } ?: continue
+                val expanded = u.optString("expanded_url").takeIf { it.startsWith("http") } ?: continue // JSON null = "null"
+                text = text.replace(short, expanded)
             }
         }
         return text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&").trim()
     }
+
+    private fun mediaCount(json: JSONObject) = json.optJSONArray("mediaDetails")?.length() ?: 0
 
     private fun media(json: JSONObject): List<ExtractedMedia> {
         val details = json.optJSONArray("mediaDetails") ?: return emptyList()
@@ -100,26 +107,38 @@ class XExtractor(
 
     private companion object {
         val STATUS_ID = Regex("""/status/(\d+)""")
+        val ARTICLE = Regex("""x\.com/i/article/""")
     }
 }
 
 /**
- * El token que pide el CDN de embeds: `(id / 1e15 * π)` en base 36, sin ceros ni punto.
- * Mismo algoritmo que la librería `react-tweet` (lo que hace el JS de las webs que incrustan tuits).
+ * El token que pide el CDN de embeds: `((id / 1e15) * π).toString(36)` sin ceros ni punto, como `react-tweet`.
+ * La fracción sigue a V8 (`DoubleToRadixCString`): los dígitos justos para identificar el double, con redondeo.
  */
 internal fun syndicationToken(id: String): String {
-    val x = id.toDouble() / 1e15 * PI
-    val out = StringBuilder(x.toLong().toString(36))
-    var fraction = x - floor(x)
-    if (fraction > 0) {
-        out.append('.')
-        repeat(11) {
-            if (fraction == 0.0) return@repeat
+    val value = id.toDouble() / 1e15 * PI
+    var integer = floor(value)
+    var fraction = value - integer
+    var delta = maxOf(0.5 * (Math.nextUp(value) - value), Double.MIN_VALUE)
+    val digits = mutableListOf<Int>()
+    if (fraction >= delta) {
+        do {
             fraction *= 36
+            delta *= 36
             val digit = fraction.toInt()
-            out.append(digit.toString(36))
+            digits += digit
             fraction -= digit
-        }
+            if ((fraction > 0.5 || (fraction == 0.5 && digit % 2 == 1)) && fraction + delta > 1) {
+                // Redondeo hacia arriba, con acarreo hacia la izquierda.
+                while (true) {
+                    if (digits.isEmpty()) { integer += 1; break }
+                    val last = digits.removeAt(digits.lastIndex)
+                    if (last + 1 < 36) { digits += last + 1; break }
+                }
+                break
+            }
+        } while (fraction >= delta)
     }
-    return out.toString().replace(Regex("(0+|\\.)"), "")
+    val fractionText = digits.joinToString("") { it.toString(36) }
+    return (integer.toLong().toString(36) + "." + fractionText).replace(Regex("(0+|\\.)"), "")
 }

@@ -1,0 +1,43 @@
+{
+ "__typename": "Tweet",
+ "lang": "es",
+ "id_str": "40",
+ "created_at": "2026-12-03T11:24:55.000Z",
+ "display_text_range": [
+  0,
+  7
+ ],
+ "text": "Con GIF",
+ "user": {
+  "id_str": "1",
+  "name": "Ana Prueba",
+  "screen_name": "anaprueba",
+  "profile_image_url_https": "https://pbs.twimg.com/profile_images/1/a_normal.jpg"
+ },
+ "mediaDetails": [
+  {
+   "type": "photo",
+   "media_url_https": "https://pbs.twimg.com/media/FotoA.jpg",
+   "original_info": {
+    "width": 1200,
+    "height": 800
+   }
+  },
+  {
+   "type": "animated_gif",
+   "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/G.jpg",
+   "original_info": {
+    "width": 400,
+    "height": 300
+   },
+   "video_info": {
+    "variants": [
+     {
+      "content_type": "application/x-mpegURL",
+      "url": "https://video.twimg.com/tweet_video/G.m3u8"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -162,4 +162,20 @@ class ExtractWorkerTest {
         val id = saveAndWork("https://example.com/p")
         assertEquals(SaveStatus.PARTIAL, app.container.postDao.getById(id)!!.status)
     }
+
+    @Test fun specific_extractor_title_only_is_ok() = runTest {
+        // Post de Reddit que enlaza a un artículo: el título es el contenido. Con el genérico no (título «Instagram» = muro).
+        app = testApp(ExtractorRegistry(listOf(FakeExtractor(Network.REDDIT, fails = false, text = null)), FakeExtractor(Network.WEB, fails = false)))
+        val id = saveAndWork("https://www.reddit.com/r/a/comments/abc/t")
+        assertEquals(SaveStatus.OK, app.container.postDao.getById(id)!!.status)
+    }
+
+    @Test fun fallback_reason_is_recorded() = runTest {
+        // Si el extractor de la red falla y responde el genérico, queda dicho por qué (p. ej. «HTTP 403»).
+        app = testApp(ExtractorRegistry(listOf(FakeExtractor(Network.REDDIT, fails = true)), FakeExtractor(Network.WEB, fails = false)))
+        val id = saveAndWork("https://www.reddit.com/r/a/comments/abc/t")
+        val post = app.container.postDao.getById(id)!!
+        assertEquals(SaveStatus.PARTIAL, post.status)
+        assertEquals("REDDIT no responde", post.failureReason)
+    }
 }
