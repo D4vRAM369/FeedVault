@@ -45,6 +45,8 @@ class PostActions(
     val pause: (Long) -> Unit,
     val openOriginal: (String) -> Unit,
     val toggleFavorite: (Long, Boolean) -> Unit,
+    /** «Faltan medios ⟳»: igual que «Regenerar medios» del lector (en Reddit, Threads y Quora abre la captura). */
+    val regenerate: (com.d4vram.feedvault.data.Post) -> Unit = { retry(it.id) },
 )
 
 /** Fondo de la tarjeta: superficie baja; si falló, con un poco del contenedor de error. */
@@ -116,7 +118,7 @@ fun PostCard(item: PostUi, actions: PostActions, modifier: Modifier = Modifier) 
                     overflow = TextOverflow.Ellipsis,
                 )
                 AuthorLine(item)
-                if (status == SaveStatus.PARTIAL) PartialRetry(item) { actions.retry(post.id) }
+                if (status == SaveStatus.PARTIAL) PartialRetry(item) { actions.regenerate(post) }
                 if (saving) {
                     // Un guardado puede quedarse colgado (red, una librería que falla): siempre se puede parar o relanzar.
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

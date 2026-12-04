@@ -130,6 +130,11 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
         pause = { library.pause(it) },
         openOriginal = { context.openUrl(it) },
         toggleFavorite = { id, fav -> library.setFavorite(id, fav) },
+        regenerate = { post ->
+            if (com.d4vram.feedvault.save.PageCapture.supports(post.network)) {
+                context.startActivity(com.d4vram.feedvault.share.CaptureActivity.intent(context, post.id, post.network, post.canonicalUrl))
+            } else library.retry(post.id)
+        },
     )
 
     BackHandler(enabled = readerId == null && overlay == null && tab != Tab.LIBRARY) { tab = Tab.LIBRARY }
