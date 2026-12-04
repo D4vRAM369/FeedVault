@@ -185,6 +185,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null) {
                                 onToggleLayout = library::toggleLayout, onClearFilters = library::clearFilters,
                                 onToggleFavorites = library::toggleFavorites, onNetwork = library::setNetwork,
                                 onTag = library::setTag, onCategory = library::toggleCategory,
+                                onCategories = { push(Overlay.CATEGORIES) }, onSettings = { push(Overlay.SETTINGS) },
                                 contentPadding = padding,
                             )
                         }

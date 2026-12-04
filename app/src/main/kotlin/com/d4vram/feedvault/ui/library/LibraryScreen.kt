@@ -69,9 +69,11 @@ fun LibraryScreen(
     onNetwork: (Network?) -> Unit,
     onTag: (Long?) -> Unit,
     onCategory: (Long) -> Unit,
+    onCategories: () -> Unit,
+    onSettings: () -> Unit,
     contentPadding: PaddingValues,
 ) {
-    val header: @Composable () -> Unit = { LibraryHeader(state, grid, onToggleLayout, onClearFilters, onToggleFavorites, onNetwork, onTag, onCategory) }
+    val header: @Composable () -> Unit = { LibraryHeader(state, grid, onToggleLayout, onClearFilters, onToggleFavorites, onNetwork, onTag, onCategory, onCategories, onSettings) }
     when {
         state == null -> LoadingLibrary(header, contentPadding)
         state.total == 0 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
@@ -124,9 +126,11 @@ private fun LibraryHeader(
     onNetwork: (Network?) -> Unit,
     onTag: (Long?) -> Unit,
     onCategory: (Long) -> Unit,
+    onCategories: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     Column {
-        // Barra superior: marca + cambiar rejilla/lista.
+        // Barra superior: marca + rejilla/lista, categorías y ajustes.
         Row(Modifier.fillMaxWidth().height(64.dp).padding(start = 4.dp, end = 0.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 VaultGlyph(Modifier.size(28.dp), color = MaterialTheme.colorScheme.primary)
@@ -139,6 +143,8 @@ private fun LibraryHeader(
                     onClick = onToggleLayout,
                 )
             }
+            FvIconButton(R.drawable.ic_folder_open, stringResource(R.string.categories_title), onCategories)
+            FvIconButton(R.drawable.ic_settings, stringResource(R.string.settings_title), onSettings)
         }
         Column(Modifier.padding(start = 4.dp, top = 4.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(R.string.library_title), style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
