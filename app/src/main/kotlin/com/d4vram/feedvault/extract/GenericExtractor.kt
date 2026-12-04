@@ -25,13 +25,14 @@ class GenericExtractor(private val client: OkHttpClient) : Extractor {
             val contentType = response.body.contentType()
             // La red se deduce de la URL pedida: un X que cae aquí sigue siendo X.
             val network = Network.fromCanonicalUrl(url)
-            when (contentType?.type) {
+            val post = when (contentType?.type) {
                 "image" -> direct(network, if (contentType.subtype == "gif") MediaType.GIF else MediaType.IMAGE, finalUrl)
                 "video" -> direct(network, MediaType.VIDEO, finalUrl)
                 null, "text" -> fromHtml(network, parse(response.body, finalUrl))
                 else -> if (contentType.subtype == "xhtml+xml") fromHtml(network, parse(response.body, finalUrl))
                         else throw ExtractionException("Unsupported content type: ${contentType.type}/${contentType.subtype}")
             }
+            post.copy(resolvedUrl = finalUrl)
         }
     }
 

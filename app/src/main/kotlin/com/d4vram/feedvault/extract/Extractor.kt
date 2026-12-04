@@ -19,6 +19,8 @@ data class ExtractedPost(
     val authorHandle: String?,
     val publishedAt: Long?,
     val media: List<ExtractedMedia>,
+    /** URL tras las redirecciones, si el extractor la conoce. */
+    val resolvedUrl: String? = null,
 )
 
 data class ExtractedMedia(val type: MediaType, val url: String, val width: Int? = null, val height: Int? = null)

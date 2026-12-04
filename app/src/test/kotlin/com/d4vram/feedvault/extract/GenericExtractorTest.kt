@@ -34,6 +34,12 @@ class GenericExtractorTest {
         }
     }
 
+    @Test fun reports_url_after_redirects() = runTest {
+        server.enqueue(MockResponse().setResponseCode(301).setHeader("Location", "/final"))
+        serve(fixture("no_og.html"))
+        assertEquals(server.url("/final").toString(), extractor.extract(url()).resolvedUrl)
+    }
+
     @Test fun article_fixture_extracts_title_text_author_two_images_and_date() = runTest {
         serve(fixture("article.html"))
         val post = extractor.extract(url())

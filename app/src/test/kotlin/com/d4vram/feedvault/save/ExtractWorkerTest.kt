@@ -118,4 +118,42 @@ class ExtractWorkerTest {
         assertEquals(firstPath, app.container.postDao.mediaFor(id).single().localPath)
         assertTrue(app.container.mediaDownloader.file(firstPath).exists())
     }
+
+    /** App cuyo único extractor es un genérico sin texto ni medios (muro de login) que acaba en [resolvedUrl]. */
+    private fun genericApp(text: String? = null, resolvedUrl: String? = null) {
+        app = testApp(ExtractorRegistry(emptyList(), FakeExtractor(Network.WEB, fails = false, text = text, resolvedUrl = resolvedUrl)))
+    }
+
+    private suspend fun saveAndWork(url: String): Long {
+        val id = (app.container.saveRepository.save(url) as SaveOutcome.Enqueued).postId
+        work(id)
+        return id
+    }
+
+    @Test fun nothing_extracted_sets_partial() = runTest {
+        genericApp()
+        val id = saveAndWork("https://www.instagram.com/p/ABC/")
+        assertEquals(SaveStatus.PARTIAL, app.container.postDao.getById(id)!!.status)
+    }
+
+    @Test fun short_link_adopts_resolved_url() = runTest {
+        genericApp(text = "t", resolvedUrl = "https://www.reddit.com/r/a/comments/1/titulo/?share_id=x&utm_source=share")
+        val id = saveAndWork("https://www.reddit.com/r/a/s/CODE1")
+        assertEquals("https://reddit.com/r/a/comments/1/titulo", app.container.postDao.getById(id)!!.canonicalUrl)
+    }
+
+    @Test fun second_short_link_to_same_post_is_merged() = runTest {
+        genericApp(text = "t", resolvedUrl = "https://www.reddit.com/r/a/comments/1/titulo/")
+        val first = saveAndWork("https://www.reddit.com/r/a/s/CODE1")
+        val second = saveAndWork("https://www.reddit.com/r/a/s/CODE2")
+        assertNull(app.container.postDao.getById(second))
+        assertEquals(first, app.container.postDao.findByUrl("https://reddit.com/r/a/comments/1/titulo")!!.id)
+    }
+
+    @Test fun redirect_of_normal_url_is_ignored() = runTest {
+        // Un post de Instagram que redirige al login no puede adoptar esa URL: todos se fusionarían en uno.
+        genericApp(resolvedUrl = "https://www.instagram.com/accounts/login/")
+        val id = saveAndWork("https://www.instagram.com/p/ABC/")
+        assertEquals("https://instagram.com/p/ABC", app.container.postDao.getById(id)!!.canonicalUrl)
+    }
 }

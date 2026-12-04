@@ -28,13 +28,27 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
         return try {
             val extracted = container.registry.extract(post.originalUrl)
+            val p = extracted.post
+            // Enlace corto (reddit.com/r/…/s/…, pin.it): la URL real del post se conoce ahora, tras las redirecciones.
+            p.resolvedUrl?.takeIf { UrlNormalizer.isShortLink(post.canonicalUrl) }
+                ?.let(UrlNormalizer::canonicalize)?.takeIf { it != post.canonicalUrl }
+                ?.let { resolved ->
+                    if (dao.findByUrl(resolved) != null) {
+                        // Ya estaba guardado con otro enlace corto: este es un duplicado recién creado.
+                        // ponytail: se borra sin mirar si el usuario lo tocó en estos segundos; fusionar si llega a pasar.
+                        dao.delete(post)
+                        return Result.success()
+                    }
+                    dao.setCanonicalUrl(post.id, resolved)
+                }
             val previous = dao.mediaFor(post.id).mapNotNull { m -> m.localPath?.let { m.sourceUrl to it } }.toMap()
             val downloaded = container.mediaDownloader.download(post.id, post.network, extracted.post.media, previous)
             dao.replaceMedia(post.id, downloaded.media)
-            val p = extracted.post
+            // Sin texto ni medios (muro de login, página vacía) no es una copia: PARTIAL para poder reintentar.
+            val empty = (p.text ?: post.text).isNullOrBlank() && downloaded.media.isEmpty()
             dao.applyExtraction(
                 post.id, p.title, p.text, p.authorName, p.authorHandle, p.publishedAt,
-                status = if (extracted.usedFallback || downloaded.failedCount > 0) SaveStatus.PARTIAL else SaveStatus.OK,
+                status = if (extracted.usedFallback || downloaded.failedCount > 0 || empty) SaveStatus.PARTIAL else SaveStatus.OK,
             )
             Result.success()
         } catch (e: CancellationException) {
