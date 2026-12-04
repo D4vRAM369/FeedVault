@@ -188,7 +188,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null) {
                             LibraryScreen(
                                 state = state, grid = grid, actions = postActions,
                                 onToggleLayout = library::toggleLayout, onClearFilters = library::clearFilters,
-                                onToggleFavorites = library::toggleFavorites, onNetwork = library::setNetwork,
+                                onToggleFavorites = library::toggleFavorites, onToggleArchived = library::toggleArchived, onNetwork = library::setNetwork,
                                 onTag = library::setTag, onCategory = library::toggleCategory,
                                 onCategories = { push(Overlay.CATEGORIES) }, onSettings = { push(Overlay.SETTINGS) },
                                 contentPadding = padding,

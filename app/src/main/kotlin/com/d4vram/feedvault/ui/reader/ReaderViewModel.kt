@@ -61,6 +61,7 @@ class ReaderViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReaderUi.Loading)
 
     fun setFavorite(favorite: Boolean) = viewModelScope.launch { vault.setFavorite(postId, favorite) }
+    fun setArchived(archived: Boolean) = viewModelScope.launch { vault.setArchived(postId, archived) }
     fun setNote(note: String) = viewModelScope.launch { vault.setNote(postId, note) }
     fun setText(text: String) = viewModelScope.launch { vault.setText(postId, text) }
     fun retry() = viewModelScope.launch { saver.retry(postId) }

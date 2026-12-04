@@ -207,6 +207,11 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                 HorizontalDivider(color = cs.outlineVariant)
                 ActionRow(R.drawable.ic_sell, stringResource(R.string.reader_tags), cs.onSurface) { actions.organize(OrganizeMode.TAGS) }
                 HorizontalDivider(color = cs.outlineVariant)
+                // Archivar: sale de Inicio y de Marea, sigue en la búsqueda y en el filtro «Archivados» (RF-14).
+                ActionRow(R.drawable.ic_archive, stringResource(if (post.archived) R.string.reader_unarchive else R.string.reader_archive), cs.onSurface) {
+                    vm.setArchived(!post.archived)
+                }
+                HorizontalDivider(color = cs.outlineVariant)
                 if (com.d4vram.feedvault.save.PageCapture.supports(post.network) && post.status != SaveStatus.OK && post.status != SaveStatus.PENDING) {
                     ActionRow(R.drawable.ic_download, stringResource(R.string.reader_complete_from, post.network.displayName()), cs.onSurface) {
                         actions.completeFromPage(post.id, post.network, post.canonicalUrl)

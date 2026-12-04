@@ -17,6 +17,8 @@ class VaultRepository(
 
     suspend fun setFavorite(postId: Long, favorite: Boolean) = postDao.setFavorite(postId, favorite)
 
+    suspend fun setArchived(postId: Long, archived: Boolean) = postDao.setArchived(postId, archived)
+
     /** Una nota vacía o solo con espacios se guarda como «sin nota». */
     suspend fun setNote(postId: Long, note: String?) = postDao.setNote(postId, note?.trim()?.takeIf { it.isNotEmpty() })
 

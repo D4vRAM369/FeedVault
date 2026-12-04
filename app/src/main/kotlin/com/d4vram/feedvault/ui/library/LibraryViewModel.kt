@@ -28,8 +28,10 @@ data class LibraryFilters(
     val network: Network? = null,
     val tagId: Long? = null,
     val categoryId: Long? = null,
+    /** Solo lo archivado. Sin este filtro lo archivado no sale en Inicio (RF-14). */
+    val archivedOnly: Boolean = false,
 ) {
-    val any: Boolean get() = favoritesOnly || network != null || tagId != null || categoryId != null
+    val any: Boolean get() = favoritesOnly || network != null || tagId != null || categoryId != null || archivedOnly
 }
 
 data class LibraryState(
@@ -40,11 +42,13 @@ data class LibraryState(
     val networks: List<Network>,
     val filters: LibraryFilters,
     val mediaBytes: Long,
+    val archivedCount: Int = 0,
 )
 
 /** Aplica los filtros (lógica pura, con tests). `tagsByPost`: postId → ids de sus etiquetas. */
 fun List<PostUi>.filteredBy(filters: LibraryFilters, tagsByPost: Map<Long, Set<Long>>): List<PostUi> = filter { item ->
-    (!filters.favoritesOnly || item.post.favorite) &&
+    item.post.archived == filters.archivedOnly &&
+        (!filters.favoritesOnly || item.post.favorite) &&
         (filters.network == null || item.post.network == filters.network) &&
         (filters.categoryId == null || item.post.categoryId == filters.categoryId) &&
         (filters.tagId == null || tagsByPost[item.id]?.contains(filters.tagId) == true)
@@ -61,7 +65,7 @@ class LibraryViewModel(
     private val _grid = MutableStateFlow(true)
     val grid: StateFlow<Boolean> = _grid.asStateFlow()
 
-    private val library = postDao.observeLibrary()
+    private val library = postDao.observeAllWithMedia()
 
     // Recalcula lo que ocupa el archivo solo cuando cambia el número de posts o de medios.
     private val mediaBytes = library
@@ -78,7 +82,8 @@ class LibraryViewModel(
         val byId = categories.associateBy { it.id }
         val all = posts.map { PostUi.from(it, byId) }
         LibraryState(
-            total = all.size,
+            total = all.count { !it.post.archived },
+            archivedCount = all.count { it.post.archived },
             posts = all.filteredBy(f, tagsByPost),
             categories = categories,
             tags = tags.filter { tag -> tagsByPost.values.any { tag.id in it } },
@@ -91,6 +96,7 @@ class LibraryViewModel(
     fun toggleLayout() = _grid.update { !it }
     fun clearFilters() = filters.update { LibraryFilters() }
     fun toggleFavorites() = filters.update { it.copy(favoritesOnly = !it.favoritesOnly) }
+    fun toggleArchived() = filters.update { it.copy(archivedOnly = !it.archivedOnly) }
     fun setNetwork(network: Network?) = filters.update { it.copy(network = network) }
     fun setTag(tagId: Long?) = filters.update { it.copy(tagId = tagId) }
     fun toggleCategory(id: Long) = filters.update { it.copy(categoryId = if (it.categoryId == id) null else id) }
