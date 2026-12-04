@@ -54,7 +54,7 @@ class GenericExtractor(private val client: OkHttpClient) : Extractor {
                 .map { it.text().trim() }.filter { it.isNotEmpty() }.joinToString("\n\n")
             // ponytail: el más largo gana; una heurística de «contenido principal» (Readability) si se queda corto.
             if (paragraphs.length > (description?.length ?: 0)) paragraphs else description
-        }
+        }?.takeUnless(::isPlaceholder)
         val images = doc.select("meta[property=og:image]").map { it.absUrl("content") }
             .filter { it.toHttpUrlOrNull() != null } // fuera data:, ftp:, javascript:…
             .distinct().map { ExtractedMedia(MediaType.IMAGE, it) }
@@ -66,9 +66,22 @@ class GenericExtractor(private val client: OkHttpClient) : Extractor {
             authorHandle = null,
             publishedAt = doc.meta("article:published_time")?.let { runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() },
             media = images,
+            // Lo que se ve es un aviso de error o de login, no el post: falta el contenido.
+            complete = text != null || images.isNotEmpty(),
         )
     }
+
+    /** Texto de una página de error o de «activa JavaScript» que algunas webs sirven en vez del contenido. */
+    private fun isPlaceholder(text: String): Boolean = text.length < 300 && PLACEHOLDERS.any { text.contains(it, ignoreCase = true) }
 
     private fun Document.meta(key: String): String? =
         selectFirst("meta[property=$key], meta[name=$key]")?.attr("content")?.trim()?.takeIf { it.isNotEmpty() }
 }
+
+// ponytail: lista fija de avisos vistos de verdad; se añade uno cuando aparezca otro.
+private val PLACEHOLDERS = listOf(
+    "Something went wrong. Wait a moment and try again.", // Quora
+    "JavaScript is not available.",
+    "Please enable JavaScript",
+    "You need to enable JavaScript to run this app.",
+)

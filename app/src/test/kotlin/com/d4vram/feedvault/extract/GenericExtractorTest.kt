@@ -7,6 +7,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -32,6 +33,15 @@ class GenericExtractorTest {
         } catch (e: ExtractionException) {
             assertTrue(e.message, e.message!!.contains(messagePart))
         }
+    }
+
+    @Test fun error_page_text_is_dropped_and_post_is_partial() = runTest {
+        serve("""<html><head><meta property="og:title" content="Who are the founders of Quora? - Quora"></head>
+            <body><p>Something went wrong. Wait a moment and try again.</p></body></html>""")
+        val post = extractor.extract(url())
+        assertEquals("Who are the founders of Quora? - Quora", post.title)
+        assertNull(post.text)
+        assertFalse(post.complete)
     }
 
     @Test fun reports_url_after_redirects() = runTest {
