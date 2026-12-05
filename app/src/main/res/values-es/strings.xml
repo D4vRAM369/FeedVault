@@ -221,9 +221,9 @@
     <string name="icon_fitness_center">Deporte</string>
     <string name="icon_lightbulb">Ideas</string>
     <string name="icon_bookmark">Marcador</string>
-    <string name="categories_deleted">Categoría borrada. Sus guardados pasan a Sin ordenar.</string>
+    <string name="categories_deleted">Categoría borrada. Sus guardados pasan a Sin categoría.</string>
     <string name="categories_empty_title">Aún no hay categorías</string>
-    <string name="categories_empty_body">Las categorías dan a cada guardado un color y un sitio. Empieza con unas pocas amplias: Lectura, Recetas, Viajes.</string>
+    <string name="categories_empty_body">Las categorías dan a cada guardado un color. Empieza con unas pocas amplias: Lectura, Recetas, Viajes.</string>
     <string name="tags_hint">Las etiquetas son libres y sin color. Toca para renombrar o fusionar.</string>
     <string name="tags_rename_title">Renombrar etiqueta</string>
     <string name="tags_merge_into">O fusionar en</string>
@@ -297,7 +297,7 @@
     <string name="onboarding_2_title">Solo tuyo</string>
     <string name="onboarding_2_body">Sin cuenta, sin servidor, sin rastreo. Tu archivo no sale de este móvil salvo que lo exportes.</string>
     <string name="onboarding_3_title">Te presento Marea</string>
-    <string name="onboarding_3_body">Cada día la marea te devuelve unos cuantos guardados que habías olvidado: primero los más antiguos y los que nunca reabriste.</string>
+    <string name="onboarding_3_body">Cada día la marea te devuelve unos cuantos guardados que habías olvidado. Los antiguos y los que nunca reabriste vuelven más a menudo.</string>
     <string name="onboarding_share">Compartir</string>
     <string name="onboarding_copy_link">Copiar enlace</string>
     <string name="onboarding_messages">Mensajes</string>
@@ -321,7 +321,7 @@
     <!-- Share sheet -->
     <string name="share_saved">Guardado en FeedVault</string>
     <string name="share_failed">No se pudo guardar este enlace</string>
-    <string name="share_failed_body">Este enlace no lleva a un post que FeedVault sepa leer. El enlace se ha guardado en «Sin ordenar» para que no lo pierdas.</string>
+    <string name="share_failed_body">Este enlace no lleva a un post que FeedVault sepa leer. El enlace se ha guardado en «Sin categoría» para que no lo pierdas.</string>
     <string name="share_failed_no_link_body">Lo que has compartido no tiene un enlace web. Comparte el enlace del post.</string>
     <string name="share_category">Añadir a una categoría · opcional</string>
     <plurals name="share_closes_in">
@@ -351,7 +351,7 @@
     <string name="settings_import_body">Reemplaza todo lo que hay en FeedVault</string>
     <string name="backup_working">Trabajando…</string>
     <string name="backup_exported">Copia guardada</string>
-    <string name="backup_failed">No se pudo: %1$s</string>
+    <string name="backup_failed">La copia falló: %1$s</string>
     <string name="backup_import_title">¿Reemplazar tu archivo?</string>
     <string name="action_replace">Reemplazar</string>
     <plurals name="backup_import_body">
@@ -400,11 +400,11 @@
     <string name="regenerate_all">Regenerar medios</string>
     <string name="regenerate_all_body">Vuelve a bajar lo que falta o está roto en toda la biblioteca</string>
     <string name="regenerate_all_running">En curso, de uno en uno. Toca para cancelar.</string>
-    <string name="regenerate_none">Nada que arreglar: todos los posts tienen sus medios. Marca «Incluir todos» para regenerarlo todo igualmente.</string>
+    <string name="regenerate_none">Nada que arreglar: todos los posts tienen sus medios. Marca «Incluir todos los posts» para regenerarlo todo igualmente.</string>
     <plurals name="regenerate_confirm">
-        <item quantity="one">Se volverá a descargar %d post, de uno en uno. Usa datos móviles salvo que elijas solo Wi-Fi. Lo ya guardado se queda si algo falla.</item>
-        <item quantity="many">Se volverán a descargar %d posts, de uno en uno. Usa datos móviles salvo que elijas solo Wi-Fi. Lo ya guardado se queda si algo falla.</item>
-        <item quantity="other">Se volverán a descargar %d posts, de uno en uno. Usa datos móviles salvo que elijas solo Wi-Fi. Lo ya guardado se queda si algo falla.</item>
+        <item quantity="one">Se volverá a descargar %d post, de uno en uno. Usa datos móviles salvo que elijas solo con wifi. Lo ya guardado se queda si algo falla.</item>
+        <item quantity="many">Se volverán a descargar %d posts, de uno en uno. Usa datos móviles salvo que elijas solo con wifi. Lo ya guardado se queda si algo falla.</item>
+        <item quantity="other">Se volverán a descargar %d posts, de uno en uno. Usa datos móviles salvo que elijas solo con wifi. Lo ya guardado se queda si algo falla.</item>
     </plurals>
     <plurals name="regenerate_needs_capture">
         <item quantity="one">%d post de Quora necesita su página: ábrelo y toca «Regenerar medios».</item>
@@ -412,7 +412,7 @@
         <item quantity="other">%d posts de Quora necesitan su página: abre cada uno y toca «Regenerar medios».</item>
     </plurals>
     <string name="regenerate_include_all">Incluir todos los posts</string>
-    <string name="regenerate_wifi_only">Solo con Wi-Fi</string>
+    <string name="regenerate_wifi_only">Solo con wifi</string>
     <string name="regenerate_start">Regenerar</string>
     <string name="regenerate_channel">Regenerar medios</string>
     <string name="regenerate_progress">Regenerando %1$d de %2$d</string>

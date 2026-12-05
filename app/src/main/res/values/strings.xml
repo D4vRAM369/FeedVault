@@ -78,7 +78,7 @@
     <string name="library_sub_empty">Nothing saved yet</string>
     <string name="library_loading">Opening your vault…</string>
     <string name="library_empty_title">Your vault is empty</string>
-    <string name="library_empty_body">Everything you save lives here, on this phone — readable offline, for as long as you keep it.</string>
+    <string name="library_empty_body">Everything you save stays on this phone. You can read it offline, for as long as you keep it.</string>
     <string name="how_step1_title">Open any post</string>
     <string name="how_step1_body">Threads, Instagram, X, Reddit, any web page</string>
     <string name="how_step2_title">Tap Share</string>
@@ -111,7 +111,7 @@
     <string name="reader_next_image">Next image</string>
     <string name="reader_zoom_image">Zoom image</string>
     <string name="reader_your_note">Your note</string>
-    <string name="reader_note_placeholder">Add a note — why did you keep this?</string>
+    <string name="reader_note_placeholder">Add a note: why did you keep this?</string>
     <string name="reader_edit_note">Edit note</string>
     <string name="reader_saved_meta">Saved %1$s from %2$s · %3$s · %4$s</string>
     <string name="reader_everything_offline">everything offline</string>
@@ -128,7 +128,7 @@
     <string name="search_clear">Clear search</string>
     <string name="search_recent">Recent</string>
     <string name="search_clear_recent">Clear</string>
-    <string name="search_hint">Search looks through text, authors and notes — all on this phone, nothing is uploaded.</string>
+    <string name="search_hint">Search looks through text, authors and notes on this phone. Nothing is uploaded.</string>
     <plurals name="search_count">
         <item quantity="one">%d save · searched offline</item>
         <item quantity="other">%d saves · searched offline</item>
@@ -217,7 +217,7 @@
     <string name="icon_bookmark">Bookmark</string>
     <string name="categories_deleted">Category deleted. Its saves are now Unsorted.</string>
     <string name="categories_empty_title">No categories yet</string>
-    <string name="categories_empty_body">Categories give each save a color and a home. Start with a few broad ones — Reading, Recipes, Travel.</string>
+    <string name="categories_empty_body">Categories give each save a color. Start with a few broad ones: Reading, Recipes, Travel.</string>
     <string name="tags_hint">Tags are free-form and color-less. Tap to rename or merge.</string>
     <string name="tags_rename_title">Rename tag</string>
     <string name="tags_merge_into">Or merge into</string>
@@ -234,15 +234,15 @@
     <string name="settings_dynamic_unsupported">Needs Android 12 or later</string>
     <string name="settings_media">Saving media</string>
     <string name="settings_videos">Download videos</string>
-    <string name="settings_wifi">Only on Wi‑Fi</string>
+    <string name="settings_wifi">Only on Wi-Fi</string>
     <string name="settings_ytdlp_auto">Update yt-dlp automatically</string>
-    <string name="settings_ytdlp_auto_body">Once a day, on Wi‑Fi only. It downloads from github.com and checks the signature before using it.</string>
+    <string name="settings_ytdlp_auto_body">Once a day, on Wi-Fi only. It downloads from github.com and checks the signature before using it.</string>
     <string name="settings_ytdlp_update">Update yt-dlp now</string>
     <string name="settings_ytdlp_version">Version in use: %1$s</string>
     <string name="settings_ytdlp_checking">Checking…</string>
     <string name="ytdlp_updated">yt-dlp updated to %1$s</string>
     <string name="ytdlp_up_to_date">yt-dlp is up to date (%1$s)</string>
-    <string name="ytdlp_failed">Couldn\'t update yt-dlp: %1$s</string>
+    <string name="ytdlp_failed">Couldn’t update yt-dlp: %1$s</string>
     <string name="settings_privacy_ytdlp">Videos are downloaded with yt-dlp, which is updated from github.com.</string>
     <string name="settings_reminder">Daily Marea reminder</string>
     <string name="settings_storage">Storage &amp; backup</string>
@@ -288,7 +288,7 @@
     <string name="onboarding_2_title">Yours alone</string>
     <string name="onboarding_2_body">No account, no server, no tracking. Your vault never leaves this phone unless you export it.</string>
     <string name="onboarding_3_title">Meet Marea</string>
-    <string name="onboarding_3_body">Each day the tide brings back a few saves you’d forgotten — oldest and never-reopened first.</string>
+    <string name="onboarding_3_body">Each day the tide brings back a few saves you’d forgotten. Older and never-reopened ones come back more often.</string>
     <string name="onboarding_share">Share</string>
     <string name="onboarding_copy_link">Copy link</string>
     <string name="onboarding_messages">Messages</string>
@@ -333,14 +333,14 @@
     <string name="capture_hint">Wait for the post to load, then tap Save.</string>
     <string name="capture_saved">Saved from %1$s</string>
     <string name="capture_saved_partial">Saved, but something is still missing</string>
-    <string name="capture_not_found">Couldn\'t find the post on this page. Wait for it to load and try again.</string>
+    <string name="capture_not_found">Couldn’t find the post on this page. Wait for it to load and try again.</string>
     <string name="capture_hint_auto">Saving from %1$s as soon as the post appears…</string>
-    <string name="capture_timeout">%1$s didn\'t show the post in time. It\'s saved as partial: open it and tap Complete from %1$s.</string>
+    <string name="capture_timeout">%1$s didn’t show the post in time. It’s saved as partial: open it and tap Complete from %1$s.</string>
     <string name="settings_export_body">A .zip with all your posts and their media</string>
     <string name="settings_import_body">Replaces everything in FeedVault</string>
     <string name="backup_working">Working…</string>
     <string name="backup_exported">Backup saved</string>
-    <string name="backup_failed">Couldn\'t do it: %1$s</string>
+    <string name="backup_failed">Backup failed: %1$s</string>
     <string name="backup_import_title">Replace your vault?</string>
     <string name="action_replace">Replace</string>
     <plurals name="backup_import_body">
@@ -388,14 +388,14 @@
     <string name="regenerate_all">Regenerate media</string>
     <string name="regenerate_all_body">Download again what is missing or broken in the whole library</string>
     <string name="regenerate_all_running">In progress, one post at a time. Tap to cancel.</string>
-    <string name="regenerate_none">Nothing to fix: every post has its media. Tick «Include all» to regenerate everything anyway.</string>
+    <string name="regenerate_none">Nothing to fix: every post has its media. Tick “Include all posts” to regenerate everything anyway.</string>
     <plurals name="regenerate_confirm">
         <item quantity="one">%d post will be downloaded again, one at a time. It uses mobile data unless you choose Wi-Fi only. What is already saved stays if something fails.</item>
         <item quantity="other">%d posts will be downloaded again, one at a time. It uses mobile data unless you choose Wi-Fi only. What is already saved stays if something fails.</item>
     </plurals>
     <plurals name="regenerate_needs_capture">
-        <item quantity="one">%d Quora post needs its page: open it and tap «Regenerate media».</item>
-        <item quantity="other">%d Quora posts need their page: open each one and tap «Regenerate media».</item>
+        <item quantity="one">%d Quora post needs its page: open it and tap “Regenerate media”.</item>
+        <item quantity="other">%d Quora posts need their page: open each one and tap “Regenerate media”.</item>
     </plurals>
     <string name="regenerate_include_all">Include all posts</string>
     <string name="regenerate_wifi_only">Wi-Fi only</string>
@@ -403,5 +403,5 @@
     <string name="regenerate_channel">Regenerating media</string>
     <string name="regenerate_progress">Regenerating %1$d of %2$d</string>
     <string name="settings_videos_body">Off: only text and images are saved</string>
-    <string name="settings_wifi_body">On mobile data, videos wait; then use Regenerate media on Wi‑Fi</string>
+    <string name="settings_wifi_body">On mobile data, videos wait; then use Regenerate media on Wi-Fi</string>
 </resources>
