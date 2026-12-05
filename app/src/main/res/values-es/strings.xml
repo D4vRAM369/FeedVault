@@ -390,6 +390,16 @@
     <string name="action_pause">Pausar</string>
     <string name="card_paused_reason">En pausa. El enlace está guardado: pulsa Reintentar para guardarlo.</string>
     <string name="card_interrupted_reason">El guardado se interrumpió. El enlace está guardado: pulsa Reintentar para guardarlo.</string>
+    <string name="card_empty_page_reason">La página llegó vacía (seguramente pide iniciar sesión). Reintentar el enlace suele dar lo mismo.</string>
+    <string name="failure_gone">Este post ya no existe: se borró o el enlace está mal.</string>
+    <string name="failure_private">El post es privado o la red solo lo enseña con la sesión iniciada.</string>
+    <string name="failure_rejected">La red rechazó a FeedVault (%1$s).</string>
+    <string name="failure_temporary">Problema de red o del servidor. Prueba otra vez dentro de un rato.</string>
+    <string name="failure_unknown">FeedVault no ha podido leer este post.</string>
+    <string name="failure_hint_cannot_save">No hay forma de guardarlo: reintentar no lo cambiará.</string>
+    <string name="failure_hint_report">Esta versión aún no puede guardarlo. Si el post es público, avisa para arreglarlo.</string>
+    <string name="failure_hint_bug">Parece un fallo de FeedVault. Detalle: %1$s</string>
+    <string name="failure_report_issue">Avisar en GitHub</string>
     <string name="reader_regenerate_media">Regenerar medios</string>
     <string name="filter_archived">Archivados</string>
     <string name="filter_incomplete">Incompletos (%1$d)</string>
@@ -415,6 +425,16 @@
         <item quantity="one">%d post de Quora necesita su página: ábrelo y toca «Regenerar medios».</item>
         <item quantity="many">%d posts de Quora necesitan su página: abre cada uno y toca «Regenerar medios».</item>
         <item quantity="other">%d posts de Quora necesitan su página: abre cada uno y toca «Regenerar medios».</item>
+    </plurals>
+    <plurals name="regenerate_skipped">
+        <item quantity="one">%d post se queda fuera: no se puede guardar (borrado, privado o rechazado por la red). Su tarjeta dice por qué.</item>
+        <item quantity="other">%d posts se quedan fuera: no se pueden guardar (borrados, privados o rechazados por la red). Sus tarjetas dicen por qué.</item>
+        <item quantity="many">%d posts se quedan fuera: no se pueden guardar (borrados, privados o rechazados por la red). Sus tarjetas dicen por qué.</item>
+    </plurals>
+    <plurals name="regenerate_skipped_repeated">
+        <item quantity="one">%d post se queda fuera: falló 3 veces seguidas sin salida. Aún puedes reintentarlo desde el post.</item>
+        <item quantity="other">%d posts se quedan fuera: fallaron 3 veces seguidas sin salida. Aún puedes reintentar cada uno desde el post.</item>
+        <item quantity="many">%d posts se quedan fuera: fallaron 3 veces seguidas sin salida. Aún puedes reintentar cada uno desde el post.</item>
     </plurals>
     <string name="regenerate_include_all">Incluir todos los posts</string>
     <string name="regenerate_wifi_only">Solo con wifi</string>

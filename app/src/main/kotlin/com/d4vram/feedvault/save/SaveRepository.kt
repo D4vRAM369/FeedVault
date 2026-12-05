@@ -129,3 +129,45 @@ private fun sha256(file: File): String {
 /** Motivos de fallo que pone la app (no un extractor); la UI los traduce. */
 const val REASON_PAUSED = "feedvault:paused"
 const val REASON_INTERRUPTED = "feedvault:interrupted"
+/** Sin texto ni medios (muro de login, página vacía): pedirlo otra vez da lo mismo. */
+const val REASON_EMPTY_PAGE = "feedvault:empty-page"
+/** Red caída, sin DNS, timeout: el detalle técnico no le dice nada a quien lo lee. */
+const val REASON_NETWORK = "feedvault:network"
+
+/**
+ * Qué significa un motivo de fallo para quien usa la app. [dead]: con esta versión no se podrá guardar, reintentar
+ * no cambia nada. [fixable]: un cambio en FeedVault lo arreglaría, así que merece un Issue. Un post borrado o privado
+ * no tiene arreglo; que la red rechace la forma de pedir de FeedVault (un 400) o un fallo raro, sí.
+ */
+enum class FailureKind(val dead: Boolean, val fixable: Boolean) {
+    PAUSED(false, false), INTERRUPTED(false, false), TEMPORARY(false, false),
+    GONE(true, false), PRIVATE(true, false), EMPTY_PAGE(true, false),
+    REJECTED(true, true), UNKNOWN(false, true);
+
+    companion object {
+        private val GONE_RE = Regex("""\bHTTP 4(04|10)\b""")
+        private val PRIVATE_RE = Regex("""\bHTTP 40[13]\b|login required|private|sign in to|log in to""", RegexOption.IGNORE_CASE)
+        private val TEMPORARY_RE = Regex(
+            """\bHTTP (429|5\d\d)\b|timeout|timed out|unable to resolve host|failed to connect|connection reset""",
+            RegexOption.IGNORE_CASE,
+        )
+        private val CLIENT_RE = Regex("""\bHTTP 4\d\d\b""")
+
+        /** El orden importa: con dos motivos («HTTP 403 · HTTP 503») manda el que no tiene vuelta atrás. */
+        fun of(reason: String?): FailureKind? = when {
+            reason.isNullOrBlank() -> null
+            reason == REASON_PAUSED -> PAUSED
+            reason == REASON_INTERRUPTED -> INTERRUPTED
+            reason == REASON_EMPTY_PAGE -> EMPTY_PAGE
+            reason == REASON_NETWORK -> TEMPORARY
+            GONE_RE.containsMatchIn(reason) -> GONE
+            PRIVATE_RE.containsMatchIn(reason) -> PRIVATE
+            TEMPORARY_RE.containsMatchIn(reason) -> TEMPORARY
+            CLIENT_RE.containsMatchIn(reason) -> REJECTED
+            else -> UNKNOWN
+        }
+
+        /** «HTTP 400», para nombrar el rechazo sin el resto del texto técnico. */
+        fun httpCode(reason: String?) = reason?.let { CLIENT_RE.find(it)?.value }
+    }
+}

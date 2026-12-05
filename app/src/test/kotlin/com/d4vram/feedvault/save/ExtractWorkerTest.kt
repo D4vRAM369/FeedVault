@@ -163,7 +163,12 @@ class ExtractWorkerTest {
     @Test fun nothing_extracted_sets_partial() = runTest {
         genericApp()
         val id = saveAndWork("https://www.instagram.com/p/ABC/")
-        assertEquals(SaveStatus.PARTIAL, app.container.postDao.getById(id)!!.status)
+        val post = app.container.postDao.getById(id)!!
+        assertEquals(SaveStatus.PARTIAL, post.status)
+        assertEquals(REASON_EMPTY_PAGE, post.failureReason)
+        assertEquals(1, post.deadFails)
+        work(id)
+        assertEquals(2, app.container.postDao.getById(id)!!.deadFails) // seguidos: suma
     }
 
     @Test fun short_link_adopts_resolved_url() = runTest {

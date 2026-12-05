@@ -142,6 +142,12 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     action = stringResource(R.string.action_try_again),
                     onAction = vm::retry,
                 )
+            } else if (com.d4vram.feedvault.save.FailureKind.of(post.failureReason)?.let { it.dead || it.fixable } == true) {
+                // Parcial sin salida (página vacía, la red dijo que no): se explica por qué, aunque no falte ningún archivo.
+                Banner(
+                    R.drawable.ic_image_not_supported, stringResource(R.string.card_partial_short),
+                    com.d4vram.feedvault.ui.components.failureText(post.failureReason), stringResource(R.string.action_try_again), vm::retry,
+                ) { com.d4vram.feedvault.ui.components.FailureHint(post.failureReason, post.network, Modifier.padding(top = 4.dp)) }
             }
             SaveStatus.PENDING -> Banner(
                 R.drawable.ic_downloading, stringResource(R.string.reader_saving_title), stringResource(R.string.reader_saving_body),
@@ -150,7 +156,7 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
             SaveStatus.FAILED -> Banner(
                 R.drawable.ic_error, stringResource(R.string.card_failed_title),
                 com.d4vram.feedvault.ui.components.failureText(post.failureReason), stringResource(R.string.action_try_again), vm::retry,
-            )
+            ) { com.d4vram.feedvault.ui.components.FailureHint(post.failureReason, post.network, Modifier.padding(top = 4.dp)) }
             SaveStatus.OK -> Unit
         }
 
@@ -280,7 +286,7 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
 }
 
 @Composable
-private fun Banner(icon: Int, title: String, body: String, action: String?, onAction: () -> Unit) {
+private fun Banner(icon: Int, title: String, body: String, action: String?, onAction: () -> Unit, extra: @Composable () -> Unit = {}) {
     val cs = MaterialTheme.colorScheme
     Column(
         Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp).fillMaxWidth().background(cs.surfaceContainerHigh, MaterialTheme.shapes.large)
@@ -291,6 +297,7 @@ private fun Banner(icon: Int, title: String, body: String, action: String?, onAc
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
                 Text(body, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                extra()
             }
         }
         action?.let {

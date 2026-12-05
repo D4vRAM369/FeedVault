@@ -28,6 +28,7 @@ import java.util.concurrent.TimeUnit
  */
 object BulkRegenerate {
     const val WORK_NAME = "regenerate-all"
+    const val MAX_DEAD_FAILS = 3
     private const val CHANNEL = "regenerate"
     private const val NOTIFICATION_ID = 2
     private const val PAUSE_SECONDS = 5L
@@ -39,7 +40,15 @@ object BulkRegenerate {
      * volverían a salir como arreglables en cada tanda.
      */
     fun candidates(items: List<PostWithMedia>, all: Boolean, fileExists: (String) -> Boolean): List<Long> =
-        pending(items, all, fileExists).filterNot { needsCapture(it.post.network) }.map { it.post.id }
+        pending(items, all, fileExists).filterNot { needsCapture(it.post.network) || skipped(it, all) }.map { it.post.id }
+
+    /** Cuántos se quedan fuera porque con esta versión no se pueden guardar: se dice en el diálogo, no se esconden sin más. */
+    fun skippedCount(items: List<PostWithMedia>, all: Boolean, fileExists: (String) -> Boolean): Int =
+        pending(items, all, fileExists).count { !needsCapture(it.post.network) && skipped(it, all) }
+
+    /** Sin salida: fuera por defecto; con «todos», solo cuando ya ha fallado así [MAX_DEAD_FAILS] veces seguidas. */
+    private fun skipped(item: PostWithMedia, all: Boolean) =
+        deadEnd(item.post.failureReason) && (!all || item.post.deadFails >= MAX_DEAD_FAILS)
 
     /** Cuántos de los que habría que arreglar solo se completan abriéndolos y tocando «Regenerar medios» en el lector. */
     fun captureOnly(items: List<PostWithMedia>, all: Boolean, fileExists: (String) -> Boolean): Int =
@@ -53,6 +62,12 @@ object BulkRegenerate {
             all || item.post.status == SaveStatus.PARTIAL || item.post.status == SaveStatus.FAILED ||
                 item.media.any { m -> m.localPath?.let(fileExists) != true }
         }
+
+    /**
+     * La misma URL dará lo mismo: borrado, privado, página vacía o un 4xx (salvo 429). Fuera de la tanda por defecto,
+     * o cada tanda los volvería a pedir para nada. «Reintentar» uno a uno siempre lo intenta.
+     */
+    internal fun deadEnd(reason: String?) = FailureKind.of(reason)?.dead == true
 
     fun enqueue(workManager: WorkManager, postIds: List<Long>, wifiOnly: Boolean) {
         if (postIds.isEmpty()) return

@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.d4vram.feedvault.R
+import com.d4vram.feedvault.save.FailureKind
 import com.d4vram.feedvault.data.MediaType
 import com.d4vram.feedvault.data.SaveStatus
 import com.d4vram.feedvault.ui.format.agoText
@@ -108,7 +109,7 @@ fun PostCard(item: PostUi, actions: PostActions, modifier: Modifier = Modifier) 
                         FvIcon(R.drawable.ic_favorite_fill, stringResource(R.string.favorite), tint = MaterialTheme.colorScheme.tertiary, size = 18.dp)
                     }
                 }
-                if (failed) FailedHeader(post.failureReason)
+                if (failed) FailedHeader(post.failureReason, post.network)
                 Text(
                     item.excerpt,
                     style = FeedVaultText.cardExcerpt,
@@ -121,7 +122,10 @@ fun PostCard(item: PostUi, actions: PostActions, modifier: Modifier = Modifier) 
                     overflow = TextOverflow.Ellipsis,
                 )
                 AuthorLine(item)
-                if (status == SaveStatus.PARTIAL) PartialRetry(item) { actions.regenerate(post) }
+                if (status == SaveStatus.PARTIAL) {
+                    PartialRetry(item) { actions.regenerate(post) }
+                    FailureHint(post.failureReason, post.network, withReason = true)
+                }
                 if (saving) {
                     // Un guardado puede quedarse colgado (red, una librería que falla): siempre se puede parar o relanzar.
                     // FlowRow: en la rejilla la tarjeta es estrecha y una Row cortaba «Reintentar» y escondía el segundo botón.
@@ -169,18 +173,18 @@ private fun SavingBlock() {
 }
 
 @Composable
-private fun FailedHeader(reason: String?) {
+private fun FailedHeader(reason: String?, network: com.d4vram.feedvault.model.Network) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FvIcon(R.drawable.ic_error, null, tint = MaterialTheme.colorScheme.error, size = 20.dp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(R.string.card_failed_title), style = MaterialTheme.typography.titleSmall)
             Text(
+                // Sin límite de líneas: un post fallido no se abre en el lector, aquí es el único sitio donde se lee el motivo.
                 failureText(reason),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
             )
+            FailureHint(reason, network)
         }
     }
 }
@@ -301,11 +305,47 @@ private fun StatusLine(item: PostUi) {
     }
 }
 
-/** Motivo de fallo para mostrar: los que pone la app se traducen; los de un extractor van tal cual. */
+/** Motivo de fallo en palabras de persona, nunca el texto técnico del extractor (ese va en [FailureHint]). */
 @Composable
-fun failureText(reason: String?): String = when (reason) {
-    com.d4vram.feedvault.save.REASON_PAUSED -> stringResource(R.string.card_paused_reason)
-    com.d4vram.feedvault.save.REASON_INTERRUPTED -> stringResource(R.string.card_interrupted_reason)
-    null, "" -> stringResource(R.string.card_failed_reason_default)
-    else -> reason.takeIf { it.isNotBlank() } ?: stringResource(R.string.card_failed_reason_default)
+fun failureText(reason: String?): String = when (FailureKind.of(reason)) {
+    FailureKind.PAUSED -> stringResource(R.string.card_paused_reason)
+    FailureKind.INTERRUPTED -> stringResource(R.string.card_interrupted_reason)
+    FailureKind.EMPTY_PAGE -> stringResource(R.string.card_empty_page_reason)
+    FailureKind.GONE -> stringResource(R.string.failure_gone)
+    FailureKind.PRIVATE -> stringResource(R.string.failure_private)
+    FailureKind.REJECTED -> stringResource(R.string.failure_rejected, FailureKind.httpCode(reason).orEmpty())
+    FailureKind.TEMPORARY -> stringResource(R.string.failure_temporary)
+    FailureKind.UNKNOWN -> stringResource(R.string.failure_unknown)
+    null -> stringResource(R.string.card_failed_reason_default)
 }
+
+/**
+ * Aviso pequeño bajo el motivo: si no se podrá guardar con esta versión, se dice; si FeedVault lo podría arreglar
+ * ([FailureKind.fixable]), se sugiere un Issue con el motivo ya escrito. Nada en los temporales ni en los pausados.
+ */
+@Composable
+fun FailureHint(reason: String?, network: com.d4vram.feedvault.model.Network, modifier: Modifier = Modifier, withReason: Boolean = false) {
+    val kind = FailureKind.of(reason) ?: return
+    if (!kind.dead && !kind.fixable) return
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        if (withReason) Text(failureText(reason), style = FeedVaultText.meta)
+        val hint = when {
+            kind == FailureKind.UNKNOWN -> stringResource(R.string.failure_hint_bug, reason.orEmpty().take(160))
+            kind.fixable -> stringResource(R.string.failure_hint_report)
+            else -> stringResource(R.string.failure_hint_cannot_save)
+        }
+        Text(hint, style = FeedVaultText.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (kind.fixable) {
+            // ponytail: solo red y motivo en el título, nunca la URL del post (puede ser de alguien); quien abre el Issue la añade si quiere.
+            val title = "Can't save a ${network.name.lowercase()} post: ${reason.orEmpty().take(120)}"
+            androidx.compose.material3.TextButton(
+                onClick = { uri.openUri("$ISSUES_URL?title=${android.net.Uri.encode(title)}") },
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.heightIn(min = 32.dp),
+            ) { Text(stringResource(R.string.failure_report_issue), style = FeedVaultText.meta) }
+        }
+    }
+}
+
+private const val ISSUES_URL = "https://github.com/D4vRAM369/FeedVault/issues/new"

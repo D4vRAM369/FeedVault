@@ -74,7 +74,10 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                 // Una red con captura visible y sin extractor propio (Quora): lo del genérico es solo la vista previa.
                 status = if (extracted.usedFallback || downloaded.failedCount > 0 || empty || !p.complete || previewOnly(post.network, extracted.bySpecific)) SaveStatus.PARTIAL else SaveStatus.OK,
             )
-            extracted.fallbackReason?.let { dao.setStatus(post.id, SaveStatus.PARTIAL, it) }
+            // Con motivo, la tanda sabe si vale la pena volver a pedirlo (BulkRegenerate.deadEnd).
+            val reason = extracted.fallbackReason ?: REASON_EMPTY_PAGE.takeIf { empty }
+            reason?.let { dao.setStatus(post.id, SaveStatus.PARTIAL, it) }
+            dao.countAttempt(post.id, FailureKind.of(reason)?.dead == true)
             Result.success()
         } catch (e: CancellationException) {
             throw e
@@ -82,15 +85,26 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             // Red caída, 5xx, HTML raro: se reintenta; al tercero se da por perdido. Un 4xx (400 de Facebook a quien no es
             // navegador, 403, 404) no cambia reintentando: falla ya, sin dejar la hoja en «Guardando» un par de minutos.
             if (runAttemptCount < MAX_ATTEMPTS - 1 && !isPermanent(e)) return Result.retry()
-            if (force && post.status != SaveStatus.FAILED) return Result.success() // en tanda, falla sin estropear lo guardado
-            dao.setStatus(post.id, SaveStatus.FAILED, e.message ?: e.javaClass.simpleName)
-            Result.success()
+            failed(post, force, if (e is java.io.IOException) REASON_NETWORK else e.message ?: e.javaClass.simpleName)
         } catch (e: Error) {
             // Una librería que no carga, falta de memoria…: reintentar daría lo mismo. FALLIDO con motivo, no «guardando» eterno.
-            if (force && post.status != SaveStatus.FAILED) return Result.success()
-            dao.setStatus(post.id, SaveStatus.FAILED, listOfNotNull(e.javaClass.simpleName, e.message).joinToString(": "))
-            Result.success()
+            failed(post, force, listOfNotNull(e.javaClass.simpleName, e.message).joinToString(": "))
         }
+    }
+
+    /**
+     * Fallo definitivo de este intento. Cuenta para [com.d4vram.feedvault.data.Post.deadFails]. En tanda no estropea lo
+     * guardado: el post sigue como estaba, pero si no tiene salida se apunta el motivo, para que la tanda lo sepa.
+     */
+    private suspend fun failed(post: com.d4vram.feedvault.data.Post, force: Boolean, reason: String): Result {
+        val dao = (applicationContext as FeedVaultApp).container.postDao
+        val dead = FailureKind.of(reason)?.dead == true
+        dao.countAttempt(post.id, dead)
+        when {
+            !force || post.status == SaveStatus.FAILED -> dao.setStatus(post.id, SaveStatus.FAILED, reason)
+            dead -> dao.setFailureReason(post.id, reason)
+        }
+        return Result.success()
     }
 
     companion object {
@@ -101,8 +115,10 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         fun workName(postId: Long) = "extract-$postId"
 
         /** «HTTP 4xx» en el motivo (salvo 429, demasiadas peticiones): la red ha dicho que no y lo seguirá diciendo. */
-        internal fun isPermanent(e: Exception) = e is com.d4vram.feedvault.extract.ExtractionException &&
-            PERMANENT.containsMatchIn(e.message.orEmpty())
+        internal fun isPermanent(e: Exception) = e is com.d4vram.feedvault.extract.ExtractionException && isPermanent(e.message)
+
+        /** Lo mismo leído del motivo guardado en el post. */
+        internal fun isPermanent(reason: String?) = PERMANENT.containsMatchIn(reason.orEmpty())
 
         private val PERMANENT = Regex("""\bHTTP 4(?!29)\d\d\b""")
 

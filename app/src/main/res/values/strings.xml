@@ -379,6 +379,16 @@
     <string name="action_pause">Pause</string>
     <string name="card_paused_reason">Paused. The link is kept: tap Retry to save it.</string>
     <string name="card_interrupted_reason">Saving was interrupted. The link is kept: tap Retry to save it.</string>
+    <string name="card_empty_page_reason">The page came back empty (probably a login wall). Retrying the link usually gives the same result.</string>
+    <string name="failure_gone">This post no longer exists: it was deleted, or the link is wrong.</string>
+    <string name="failure_private">The post is private, or the network only shows it to signed-in accounts.</string>
+    <string name="failure_rejected">The network refused FeedVault (%1$s).</string>
+    <string name="failure_temporary">Network or server problem. Try again in a while.</string>
+    <string name="failure_unknown">FeedVault couldn’t read this post.</string>
+    <string name="failure_hint_cannot_save">There’s no way to save it: retrying won’t change that.</string>
+    <string name="failure_hint_report">This version can’t save it yet. If the post is public, report it so it can be fixed.</string>
+    <string name="failure_hint_bug">This looks like a FeedVault bug. Detail: %1$s</string>
+    <string name="failure_report_issue">Report on GitHub</string>
     <string name="reader_regenerate_media">Regenerate media</string>
     <string name="filter_archived">Archived</string>
     <string name="filter_incomplete">Incomplete (%1$d)</string>
@@ -402,6 +412,14 @@
     <plurals name="regenerate_needs_capture">
         <item quantity="one">%d Quora post needs its page: open it and tap “Regenerate media”.</item>
         <item quantity="other">%d Quora posts need their page: open each one and tap “Regenerate media”.</item>
+    </plurals>
+    <plurals name="regenerate_skipped">
+        <item quantity="one">%d post stays out: it can’t be saved (deleted, private or refused by the network). Its card says why.</item>
+        <item quantity="other">%d posts stay out: they can’t be saved (deleted, private or refused by the network). Their cards say why.</item>
+    </plurals>
+    <plurals name="regenerate_skipped_repeated">
+        <item quantity="one">%d post stays out: it failed 3 times in a row with no way out. You can still retry it from the post.</item>
+        <item quantity="other">%d posts stay out: they failed 3 times in a row with no way out. You can still retry each one from the post.</item>
     </plurals>
     <string name="regenerate_include_all">Include all posts</string>
     <string name="regenerate_wifi_only">Wi-Fi only</string>

@@ -41,6 +41,8 @@ data class Post(
     val openCount: Int = 0,
     val lastSeenAt: Long? = null,
     val note: String? = null,
+    /** Intentos seguidos que acabaron sin salida (borrado, privado, 4xx…). Con [com.d4vram.feedvault.save.BulkRegenerate.MAX_DEAD_FAILS] ni «todos» lo vuelve a pedir. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val deadFails: Int = 0,
 )
 
 @Entity(

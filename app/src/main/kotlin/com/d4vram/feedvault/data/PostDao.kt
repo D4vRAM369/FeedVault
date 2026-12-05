@@ -60,6 +60,13 @@ abstract class PostDao {
     @Query("UPDATE Post SET status = :status, failureReason = :failureReason WHERE id = :id")
     abstract suspend fun setStatus(id: Long, status: SaveStatus, failureReason: String?)
 
+    /** Un intento más sin salida suma; cualquier otro resultado (bien, o un fallo que puede cambiar) pone la cuenta a 0. */
+    @Query("UPDATE Post SET deadFails = CASE WHEN :dead THEN deadFails + 1 ELSE 0 END WHERE id = :id")
+    abstract suspend fun countAttempt(id: Long, dead: Boolean)
+
+    @Query("UPDATE Post SET failureReason = :failureReason WHERE id = :id")
+    abstract suspend fun setFailureReason(id: Long, failureReason: String?)
+
     /** Quita títulos y textos de páginas de reto o error (Cloudflare «Just a moment…») guardados por versiones anteriores. */
     @Query(
         """UPDATE Post SET title = NULL WHERE lower(trim(title)) IN
