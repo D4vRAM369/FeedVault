@@ -17,29 +17,45 @@
   <b>English</b> · <a href="README.es.md">Español</a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/7_library_dark.png">
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_library.png" width="260" alt="Library: a grid of saved posts with colour categories">
-  </picture>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/8_reader_dark.png">
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_reader.png" width="200" alt="Reader: a saved post with its image, opened offline">
-  </picture>
-  <picture>
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_search.png" width="200" alt="Search: offline full-text results with highlighted matches">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/9_marea_dark.png">
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_marea.png" width="200" alt="Marea: a post saved one year ago today comes back">
-  </picture>
-  <picture>
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_onboarding.png" width="200" alt="Intro: share any post to FeedVault from the share sheet">
-  </picture>
-</p>
+<table>
+  <tr>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/7_library_dark.png">
+        <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_library.png" width="220" alt="Library: a grid of saved posts with colour categories">
+      </picture>
+    </td>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/8_reader_dark.png">
+        <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_reader.png" width="220" alt="Reader: a saved post with its image, opened offline">
+      </picture>
+    </td>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/3_search_dark.png">
+        <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_search.png" width="220" alt="Search: offline full-text results with highlighted matches">
+      </picture>
+    </td>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/9_marea_dark.png">
+        <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_marea.png" width="220" alt="Marea: a post saved one year ago today comes back">
+      </picture>
+    </td>
+    <td>
+      <picture>
+        <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_category_edit.png" width="220" alt="Editing a category: name, colour and icon">
+      </picture>
+    </td>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/6_onboarding_dark.png">
+        <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_onboarding.png" width="220" alt="Intro: share any post to FeedVault from the share sheet">
+      </picture>
+    </td>
+  </tr>
+</table>
 
 > **Status:** works day to day on Android 8.0+. Each site can change its pages without notice and break its extractor: if a post stops saving, please open an issue with the link.
 
