@@ -135,7 +135,7 @@ internal fun parseYtDlpInfo(json: String, url: String, files: List<File>, downlo
         network = network,
         // En TikTok e Instagram el título es la descripción repetida o «Video by …»: solo YouTube tiene título propio.
         title = if (network == Network.YOUTUBE) str("title") else null,
-        text = str("description") ?: str("title").takeIf { network != Network.YOUTUBE },
+        text = (str("description") ?: str("title").takeIf { network != Network.YOUTUBE })?.let(::tidyDescription),
         // Instagram al revés que TikTok: uploader es el nombre visible y channel el usuario.
         authorName = if (network == Network.INSTAGRAM) str("uploader") else str("channel") ?: str("uploader"),
         // El primero que parezca un @usuario: en TikTok e Instagram uploader_id es numérico.
@@ -169,3 +169,20 @@ private fun remoteVideo(info: JSONObject): ExtractedMedia? {
 
 private val HANDLE = Regex("""[A-Za-z0-9._]+""")
 
+/**
+ * Párrafos donde quien escribió los quería. TikTok no guarda saltos de línea y se imitan con espacios:
+ * 3 o más espacios = párrafo nuevo; cada 1️⃣…9️⃣ a media línea, también (como lo enseña TikTok); los hashtags del final, aparte.
+ * Los saltos de línea reales (Instagram, YouTube) y los espacios sueltos se quedan como están.
+ */
+internal fun tidyDescription(text: String): String {
+    var t = text.replace(SPACE_RUN, "\n\n").replace(KEYCAP_ITEM, "\n\n").trim()
+    TRAILING_TAGS.find(t)?.takeIf { it.range.first > 0 }?.let { t = t.substring(0, it.range.first).trimEnd() + "\n\n" + it.value.trim() }
+    return t
+}
+
+private val SPACE_RUN = Regex(""" {3,}""")
+// Espacios antes de un emoji numerado: dígito (o # o *), selector de variante opcional y la tecla (U+20E3).
+// Cadenas """crudas""": la barra invertida llega tal cual a la regex (en "…" normal, \s no compila).
+private val KEYCAP_ITEM = Regex("""[ \t]+(?=[0-9#*]\uFE0F?\u20E3)""")
+// Uno o más #etiqueta hasta el final, cada uno tras espacios (o al principio): «palabra#x» no cuenta.
+private val TRAILING_TAGS = Regex("""(?:(?:^|[ \t]+)#[^\s#]+)+[ \t]*$""")

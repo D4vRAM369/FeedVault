@@ -109,6 +109,23 @@ class YtDlpExtractorTest {
         assertEquals(listOf("https://cdn.example.com/a.m4a"), media.audioUrls)
     }
 
+    @Test fun space_runs_become_paragraphs() =
+        // TikTok no guarda saltos de línea: quien escribe los imita con espacios.
+        assertEquals("Título 🦜.\n\nDescripción: algo.", tidyDescription("Título 🦜.                     Descripción: algo."))
+
+    @Test fun numbered_emoji_items_start_a_new_paragraph() =
+        assertEquals("Intro.\n\n1️⃣ Uno.\n\n2️⃣ Dos.", tidyDescription("Intro.                1️⃣ Uno. 2️⃣ Dos."))
+
+    @Test fun trailing_hashtags_go_to_their_own_paragraph() =
+        assertEquals("No paran de llegar\n\n#ceuta #viral", tidyDescription("No paran de llegar #ceuta #viral"))
+
+    @Test fun real_line_breaks_and_single_spaces_are_kept() =
+        assertEquals("Línea uno\nlínea  dos #a en medio", tidyDescription("Línea uno\nlínea  dos #a en medio"))
+
+    @Test fun only_hashtags_stay_as_they_are() = assertEquals("#a #b", tidyDescription("#a #b"))
+
+    @Test fun a_hash_glued_to_a_word_is_not_a_trailing_tag() = assertEquals("hola#x", tidyDescription("hola#x"))
+
     @Test fun video_over_size_cap_leaves_post_incomplete() {
         val post = parseYtDlpInfo(json, url, emptyList())
         assertTrue(post.media.isEmpty())
