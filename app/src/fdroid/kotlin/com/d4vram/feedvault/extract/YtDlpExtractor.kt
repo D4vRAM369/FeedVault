@@ -71,8 +71,13 @@ class YtDlpExtractor(private val context: Context, private val dir: File, privat
     }
 
     companion object {
-        /** Un solo archivo http (no HLS: sin ffmpeg quedaría en .ts) o vídeo + audio m4a para unirlos aquí. */
-        const val FORMAT = "bv*[ext=mp4][protocol^=http]+ba[ext=m4a][protocol^=http]/b[ext=mp4][protocol^=http]/b[ext=mp4]"
+        /**
+         * Un solo archivo http (no HLS: sin ffmpeg quedaría en .ts) o vídeo + audio m4a para unirlos aquí.
+         * Vídeo aparte solo si es H.264: MediaMuxer no mete VP9 en MP4 y el vídeo quedaba mudo (reels de Instagram,
+         * que traen DASH en VP9 y un archivo único H.264 con sonido). Si no hay otra cosa, VP9 mudo antes que nada.
+         */
+        const val FORMAT = "bv*[ext=mp4][vcodec~='^(avc|h264)'][protocol^=http]+ba[ext=m4a][protocol^=http]" +
+            "/b[ext=mp4][protocol^=http]/bv*[ext=mp4][protocol^=http]+ba[ext=m4a][protocol^=http]/b[ext=mp4]"
 
         /**
          * Enlaces que suelen ser vídeo. Las fotos de TikTok (`/photo/`) siguen por el genérico: yt-dlp no baja imágenes.
