@@ -1,0 +1,26 @@
+FeedVault keeps your own copy of the posts you care about, from every platform, in one place on your phone. No account, no server, no trackers.
+
+<b>How it works</b>
+• Share a post (or its link) to FeedVault from any app.
+• FeedVault downloads its text, images and video and stores them on the phone.
+• Open them later, even in airplane mode.
+
+<b>Features</b>
+• <b>Nothing gets lost:</b> if a page can't be read, the post is still saved with its link, marked partial or failed, with a plain reason and a retry button.
+• <b>Organise:</b> categories with colour and icon, tags, favourites and notes.
+• <b>Search:</b> full-text search over everything you saved, on the device.
+• <b>Marea</b> ("tide" in Spanish): each day a few older saves come back, plus anniversaries. Older and never-reopened posts come back more often.
+• <b>Regenerate media</b> for the whole library, one post at a time, Wi-Fi only if you want.
+• <b>Share files too:</b> a video or image another app downloaded (for example a story) is saved as a post.
+• <b>Backup:</b> export and import the whole archive as one .zip.
+• Light and dark themes, dynamic colour, English and Spanish, TalkBack labels.
+
+<b>Supported networks</b>
+X / Twitter, Reddit, Bluesky, Mastodon, Threads, Instagram, Pinterest, Quora, TikTok, YouTube and Facebook (public videos), plus a preview of any other site. Video from YouTube, TikTok and Facebook uses yt-dlp, included in this build.
+
+FeedVault does not bypass logins, paywalls or bot protection.
+
+<b>Privacy</b>
+• No analytics, no ads, no crash reporting.
+• It only connects to the site you shared from and its media servers. Your links are never sent to third-party services.
+• Everything stays on the phone. Backups are files you keep yourself.

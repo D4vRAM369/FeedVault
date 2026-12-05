@@ -1,0 +1,5 @@
+• Los fallos explican el motivo con palabras claras y solo sugieren avisar en GitHub cuando FeedVault puede arreglarlo.
+• Regenerar medios salta los posts que no se pueden guardar (borrados, privados o rechazados).
+• Nuevas páginas de introducción sobre organizar y copias de seguridad.
+• Nuevo filtro de guardados incompletos.
+• Los botones de las tarjetas se leen bien en la cuadrícula.

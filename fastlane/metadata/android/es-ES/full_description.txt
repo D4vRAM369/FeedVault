@@ -1,0 +1,26 @@
+FeedVault guarda tu propia copia de los posts que te importan, de todas las redes, en un solo sitio y en tu móvil. Sin cuenta, sin servidor y sin rastreadores.
+
+<b>Cómo funciona</b>
+• Comparte un post (o su enlace) con FeedVault desde cualquier app.
+• FeedVault descarga su texto, imágenes y vídeo y lo guarda en el móvil.
+• Ábrelo cuando quieras, incluso en modo avión.
+
+<b>Funciones</b>
+• <b>No se pierde nada:</b> si una página no se puede leer, el post se guarda igualmente con su enlace, marcado como parcial o fallido, con el motivo explicado y un botón para reintentar.
+• <b>Organiza:</b> categorías con color e icono, etiquetas, favoritos y notas.
+• <b>Busca:</b> búsqueda de texto completo en todo lo guardado, en el propio móvil.
+• <b>Marea:</b> cada día vuelven unos cuantos guardados antiguos, y también los aniversarios. Los más viejos y los que nunca reabriste vuelven más a menudo.
+• <b>Regenerar medios</b> de toda la biblioteca, de uno en uno y solo con wifi si quieres.
+• <b>Comparte también archivos:</b> un vídeo o una imagen que bajó otra app (por ejemplo, una historia) se guarda como post.
+• <b>Copia de seguridad:</b> exporta e importa todo el archivo en un único .zip.
+• Tema claro y oscuro, color dinámico, inglés y español, etiquetas para TalkBack.
+
+<b>Redes compatibles</b>
+X / Twitter, Reddit, Bluesky, Mastodon, Threads, Instagram, Pinterest, Quora, TikTok, YouTube y Facebook (vídeos públicos), además de una vista previa de cualquier otra web. El vídeo de YouTube, TikTok y Facebook usa yt-dlp, incluido en esta versión.
+
+FeedVault no se salta inicios de sesión, muros de pago ni protecciones anti-bots.
+
+<b>Privacidad</b>
+• Sin analíticas, sin anuncios y sin informes de fallos.
+• Solo se conecta a la web desde la que compartes y a sus servidores de medios. Tus enlaces nunca se envían a servicios de terceros.
+• Todo se queda en el móvil. Las copias de seguridad son archivos que guardas tú.

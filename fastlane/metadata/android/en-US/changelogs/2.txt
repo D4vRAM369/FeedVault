@@ -1,0 +1,5 @@
+• Failures now explain why in plain words, and suggest reporting on GitHub only when FeedVault could fix it.
+• Regenerate media skips posts that can't be saved (deleted, private, refused).
+• New intro pages on organising and backup.
+• New filter for incomplete saves.
+• Card buttons stay readable in the grid.
