@@ -230,7 +230,6 @@
 
     <!-- Settings and about -->
     <string name="settings_title">Ajustes</string>
-    <string name="settings_soon">Próximamente</string>
     <string name="settings_appearance">Apariencia</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_system">Sistema</string>
@@ -242,7 +241,6 @@
     <string name="settings_media">Guardar medios</string>
     <string name="settings_videos">Descargar vídeos</string>
     <string name="settings_wifi">Solo con wifi</string>
-    <string name="settings_quality">Calidad de vídeo</string>
     <string name="settings_ytdlp_auto">Actualizar yt-dlp automáticamente</string>
     <string name="settings_ytdlp_auto_body">Una vez al día y solo con wifi. Se descarga de github.com y se comprueba su firma antes de usarlo.</string>
     <string name="settings_ytdlp_update">Actualizar yt-dlp ahora</string>
@@ -420,5 +418,4 @@
     <string name="regenerate_progress">Regenerando %1$d de %2$d</string>
     <string name="settings_videos_body">Apagado: solo se guardan texto e imágenes</string>
     <string name="settings_wifi_body">Con datos móviles los vídeos esperan; luego, «Regenerar medios» con wifi</string>
-    <string name="settings_quality_body">Máximo, para no llenar el móvil</string>
 </resources>

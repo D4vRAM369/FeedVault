@@ -224,7 +224,6 @@
 
     <!-- Settings and about -->
     <string name="settings_title">Settings</string>
-    <string name="settings_soon">Coming soon</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_system">System</string>
@@ -236,7 +235,6 @@
     <string name="settings_media">Saving media</string>
     <string name="settings_videos">Download videos</string>
     <string name="settings_wifi">Only on Wi‑Fi</string>
-    <string name="settings_quality">Video quality</string>
     <string name="settings_ytdlp_auto">Update yt-dlp automatically</string>
     <string name="settings_ytdlp_auto_body">Once a day, on Wi‑Fi only. It downloads from github.com and checks the signature before using it.</string>
     <string name="settings_ytdlp_update">Update yt-dlp now</string>
@@ -406,5 +404,4 @@
     <string name="regenerate_progress">Regenerating %1$d of %2$d</string>
     <string name="settings_videos_body">Off: only text and images are saved</string>
     <string name="settings_wifi_body">On mobile data, videos wait; then use Regenerate media on Wi‑Fi</string>
-    <string name="settings_quality_body">Maximum, to save space on the phone</string>
 </resources>

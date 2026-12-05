@@ -117,7 +117,6 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
             SwitchRow(R.string.settings_wifi, stringResource(R.string.settings_wifi_body), checked = video.wifiOnly, enabled = video.download) {
                 settings.setVideo(video.copy(wifiOnly = it))
             }
-            NavRow(null, stringResource(R.string.settings_quality), stringResource(R.string.settings_quality_body), enabled = false, trailing = "720p") {}
             container.videoTool?.let { VideoToolRows(it) }
 
             SectionLabel(R.string.nav_marea)
