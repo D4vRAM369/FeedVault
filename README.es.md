@@ -37,7 +37,7 @@
   <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/6_onboarding.png" width="200" alt="Introducción: comparte cualquier post con FeedVault desde el menú Compartir">
 </p>
 
-> **Estado:** en desarrollo. Todavía no hay versión pública y de momento solo X, Reddit, Bluesky, Mastodon y Threads tienen extractor propio. El resto de webs se guarda con una copia básica (ver [Redes compatibles](#redes-compatibles)).
+> **Estado:** se usa a diario en Android 8.0+. Cada red puede cambiar sus páginas sin avisar y romper su extractor: si un post deja de guardarse, abre un issue con el enlace.
 
 ## Contenido
 
@@ -58,7 +58,7 @@
 
 ## Por qué
 
-En las redes sociales encuentras cosas interesantes, pero se pierden en el scroll infinito o quedan ocultas en las listas de «Me gusta» y «Guardados» de cada plataforma. FeedVault resuelve ese problema: recopila las publicaciones que te interesan de todas las plataformas que utilizas. Las publicaciones desaparecen: las cuentas se eliminan, los enlaces dejan de funcionar y las plataformas restringen el acceso al contenido a quienes inician sesión. FeedVault guarda tu propia copia en tu móvil: sin cuentas, sin rastreadores y totalmente self-hosted.
+Lo interesante de las redes se pierde en el scroll infinito o se queda en las listas de «Me gusta» y «Guardados» de cada plataforma. FeedVault junta en un solo sitio lo que te importa, venga de la red que venga. Además, los posts desaparecen: se borran cuentas, los enlaces dejan de funcionar y las plataformas esconden contenido tras un inicio de sesión. FeedVault guarda tu propia copia en el móvil, sin cuenta y sin rastreadores.
 
 ## Funciones
 
@@ -67,9 +67,9 @@ En las redes sociales encuentras cosas interesantes, pero se pierden en el scrol
 - **Nada se pierde.** Si una página no se puede leer, el post se guarda igual con su enlace, marcado como parcial o fallido, y puedes reintentarlo.
 - **Ordenar.** Categorías con color e icono, etiquetas, favoritos, notas.
 - **Buscar.** Búsqueda de texto completo en todo lo guardado, dentro del móvil.
-- **Marea.** Cada día vuelven unos pocos guardados antiguos, primero los más viejos y los que no has vuelto a abrir, y también los aniversarios.
+- **Marea.** Cada día vuelven unos pocos guardados antiguos y los aniversarios. Los más viejos y los que no has vuelto a abrir vuelven más a menudo.
 - **Copia de seguridad.** Exporta e importa todo el archivo en un único `.zip`.
-- **Cómoda.** Tema claro y oscuro, color dinámico en Android 12+, inglés y español (idioma por app en Android 13+), etiquetas para TalkBack.
+- **Aspecto y accesibilidad.** Tema claro y oscuro, color dinámico en Android 12+, inglés y español (idioma por app en Android 13+), etiquetas para TalkBack.
 
 ## Privacidad
 
@@ -93,16 +93,23 @@ Permisos del APK:
 | Reddit | ✓ | ✓ | ✓ | Reddit bloquea las apps anónimas, así que FeedVault abre el post en una página visible y lo guarda al cargar. Si falla, puedes pegar el texto. |
 | Bluesky | ✓ | ✓ | ✓ | API pública, sin cuenta. Guarda el hilo del propio autor y los posts citados. |
 | Mastodon | ✓ | ✓ | ✓ | Cualquier instancia, por su API pública. Guarda el hilo del propio autor, los avisos de contenido y los posts citados. |
-| Instagram | ✓ | ✓ | ✓ | Posts, carruseles y Reels desde la página pública de inserción, sin cuenta. Las historias piden iniciar sesión: comparte el archivo de la historia con FeedVault (ver Consejos en Ajustes). |
-| Threads | ✓ | — | — | Texto, autor y fecha desde la página pública de inserción. Las imágenes y el vídeo aún no se guardan, así que el post queda como parcial. |
+| Threads | ✓ | ✓ | ✓ | Se abre en una página visible, como Reddit. Texto, imágenes, vídeo y carruseles. |
+| Instagram | ✓ | ✓ | ✓ | Posts, carruseles y Reels desde la página pública de inserción, sin cuenta. Los Reels que esa página da sin vídeo pasan por yt-dlp (versión F-Droid). Las historias piden iniciar sesión: comparte el archivo de la historia (ver Consejos en Ajustes). |
+| Pinterest | ✓ | ✓ | ✓ | API pública de widgets, sin cuenta. Imágenes a tamaño completo y story pins. |
+| Quora | ✓ | ✓ | — | Preguntas y respuestas, abiertas en una página visible. |
+| TikTok | ✓ | — | ✓* | Vídeo con yt-dlp. |
+| YouTube | ✓ | — | ✓* | Vídeo con yt-dlp. |
+| Facebook | ✓ | — | ✓* | Solo vídeos públicos, con yt-dlp. Los posts de foto o texto piden iniciar sesión y fallan con el motivo. |
 | Cualquier otra web | ✓ | Vista previa | — | Título, descripción e imagen de vista previa de los metadatos de la página. Las páginas que piden iniciar sesión se guardan como parciales, con el enlace. |
 
-Hay previstas Threads, Mastodon, Bluesky, Pinterest, Instagram y YouTube. FeedVault no se salta inicios de sesión, muros de pago ni protecciones contra bots.
+\* Solo en la versión F-Droid, que incluye yt-dlp. La versión de Google Play no lo lleva.
+
+FeedVault no se salta inicios de sesión, muros de pago ni protecciones contra bots. También puedes compartir con FeedVault un archivo de vídeo o imagen, por ejemplo una historia que bajó otra app.
 
 ## Instalar
 
-- **[F-Droid](https://f-droid.org/es/):** llegará con la primera versión.
-- **APK:** se publicará en [GitHub Releases](https://github.com/D4vRAM369/FeedVault/releases) cuando haya versión.
+- **APK:** en cada [versión de GitHub](https://github.com/D4vRAM369/FeedVault/releases).
+- **[F-Droid](https://f-droid.org/es/):** envío previsto.
 
 Para comprobar que un APK es de este proyecto, compara su certificado de firma:
 
@@ -152,9 +159,9 @@ El APK queda en `app/build/outputs/apk/fdroid/debug/`.
 
 ## Hoja de ruta
 
-- Más extractores: Threads, Mastodon, Bluesky, Pinterest, Instagram, YouTube.
-- Archivar posts y aviso diario opcional de Marea.
-- Primera versión en F-Droid y después en Google Play.
+- Ver los posts en su idioma original, con un botón Traducir.
+- Mejorar el soporte de X.
+- F-Droid y después Google Play.
 
 ## Contribuir
 

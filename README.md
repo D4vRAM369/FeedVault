@@ -43,7 +43,7 @@
   </picture>
 </p>
 
-> **Status:** early development. There is no public release yet, and only X, Reddit, Bluesky, Mastodon and Threads have dedicated extractors so far. Other sites get a basic copy (see [Supported networks](#supported-networks)).
+> **Status:** works day to day on Android 8.0+. Each site can change its pages without notice and break its extractor: if a post stops saving, please open an issue with the link.
 
 ## Contents
 
@@ -64,7 +64,7 @@
 
 ## Why
 
-You find interesting stuff on social media, but it gets lost in the endless scroll—or buried in Like/Saved lists across every platform. FeedVault solves that: it gathers the posts you care about from every platform you use. Posts disappear—accounts get deleted, links rot, platforms lock content behind logins. FeedVault keeps your own copy on your phone: no account, no trackers, fully self-hosted.
+Interesting posts get lost in the endless scroll or buried in the Like and Saved lists of each platform. FeedVault keeps the ones you care about, from every platform, in one place. Posts also disappear: accounts get deleted, links rot, platforms put content behind a login. FeedVault keeps your own copy on your phone, with no account and no trackers.
 
 ## Features
 
@@ -73,9 +73,9 @@ You find interesting stuff on social media, but it gets lost in the endless scro
 - **Nothing gets lost.** If a page can't be read, the post is still saved with its link, marked partial or failed, and you can retry.
 - **Organise.** Categories with colour and icon, tags, favourites, notes.
 - **Search.** Full-text search over everything you saved, on the device.
-- **Marea** ("tide" in Spanish). Each day a few older saves come back, oldest and never-reopened first, plus anniversaries.
+- **Marea** ("tide" in Spanish). Each day a few older saves come back, plus anniversaries. Older and never-reopened posts come back more often.
 - **Backup.** Export and import the whole archive as one `.zip`.
-- **Comfortable.** Light and dark themes, dynamic colour on Android 12+, English and Spanish (per-app language on Android 13+), TalkBack labels.
+- **Look and accessibility.** Light and dark themes, dynamic colour on Android 12+, English and Spanish (per-app language on Android 13+), TalkBack labels.
 
 ## Privacy
 
@@ -99,16 +99,23 @@ Permissions in the APK:
 | Reddit | ✓ | ✓ | ✓ | Reddit blocks anonymous apps, so FeedVault opens the post in a visible page and saves it once it loads. If that fails, you can paste the text. |
 | Bluesky | ✓ | ✓ | ✓ | Public API, no account. Saves the author's own thread and quoted posts. |
 | Mastodon | ✓ | ✓ | ✓ | Any instance, through its public API. Saves the author's own thread, content warnings and quoted posts. |
-| Instagram | ✓ | ✓ | ✓ | Posts, carousels and Reels from the public embed page, no account. Stories need a login, so share the story file to FeedVault instead (see Tips in Settings). |
-| Threads | ✓ | — | — | Text, author and date from the public embed page. Images and video are not saved yet, so the post is marked partial. |
+| Threads | ✓ | ✓ | ✓ | Opened in a visible page, like Reddit. Text, images, video and carousels. |
+| Instagram | ✓ | ✓ | ✓ | Posts, carousels and Reels from the public embed page, no account. Reels the embed page gives without video go through yt-dlp (F-Droid build). Stories need a login: share the story file instead (see Tips in Settings). |
+| Pinterest | ✓ | ✓ | ✓ | Public widget API, no account. Full-size images and story pins. |
+| Quora | ✓ | ✓ | — | Questions and answers, opened in a visible page. |
+| TikTok | ✓ | — | ✓* | Video through yt-dlp. |
+| YouTube | ✓ | — | ✓* | Video through yt-dlp. |
+| Facebook | ✓ | — | ✓* | Public videos only, through yt-dlp. Photo and text posts need a login and fail with a reason. |
 | Any other site | ✓ | Preview | — | Title, description and preview image from the page metadata. Pages behind a login are saved as partial, with the link. |
 
-Threads, Mastodon, Bluesky, Pinterest, Instagram and YouTube are planned. FeedVault does not bypass logins, paywalls or bot protection.
+\* Only in the F-Droid build, which bundles yt-dlp. The Google Play build has no yt-dlp.
+
+FeedVault does not bypass logins, paywalls or bot protection. You can also share a video or image file to FeedVault, for example a story another app downloaded.
 
 ## Install
 
-- **[F-Droid](https://f-droid.org/):** coming with the first release.
-- **APK:** will be attached to [GitHub Releases](https://github.com/D4vRAM369/FeedVault/releases) once there is a release.
+- **APK:** attached to each [GitHub Release](https://github.com/D4vRAM369/FeedVault/releases).
+- **[F-Droid](https://f-droid.org/):** submission planned.
 
 To check that an APK is really from this project, compare its signing certificate:
 
@@ -158,9 +165,9 @@ The APK is in `app/build/outputs/apk/fdroid/debug/`.
 
 ## Roadmap
 
-- More extractors: Threads, Mastodon, Bluesky, Pinterest, Instagram, YouTube.
-- Archive posts, optional daily Marea reminder.
-- First release on F-Droid, then Google Play.
+- Show posts in their original language, with a Translate button.
+- Better support for X.
+- F-Droid, then Google Play.
 
 ## Contributing
 
