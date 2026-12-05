@@ -7,14 +7,16 @@ import com.d4vram.feedvault.extract.VideoTool
 import com.d4vram.feedvault.extract.YtDlpUpdater
 import com.d4vram.feedvault.extract.YtDlpExtractor
 import com.d4vram.feedvault.model.Network
+import com.d4vram.feedvault.save.VideoPolicy
 import java.io.File
 
 /** Versión F-Droid: sin restricciones de tienda, se descarga todo. */
 object StoreCapabilities {
     fun canDownloadVideo(network: Network): Boolean = true
 
-    /** Vídeo con yt-dlp (D-021). [dir]: carpeta temporal donde deja los archivos. */
-    fun videoExtractors(context: Context, dir: File): List<Extractor> = listOf(YtDlpExtractor(context, dir, videoTool(context)))
+    /** Vídeo con yt-dlp (D-021). [dir]: carpeta temporal donde deja los archivos; [videoPolicy]: ajustes de vídeo. */
+    fun videoExtractors(context: Context, dir: File, videoPolicy: () -> VideoPolicy): List<Extractor> =
+        listOf(YtDlpExtractor(context, dir, videoTool(context), videoPolicy))
 
     /** yt-dlp y su actualización verificada (D-021). */
     fun videoTool(context: Context): VideoTool? = YtDlpUpdater(context, Http.client())

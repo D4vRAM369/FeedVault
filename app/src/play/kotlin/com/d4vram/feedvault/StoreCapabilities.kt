@@ -4,6 +4,7 @@ import android.content.Context
 import com.d4vram.feedvault.extract.Extractor
 import com.d4vram.feedvault.extract.VideoTool
 import com.d4vram.feedvault.model.Network
+import com.d4vram.feedvault.save.VideoPolicy
 import java.io.File
 
 /**
@@ -15,7 +16,7 @@ object StoreCapabilities {
 
     /** Sin yt-dlp en Play (D-021): el vídeo va por los extractores propios o se queda sin bajar. */
     @Suppress("UNUSED_PARAMETER")
-    fun videoExtractors(context: Context, dir: File): List<Extractor> = emptyList()
+    fun videoExtractors(context: Context, dir: File, videoPolicy: () -> VideoPolicy): List<Extractor> = emptyList()
 
     @Suppress("UNUSED_PARAMETER")
     fun videoTool(context: Context): VideoTool? = null

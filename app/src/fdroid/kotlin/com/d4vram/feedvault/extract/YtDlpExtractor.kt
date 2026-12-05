@@ -4,6 +4,7 @@ import android.content.Context
 import com.d4vram.feedvault.data.MediaType
 import com.d4vram.feedvault.model.Network
 import com.d4vram.feedvault.model.fromCanonicalUrl
+import com.d4vram.feedvault.save.VideoPolicy
 import com.d4vram.feedvault.save.UrlNormalizer
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
@@ -21,7 +22,13 @@ import org.json.JSONObject
  * yt-dlp baja el archivo a `dir/<uuid>/` y el post lleva URLs `file:`; MediaDownloader lo mueve a su sitio.
  * Sin ffmpeg: si vídeo y audio vienen separados (YouTube), yt-dlp deja los dos y los une AndroidAudioMuxer.
  */
-class YtDlpExtractor(private val context: Context, private val dir: File, private val tool: VideoTool? = null) : Extractor {
+class YtDlpExtractor(
+    private val context: Context,
+    private val dir: File,
+    private val tool: VideoTool? = null,
+    /** Ajustes de vídeo: si no toca descargar, yt-dlp solo lee los datos y MediaDownloader decide (como en las demás redes). */
+    private val videoPolicy: () -> VideoPolicy = { VideoPolicy.DOWNLOAD },
+) : Extractor {
     override val network = Network.TIKTOK // ponytail: la red real sale de la URL en parseYtDlpInfo
 
     override fun canHandle(url: String) = handles(url)
@@ -43,6 +50,8 @@ class YtDlpExtractor(private val context: Context, private val dir: File, privat
         ytdl.init(context) // la primera vez descomprime Python (segundos); luego no hace nada
         cleanOld()
         val out = File(dir, UUID.randomUUID().toString()).apply { mkdirs() }
+        // Vídeos apagados o «Solo con wifi» con datos: no se baja nada (antes se bajaba y se tiraba: datos gastados).
+        val fetch = videoPolicy() == VideoPolicy.DOWNLOAD
         val request = YoutubeDLRequest(url).apply {
             addOption("--no-playlist")
             addOption("--no-mtime")
@@ -53,12 +62,12 @@ class YtDlpExtractor(private val context: Context, private val dir: File, privat
             addOption("--max-filesize", "50M") // ponytail: mismo tope que MediaDownloader hasta los ajustes de vídeo
             addOption("-o", File(out, "%(id)s.%(ext)s").path)
             addOption("--dump-json")
-            addOption("--no-simulate")
+            addOption(if (fetch) "--no-simulate" else "--skip-download") // --dump-json solo simula; --no-simulate además baja
         }
         val id = out.name
         try {
             val response = ytdl.execute(request, id)
-            parseYtDlpInfo(response.out.lineSequence().last { it.startsWith("{") }, url, out.listFiles().orEmpty().toList())
+            parseYtDlpInfo(response.out.lineSequence().last { it.startsWith("{") }, url, out.listFiles().orEmpty().toList(), downloaded = fetch)
         } finally {
             ytdl.destroyProcessById(id) // si WorkManager cancela, no queda Python bajando
         }
@@ -111,8 +120,11 @@ internal fun shortError(message: String?): String =
         ?: message.orEmpty().lines().lastOrNull { it.isNotBlank() }?.trim() ?: "yt-dlp failed"
 
 
-/** El JSON de `--dump-json` y los archivos que dejó yt-dlp → post. Sin vídeo (pasó del tope) queda incompleto. */
-internal fun parseYtDlpInfo(json: String, url: String, files: List<File>): ExtractedPost {
+/**
+ * El JSON de `--dump-json` y los archivos que dejó yt-dlp → post. Sin vídeo (pasó del tope) queda incompleto.
+ * [downloaded] = false (no tocaba bajar): el vídeo va con su URL remota y MediaDownloader aplica los ajustes de vídeo.
+ */
+internal fun parseYtDlpInfo(json: String, url: String, files: List<File>, downloaded: Boolean = true): ExtractedPost {
     val info = JSONObject(json)
     fun str(key: String) = info.optString(key).trim().ifEmpty { null }.takeIf { !info.isNull(key) }
     val webpage = str("webpage_url")
@@ -130,16 +142,30 @@ internal fun parseYtDlpInfo(json: String, url: String, files: List<File>): Extra
         authorHandle = (if (network == Network.INSTAGRAM) listOfNotNull(str("channel")) else listOfNotNull(str("uploader_id"), str("uploader")))
             .map { it.removePrefix("@") }.firstOrNull { HANDLE.matches(it) && !it.all(Char::isDigit) }?.let { "@$it" },
         publishedAt = info.optLong("timestamp").takeIf { it > 0 }?.let { it * 1000 },
-        media = listOfNotNull(video?.let {
-            ExtractedMedia(
-                MediaType.VIDEO, it.toURI().toString(),
-                width = info.optInt("width").takeIf { w -> w > 0 }, height = info.optInt("height").takeIf { h -> h > 0 },
-                audioUrls = listOfNotNull(audio?.toURI()?.toString()),
-            )
-        }),
+        media = listOfNotNull(
+            if (downloaded) video?.let {
+                ExtractedMedia(
+                    MediaType.VIDEO, it.toURI().toString(),
+                    width = info.optInt("width").takeIf { w -> w > 0 }, height = info.optInt("height").takeIf { h -> h > 0 },
+                    audioUrls = listOfNotNull(audio?.toURI()?.toString()),
+                )
+            } else remoteVideo(info),
+        ),
         resolvedUrl = webpage,
-        complete = video != null,
+        complete = if (downloaded) video != null else true, // sin bajar por los ajustes no falta nada: lo decide MediaDownloader
     )
 }
 
+/** Sin descarga: la URL del formato elegido (`url`), o la del vídeo y la del audio si van separados (`requested_formats`). */
+private fun remoteVideo(info: JSONObject): ExtractedMedia? {
+    val size = { m: ExtractedMedia -> m.copy(width = info.optInt("width").takeIf { it > 0 }, height = info.optInt("height").takeIf { it > 0 }) }
+    info.optString("url").takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { return size(ExtractedMedia(MediaType.VIDEO, it)) }
+    val formats = info.optJSONArray("requested_formats") ?: return null
+    val parts = (0 until formats.length()).mapNotNull { formats.optJSONObject(it) }
+    val video = parts.firstOrNull { it.optString("vcodec") != "none" }?.optString("url")?.takeIf { it.startsWith("http") } ?: return null
+    val audio = parts.firstOrNull { it.optString("vcodec") == "none" }?.optString("url")?.takeIf { it.startsWith("http") }
+    return size(ExtractedMedia(MediaType.VIDEO, video, audioUrls = listOfNotNull(audio)))
+}
+
 private val HANDLE = Regex("""[A-Za-z0-9._]+""")
+

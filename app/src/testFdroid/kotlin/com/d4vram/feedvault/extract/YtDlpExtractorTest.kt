@@ -90,6 +90,25 @@ class YtDlpExtractorTest {
         assertEquals(listOf(audio.toURI().toString()), media.audioUrls)
     }
 
+    @Test fun skipped_download_keeps_the_remote_video_for_the_downloader() {
+        // «Descargar vídeos» apagado o «Solo con wifi» con datos: yt-dlp no baja nada y MediaDownloader decide.
+        val info = org.json.JSONObject(json).put("url", "https://cdn.example.com/v.mp4").toString()
+        val post = parseYtDlpInfo(info, url, emptyList(), downloaded = false)
+        assertEquals("https://cdn.example.com/v.mp4", post.media.single().url)
+        assertEquals(MediaType.VIDEO, post.media.single().type)
+        assertTrue(post.complete)
+    }
+
+    @Test fun skipped_download_of_separate_video_and_audio_keeps_both_urls() {
+        val formats = org.json.JSONArray()
+            .put(org.json.JSONObject().put("vcodec", "avc1.64001F").put("acodec", "none").put("url", "https://cdn.example.com/v.mp4"))
+            .put(org.json.JSONObject().put("vcodec", "none").put("acodec", "mp4a.40.2").put("url", "https://cdn.example.com/a.m4a"))
+        val info = org.json.JSONObject(json).put("requested_formats", formats).toString()
+        val media = parseYtDlpInfo(info, url, emptyList(), downloaded = false).media.single()
+        assertEquals("https://cdn.example.com/v.mp4", media.url)
+        assertEquals(listOf("https://cdn.example.com/a.m4a"), media.audioUrls)
+    }
+
     @Test fun video_over_size_cap_leaves_post_incomplete() {
         val post = parseYtDlpInfo(json, url, emptyList())
         assertTrue(post.media.isEmpty())
