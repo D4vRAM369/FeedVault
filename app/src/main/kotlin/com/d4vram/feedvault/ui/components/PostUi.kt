@@ -6,6 +6,7 @@ import com.d4vram.feedvault.data.Media
 import com.d4vram.feedvault.data.MediaType
 import com.d4vram.feedvault.data.Post
 import com.d4vram.feedvault.data.PostWithMedia
+import com.d4vram.feedvault.data.SaveStatus
 import com.d4vram.feedvault.ui.theme.CategoryHue
 
 /** Un post listo para pintar: con sus medios ordenados y su categoría resuelta. */
@@ -27,6 +28,9 @@ data class PostUi(
 
     /** Medios que no llegaron a guardarse en el móvil (estado PARTIAL o vídeo que el flavor no descarga). */
     val missingMedia: Int = media.count { it.localPath == null }
+
+    /** No es copia offline completa: PARCIAL o FALLIDO (filtro «Incompletos» de la biblioteca). */
+    val incomplete: Boolean = post.status == SaveStatus.PARTIAL || post.status == SaveStatus.FAILED
 
     /** Texto principal; si la extracción aún no dio nada, el título o la propia URL. */
     val excerpt: String = post.text?.takeIf { it.isNotBlank() } ?: post.title?.takeIf { it.isNotBlank() } ?: post.canonicalUrl

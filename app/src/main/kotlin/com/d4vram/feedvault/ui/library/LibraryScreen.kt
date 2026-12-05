@@ -67,6 +67,7 @@ fun LibraryScreen(
     onClearFilters: () -> Unit,
     onToggleFavorites: () -> Unit,
     onToggleArchived: () -> Unit,
+    onToggleIncomplete: () -> Unit,
     onNetwork: (Network?) -> Unit,
     onTag: (Long?) -> Unit,
     onCategory: (Long) -> Unit,
@@ -74,7 +75,7 @@ fun LibraryScreen(
     onSettings: () -> Unit,
     contentPadding: PaddingValues,
 ) {
-    val header: @Composable () -> Unit = { LibraryHeader(state, grid, onToggleLayout, onClearFilters, onToggleFavorites, onToggleArchived, onNetwork, onTag, onCategory, onCategories, onSettings) }
+    val header: @Composable () -> Unit = { LibraryHeader(state, grid, onToggleLayout, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onNetwork, onTag, onCategory, onCategories, onSettings) }
     when {
         state == null -> LoadingLibrary(header, contentPadding)
         state.total == 0 && state.archivedCount == 0 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
@@ -125,6 +126,7 @@ private fun LibraryHeader(
     onClearFilters: () -> Unit,
     onToggleFavorites: () -> Unit,
     onToggleArchived: () -> Unit,
+    onToggleIncomplete: () -> Unit,
     onNetwork: (Network?) -> Unit,
     onTag: (Long?) -> Unit,
     onCategory: (Long) -> Unit,
@@ -152,7 +154,7 @@ private fun LibraryHeader(
             Text(stringResource(R.string.library_title), style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
             Text(subtitle(state), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (state != null && (state.total > 0 || state.archivedCount > 0)) FilterRow(state, onClearFilters, onToggleFavorites, onToggleArchived, onNetwork, onTag, onCategory)
+        if (state != null && (state.total > 0 || state.archivedCount > 0)) FilterRow(state, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onNetwork, onTag, onCategory)
     }
 }
 
@@ -170,6 +172,7 @@ private fun FilterRow(
     onClearFilters: () -> Unit,
     onToggleFavorites: () -> Unit,
     onToggleArchived: () -> Unit,
+    onToggleIncomplete: () -> Unit,
     onNetwork: (Network?) -> Unit,
     onTag: (Long?) -> Unit,
     onCategory: (Long) -> Unit,
@@ -187,6 +190,14 @@ private fun FilterRow(
                 selectedContainer = cs.tertiaryContainer, selectedContent = cs.onTertiaryContainer,
                 leading = { FvIcon(if (f.favoritesOnly) R.drawable.ic_favorite_fill else R.drawable.ic_favorite, null, tint = cs.tertiary, size = 18.dp) },
             )
+        }
+        if (state.incompleteCount > 0 || f.incompleteOnly) {
+            item {
+                FvChip(
+                    stringResource(R.string.filter_incomplete, state.incompleteCount), selected = f.incompleteOnly, onClick = onToggleIncomplete,
+                    leading = { FvIcon(R.drawable.ic_cloud_off, null, size = 18.dp) },
+                )
+            }
         }
         if (state.archivedCount > 0 || f.archivedOnly) {
             item {

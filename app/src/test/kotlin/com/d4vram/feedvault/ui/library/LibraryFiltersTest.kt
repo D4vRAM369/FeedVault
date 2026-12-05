@@ -8,11 +8,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class LibraryFiltersTest {
-    private fun item(id: Long, network: Network = Network.WEB, favorite: Boolean = false, categoryId: Long? = null, archived: Boolean = false) = PostUi(
+    private fun item(id: Long, network: Network = Network.WEB, favorite: Boolean = false, categoryId: Long? = null, archived: Boolean = false, status: SaveStatus = SaveStatus.OK) = PostUi(
         Post(
             id = id, canonicalUrl = "https://a.com/$id", originalUrl = "https://a.com/$id", network = network, title = null,
             text = "t", authorName = null, authorHandle = null, authorAvatarPath = null, publishedAt = null, savedAt = id,
-            status = SaveStatus.OK, failureReason = null, categoryId = categoryId, favorite = favorite, archived = archived,
+            status = status, failureReason = null, categoryId = categoryId, favorite = favorite, archived = archived,
         ),
         media = emptyList(), category = null,
     )
@@ -30,6 +30,10 @@ class LibraryFiltersTest {
     @Test fun archived_hidden_by_default_and_shown_with_its_filter() {
         assertEquals(listOf(4L), ids(LibraryFilters(archivedOnly = true)))
         assertEquals(listOf(4L), ids(LibraryFilters(archivedOnly = true, favoritesOnly = true)))
+    }
+    @Test fun incomplete_keeps_partial_and_failed_but_not_archived() {
+        val mixed = listOf(item(1), item(2, status = SaveStatus.PARTIAL), item(3, status = SaveStatus.FAILED), item(4, status = SaveStatus.PENDING), item(5, status = SaveStatus.FAILED, archived = true))
+        assertEquals(listOf(2L, 3L), mixed.filteredBy(LibraryFilters(incompleteOnly = true), emptyMap()).map { it.id })
     }
     @Test fun filters_combine() = assertEquals(emptyList<Long>(), ids(LibraryFilters(favoritesOnly = true, tagId = 9)))
 }

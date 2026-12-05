@@ -30,8 +30,10 @@ data class LibraryFilters(
     val categoryId: Long? = null,
     /** Solo lo archivado. Sin este filtro lo archivado no sale en Inicio (RF-14). */
     val archivedOnly: Boolean = false,
+    /** Solo lo que no quedó como copia completa (PARCIAL o FALLIDO), para reintentarlo mientras el original siga en línea. */
+    val incompleteOnly: Boolean = false,
 ) {
-    val any: Boolean get() = favoritesOnly || network != null || tagId != null || categoryId != null || archivedOnly
+    val any: Boolean get() = favoritesOnly || network != null || tagId != null || categoryId != null || archivedOnly || incompleteOnly
 }
 
 data class LibraryState(
@@ -43,12 +45,14 @@ data class LibraryState(
     val filters: LibraryFilters,
     val mediaBytes: Long,
     val archivedCount: Int = 0,
+    val incompleteCount: Int = 0,
 )
 
 /** Aplica los filtros (lógica pura, con tests). `tagsByPost`: postId → ids de sus etiquetas. */
 fun List<PostUi>.filteredBy(filters: LibraryFilters, tagsByPost: Map<Long, Set<Long>>): List<PostUi> = filter { item ->
     item.post.archived == filters.archivedOnly &&
         (!filters.favoritesOnly || item.post.favorite) &&
+        (!filters.incompleteOnly || item.incomplete) &&
         (filters.network == null || item.post.network == filters.network) &&
         (filters.categoryId == null || item.post.categoryId == filters.categoryId) &&
         (filters.tagId == null || tagsByPost[item.id]?.contains(filters.tagId) == true)
@@ -84,6 +88,7 @@ class LibraryViewModel(
         LibraryState(
             total = all.count { !it.post.archived },
             archivedCount = all.count { it.post.archived },
+            incompleteCount = all.count { it.incomplete && !it.post.archived },
             posts = all.filteredBy(f, tagsByPost),
             categories = categories,
             tags = tags.filter { tag -> tagsByPost.values.any { tag.id in it } },
@@ -97,6 +102,7 @@ class LibraryViewModel(
     fun clearFilters() = filters.update { LibraryFilters() }
     fun toggleFavorites() = filters.update { it.copy(favoritesOnly = !it.favoritesOnly) }
     fun toggleArchived() = filters.update { it.copy(archivedOnly = !it.archivedOnly) }
+    fun toggleIncomplete() = filters.update { it.copy(incompleteOnly = !it.incompleteOnly) }
     fun setNetwork(network: Network?) = filters.update { it.copy(network = network) }
     fun setTag(tagId: Long?) = filters.update { it.copy(tagId = tagId) }
     fun toggleCategory(id: Long) = filters.update { it.copy(categoryId = if (it.categoryId == id) null else id) }

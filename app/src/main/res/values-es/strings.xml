@@ -392,6 +392,7 @@
     <string name="card_interrupted_reason">El guardado se interrumpió. El enlace está guardado: pulsa Reintentar para guardarlo.</string>
     <string name="reader_regenerate_media">Regenerar medios</string>
     <string name="filter_archived">Archivados</string>
+    <string name="filter_incomplete">Incompletos (%1$d)</string>
     <string name="reader_archive">Archivar</string>
     <string name="reader_unarchive">Desarchivar</string>
     <string name="settings_reminder_off">Apagado. Si lo enciendes, FeedVault te avisa una vez al día de que tu Marea está lista.</string>

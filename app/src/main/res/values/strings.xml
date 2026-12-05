@@ -381,6 +381,7 @@
     <string name="card_interrupted_reason">Saving was interrupted. The link is kept: tap Retry to save it.</string>
     <string name="reader_regenerate_media">Regenerate media</string>
     <string name="filter_archived">Archived</string>
+    <string name="filter_incomplete">Incomplete (%1$d)</string>
     <string name="reader_archive">Archive</string>
     <string name="reader_unarchive">Unarchive</string>
     <string name="settings_reminder_off">Off. When on, FeedVault reminds you once a day that your Marea is ready.</string>
