@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -70,6 +72,7 @@ private fun cardDescription(item: PostUi): String {
 }
 
 /** Tarjeta de la rejilla con sus cuatro estados: guardando, guardado, parcial y fallido. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PostCard(item: PostUi, actions: PostActions, modifier: Modifier = Modifier) {
     val post = item.post
@@ -121,23 +124,25 @@ fun PostCard(item: PostUi, actions: PostActions, modifier: Modifier = Modifier) 
                 if (status == SaveStatus.PARTIAL) PartialRetry(item) { actions.regenerate(post) }
                 if (saving) {
                     // Un guardado puede quedarse colgado (red, una librería que falla): siempre se puede parar o relanzar.
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        FilledTonalButton(onClick = { actions.retry(post.id) }, modifier = Modifier.height(36.dp)) {
+                    // FlowRow: en la rejilla la tarjeta es estrecha y una Row cortaba «Reintentar» y escondía el segundo botón.
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilledTonalButton(onClick = { actions.retry(post.id) }, modifier = Modifier.heightIn(min = 36.dp), contentPadding = RetryPadding) {
                             FvIcon(R.drawable.ic_refresh, null, size = 18.dp)
                             Text(stringResource(R.string.action_retry), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge)
                         }
-                        TextButton(onClick = { actions.pause(post.id) }, modifier = Modifier.height(36.dp)) {
+                        TextButton(onClick = { actions.pause(post.id) }, modifier = Modifier.heightIn(min = 36.dp)) {
                             Text(stringResource(R.string.action_pause), style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
                 if (failed) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        FilledTonalButton(onClick = { actions.retry(post.id) }, modifier = Modifier.height(36.dp)) {
+                    // FlowRow: en la rejilla la tarjeta es estrecha y una Row cortaba «Reintentar» y escondía el segundo botón.
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilledTonalButton(onClick = { actions.retry(post.id) }, modifier = Modifier.heightIn(min = 36.dp), contentPadding = RetryPadding) {
                             FvIcon(R.drawable.ic_refresh, null, size = 18.dp)
                             Text(stringResource(R.string.action_retry), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge)
                         }
-                        TextButton(onClick = { actions.openOriginal(post.originalUrl) }, modifier = Modifier.height(36.dp)) {
+                        TextButton(onClick = { actions.openOriginal(post.originalUrl) }, modifier = Modifier.heightIn(min = 36.dp)) {
                             Text(stringResource(R.string.action_original), style = MaterialTheme.typography.labelLarge)
                         }
                     }
@@ -190,6 +195,9 @@ fun AuthorLine(item: PostUi) {
         }
     }
 }
+
+/** Menos relleno que el de Material (24 dp por lado) para que «Reintentar» quepa en una tarjeta de la rejilla. */
+private val RetryPadding = PaddingValues(start = 12.dp, end = 16.dp)
 
 @Composable
 private fun PartialRetry(item: PostUi, onRetry: () -> Unit) {
