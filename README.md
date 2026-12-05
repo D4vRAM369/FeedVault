@@ -206,8 +206,8 @@ Issues and ideas are welcome. For code, please open an issue first so we can agr
 ## Credits
 
 - **D4vRAM369**: author and maintainer.
-- Design created with Claude Design.
-- Built with help from Claude Code.
+- Design created with Claude Design (Anthropic).
+- Built together with [Claude Code](https://claude.com/claude-code).
 - Screenshots show public posts from the Kotlin, Android Developers and F-Droid blogs.
 
 ## Support
