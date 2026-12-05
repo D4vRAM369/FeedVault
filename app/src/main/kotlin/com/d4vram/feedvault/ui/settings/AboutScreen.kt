@@ -38,16 +38,17 @@ import com.d4vram.feedvault.ui.components.FvIconButton
 import com.d4vram.feedvault.ui.theme.FeedVaultText
 
 /** Enlaces del autor. Sin parámetros de seguimiento: se abren tal cual en el navegador. */
-private const val SOURCE_URL = "https://github.com/D4vRAM369/FeedVault"
+private const val PROFILE_URL = "https://github.com/D4vRAM369"
+private const val SOURCE_URL = "$PROFILE_URL/FeedVault"
 private const val DONATE_URL = "https://www.buymeacoffee.com/D4vRAM369"
 
-/** Bibliotecas que van dentro del APK (todas Apache-2.0). */
+/** Bibliotecas comunes a los dos flavors, con su licencia; las de cada flavor, en StoreCapabilities. */
 private val LIBRARIES = listOf(
-    "AndroidX (Compose, Room, WorkManager, Lifecycle, Media3)",
-    "Kotlin & kotlinx.coroutines",
-    "OkHttp",
-    "Jsoup (MIT)",
-    "Coil",
+    "AndroidX (Compose, Room, WorkManager, Lifecycle, Media3) · Apache 2.0",
+    "Kotlin & kotlinx.coroutines · Apache 2.0",
+    "OkHttp · Apache 2.0",
+    "Jsoup · MIT",
+    "Coil · Apache 2.0",
 )
 
 /** Acerca de: versión, licencia GPL y licencias de terceros (las OFL de las fuentes, desde assets). */
@@ -75,22 +76,28 @@ fun AboutScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.about_version, appVersion(context)), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
             Text(stringResource(R.string.about_license), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.about_developer).uppercase(), style = MaterialTheme.typography.labelMedium, color = cs.primary, modifier = Modifier.padding(top = 12.dp))
-            Text("D4vRAM369", style = MaterialTheme.typography.titleMedium)
+            AuthorLink()
             Text(stringResource(R.string.about_credits), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
             ExternalLink(R.drawable.ic_code, stringResource(R.string.about_source), SOURCE_URL)
             if (StoreCapabilities.SHOW_DONATE) ExternalLink(R.drawable.ic_favorite, stringResource(R.string.about_donate), DONATE_URL)
             Text(stringResource(R.string.about_third_party).uppercase(), style = MaterialTheme.typography.labelMedium, color = cs.primary, modifier = Modifier.padding(top = 12.dp))
-            Text(LIBRARIES.joinToString("\n") { "· $it" } + "\n" + stringResource(R.string.about_apache), style = MaterialTheme.typography.bodyMedium)
-            fonts.forEach { (name, text) ->
-                val expanded = open == name
+            val libraries = (LIBRARIES + StoreCapabilities.EXTRA_LIBRARIES).joinToString("\n") { "· $it" }
+            val sections = listOf(stringResource(R.string.about_libraries) to libraries) + fonts.map { (name, text) -> name.replace('-', ' ') + " · SIL OFL 1.1" to text }
+            sections.forEach { (title, text) ->
+                val expanded = open == title
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { open = if (expanded) null else name },
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { open = if (expanded) null else title },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(name.replace('-', ' ') + " · SIL OFL 1.1", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                     FvIcon(if (expanded) R.drawable.ic_keyboard_arrow_up else R.drawable.ic_arrow_drop_down, null, tint = cs.onSurfaceVariant)
                 }
-                if (expanded) Text(text, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 11.sp), color = cs.onSurfaceVariant)
+                // La primera es la lista de bibliotecas (texto normal); el resto, licencias de fuentes en monoespaciada (saltos fijos).
+                if (expanded) Text(
+                    text,
+                    style = if (title != sections.first().first) MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 11.sp) else MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurfaceVariant,
+                )
             }
         }
     }
@@ -110,5 +117,20 @@ private fun ExternalLink(icon: Int, label: String, url: String) {
         FvIcon(icon, null, tint = cs.primary)
         Text(label, style = MaterialTheme.typography.titleSmall, color = cs.primary, modifier = Modifier.weight(1f))
         FvIcon(R.drawable.ic_open_in_new, null, tint = cs.onSurfaceVariant, size = 18.dp)
+    }
+}
+
+/** Nombre del autor con el logo de GitHub: abre su perfil en el navegador. */
+@Composable
+private fun AuthorLink() {
+    val uri = LocalUriHandler.current
+    Row(
+        Modifier.heightIn(min = 48.dp)
+            .clickable(onClickLabel = stringResource(R.string.about_opens_browser), role = Role.Button) { uri.openUri(PROFILE_URL) },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("D4vRAM369", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        FvIcon(R.drawable.ic_github, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, size = 18.dp)
     }
 }

@@ -24,6 +24,9 @@ object StoreCapabilities {
     /** Sin enlace de donación: Google puede tratarlo como pago fuera de Play (política de pagos). */
     const val SHOW_DONATE: Boolean = false
 
+    /** Software de terceros que solo lleva este flavor, para «Acerca de y licencias». */
+    val EXTRA_LIBRARIES: List<String> = emptyList()
+
     /** Sin el consejo de parchear Instagram: Google puede tratarlo como facilitar modificar otra app (D-024). */
     const val SHOW_STORY_TIP: Boolean = false
 }

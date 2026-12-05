@@ -9,4 +9,5 @@ class StoreCapabilitiesTest {
     @Test fun fdroid_downloads_youtube_video() = assertTrue(StoreCapabilities.canDownloadVideo(Network.YOUTUBE))
     @Test fun fdroid_downloads_other_video() = assertTrue(StoreCapabilities.canDownloadVideo(Network.THREADS))
     @Test fun fdroid_shows_donation_link() = assertTrue(StoreCapabilities.SHOW_DONATE)
+    @Test fun fdroid_credits_ytdlp() = assertTrue(StoreCapabilities.EXTRA_LIBRARIES.any { it.startsWith("yt-dlp") })
 }

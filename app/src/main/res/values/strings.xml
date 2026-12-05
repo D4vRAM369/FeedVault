@@ -278,7 +278,7 @@
     <string name="about_donate">Buy me a coffee</string>
     <string name="about_opens_browser">Opens in your browser</string>
     <string name="about_third_party">Third-party software</string>
-    <string name="about_apache">Apache License 2.0 unless noted.</string>
+    <string name="about_libraries">Libraries</string>
 
     <!-- Onboarding -->
     <string name="onboarding_skip">Skip</string>

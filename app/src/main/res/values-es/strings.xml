@@ -287,7 +287,7 @@
     <string name="about_donate">Invítame a un café</string>
     <string name="about_opens_browser">Se abre en el navegador</string>
     <string name="about_third_party">Software de terceros</string>
-    <string name="about_apache">Licencia Apache 2.0 salvo que se indique otra.</string>
+    <string name="about_libraries">Bibliotecas</string>
 
     <!-- Onboarding -->
     <string name="onboarding_skip">Saltar</string>

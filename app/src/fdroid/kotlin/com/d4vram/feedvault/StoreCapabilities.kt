@@ -24,6 +24,14 @@ object StoreCapabilities {
     /** Enlace de donación (Buy Me a Coffee) en Acerca de. */
     const val SHOW_DONATE: Boolean = true
 
+    /** Software de terceros que solo lleva este flavor, para «Acerca de y licencias». */
+    val EXTRA_LIBRARIES: List<String> = listOf(
+        "yt-dlp · Unlicense",
+        "youtubedl-android · GPL-3.0",
+        "Python · PSF License",
+        "Bouncy Castle · MIT",
+    )
+
     /** Consejo «historias de Instagram con LSPatch + Eclipse 2» (D-024). */
     const val SHOW_STORY_TIP: Boolean = true
 }
