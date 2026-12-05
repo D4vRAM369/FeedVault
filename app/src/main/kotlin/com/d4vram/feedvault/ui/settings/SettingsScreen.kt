@@ -341,8 +341,10 @@ private fun StorageBlock(storage: com.d4vram.feedvault.data.StorageBreakdown?, s
 }
 
 /**
- * Aviso diario de Marea (RF-17). Al encenderlo en Android 13+ se pide el permiso de notificaciones; si se niega,
- * se queda apagado. La hora se elige con el selector del sistema (respeta 12/24 h).
+ * Aviso diario de Marea (RF-17). Al encenderlo en Android 13+ se pide el permiso de notificaciones. Si se niega (o
+ * Android ya no pregunta tras dos negativas, o las notificaciones de la app están apagadas), se queda apagado,
+ * lo explica y abre los ajustes de notificaciones de la app: sin eso el interruptor parecía roto.
+ * La hora se elige con el selector del sistema (respeta 12/24 h).
  */
 @Composable
 private fun ReminderRows(settings: com.d4vram.feedvault.AppSettings) {
@@ -352,9 +354,16 @@ private fun ReminderRows(settings: com.d4vram.feedvault.AppSettings) {
         settings.setReminder(value)
         com.d4vram.feedvault.ui.marea.MareaReminder.apply(context, value.enabled, value.minuteOfDay)
     }
+    fun cannotNotify() {
+        android.widget.Toast.makeText(context, R.string.settings_reminder_blocked, android.widget.Toast.LENGTH_LONG).show()
+        context.startActivity(
+            android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
+        )
+    }
     val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
-    ) { granted -> if (granted) save(reminder.copy(enabled = true)) }
+    ) { if (com.d4vram.feedvault.ui.marea.MareaReminder.canNotify(context)) save(reminder.copy(enabled = true)) else cannotNotify() }
     val time = java.time.LocalTime.of(reminder.minuteOfDay / 60, reminder.minuteOfDay % 60)
         .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))
     SwitchRow(
@@ -362,8 +371,8 @@ private fun ReminderRows(settings: com.d4vram.feedvault.AppSettings) {
         if (reminder.enabled) stringResource(R.string.settings_reminder_on, time) else stringResource(R.string.settings_reminder_off),
         checked = reminder.enabled, enabled = true,
     ) { on ->
-        if (on && Build.VERSION.SDK_INT >= 33 && !com.d4vram.feedvault.ui.marea.MareaReminder.canNotify(context)) {
-            askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        if (on && !com.d4vram.feedvault.ui.marea.MareaReminder.canNotify(context)) {
+            if (Build.VERSION.SDK_INT >= 33) askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) else cannotNotify()
         } else {
             save(reminder.copy(enabled = on))
         }

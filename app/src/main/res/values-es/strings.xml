@@ -394,6 +394,7 @@
     <string name="reader_unarchive">Desarchivar</string>
     <string name="settings_reminder_off">Apagado. Si lo enciendes, FeedVault te avisa una vez al día de que tu Marea está lista.</string>
     <string name="settings_reminder_on">Cada día a las %1$s</string>
+    <string name="settings_reminder_blocked">Activa las notificaciones de FeedVault para recibir el aviso diario.</string>
     <string name="settings_reminder_time">Hora</string>
     <string name="settings_reminder_time_body">Cuándo llega el aviso</string>
     <string name="marea_reminder_title">Tu Marea está lista</string>
