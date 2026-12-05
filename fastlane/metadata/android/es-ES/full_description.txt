@@ -22,5 +22,5 @@ FeedVault no se salta inicios de sesión, muros de pago ni protecciones anti-bot
 
 <b>Privacidad</b>
 • Sin analíticas, sin anuncios y sin informes de fallos.
-• Solo se conecta a la web desde la que compartes y a sus servidores de medios. Tus enlaces nunca se envían a servicios de terceros.
+• Solo se conecta a la web desde la que compartes y a sus propios servidores. La única excepción es GitHub, para actualizar yt-dlp, y solo si activas «Actualizar yt-dlp automáticamente» o pulsas «Actualizar yt-dlp ahora». Tus enlaces nunca se envían a servicios de terceros.
 • Todo se queda en el móvil. Las copias de seguridad son archivos que guardas tú.

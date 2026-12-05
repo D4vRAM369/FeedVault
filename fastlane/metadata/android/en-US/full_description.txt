@@ -22,5 +22,5 @@ FeedVault does not bypass logins, paywalls or bot protection.
 
 <b>Privacy</b>
 • No analytics, no ads, no crash reporting.
-• It only connects to the site you shared from and its media servers. Your links are never sent to third-party services.
+• It only connects to the site you shared from and its own servers. The one exception is GitHub, to update yt-dlp, and only if you turn on "Update yt-dlp automatically" or tap "Update yt-dlp now". Your links are never sent to third-party services.
 • Everything stays on the phone. Backups are files you keep yourself.
