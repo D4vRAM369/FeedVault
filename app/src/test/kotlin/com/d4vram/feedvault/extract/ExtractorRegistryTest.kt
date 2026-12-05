@@ -43,6 +43,25 @@ class ExtractorRegistryTest {
         registry.extract("https://x.com/a/status/1")
     }
 
+    @Test fun both_failing_reports_the_specific_reason_too() = runTest {
+        // Facebook: yt-dlp dice por qué no pudo; el «HTTP 400» del genérico solo no explica nada.
+        val registry = ExtractorRegistry(listOf(Fake(Network.FACEBOOK, "facebook.com", fails = true)), Fake(Network.WEB, null, fails = true))
+        val error = runCatching { registry.extract("https://facebook.com/share/p/1") }.exceptionOrNull()
+        assertTrue(error is ExtractionException)
+        assertEquals("FACEBOOK falló · WEB falló", error!!.message)
+    }
+
+    @Test fun a_long_specific_reason_keeps_only_its_first_sentence() = runTest {
+        val ytDlp = object : Extractor {
+            override val network = Network.FACEBOOK
+            override fun canHandle(url: String) = true
+            override suspend fun extract(url: String): ExtractedPost =
+                throw ExtractionException("[facebook] 123: No video found. Check if this post is accessible in your browser without being logged-in. See the FAQ")
+        }
+        val error = runCatching { ExtractorRegistry(listOf(ytDlp), Fake(Network.WEB, null, fails = true)).extract("https://facebook.com/share/p/1") }.exceptionOrNull()
+        assertEquals("[facebook] 123: No video found · WEB falló", error!!.message)
+    }
+
     @Test fun failed_specific_hands_over_to_the_next_one_before_generic() = runTest {
         val registry = ExtractorRegistry(
             listOf(Fake(Network.INSTAGRAM, "instagram.com", fails = true), Fake(Network.TIKTOK, "instagram.com", fails = false)),

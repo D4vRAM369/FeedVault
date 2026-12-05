@@ -95,7 +95,7 @@ class ExtractWorkerTest {
         val post = app.container.postDao.getById(id)!!
         assertEquals(SaveStatus.FAILED, post.status)
         assertEquals("https://x.com/a/status/1", post.canonicalUrl)
-        assertEquals("WEB no responde", post.failureReason)
+        assertEquals("X no responde · WEB no responde", post.failureReason) // el motivo de la red, delante
     }
 
     @Test fun failure_on_first_attempt_returns_retry_and_stays_pending() = runTest {

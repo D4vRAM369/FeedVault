@@ -65,6 +65,13 @@ class ExtractorRegistry(private val specific: List<Extractor>, private val gener
                 reason = e.javaClass.simpleName
             }
         }
-        return RegistryResult(generic.extract(url), usedFallback = true, fallbackReason = reason)
+        val post = try {
+            generic.extract(url)
+        } catch (e: ExtractionException) {
+            // Fallan los dos: el motivo del específico (yt-dlp…) es el que explica algo; va delante.
+            // yt-dlp explica de más (FAQ, cookies, «report this issue»): basta su primera frase.
+            throw ExtractionException("${reason.substringBefore(". ")} · ${e.message}")
+        }
+        return RegistryResult(post, usedFallback = true, fallbackReason = reason)
     }
 }
