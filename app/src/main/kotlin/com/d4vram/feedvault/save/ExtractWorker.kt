@@ -79,8 +79,9 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // Cualquier fallo (red caída, 404, HTML raro) se reintenta; al tercero se da por perdido.
-            if (runAttemptCount < MAX_ATTEMPTS - 1) return Result.retry()
+            // Red caída, 5xx, HTML raro: se reintenta; al tercero se da por perdido. Un 4xx (400 de Facebook a quien no es
+            // navegador, 403, 404) no cambia reintentando: falla ya, sin dejar la hoja en «Guardando» un par de minutos.
+            if (runAttemptCount < MAX_ATTEMPTS - 1 && !isPermanent(e)) return Result.retry()
             if (force && post.status != SaveStatus.FAILED) return Result.success() // en tanda, falla sin estropear lo guardado
             dao.setStatus(post.id, SaveStatus.FAILED, e.message ?: e.javaClass.simpleName)
             Result.success()
@@ -98,6 +99,12 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         private const val MAX_ATTEMPTS = 3
 
         fun workName(postId: Long) = "extract-$postId"
+
+        /** «HTTP 4xx» en el motivo (salvo 429, demasiadas peticiones): la red ha dicho que no y lo seguirá diciendo. */
+        internal fun isPermanent(e: Exception) = e is com.d4vram.feedvault.extract.ExtractionException &&
+            PERMANENT.containsMatchIn(e.message.orEmpty())
+
+        private val PERMANENT = Regex("""\bHTTP 4(?!29)\d\d\b""")
 
         /** Quora no se deja leer fuera de un navegador: sin la captura visible, lo guardado es solo la vista previa. */
         internal fun previewOnly(network: com.d4vram.feedvault.model.Network, bySpecific: Boolean) =
