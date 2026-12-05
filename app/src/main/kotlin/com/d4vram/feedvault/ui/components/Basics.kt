@@ -88,17 +88,23 @@ private val TidePath = Path().apply {
     close()
 }
 
-/** Insignia de red: neutra, solo texto en mayúsculas (contrato visual). */
+/** Insignia de red: neutra, texto en mayúsculas con un punto del color de la red delante (D-029). */
 @Composable
 fun NetworkBadge(network: Network, modifier: Modifier = Modifier) {
-    Text(
-        network.displayName().uppercase(),
-        style = FeedVaultText.networkBadge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        modifier
             .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.extraSmall)
             .padding(horizontal = 6.dp, vertical = 2.dp),
-    )
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        if (com.d4vram.feedvault.ui.theme.hasNetworkDot(network)) {
+            val dot = com.d4vram.feedvault.ui.theme.networkDotColor(network) ?: MaterialTheme.colorScheme.onSurface
+            Box(Modifier.size(6.dp).background(dot, CircleShape))
+        }
+        Text(network.displayName().uppercase(), style = FeedVaultText.networkBadge, color = ink)
+    }
 }
 
 /** «Pestaña de índice»: trazo corto del color de la categoría. Nunca un borde de color completo. */
