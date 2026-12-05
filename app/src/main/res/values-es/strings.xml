@@ -273,7 +273,7 @@
         <item quantity="other">%d etiquetas</item>
     </plurals>
     <string name="settings_intro">Ver la introducción otra vez</string>
-    <string name="settings_intro_body">Cómo se guarda, privacidad, Marea</string>
+    <string name="settings_intro_body">Cómo se guarda, privacidad, Marea, ordenar y copia</string>
     <string name="settings_about_body">Versión %1$s · GPL‑3.0</string>
     <string name="settings_privacy">FeedVault no tiene cuenta ni servidor. Solo se conecta a las redes para descargar los posts que compartes.</string>
     <string name="about_title">Acerca de y licencias</string>
@@ -298,6 +298,10 @@
     <string name="onboarding_2_body">Sin cuenta, sin servidor, sin rastreo. Tu archivo no sale de este móvil salvo que lo exportes.</string>
     <string name="onboarding_3_title">Te presento Marea</string>
     <string name="onboarding_3_body">Cada día la marea te devuelve unos cuantos guardados que habías olvidado. Los antiguos y los que nunca reabriste vuelven más a menudo.</string>
+    <string name="onboarding_4_title">Ordénalo y haz copia</string>
+    <string name="onboarding_4_body">Da a cada guardado una categoría con su color y añade etiquetas para encontrarlo rápido. En Ajustes, exporta todo en un .zip para tener copia o pasarlo a otro móvil.</string>
+    <string name="onboarding_tag_1">finde</string>
+    <string name="onboarding_tag_2">ideas</string>
     <string name="onboarding_share">Compartir</string>
     <string name="onboarding_copy_link">Copiar enlace</string>
     <string name="onboarding_messages">Mensajes</string>

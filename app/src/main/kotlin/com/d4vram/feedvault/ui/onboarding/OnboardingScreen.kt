@@ -1,6 +1,23 @@
 package com.d4vram.feedvault.ui.onboarding
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.sin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -53,9 +70,10 @@ private val STEPS = listOf(
     R.string.onboarding_1_title to R.string.onboarding_1_body,
     R.string.onboarding_2_title to R.string.onboarding_2_body,
     R.string.onboarding_3_title to R.string.onboarding_3_body,
+    R.string.onboarding_4_title to R.string.onboarding_4_body,
 )
 
-/** Introducción de tres pasos: compartir, privacidad y Marea. [onDone] tanto al acabar como al saltar. */
+/** Introducción de cuatro pasos: compartir, privacidad, Marea y ordenar/copia. [onDone] tanto al acabar como al saltar. */
 @Composable
 fun OnboardingScreen(onDone: () -> Unit) {
     val cs = MaterialTheme.colorScheme
@@ -69,10 +87,13 @@ fun OnboardingScreen(onDone: () -> Unit) {
         HorizontalPager(pager, Modifier.weight(1f)) { page ->
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+                    // Solo se anima la página visible: las de al lado se quedan quietas (batería).
+                    val active = pager.currentPage == page
                     when (page) {
-                        0 -> ShareIllustration()
-                        1 -> PrivacyIllustration()
-                        else -> TideIllustration()
+                        0 -> ShareIllustration(active)
+                        1 -> PrivacyIllustration(active)
+                        2 -> TideIllustration(active)
+                        else -> OrganizeIllustration(active)
                     }
                 }
                 Column(Modifier.padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -97,10 +118,20 @@ fun OnboardingScreen(onDone: () -> Unit) {
     }
 }
 
-/** Hoja de compartir del sistema con FeedVault resaltado. */
+/** Fase 0→1 que se repite cada [periodMs] mientras [active]; parada en 0 si no. */
 @Composable
-private fun ShareIllustration() {
+private fun loopPhase(active: Boolean, periodMs: Int): Float {
+    if (!active) return 0f
+    val transition = rememberInfiniteTransition(label = "loop")
+    val phase by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(periodMs, easing = LinearEasing)), label = "phase")
+    return phase
+}
+
+/** Hoja de compartir del sistema con FeedVault resaltado: un anillo «late» sobre él y aparece «Guardado». */
+@Composable
+private fun ShareIllustration(active: Boolean) {
     val cs = MaterialTheme.colorScheme
+    val phase = loopPhase(active, 2000)
     Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.fillMaxWidth().alpha(0.6f).background(cs.surfaceContainerLow, RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -117,15 +148,28 @@ private fun ShareIllustration() {
                 ShareTarget(R.drawable.ic_link, stringResource(R.string.onboarding_copy_link))
                 ShareTarget(R.drawable.ic_chat_bubble, stringResource(R.string.onboarding_messages))
                 Column(Modifier.width(64.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(
-                        Modifier.size(52.dp).border(2.dp, cs.primary, RoundedCornerShape(18.dp)).padding(4.dp)
-                            .background(cs.primaryContainer, RoundedCornerShape(14.dp)),
-                        contentAlignment = Alignment.Center,
-                    ) { VaultGlyph(Modifier.size(30.dp), color = cs.onPrimaryContainer) }
+                    Box(contentAlignment = Alignment.Center) {
+                        // Anillo que crece y se desvanece: «toca aquí».
+                        Box(Modifier.size(52.dp).scale(1f + 0.4f * phase).alpha(if (active) 1f - phase else 0f).border(2.dp, cs.primary, RoundedCornerShape(18.dp)))
+                        Box(
+                            Modifier.size(52.dp).border(2.dp, cs.primary, RoundedCornerShape(18.dp)).padding(4.dp)
+                                .background(cs.primaryContainer, RoundedCornerShape(14.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) { VaultGlyph(Modifier.size(30.dp), color = cs.onPrimaryContainer) }
+                    }
                     ShareLabel(stringResource(R.string.app_name), cs.onSurface)
                 }
                 ShareTarget(R.drawable.ic_more_horiz, stringResource(R.string.onboarding_more))
             }
+        }
+        // «Guardado en FeedVault» en la segunda mitad de cada latido, como el aviso real.
+        Row(
+            Modifier.align(Alignment.CenterHorizontally).alpha(if (phase > 0.5f) 1f else 0f)
+                .background(cs.inverseSurface, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FvIcon(R.drawable.ic_check, null, tint = cs.inversePrimary, size = 18.dp)
+            Text(stringResource(R.string.share_saved), style = MaterialTheme.typography.labelLarge, color = cs.inverseOnSurface)
         }
     }
 }
@@ -151,10 +195,17 @@ private fun ShareLabel(text: String, color: Color) {
 
 /** El sello y las tres promesas. */
 @Composable
-private fun PrivacyIllustration() {
+private fun PrivacyIllustration(active: Boolean) {
     val cs = MaterialTheme.colorScheme
+    val breath = sin(loopPhase(active, 3200) * 2 * PI).toFloat()
+    // Las promesas entran una a una al llegar a la página; si se vuelve, se repite.
+    var shown by remember { mutableIntStateOf(0) }
+    LaunchedEffect(active) {
+        shown = if (active) 0 else 3
+        if (active) repeat(3) { delay(220); shown++ }
+    }
     Column(Modifier.width(320.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Box(Modifier.size(152.dp).background(cs.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(152.dp).scale(1f + 0.03f * breath).background(cs.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
             VaultGlyph(Modifier.size(96.dp), color = cs.onPrimaryContainer, strokeWidth = 3f)
         }
         Column(Modifier.fillMaxWidth().background(cs.surfaceContainerLow, RoundedCornerShape(20.dp)).padding(vertical = 4.dp)) {
@@ -162,12 +213,17 @@ private fun PrivacyIllustration() {
                 Triple(R.drawable.ic_no_accounts, R.string.onboarding_no_account, R.string.onboarding_no_account_body),
                 Triple(R.drawable.ic_cloud_off, R.string.onboarding_no_server, R.string.onboarding_no_server_body),
                 Triple(R.drawable.ic_visibility_off, R.string.onboarding_no_tracking, R.string.onboarding_no_tracking_body),
-            ).forEach { (icon, title, body) ->
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    FvIcon(icon, null, tint = cs.primary)
-                    Column {
-                        Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-                        Text(stringResource(body), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
+            ).forEachIndexed { i, (icon, title, body) ->
+                // Se reserva el alto aunque aún no se vea: así la tarjeta no da saltos.
+                Box(Modifier.heightIn(min = 64.dp)) {
+                    androidx.compose.animation.AnimatedVisibility(visible = i < shown, enter = fadeIn(tween(300)) + slideInVertically(tween(300)) { it / 3 }) {
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            FvIcon(icon, null, tint = cs.primary)
+                            Column {
+                                Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+                                Text(stringResource(body), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
+                            }
+                        }
                     }
                 }
             }
@@ -175,10 +231,11 @@ private fun PrivacyIllustration() {
     }
 }
 
-/** Tres tarjetas apiladas, la de delante con el aniversario. */
+/** Tres tarjetas apiladas, la de delante con el aniversario. Se mecen desfasadas, como olas. */
 @Composable
-private fun TideIllustration() {
+private fun TideIllustration(active: Boolean) {
     val cs = MaterialTheme.colorScheme
+    val phase = loopPhase(active, 3600)
     val cards = listOf(
         Triple(CategoryHue.Lagoon, R.string.onboarding_card_3, R.string.onboarding_card_3_when),
         Triple(CategoryHue.Amber, R.string.onboarding_card_2, R.string.onboarding_card_2_when),
@@ -189,7 +246,7 @@ private fun TideIllustration() {
             val front = i == cards.lastIndex
             val colors = categoryColors(hue)
             Column(
-                Modifier.fillMaxWidth().offset(y = listOf(0, 40, 96)[i].dp).scale(listOf(0.88f, 0.94f, 1f)[i]).alpha(listOf(0.45f, 0.7f, 1f)[i])
+                Modifier.fillMaxWidth().offset(y = listOf(0, 40, 96)[i].dp + (5 * sin((phase + i / 3f) * 2 * PI)).dp).scale(listOf(0.88f, 0.94f, 1f)[i]).alpha(listOf(0.45f, 0.7f, 1f)[i])
                     .background(cs.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -203,6 +260,57 @@ private fun TideIllustration() {
                     color = if (front) cs.onTertiaryContainer else cs.onSurfaceVariant,
                     modifier = Modifier.background(if (front) cs.tertiaryContainer else cs.surfaceContainerHigh, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp),
                 )
+            }
+        }
+    }
+}
+
+/** Una tarjeta que cambia de categoría y gana etiquetas, y una copia .zip que se completa. */
+@Composable
+private fun OrganizeIllustration(active: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    val progress = loopPhase(active, 2800)
+    // Cada 1,4 s, la siguiente categoría (color y nombre a la vez).
+    val step by produceState(0, active) { while (active) { delay(1400); value++ } }
+    val categories = listOf(
+        CategoryHue.Tide to R.string.onboarding_cat_1,
+        CategoryHue.Amber to R.string.onboarding_cat_2,
+        CategoryHue.Lagoon to R.string.onboarding_cat_3,
+    )
+    Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(
+            Modifier.fillMaxWidth().background(cs.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Crossfade(categories[step % categories.size], label = "category") { (hue, name) ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CategoryTab(hue)
+                    Text(stringResource(name).uppercase(), style = MaterialTheme.typography.labelSmall, color = categoryColors(hue).ink)
+                }
+            }
+            Text(stringResource(R.string.onboarding_card_2), style = FeedVaultText.mareaTextWithMedia.copy(fontSize = FeedVaultText.mareaTextWithMedia.fontSize * 0.85f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(R.string.onboarding_tag_1, R.string.onboarding_tag_2).forEachIndexed { i, tag ->
+                    // La segunda etiqueta aparece y desaparece: «añade las que quieras».
+                    Row(
+                        Modifier.alpha(if (i == 0 || step % 2 == 1) 1f else 0f)
+                            .background(cs.surfaceContainerHigh, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        FvIcon(R.drawable.ic_sell, null, tint = cs.onSurfaceVariant, size = 14.dp)
+                        Text(stringResource(tag), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().background(cs.surfaceContainerHigh, RoundedCornerShape(20.dp)).padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            FvIcon(if (progress > 0.85f) R.drawable.ic_check else R.drawable.ic_upload, null, tint = cs.primary)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.onboarding_backup_file), style = MaterialTheme.typography.titleSmall)
+                LinearProgressIndicator(progress = { (progress / 0.85f).coerceAtMost(1f) }, modifier = Modifier.fillMaxWidth())
             }
         }
     }

@@ -264,7 +264,7 @@
         <item quantity="other">%d tags</item>
     </plurals>
     <string name="settings_intro">Show intro again</string>
-    <string name="settings_intro_body">How saving works, privacy, Marea</string>
+    <string name="settings_intro_body">How saving works, privacy, Marea, organizing and backup</string>
     <string name="settings_about_body">Version %1$s · GPL‑3.0</string>
     <string name="settings_privacy">FeedVault has no account and no server. It only connects to the networks to download the posts you share.</string>
     <string name="about_title">About &amp; licenses</string>
@@ -289,6 +289,11 @@
     <string name="onboarding_2_body">No account, no server, no tracking. Your vault never leaves this phone unless you export it.</string>
     <string name="onboarding_3_title">Meet Marea</string>
     <string name="onboarding_3_body">Each day the tide brings back a few saves you’d forgotten. Older and never-reopened ones come back more often.</string>
+    <string name="onboarding_4_title">Organize it, back it up</string>
+    <string name="onboarding_4_body">Give each save a category with its own color and add tags to find it fast. In Settings, export everything as one .zip to keep a copy or move to a new phone.</string>
+    <string name="onboarding_tag_1">weekend</string>
+    <string name="onboarding_tag_2">ideas</string>
+    <string name="onboarding_backup_file" translatable="false">FeedVault-backup.zip</string>
     <string name="onboarding_share">Share</string>
     <string name="onboarding_copy_link">Copy link</string>
     <string name="onboarding_messages">Messages</string>
