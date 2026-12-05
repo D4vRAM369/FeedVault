@@ -14,6 +14,7 @@ android {
     defaultConfig {
         applicationId = "io.github.d4vram369.feedvault"
         manifestPlaceholders["appLabel"] = "@string/app_name"
+        manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -69,6 +70,7 @@ android {
             onVariants(selector().all()) {
                 it.applicationId.set(devId)
                 it.manifestPlaceholders.put("appLabel", "FeedVault Dev")
+                it.manifestPlaceholders.put("appIcon", "@mipmap/ic_launcher_dev")
             }
         }
     }

@@ -5,4 +5,7 @@
     <!-- Icono adaptativo (contrato visual): fondo tinta de mar, glifo vidrio de mar. -->
     <color name="ic_launcher_background">#0E2A31</color>
     <color name="ic_launcher_glyph">#8FE0CC</color>
+    <!-- FeedVault Dev: naranja oscuro y glifo crema anaranjado. -->
+    <color name="ic_launcher_dev_background">#9A3412</color>
+    <color name="ic_launcher_dev_glyph">#FFD8A8</color>
 </resources>

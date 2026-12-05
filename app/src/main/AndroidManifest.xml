@@ -6,7 +6,7 @@
     <application
         android:name=".FeedVaultApp"
         android:allowBackup="false"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="${appIcon}"
         android:label="${appLabel}"
         android:supportsRtl="true"
         android:theme="@style/Theme.FeedVault">
