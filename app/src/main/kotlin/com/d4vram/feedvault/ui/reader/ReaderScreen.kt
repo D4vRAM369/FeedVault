@@ -181,7 +181,7 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             val title = post.title?.takeIf { it.isNotBlank() && post.text?.startsWith(it.take(40)) != true }
             title?.let { Text(it, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() }) }
-            post.text?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            post.text?.takeIf { it.isNotBlank() }?.let { LinkedText(it, style = MaterialTheme.typography.bodyLarge) }
             if (title == null && post.text.isNullOrBlank()) {
                 Text(post.canonicalUrl, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
             }
