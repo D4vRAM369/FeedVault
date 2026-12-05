@@ -76,4 +76,12 @@ class UrlNormalizerTest {
         assertEquals(Network.FACEBOOK, Network.fromCanonicalUrl("https://fb.watch/abc123"))
         assertEquals(Network.WEB, Network.fromCanonicalUrl("https://blog.example.com/p"))
     }
+
+    @Test fun tiktok_video_drops_its_share_parameters() {
+        // _r, _t cambian en cada compartido: sin quitarlos, el mismo vídeo se guardaría dos veces.
+        assertEquals(
+            "https://tiktok.com/@glowcanario/video/7693857612848270614",
+            UrlNormalizer.canonicalize("https://www.tiktok.com/@glowcanario/video/7693857612848270614?_r=1&_t=ZG-9BxXoBZbqm9&is_from_webapp=1"),
+        )
+    }
 }

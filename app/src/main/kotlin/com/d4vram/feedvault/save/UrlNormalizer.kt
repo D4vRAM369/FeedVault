@@ -43,6 +43,8 @@ object UrlNormalizer {
 
         // X: el tuit es el id; ?s=, ?t=, ?a=… cambian en cada compartido.
         if (host == "x.com" && "/status/" in path) params.clear()
+        // TikTok: el vídeo (o la foto) es el id; ?_r=, ?_t=, ?is_from_webapp=… son del compartido.
+        if (host == "tiktok.com" && ("/video/" in path || "/photo/" in path)) params.clear()
 
         // Reddit: el post es /r/<sub>/comments/<id>; el título de la ruta es decorativo y a veces llega
         // doblemente codificado (%25C3%25B1) desde el enlace de compartir, así que rompería los duplicados.
