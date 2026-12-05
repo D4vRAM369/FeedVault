@@ -30,7 +30,6 @@
     <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_reader.png" width="200" alt="Reader: a saved post with its image, opened offline">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/3_search_dark.png">
     <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_search.png" width="200" alt="Search: offline full-text results with highlighted matches">
   </picture>
   <picture>
@@ -38,7 +37,6 @@
     <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_marea.png" width="200" alt="Marea: a post saved one year ago today comes back">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/en-US/images/phoneScreenshots/6_onboarding_dark.png">
     <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_onboarding.png" width="200" alt="Intro: share any post to FeedVault from the share sheet">
   </picture>
 </p>
