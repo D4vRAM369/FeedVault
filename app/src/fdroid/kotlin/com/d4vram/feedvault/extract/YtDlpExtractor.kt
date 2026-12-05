@@ -86,9 +86,10 @@ class YtDlpExtractor(private val context: Context, private val dir: File, privat
                 // instagram.com/reel/<code>, /reels/<code>, /<usuario>/reel/<code>, /p/<code> y /stories/<usuario>/<id>.
                 // Si yt-dlp no puede (foto, o historia que pide sesión), responde el genérico: el post no se pierde.
                 "instagram.com" -> s.size >= 2 && (s[0] in REEL || s.getOrNull(1) in REEL || s[0] == "p" || s[0] == "stories")
-                // facebook.com/reel/<id>, /watch?v=<id>, /<página>/videos/<id>, /share/r|v/<id>
-                "facebook.com" -> s.firstOrNull() in setOf("reel", "watch") || "videos" in s ||
-                    (s.firstOrNull() == "share" && s.getOrNull(1) in setOf("r", "v"))
+                // facebook.com/reel/<id>, /watch?v=<id>, /<página>/videos/<id> y todo /share/… (r, v, p o sin tipo):
+                // la app comparte los vídeos también como /share/p/ y /share/<id>. Facebook responde 400 a quien no es
+                // navegador, así que el genérico nunca puede; si es una foto, yt-dlp falla y queda el enlace (FALLIDO).
+                "facebook.com" -> s.firstOrNull() in setOf("reel", "watch", "share") || "videos" in s
                 // youtube.com/shorts/<id> y /watch?v=<id> (youtu.be ya llega como /watch)
                 "youtube.com" -> s.firstOrNull() == "shorts" || (s.firstOrNull() == "watch" && u.queryParameter("v") != null)
                 else -> false

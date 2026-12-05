@@ -40,6 +40,8 @@ class YtDlpExtractorTest {
         assertTrue(YtDlpExtractor.handles("https://m.facebook.com/watch/?v=1129"))
         assertTrue(YtDlpExtractor.handles("https://www.facebook.com/Meta/videos/1129/"))
         assertTrue(YtDlpExtractor.handles("https://www.facebook.com/share/r/1AbCdEf/"))
+        assertTrue("la app comparte vídeos así", YtDlpExtractor.handles("https://www.facebook.com/share/p/1AbCdEf/"))
+        assertTrue(YtDlpExtractor.handles("https://www.facebook.com/share/1AbCdEf/"))
         assertTrue(YtDlpExtractor.handles("https://fb.watch/abc123/"))
         assertFalse(YtDlpExtractor.handles("https://www.facebook.com/Meta/posts/1129"))
     }
