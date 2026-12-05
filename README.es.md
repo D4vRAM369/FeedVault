@@ -17,6 +17,7 @@
   <a href="README.md">English</a> · <b>Español</b>
 </p>
 
+<!-- The &nbsp; line keeps each cell 220 px wide, so GitHub scrolls the row instead of shrinking the images. -->
 <table>
   <tr>
     <td>
@@ -24,35 +25,41 @@
         <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/es-ES/images/phoneScreenshots/7_library_dark.png">
         <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/1_library.png" width="220" alt="Biblioteca: cuadrícula de posts guardados con categorías de color">
       </picture>
+      <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     </td>
     <td>
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/es-ES/images/phoneScreenshots/8_reader_dark.png">
         <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/2_reader.png" width="220" alt="Lector: un post guardado con su imagen, abierto sin conexión">
       </picture>
+      <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     </td>
     <td>
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/es-ES/images/phoneScreenshots/3_search_dark.png">
         <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/3_search.png" width="220" alt="Búsqueda: resultados de texto completo sin conexión con las coincidencias resaltadas">
       </picture>
+      <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     </td>
     <td>
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/es-ES/images/phoneScreenshots/9_marea_dark.png">
         <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/4_marea.png" width="220" alt="Marea: vuelve un post guardado hace un año">
       </picture>
+      <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     </td>
     <td>
       <picture>
         <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/5_category_edit.png" width="220" alt="Editar una categoría: nombre, color e icono">
       </picture>
+      <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     </td>
     <td>
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/es-ES/images/phoneScreenshots/6_onboarding_dark.png">
         <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/6_onboarding.png" width="220" alt="Introducción: comparte cualquier post con FeedVault desde el menú Compartir">
       </picture>
+      <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     </td>
   </tr>
 </table>
