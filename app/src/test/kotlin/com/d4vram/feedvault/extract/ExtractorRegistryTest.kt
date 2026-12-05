@@ -82,6 +82,27 @@ class ExtractorRegistryTest {
         assertEquals("TIKTOK falló", result.fallbackReason)
     }
 
+    private fun incomplete(network: Network) = object : Extractor {
+        override val network = network
+        override fun canHandle(url: String) = true
+        override suspend fun extract(url: String) =
+            ExtractedPost(network, title = network.name, text = null, authorName = null, authorHandle = null, publishedAt = null, media = emptyList(), complete = false)
+    }
+
+    @Test fun incomplete_specific_lets_the_next_one_try() = runTest {
+        // Reel cuya página de incrustar no trae el vídeo: yt-dlp sí puede.
+        val registry = ExtractorRegistry(listOf(incomplete(Network.INSTAGRAM), Fake(Network.TIKTOK, "instagram.com", fails = false)), Fake(Network.WEB, null, fails = false))
+        assertEquals("TIKTOK", registry.extract("https://instagram.com/reel/abc").post.title)
+    }
+
+    @Test fun incomplete_specific_is_kept_if_the_next_ones_fail() = runTest {
+        val registry = ExtractorRegistry(listOf(incomplete(Network.INSTAGRAM), Fake(Network.TIKTOK, "instagram.com", fails = true)), Fake(Network.WEB, null, fails = false))
+        val result = registry.extract("https://instagram.com/reel/abc")
+        assertEquals("INSTAGRAM", result.post.title)
+        assertFalse(result.usedFallback)
+        assertTrue(result.bySpecific)
+    }
+
     @Test fun extractor_whose_library_fails_to_load_hands_over_to_generic() = runTest {
         val broken = object : Extractor {
             override val network = Network.INSTAGRAM

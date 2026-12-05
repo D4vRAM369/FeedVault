@@ -47,14 +47,20 @@ data class RegistryResult(
 
 /** Elige el extractor de la red; si falla o no hay ninguno, responde el genérico. */
 class ExtractorRegistry(private val specific: List<Extractor>, private val generic: Extractor) {
-    /** Prueba en orden los específicos que aceptan la URL (Instagram: su página de incrustar y luego yt-dlp); si fallan todos, el genérico. */
+    /**
+     * Prueba en orden los específicos que aceptan la URL (Instagram: su página de incrustar y luego yt-dlp); si fallan todos, el genérico.
+     * Un resultado incompleto deja probar al siguiente (reel cuya página de incrustar no trae el vídeo); si nadie lo mejora, se queda.
+     */
     suspend fun extract(url: String): RegistryResult {
         val candidates = specific.filter { it.canHandle(url) }
         if (candidates.isEmpty()) return RegistryResult(generic.extract(url), usedFallback = false)
         var reason = ""
-        for (extractor in candidates) {
+        var partial: ExtractedPost? = null
+        for ((i, extractor) in candidates.withIndex()) {
             try {
-                return RegistryResult(extractor.extract(url), usedFallback = false, bySpecific = true)
+                val post = extractor.extract(url)
+                if (post.complete || i == candidates.lastIndex) return RegistryResult(post, usedFallback = false, bySpecific = true)
+                partial = partial ?: post
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -65,6 +71,7 @@ class ExtractorRegistry(private val specific: List<Extractor>, private val gener
                 reason = e.javaClass.simpleName
             }
         }
+        partial?.let { return RegistryResult(it, usedFallback = false, bySpecific = true) }
         val post = try {
             generic.extract(url)
         } catch (e: ExtractionException) {

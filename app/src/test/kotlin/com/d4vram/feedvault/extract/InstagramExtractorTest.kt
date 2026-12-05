@@ -63,6 +63,14 @@ class InstagramExtractorTest {
         assertNull(post.text)
     }
 
+    @Test fun reel_without_video_url_keeps_the_cover_but_is_incomplete() {
+        // Instagram a veces da el reel en la página de incrustar sin el vídeo: queda la portada y yt-dlp debe intentarlo.
+        val html = fixture("embed_reel.html").replace(""" \"video_url\": \"https://scontent.cdninstagram.com/o1/v/reel.mp4\",""", "")
+        val post = parseInstagramEmbed(html)!!
+        assertEquals(listOf(MediaType.IMAGE), post.media.map { it.type })
+        assertFalse(post.complete)
+    }
+
     @Test fun unavailable_post_fails_so_the_registry_tries_the_next() = runTest {
         server.enqueue(MockResponse().setBody(fixture("embed_unavailable.html")))
         try {

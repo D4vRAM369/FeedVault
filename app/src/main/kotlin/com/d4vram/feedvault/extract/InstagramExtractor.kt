@@ -73,7 +73,8 @@ internal fun parseInstagramEmbed(html: String): ExtractedPost? {
         authorHandle = handle?.let { "@$it" },
         publishedAt = post.optLong("taken_at_timestamp").takeIf { it > 0 }?.let { it * 1000 },
         media = media,
-        complete = media.size == nodes.size,
+        // Un vídeo sin video_url (a veces pasa con reels) deja solo la portada: incompleto, para que pruebe yt-dlp.
+        complete = media.size == nodes.size && media.zip(nodes).all { (m, n) -> m.type == MediaType.VIDEO || !n.optBoolean("is_video") },
     )
 }
 
