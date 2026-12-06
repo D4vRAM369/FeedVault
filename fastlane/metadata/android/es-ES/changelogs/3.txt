@@ -1,0 +1,6 @@
+Nuevas herramientas para organizar categorías:
+- Crea una categoría directamente al mover un post.
+- Reordena categorías con arrastrar y soltar.
+- Elige entre 36 iconos, con sugerencias según el nombre.
+- Usa una rueda de color y HEX para colores personalizados.
+- Mejoras en chips de etiquetas y edición de categorías.

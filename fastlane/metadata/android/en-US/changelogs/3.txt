@@ -1,0 +1,6 @@
+New category organization tools:
+- Create a category directly while moving a post.
+- Reorder categories with drag and drop.
+- Choose from 36 category icons, with name-based suggestions.
+- Pick custom colors with a color wheel and HEX input.
+- Improved tag chips and category editing layout.
