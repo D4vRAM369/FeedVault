@@ -316,7 +316,7 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(48.dp).background(colors.tint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                    FvIcon(categoryIcon(icon), null, tint = colors.ink, size = 26.dp)
+                    icon?.let { FvIcon(categoryIcon(it), null, tint = colors.ink, size = 26.dp) }
                 }
                 OutlinedTextField(name, { name = it.replace("\n", "") }, singleLine = true, label = { Text(stringResource(R.string.categories_name)) }, modifier = Modifier.weight(1f))
             }
