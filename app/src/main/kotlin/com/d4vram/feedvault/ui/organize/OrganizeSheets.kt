@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -93,12 +96,28 @@ fun OrganizeSheet(
                 OrganizeMode.MOVE -> {
                     val categories by dao.observeCategories().collectAsStateWithLifecycle(emptyList())
                     val post by dao.observeWithMedia(postId).collectAsStateWithLifecycle(null)
-                    MoveGrid(categories, post?.post?.categoryId) { cat ->
+                    var creating by rememberSaveable { mutableStateOf(false) }
+                    MoveGrid(categories, post?.post?.categoryId, onCreate = { creating = true }) { cat ->
                         scope.launch {
                             repo.moveTo(postId, cat?.id)
                             onMoved(cat?.name)
                             onDismiss()
                         }
+                    }
+                    if (creating) {
+                        CreateCategoryDialog(
+                            onDismiss = { creating = false },
+                            onCreate = { name ->
+                                scope.launch {
+                                    val id = repo.saveCategory(null, name, CategoryHue.Tide.seedArgb, "menu_book")
+                                    if (id != null) {
+                                        repo.moveTo(postId, id)
+                                        onMoved(name.trim())
+                                        onDismiss()
+                                    }
+                                }
+                            },
+                        )
                     }
                 }
                 OrganizeMode.TAGS -> {
@@ -118,7 +137,7 @@ fun OrganizeSheet(
 
 /** Rejilla de dos columnas: «Sin ordenar» y las categorías, la actual marcada. */
 @Composable
-private fun MoveGrid(categories: List<Category>, current: Long?, onPick: (Category?) -> Unit) {
+private fun MoveGrid(categories: List<Category>, current: Long?, onCreate: () -> Unit, onPick: (Category?) -> Unit) {
     val options: List<Category?> = listOf(null) + categories
     Column(
         Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -153,7 +172,24 @@ private fun MoveGrid(categories: List<Category>, current: Long?, onPick: (Catego
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+        Button(onClick = onCreate, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            FvIcon(R.drawable.ic_add, null, size = 18.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.sheet_category_new))
+        }
     }
+}
+
+@Composable
+private fun CreateCategoryDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.categories_new)) },
+        text = { OutlinedTextField(name, { name = it.replace("\n", "") }, singleLine = true, label = { Text(stringResource(R.string.categories_name)) }) },
+        confirmButton = { Button(onClick = { onCreate(name) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.action_save)) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }
 
 /** Chips alternables y un campo para crear una etiqueta nueva (se pone al post al crearla). */

@@ -36,13 +36,14 @@ class OrganizeRepository(private val dao: PostDao) {
     suspend fun mergeTags(from: Long, into: Long) = dao.mergeTags(from, into)
 
     /** Nueva (id null) va al final de la lista; editar conserva su posición. */
-    suspend fun saveCategory(id: Long?, name: String, colorArgb: Int, icon: String) {
-        val clean = name.trim().takeIf { it.isNotEmpty() } ?: return
+    suspend fun saveCategory(id: Long?, name: String, colorArgb: Int, icon: String?): Long? {
+        val clean = name.trim().takeIf { it.isNotEmpty() } ?: return null
         val all = dao.categories()
         if (id == null) {
-            dao.insertCategory(Category(name = clean, colorArgb = colorArgb, icon = icon, position = (all.maxOfOrNull { it.position } ?: -1) + 1))
+            return dao.insertCategory(Category(name = clean, colorArgb = colorArgb, icon = icon, position = (all.maxOfOrNull { it.position } ?: -1) + 1))
         } else {
             all.firstOrNull { it.id == id }?.let { dao.updateCategories(listOf(it.copy(name = clean, colorArgb = colorArgb, icon = icon))) }
+            return id
         }
     }
 

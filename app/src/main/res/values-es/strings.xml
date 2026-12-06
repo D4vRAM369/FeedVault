@@ -142,6 +142,7 @@
     <!-- Hojas Mover / Etiquetas -->
     <string name="sheet_move_title">Mover a categoría</string>
     <string name="sheet_tags_title">Etiquetas</string>
+    <string name="sheet_category_new">Crear categoría</string>
     <string name="sheet_tags_empty">Aún no hay etiquetas. Crea la primera aquí abajo.</string>
     <string name="sheet_tags_new">Etiqueta nueva</string>
     <string name="sheet_tags_create">Crear etiqueta</string>
@@ -190,11 +191,16 @@
     </plurals>
     <string name="categories_move_up">Subir %1$s</string>
     <string name="categories_move_down">Bajar %1$s</string>
+    <string name="categories_drag">Arrastra %1$s para reordenar</string>
     <string name="categories_edit">Editar %1$s</string>
     <string name="categories_edit_title">Editar categoría</string>
     <string name="categories_new">Nueva categoría</string>
     <string name="categories_name">Nombre</string>
     <string name="categories_color">Color</string>
+    <string name="categories_hex">HEX</string>
+    <string name="categories_custom_color">Color personalizado</string>
+    <string name="categories_custom_color_hint">Elegir color personalizado</string>
+    <string name="categories_icon_suggestion">Sugerencia: %1$s</string>
     <string name="categories_icon">Icono</string>
     <!-- Nombres que lee TalkBack en la hoja de categoría -->
     <string name="hue_tide">Turquesa</string>
@@ -221,6 +227,13 @@
     <string name="icon_fitness_center">Deporte</string>
     <string name="icon_lightbulb">Ideas</string>
     <string name="icon_bookmark">Marcador</string>
+    <string name="icon_archive">Archivo</string><string name="icon_chat">Conversación</string><string name="icon_code">Código</string>
+    <string name="icon_dashboard">Panel</string><string name="icon_edit_note">Escritura</string><string name="icon_favorite">Favoritos</string>
+    <string name="icon_folder">Carpeta</string><string name="icon_history">Historial</string><string name="icon_link">Enlaces</string>
+    <string name="icon_shield">Seguridad</string><string name="icon_touch">Interacción</string><string name="icon_upload">Subidas</string>
+    <string name="icon_agenda">Agenda</string><string name="icon_hidden">Oculto</string><string name="icon_search">Descubrir</string><string name="icon_dice">Dado</string>
+    <string name="icon_people">Personas</string><string name="icon_external">Externo</string><string name="icon_alert">Importante</string>
+    <string name="icon_camera">Fotografía</string><string name="icon_movie">Vídeo</string><string name="icon_headphones">Audio</string><string name="icon_coffee">Café</string><string name="icon_suitcase">Viajes</string><string name="icon_globe">Mundo</string>
     <string name="categories_deleted">Categoría borrada. Sus guardados pasan a Sin categoría.</string>
     <string name="categories_empty_title">Aún no hay categorías</string>
     <string name="categories_empty_body">Las categorías dan a cada guardado un color. Empieza con unas pocas amplias: Lectura, Recetas, Viajes.</string>

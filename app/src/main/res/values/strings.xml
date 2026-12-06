@@ -139,6 +139,7 @@
     <!-- Hojas Mover / Etiquetas -->
     <string name="sheet_move_title">Move to category</string>
     <string name="sheet_tags_title">Tags</string>
+    <string name="sheet_category_new">Create category</string>
     <string name="sheet_tags_empty">No tags yet. Create the first one below.</string>
     <string name="sheet_tags_new">New tag</string>
     <string name="sheet_tags_create">Create tag</string>
@@ -184,11 +185,16 @@
     </plurals>
     <string name="categories_move_up">Move %1$s up</string>
     <string name="categories_move_down">Move %1$s down</string>
+    <string name="categories_drag">Drag %1$s to reorder</string>
     <string name="categories_edit">Edit %1$s</string>
     <string name="categories_edit_title">Edit category</string>
     <string name="categories_new">New category</string>
     <string name="categories_name">Name</string>
     <string name="categories_color">Color</string>
+    <string name="categories_hex">HEX</string>
+    <string name="categories_custom_color">Custom color</string>
+    <string name="categories_custom_color_hint">Choose custom color</string>
+    <string name="categories_icon_suggestion">Suggested: %1$s</string>
     <string name="categories_icon">Icon</string>
     <!-- Nombres que lee TalkBack en la hoja de categoría -->
     <string name="hue_tide">Teal</string>
@@ -215,6 +221,13 @@
     <string name="icon_fitness_center">Fitness</string>
     <string name="icon_lightbulb">Ideas</string>
     <string name="icon_bookmark">Bookmark</string>
+    <string name="icon_archive">Archive</string><string name="icon_chat">Conversation</string><string name="icon_code">Code</string>
+    <string name="icon_dashboard">Dashboard</string><string name="icon_edit_note">Writing</string><string name="icon_favorite">Favorite</string>
+    <string name="icon_folder">Folder</string><string name="icon_history">History</string><string name="icon_link">Links</string>
+    <string name="icon_shield">Security</string><string name="icon_touch">Interaction</string><string name="icon_upload">Uploads</string>
+    <string name="icon_agenda">Agenda</string><string name="icon_hidden">Hidden</string><string name="icon_search">Discover</string><string name="icon_dice">Dice</string>
+    <string name="icon_people">People</string><string name="icon_external">External</string><string name="icon_alert">Important</string>
+    <string name="icon_camera">Photography</string><string name="icon_movie">Video</string><string name="icon_headphones">Audio</string><string name="icon_coffee">Coffee</string><string name="icon_suitcase">Travel</string><string name="icon_globe">World</string>
     <string name="categories_deleted">Category deleted. Its saves are now Unsorted.</string>
     <string name="categories_empty_title">No categories yet</string>
     <string name="categories_empty_body">Categories give each save a color. Start with a few broad ones: Reading, Recipes, Travel.</string>

@@ -1,7 +1,9 @@
 package com.d4vram.feedvault.ui.organize
 
+import android.graphics.Color.HSVToColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +21,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,6 +50,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,6 +58,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.roundToInt
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -74,7 +86,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Categorías y etiquetas. Lee Room directamente (como las hojas): toda la lógica que merece test vive en
- * [com.d4vram.feedvault.data.OrganizeRepository]. Reordenar con flechas en vez de arrastrar: ver 08_DECISIONES.
+ * [com.d4vram.feedvault.data.OrganizeRepository]. Las flechas siguen disponibles como alternativa accesible.
  */
 @Composable
 fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (String) -> Unit) {
@@ -86,6 +98,8 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
     /** Categoría en edición: null cerrada, id null = nueva. */
     var editing by remember { mutableStateOf<EditTarget?>(null) }
     var renaming by remember { mutableStateOf<Tag?>(null) }
+    var draggingId by remember { mutableStateOf<Long?>(null) }
+    var draggingOffset by remember { mutableFloatStateOf(0f) }
     val categories by dao.observeCategories().collectAsStateWithLifecycle(null)
     val catCounts by dao.observeCategoryCounts().collectAsStateWithLifecycle(emptyList())
     val tags by dao.observeTags().collectAsStateWithLifecycle(emptyList())
@@ -123,7 +137,28 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
                                 cat, n, first = i == 0, last = i == list.lastIndex,
                                 onMove = { delta -> scope.launch { repo.moveCategory(cat.id, delta) } },
                                 onEdit = { editing = EditTarget(cat) },
-                                modifier = Modifier.animateItem(),
+                                modifier = Modifier
+                                    .zIndex(if (draggingId == cat.id) 1f else 0f)
+                                    .offset { IntOffset(0, if (draggingId == cat.id) draggingOffset.roundToInt() else 0) }
+                                    .animateItem()
+                                    .pointerInput(cat.id) {
+                                    detectDragGesturesAfterLongPress(
+                                        onDragStart = { draggingId = cat.id; draggingOffset = 0f },
+                                        onDrag = { change, dragAmount ->
+                                            change.consume()
+                                            draggingOffset += dragAmount.y
+                                        },
+                                        onDragEnd = {
+                                            val steps = (draggingOffset / 72f).roundToInt()
+                                            if (steps != 0) scope.launch {
+                                                repeat(kotlin.math.abs(steps)) { repo.moveCategory(cat.id, if (steps > 0) 1 else -1) }
+                                            }
+                                            draggingId = null
+                                            draggingOffset = 0f
+                                        },
+                                        onDragCancel = { draggingId = null; draggingOffset = 0f },
+                                    )
+                                },
                             )
                         }
                     }
@@ -147,8 +182,8 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
         EditCategorySheet(
             target.category,
             onDismiss = { editing = null },
-            onSave = { name, hue, icon ->
-                scope.launch { repo.saveCategory(target.category?.id, name, hue.seedArgb, icon) }
+            onSave = { name, colorArgb, icon ->
+                scope.launch { repo.saveCategory(target.category?.id, name, colorArgb, icon) }
                 editing = null
             },
             onDelete = {
@@ -174,7 +209,7 @@ private fun CategoryRow(cat: Category, count: Int, first: Boolean, last: Boolean
     val cs = MaterialTheme.colorScheme
     val colors = categoryColors(CategoryHue.fromArgb(cat.colorArgb))
     Row(modifier.fillMaxWidth().heightIn(min = 72.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        // ponytail: flechas en vez de arrastrar; arrastre con reorderable si se echa de menos.
+        FvIcon(R.drawable.ic_drag_indicator, stringResource(R.string.categories_drag, cat.name), tint = cs.outlineVariant, size = 20.dp)
         Column {
             FvIconButton(R.drawable.ic_arrow_upward, stringResource(R.string.categories_move_up, cat.name), { onMove(-1) }, Modifier.size(40.dp), tint = if (first) cs.outlineVariant else cs.onSurfaceVariant)
             FvIconButton(R.drawable.ic_arrow_downward, stringResource(R.string.categories_move_down, cat.name), { onMove(1) }, Modifier.size(40.dp), tint = if (last) cs.outlineVariant else cs.onSurfaceVariant)
@@ -259,11 +294,14 @@ private fun TagDialog(tag: Tag, others: List<Tag>, onDismiss: () -> Unit, onRena
 /** Hoja de editar o crear categoría: nombre, 12 colores, 12 iconos, borrar y guardar. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave: (String, CategoryHue, String) -> Unit, onDelete: () -> Unit) {
+private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave: (String, Int, String?) -> Unit, onDelete: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     var name by rememberSaveable { mutableStateOf(category?.name ?: "") }
-    var hue by rememberSaveable { mutableStateOf(category?.let { CategoryHue.fromArgb(it.colorArgb) } ?: CategoryHue.Tide) }
-    var icon by rememberSaveable { mutableStateOf(category?.icon?.takeIf { i -> CATEGORY_ICONS.any { it.first == i } } ?: CATEGORY_ICONS.first().first) }
+    var colorArgb by rememberSaveable { mutableStateOf(category?.colorArgb ?: CategoryHue.Tide.seedArgb) }
+    val hue = CategoryHue.fromArgb(colorArgb)
+    var icon by rememberSaveable { mutableStateOf(category?.icon?.takeIf { i -> CATEGORY_ICONS.any { it.first == i } }) }
+    val suggestion = suggestedIcon(name)
+    var showHex by rememberSaveable { mutableStateOf(false) }
     val colors = categoryColors(hue)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -282,7 +320,14 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
                 }
                 OutlinedTextField(name, { name = it.replace("\n", "") }, singleLine = true, label = { Text(stringResource(R.string.categories_name)) }, modifier = Modifier.weight(1f))
             }
+            if (icon == null && suggestion != null) {
+                TextButton(onClick = { icon = suggestion.first }) {
+                    FvIcon(suggestion.second, null, tint = colors.ink, size = 20.dp)
+                    Text(stringResource(R.string.categories_icon_suggestion, stringResource(suggestion.third)))
+                }
+            }
             Section(stringResource(R.string.categories_color)) {
+                val customColorHint = stringResource(R.string.categories_custom_color_hint)
                 Grid(CategoryHue.entries) { h ->
                     val on = h == hue
                     val c = categoryColors(h)
@@ -291,9 +336,25 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
                         Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = hueLabel },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Surface(onClick = { hue = h }, shape = CircleShape, color = c.dot, modifier = Modifier.size(36.dp).then(if (on) Modifier.border(3.dp, cs.onSurface, CircleShape) else Modifier)) {
+                        Surface(onClick = { colorArgb = h.seedArgb }, shape = CircleShape, color = c.dot, modifier = Modifier.size(36.dp).then(if (on) Modifier.border(3.dp, cs.onSurface, CircleShape) else Modifier)) {
                             if (on) Box(contentAlignment = Alignment.Center) { FvIcon(R.drawable.ic_check, null, tint = Color.White, size = 20.dp) }
                         }
+                    }
+                }
+                Surface(
+                    onClick = { showHex = true },
+                    shape = CircleShape,
+                    color = Color(colorArgb),
+                    modifier = Modifier.size(48.dp).border(3.dp, cs.onSurface, CircleShape).semantics {
+                        contentDescription = customColorHint
+                    },
+                ) {
+                    Box(Modifier.fillMaxSize()) {
+                        Box(
+                            Modifier.align(Alignment.BottomEnd).padding(3.dp).size(17.dp)
+                                .background(Color.Black.copy(alpha = .38f), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) { FvIcon(R.drawable.ic_edit, null, tint = Color.White, size = 11.dp) }
                     }
                 }
             }
@@ -313,10 +374,75 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (category != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.action_delete), color = cs.error) }
                 Box(Modifier.weight(1f))
-                Button(onClick = { onSave(name, hue, icon) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.action_save)) }
+                Button(onClick = { onSave(name, colorArgb, icon) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.action_save)) }
             }
         }
     }
+    if (showHex) HexColorDialog(colorArgb, onDismiss = { showHex = false }) { selected -> colorArgb = selected; showHex = false }
+}
+
+private fun suggestedIcon(name: String): Triple<String, Int, Int>? {
+    val text = name.lowercase()
+    val key = when {
+        listOf("viaj", "travel", "ruta", "trip").any(text::contains) -> "sailing"
+        listOf("recet", "cocin", "food", "comida").any(text::contains) -> "skillet"
+        listOf("música", "musica", "music", "canción", "cancion").any(text::contains) -> "music_note"
+        listOf("juego", "gaming", "videojuego").any(text::contains) -> "dashboard"
+        listOf("trabajo", "work", "empleo").any(text::contains) -> "terminal"
+        listOf("libro", "lectura", "read", "book").any(text::contains) -> "menu_book"
+        listOf("idea", "ideas", "inspir").any(text::contains) -> "lightbulb"
+        listOf("salud", "health", "médic", "medic").any(text::contains) -> "favorite"
+        else -> null
+    }
+    return CATEGORY_ICONS.firstOrNull { it.first == key }
+}
+
+@Composable
+private fun HexColorDialog(colorArgb: Int, onDismiss: () -> Unit, onSelected: (Int) -> Unit) {
+    var value by rememberSaveable { mutableStateOf("#${colorArgb.toUInt().toString(16).takeLast(6).uppercase()}") }
+    var selectedArgb by rememberSaveable { mutableStateOf(colorArgb) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.categories_custom_color)) },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Canvas(Modifier.size(176.dp).pointerInput(Unit) {
+                    fun select(point: Offset) {
+                        val center = Offset(size.width / 2f, size.height / 2f)
+                        val dx = point.x - center.x
+                        val dy = point.y - center.y
+                        val degrees = Math.toDegrees(kotlin.math.atan2(dy.toDouble(), dx.toDouble())).toFloat() + 180f
+                        val saturation = (kotlin.math.sqrt((dx * dx + dy * dy).toDouble()) / (minOf(size.width, size.height) / 2f)).toFloat().coerceIn(.25f, 1f)
+                        val picked = HSVToColor(floatArrayOf(degrees, saturation, .95f))
+                        selectedArgb = picked
+                        value = "#${picked.toUInt().toString(16).takeLast(6).uppercase()}"
+                    }
+                    detectDragGestures(
+                        onDragStart = ::select,
+                        onDrag = { change, _ -> change.consume(); select(change.position) },
+                        onDragEnd = {}, onDragCancel = {},
+                    )
+                }) {
+                    drawCircle(Brush.sweepGradient(listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red)))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value,
+                        { next ->
+                            value = next
+                            runCatching { android.graphics.Color.parseColor(next) }.onSuccess { selectedArgb = it }
+                        },
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.categories_hex)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box(Modifier.size(44.dp).background(Color(selectedArgb), CircleShape).border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape))
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSelected(selectedArgb) }) { Text(stringResource(R.string.action_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }
 
 @Composable
