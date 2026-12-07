@@ -411,7 +411,7 @@ private fun HexColorDialog(colorArgb: Int, onDismiss: () -> Unit, onSelected: (I
                         val center = Offset(size.width / 2f, size.height / 2f)
                         val dx = point.x - center.x
                         val dy = point.y - center.y
-                        val degrees = Math.toDegrees(kotlin.math.atan2(dy.toDouble(), dx.toDouble())).toFloat() + 180f
+                        val degrees = (Math.toDegrees(kotlin.math.atan2(dy.toDouble(), dx.toDouble())).toFloat() + 360f) % 360f
                         val saturation = (kotlin.math.sqrt((dx * dx + dy * dy).toDouble()) / (minOf(size.width, size.height) / 2f)).toFloat().coerceIn(.25f, 1f)
                         val picked = HSVToColor(floatArrayOf(degrees, saturation, .95f))
                         selectedArgb = picked
