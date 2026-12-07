@@ -4,6 +4,8 @@ import android.graphics.Color.HSVToColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -98,8 +100,7 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
     /** Categoría en edición: null cerrada, id null = nueva. */
     var editing by remember { mutableStateOf<EditTarget?>(null) }
     var renaming by remember { mutableStateOf<Tag?>(null) }
-    var draggingId by remember { mutableStateOf<Long?>(null) }
-    var draggingOffset by remember { mutableFloatStateOf(0f) }
+    val drag = remember { DragState { id, steps -> scope.launch { repo.moveCategory(id, steps) } } }
     val categories by dao.observeCategories().collectAsStateWithLifecycle(null)
     val catCounts by dao.observeCategoryCounts().collectAsStateWithLifecycle(emptyList())
     val tags by dao.observeTags().collectAsStateWithLifecycle(emptyList())
@@ -137,28 +138,28 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
                                 cat, n, first = i == 0, last = i == list.lastIndex,
                                 onMove = { delta -> scope.launch { repo.moveCategory(cat.id, delta) } },
                                 onEdit = { editing = EditTarget(cat) },
-                                modifier = Modifier
-                                    .zIndex(if (draggingId == cat.id) 1f else 0f)
-                                    .offset { IntOffset(0, if (draggingId == cat.id) draggingOffset.roundToInt() else 0) }
-                                    .animateItem()
-                                    .pointerInput(cat.id) {
-                                    detectDragGesturesAfterLongPress(
-                                        onDragStart = { draggingId = cat.id; draggingOffset = 0f },
-                                        onDrag = { change, dragAmount ->
-                                            change.consume()
-                                            draggingOffset += dragAmount.y
-                                        },
-                                        onDragEnd = {
-                                            val steps = (draggingOffset / 72f).roundToInt()
-                                            if (steps != 0) scope.launch {
-                                                repeat(kotlin.math.abs(steps)) { repo.moveCategory(cat.id, if (steps > 0) 1 else -1) }
-                                            }
-                                            draggingId = null
-                                            draggingOffset = 0f
-                                        },
-                                        onDragCancel = { draggingId = null; draggingOffset = 0f },
+                                // El asa (⠿) arrastra al instante; mantener pulsada la fila sigue funcionando como atajo.
+                                handleModifier = Modifier.pointerInput(cat.id) {
+                                    detectVerticalDragGestures(
+                                        onDragStart = { drag.start(cat.id) },
+                                        onVerticalDrag = { change, dy -> change.consume(); drag.move(dy) },
+                                        onDragEnd = { drag.end() },
+                                        onDragCancel = { drag.cancel() },
                                     )
                                 },
+                                modifier = Modifier
+                                    .zIndex(if (drag.id == cat.id) 1f else 0f)
+                                    .offset { IntOffset(0, if (drag.id == cat.id) drag.offset.roundToInt() else 0) }
+                                    .animateItem()
+                                    .onSizeChanged { drag.rowHeight = it.height }
+                                    .pointerInput(cat.id) {
+                                        detectDragGesturesAfterLongPress(
+                                            onDragStart = { drag.start(cat.id) },
+                                            onDrag = { change, amount -> change.consume(); drag.move(amount.y) },
+                                            onDragEnd = { drag.end() },
+                                            onDragCancel = { drag.cancel() },
+                                        )
+                                    },
                             )
                         }
                     }
@@ -204,12 +205,33 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
 
 private class EditTarget(val category: Category?)
 
+/** Arrastre de una fila: lo comparten el asa (inmediato) y la pulsación larga en la fila. */
+private class DragState(private val commit: (id: Long, steps: Int) -> Unit) {
+    var id by mutableStateOf<Long?>(null)
+    var offset by mutableFloatStateOf(0f)
+    /** Altura medida de la fila en px (todas miden igual: nombre a una línea). */
+    var rowHeight = 1
+    fun start(catId: Long) { id = catId; offset = 0f }
+    fun move(dy: Float) { offset += dy }
+    fun end() {
+        val catId = id ?: return
+        // Un solo movimiento: `reordered` acepta saltos de n puestos y los recorta a los bordes.
+        val steps = (offset / rowHeight).roundToInt()
+        if (steps != 0) commit(catId, steps)
+        cancel()
+    }
+    fun cancel() { id = null; offset = 0f }
+}
+
 @Composable
-private fun CategoryRow(cat: Category, count: Int, first: Boolean, last: Boolean, onMove: (Int) -> Unit, onEdit: () -> Unit, modifier: Modifier) {
+private fun CategoryRow(cat: Category, count: Int, first: Boolean, last: Boolean, onMove: (Int) -> Unit, onEdit: () -> Unit, handleModifier: Modifier, modifier: Modifier) {
     val cs = MaterialTheme.colorScheme
     val colors = categoryColors(CategoryHue.fromArgb(cat.colorArgb))
     Row(modifier.fillMaxWidth().heightIn(min = 72.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        FvIcon(R.drawable.ic_drag_indicator, stringResource(R.string.categories_drag, cat.name), tint = cs.outlineVariant, size = 20.dp)
+        // Zona táctil de 32×72 dp alrededor del icono de 20 dp: fácil de coger con el pulgar.
+        Box(handleModifier.size(width = 32.dp, height = 72.dp), contentAlignment = Alignment.Center) {
+            FvIcon(R.drawable.ic_drag_indicator, stringResource(R.string.categories_drag, cat.name), tint = cs.onSurfaceVariant, size = 20.dp)
+        }
         Column {
             FvIconButton(R.drawable.ic_arrow_upward, stringResource(R.string.categories_move_up, cat.name), { onMove(-1) }, Modifier.size(40.dp), tint = if (first) cs.outlineVariant else cs.onSurfaceVariant)
             FvIconButton(R.drawable.ic_arrow_downward, stringResource(R.string.categories_move_down, cat.name), { onMove(1) }, Modifier.size(40.dp), tint = if (last) cs.outlineVariant else cs.onSurfaceVariant)

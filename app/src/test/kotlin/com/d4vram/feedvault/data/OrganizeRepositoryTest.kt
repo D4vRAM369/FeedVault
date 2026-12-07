@@ -83,6 +83,10 @@ class OrganizeRepositoryTest {
         repo.moveCategory(c.id, -1)
         assertEquals(listOf("A", "C", "B"), dao.categories().map { it.name })
         assertEquals(listOf(0, 1, 2), dao.categories().map { it.position })
+        // Arrastre de varias filas: un solo salto de n puestos, recortado al borde.
+        repo.moveCategory(dao.categories().first { it.name == "A" }.id, 5)
+        assertEquals(listOf("C", "B", "A"), dao.categories().map { it.name })
+        assertEquals(listOf(0, 1, 2), dao.categories().map { it.position })
     }
 
     @Test fun reordered_is_pure_and_clamped() {
