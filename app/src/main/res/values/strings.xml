@@ -298,10 +298,10 @@
     <string name="onboarding_step">Step %1$d of %2$d</string>
     <string name="onboarding_1_title">Share any post to FeedVault</string>
     <string name="onboarding_1_body">In Threads, Instagram, X, Reddit and more, tap Share → FeedVault. Text, images and video are copied to this phone.</string>
-    <string name="onboarding_2_title">Yours alone</string>
-    <string name="onboarding_2_body">No account, no server, no tracking. Your vault never leaves this phone unless you export it.</string>
-    <string name="onboarding_3_title">Meet Marea</string>
-    <string name="onboarding_3_body">Each day the tide brings back a few saves you’d forgotten. Older and never-reopened ones come back more often.</string>
+    <string name="onboarding_2_title">Meet Marea</string>
+    <string name="onboarding_2_body">Each day the tide brings back a few saves you’d forgotten. Older and never-reopened ones come back more often.</string>
+    <string name="onboarding_3_title">Yours alone</string>
+    <string name="onboarding_3_body">No account, no server, no tracking. Your vault never leaves this phone unless you export it.</string>
     <string name="onboarding_4_title">Organize it, back it up</string>
     <string name="onboarding_4_body">Give each save a category with its own color and add tags to find it fast. In Settings, export everything as one .zip to keep a copy or move to a new phone.</string>
     <string name="onboarding_tag_1">weekend</string>
@@ -320,12 +320,9 @@
     <string name="onboarding_cat_1">Travel</string>
     <string name="onboarding_cat_2">Reading</string>
     <string name="onboarding_cat_3">Learning</string>
-    <string name="onboarding_card_1">Last ferry out of the island at dusk…</string>
-    <string name="onboarding_card_1_when">1 year ago today</string>
     <string name="onboarding_card_2">Started reading on paper again…</string>
-    <string name="onboarding_card_2_when">7 months ago</string>
-    <string name="onboarding_card_3">How did sailors keep time at sea?</string>
-    <string name="onboarding_card_3_when">14 months ago</string>
+    <string name="onboarding_tide_ago">Your post from 1 year ago</string>
+    <string name="onboarding_tide_anniversary">Anniversary</string>
 
     <!-- Share sheet -->
     <string name="share_saved">Saved to FeedVault</string>

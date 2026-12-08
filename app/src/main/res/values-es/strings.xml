@@ -307,10 +307,10 @@
     <string name="onboarding_step">Paso %1$d de %2$d</string>
     <string name="onboarding_1_title">Comparte cualquier post con FeedVault</string>
     <string name="onboarding_1_body">En Threads, Instagram, X, Reddit y más, toca Compartir → FeedVault. El texto, las imágenes y el vídeo se copian a este móvil.</string>
-    <string name="onboarding_2_title">Solo tuyo</string>
-    <string name="onboarding_2_body">Sin cuenta, sin servidor, sin rastreo. Tu archivo no sale de este móvil salvo que lo exportes.</string>
-    <string name="onboarding_3_title">Te presento Marea</string>
-    <string name="onboarding_3_body">Cada día la marea te devuelve unos cuantos guardados que habías olvidado. Los antiguos y los que nunca reabriste vuelven más a menudo.</string>
+    <string name="onboarding_2_title">Te presento Marea</string>
+    <string name="onboarding_2_body">Cada día la marea te devuelve unos cuantos guardados que habías olvidado. Los antiguos y los que nunca reabriste vuelven más a menudo.</string>
+    <string name="onboarding_3_title">Solo tuyo</string>
+    <string name="onboarding_3_body">Sin cuenta, sin servidor, sin rastreo. Tu archivo no sale de este móvil salvo que lo exportes.</string>
     <string name="onboarding_4_title">Ordénalo y haz copia</string>
     <string name="onboarding_4_body">Da a cada guardado una categoría con su color y añade etiquetas para encontrarlo rápido. En Ajustes, exporta todo en un .zip para tener copia o pasarlo a otro móvil.</string>
     <string name="onboarding_tag_1">finde</string>
@@ -328,12 +328,9 @@
     <string name="onboarding_cat_1">Viajes</string>
     <string name="onboarding_cat_2">Lectura</string>
     <string name="onboarding_cat_3">Aprender</string>
-    <string name="onboarding_card_1">El último ferri de la isla al atardecer…</string>
-    <string name="onboarding_card_1_when">Hace 1 año hoy</string>
     <string name="onboarding_card_2">He vuelto a leer en papel…</string>
-    <string name="onboarding_card_2_when">Hace 7 meses</string>
-    <string name="onboarding_card_3">¿Cómo medían el tiempo los marineros en alta mar?</string>
-    <string name="onboarding_card_3_when">Hace 14 meses</string>
+    <string name="onboarding_tide_ago">Tu post de hace 1 año</string>
+    <string name="onboarding_tide_anniversary">Aniversario</string>
 
     <!-- Share sheet -->
     <string name="share_saved">Guardado en FeedVault</string>

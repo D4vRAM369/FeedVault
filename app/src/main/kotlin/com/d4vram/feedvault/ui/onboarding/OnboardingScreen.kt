@@ -17,6 +17,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import kotlin.math.PI
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.sin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -73,7 +80,7 @@ private val STEPS = listOf(
     R.string.onboarding_4_title to R.string.onboarding_4_body,
 )
 
-/** Introducción de cuatro pasos: compartir, privacidad, Marea y ordenar/copia. [onDone] tanto al acabar como al saltar. */
+/** Introducción de cuatro pasos: compartir, Marea, privacidad y ordenar/copia. [onDone] tanto al acabar como al saltar. */
 @Composable
 fun OnboardingScreen(onDone: () -> Unit) {
     val cs = MaterialTheme.colorScheme
@@ -91,8 +98,8 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     val active = pager.currentPage == page
                     when (page) {
                         0 -> ShareIllustration(active)
-                        1 -> PrivacyIllustration(active)
-                        2 -> TideIllustration(active)
+                        1 -> TideIllustration(active)
+                        2 -> PrivacyIllustration(active)
                         else -> OrganizeIllustration(active)
                     }
                 }
@@ -231,36 +238,65 @@ private fun PrivacyIllustration(active: Boolean) {
     }
 }
 
-/** Tres tarjetas apiladas, la de delante con el aniversario. Se mecen desfasadas, como olas. */
+/**
+ * Marea: un guardado olvidado sube desde el agua con su etiqueta de aniversario; otros esperan medio hundidos.
+ * Al llegar a la página la tarjeta emerge una vez; después flota y las olas siguen meciéndose.
+ */
 @Composable
 private fun TideIllustration(active: Boolean) {
     val cs = MaterialTheme.colorScheme
-    val phase = loopPhase(active, 3600)
-    val cards = listOf(
-        Triple(CategoryHue.Lagoon, R.string.onboarding_card_3, R.string.onboarding_card_3_when),
-        Triple(CategoryHue.Amber, R.string.onboarding_card_2, R.string.onboarding_card_2_when),
-        Triple(CategoryHue.Tide, R.string.onboarding_card_1, R.string.onboarding_card_1_when),
-    )
-    Box(Modifier.size(300.dp)) {
-        cards.forEachIndexed { i, (hue, text, whenRes) ->
-            val front = i == cards.lastIndex
-            val colors = categoryColors(hue)
-            Column(
-                Modifier.fillMaxWidth().offset(y = listOf(0, 40, 96)[i].dp + (5 * sin((phase + i / 3f) * 2 * PI)).dp).scale(listOf(0.88f, 0.94f, 1f)[i]).alpha(listOf(0.45f, 0.7f, 1f)[i])
-                    .background(cs.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CategoryTab(hue)
-                    Text(stringResource(listOf(R.string.onboarding_cat_3, R.string.onboarding_cat_2, R.string.onboarding_cat_1)[i]).uppercase(), style = MaterialTheme.typography.labelSmall, color = colors.ink)
-                }
-                Text(stringResource(text), style = FeedVaultText.mareaTextWithMedia.copy(fontSize = FeedVaultText.mareaTextWithMedia.fontSize * 0.85f))
-                Text(
-                    stringResource(whenRes), style = MaterialTheme.typography.labelMedium,
-                    color = if (front) cs.onTertiaryContainer else cs.onSurfaceVariant,
-                    modifier = Modifier.background(if (front) cs.tertiaryContainer else cs.surfaceContainerHigh, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp),
-                )
+    val tide = categoryColors(CategoryHue.Tide)
+    val phase = loopPhase(active, 4000)
+    val bob = sin(phase * 2 * PI).toFloat()
+    // 1 = bajo el agua, 0 = arriba. Quieta arriba si la página no está visible.
+    val rise = remember { Animatable(0f) }
+    LaunchedEffect(active) {
+        if (active) { rise.snapTo(1f); rise.animateTo(0f, tween(1100, easing = FastOutSlowInEasing)) } else rise.snapTo(0f)
+    }
+    Box(Modifier.size(width = 320.dp, height = 280.dp).clip(RoundedCornerShape(28.dp)).background(cs.surfaceContainerLow)) {
+        // Guardados olvidados, medio hundidos: asoman entre las olas.
+        listOf(CategoryHue.Amber to 20.dp, CategoryHue.Lagoon to 204.dp).forEachIndexed { i, (hue, x) ->
+            val c = categoryColors(hue)
+            Box(
+                Modifier.offset(x = x, y = (218 + 5 * sin((phase + i * 0.4f) * 2 * PI)).dp).size(96.dp, 64.dp)
+                    .background(Brush.verticalGradient(listOf(c.mediaTop, c.mediaBottom)), RoundedCornerShape(14.dp)),
+            )
+        }
+        // La tarjeta que trae la marea.
+        Column(
+            Modifier.align(Alignment.TopCenter).offset(y = 18.dp + 220.dp * rise.value + (4 * bob).dp).width(248.dp)
+                .background(cs.surfaceContainerHighest, RoundedCornerShape(20.dp)).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CategoryTab(CategoryHue.Tide)
+                Text(stringResource(R.string.onboarding_cat_1).uppercase(), style = MaterialTheme.typography.labelSmall, color = tide.ink)
             }
+            Box(Modifier.fillMaxWidth().height(56.dp).background(Brush.verticalGradient(listOf(tide.mediaTop, tide.mediaBottom)), RoundedCornerShape(12.dp)))
+            Text(stringResource(R.string.onboarding_tide_ago), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.onboarding_tide_anniversary), style = MaterialTheme.typography.labelMedium, color = cs.onTertiaryContainer,
+                modifier = Modifier.background(cs.tertiaryContainer, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+        }
+        // Dos olas desfasadas por delante: tapan el pie de la tarjeta mientras sube.
+        Canvas(Modifier.fillMaxSize()) {
+            fun wave(level: Float, amp: Float, shift: Float, fill: Color, crest: Color) {
+                val y0 = size.height * level
+                val line = Path()
+                var x = 0f
+                while (x <= size.width + 8f) {
+                    val y = y0 + amp * sin((x / size.width * 1.5f + shift) * 2 * PI).toFloat()
+                    if (x == 0f) line.moveTo(x, y) else line.lineTo(x, y)
+                    x += 8f
+                }
+                val body = Path().apply { addPath(line); lineTo(size.width, size.height); lineTo(0f, size.height); close() }
+                drawPath(body, fill)
+                // La cresta, más clara: da forma a la ola también en modo oscuro.
+                drawPath(line, crest, style = Stroke(width = 2.dp.toPx()))
+            }
+            wave(0.80f, 8.dp.toPx(), phase, tide.mediaTop.copy(alpha = 0.75f), tide.ink.copy(alpha = 0.5f))
+            wave(0.88f, 6.dp.toPx(), phase + 0.35f, tide.mediaBottom, tide.ink.copy(alpha = 0.3f))
         }
     }
 }
