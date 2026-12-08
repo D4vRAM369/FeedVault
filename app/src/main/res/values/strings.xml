@@ -413,7 +413,6 @@
     <string name="settings_reminder_time">Time</string>
     <string name="settings_reminder_time_body">When the reminder arrives</string>
     <string name="marea_reminder_title">Your Marea is ready</string>
-    <string name="marea_reminder_body">See what comes back today.</string>
     <string name="regenerate_all">Regenerate media</string>
     <string name="regenerate_all_body">Download again what is missing or broken in the whole library</string>
     <string name="regenerate_all_running">In progress, one post at a time. Tap to cancel.</string>

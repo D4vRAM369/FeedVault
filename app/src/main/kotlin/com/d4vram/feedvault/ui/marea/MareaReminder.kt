@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -18,6 +19,8 @@ import androidx.work.WorkerParameters
 import com.d4vram.feedvault.FeedVaultApp
 import com.d4vram.feedvault.MainActivity
 import com.d4vram.feedvault.R
+import com.d4vram.feedvault.data.MediaType
+import java.io.File
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
@@ -64,16 +67,23 @@ object MareaReminder {
             if (!container.settings.reminder.value.enabled || !canNotify(applicationContext)) return Result.success()
             // Sin nada que mostrar (todo archivado o guardado hoy), no se molesta.
             val now = ZonedDateTime.now()
-            if (MareaPicker.pick(container.postDao.observeLibrary().first().map { it.post }, now.toLocalDate(), now.zone).isEmpty()) {
-                return Result.success()
-            }
-            notify(applicationContext)
+            val ids = MareaPicker.pick(container.postDao.observeLibrary().first().map { it.post }, now.toLocalDate(), now.zone)
+            if (ids.isEmpty()) return Result.success()
+            // Primer post de la marea de hoy
+            val firstId = ids.first()
+            val postOpt = container.postDao.getById(firstId)
+            if (postOpt == null) return Result.success()
+            // Room guarda rutas relativas: el archivo real se resuelve con mediaFile().
+            val cover = container.postDao.mediaFor(firstId)
+                .firstOrNull { it.type == MediaType.IMAGE && it.localPath != null }
+                ?.let { container.vaultRepository.mediaFile(it.localPath!!) }
+            notify(applicationContext, postOpt, cover)
             return Result.success()
         }
     }
 
     @android.annotation.SuppressLint("MissingPermission") // comprobado en canNotify()
-    private fun notify(context: Context) {
+    private fun notify(context: Context, post: com.d4vram.feedvault.data.Post, coverFile: File?) {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, context.getString(R.string.nav_marea), NotificationManager.IMPORTANCE_DEFAULT),
@@ -81,13 +91,38 @@ object MareaReminder {
         val open = PendingIntent.getActivity(
             context, 0, MainActivity.openMarea(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL)
+
+        val excerpt = post.text?.takeIf { it.isNotBlank() } ?: post.title?.takeIf { it.isNotBlank() } ?: post.canonicalUrl
+        val author = post.authorName?.takeIf { it.isNotBlank() }
+            ?: post.authorHandle?.takeIf { it.isNotBlank() }
+            ?: post.canonicalUrl.substringAfter("://").substringBefore('/')
+
+        val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_waves)
             .setContentTitle(context.getString(R.string.marea_reminder_title))
-            .setContentText(context.getString(R.string.marea_reminder_body))
+            .setContentText(author)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(excerpt).setBigContentTitle(author))
             .setContentIntent(open)
             .setAutoCancel(true)
-            .build()
-        NotificationManagerCompat.from(context).notify(1, notification)
+
+        // Imagen de portada si existe
+        val cover = coverFile?.let(::decodeCover)
+        cover?.let { bitmap ->
+            builder.setStyle(NotificationCompat.BigPictureStyle().bigPicture(bitmap).setBigContentTitle(author).bigLargeIcon(null as android.graphics.Bitmap?))
+        }
+
+        NotificationManagerCompat.from(context).notify(1, builder.build())
     }
+
+    /**
+     * Portada reducida a unos 512 px. Una foto de 12 MP a tamaño real ocupa ~48 MB y puede agotar la memoria del worker.
+     * Si el archivo falta o no se puede leer, null: la notificación sale igual, solo con texto.
+     */
+    private fun decodeCover(file: File): android.graphics.Bitmap? = runCatching {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 512) sample *= 2
+        BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+    }.getOrNull()
 }

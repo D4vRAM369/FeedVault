@@ -424,7 +424,6 @@
     <string name="settings_reminder_time">Hora</string>
     <string name="settings_reminder_time_body">Cuándo llega el aviso</string>
     <string name="marea_reminder_title">Tu Marea está lista</string>
-    <string name="marea_reminder_body">Mira lo que vuelve hoy.</string>
     <string name="regenerate_all">Regenerar medios</string>
     <string name="regenerate_all_body">Vuelve a bajar lo que falta o está roto en toda la biblioteca</string>
     <string name="regenerate_all_running">En curso, de uno en uno. Toca para cancelar.</string>
