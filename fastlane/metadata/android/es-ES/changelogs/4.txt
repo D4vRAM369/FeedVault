@@ -1,0 +1,5 @@
+Arreglos y una Marea mejor:
+- El aviso diario de Marea enseña el primer post: autor, texto o portada.
+- Marea tiene su propia página en la introducción.
+- Arrastra una categoría por su asa al instante; cae donde sueltas.
+- La rueda de color elige el color que tocas.

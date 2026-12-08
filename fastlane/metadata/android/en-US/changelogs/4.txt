@@ -1,0 +1,5 @@
+Fixes and a better Marea:
+- The daily Marea reminder shows the first post: author, text or cover.
+- Marea now has its own page in the intro.
+- Drag a category by its handle right away; it lands under your finger.
+- The color wheel now picks the color you touch.
