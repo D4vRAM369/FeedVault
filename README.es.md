@@ -17,6 +17,12 @@
   <a href="README.md">English</a> · <b>Español</b>
 </p>
 
+## Demo
+
+![Demo de FeedVault: guarda, organiza, lee sin conexión, busca y redescubre publicaciones con Marea](docs/media/feedvault-demo-es.gif)
+
+[Abrir el vídeo en MP4](docs/media/feedvault-demo-es.mp4)
+
 <!-- The &nbsp; line keeps each cell 220 px wide, so GitHub scrolls the row instead of shrinking the images. -->
 <table>
   <tr>
