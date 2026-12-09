@@ -43,6 +43,9 @@ data class PostUi(
     /** Comunidad donde se publicó (Reddit: «r/askspain»). Sale de la URL guardada: no hace falta columna nueva. */
     val community: String? = if (post.network == com.d4vram.feedvault.model.Network.REDDIT) subreddit(post.canonicalUrl) else null
 
+    /** Línea de autor de la tarjeta: «u/alguien · r/askspain» (el subreddit solo en Reddit). */
+    val byline: String = listOfNotNull(author, community).joinToString(" · ")
+
     companion object {
         private val SUBREDDIT = Regex("""^https?://(?:[a-z0-9-]+\.)?reddit\.com/r/([A-Za-z0-9_]+)(?:[/?#]|$)""", RegexOption.IGNORE_CASE)
 
