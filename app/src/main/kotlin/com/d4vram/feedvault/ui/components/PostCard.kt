@@ -192,7 +192,8 @@ private fun FailedHeader(reason: String?, network: com.d4vram.feedvault.model.Ne
 @Composable
 fun AuthorLine(item: PostUi) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(item.byline, style = FeedVaultText.author, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(item.author, style = FeedVaultText.author, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        item.context.forEach { Text(it, style = FeedVaultText.meta, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             NetworkBadge(item.post.network)
             Text(agoText(item.post.savedAt), style = FeedVaultText.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -266,7 +267,8 @@ fun PostRow(item: PostUi, actions: PostActions, modifier: Modifier = Modifier) {
                 Text("·", style = FeedVaultText.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(agoText(post.savedAt), style = FeedVaultText.meta, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
-            Text(item.byline, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.author, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            item.context.forEach { Text(it, style = FeedVaultText.meta, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             Text(
                 item.excerpt, style = FeedVaultText.cardExcerpt.copy(lineHeight = FeedVaultText.cardExcerpt.fontSize * 1.4f),
                 color = if (failed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
