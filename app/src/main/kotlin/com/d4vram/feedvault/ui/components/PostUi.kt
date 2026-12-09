@@ -40,7 +40,15 @@ data class PostUi(
         ?: post.authorHandle?.takeIf { it.isNotBlank() }
         ?: post.canonicalUrl.substringAfter("://").substringBefore('/')
 
+    /** Comunidad donde se publicó (Reddit: «r/askspain»). Sale de la URL guardada: no hace falta columna nueva. */
+    val community: String? = if (post.network == com.d4vram.feedvault.model.Network.REDDIT) subreddit(post.canonicalUrl) else null
+
     companion object {
+        private val SUBREDDIT = Regex("""^https?://(?:[a-z0-9-]+\.)?reddit\.com/r/([A-Za-z0-9_]+)(?:[/?#]|$)""", RegexOption.IGNORE_CASE)
+
+        /** `https://reddit.com/r/askspain/comments/abc123` → `r/askspain`; un enlace sin `/r/` (redd.it, perfil) → null. */
+        internal fun subreddit(url: String): String? = SUBREDDIT.find(url)?.groupValues?.get(1)?.let { "r/$it" }
+
         fun from(item: PostWithMedia, categories: Map<Long, Category>) = PostUi(
             post = item.post,
             media = item.media.sortedBy { it.position },

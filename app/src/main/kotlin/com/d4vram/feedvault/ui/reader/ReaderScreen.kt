@@ -175,7 +175,7 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     Text(item.author, style = MaterialTheme.typography.titleMedium)
                     val handle = post.authorHandle?.takeIf { it != item.author }
                     val posted = post.publishedAt?.let { stringResource(R.string.reader_posted, formatDate(it)) }
-                    listOfNotNull(handle, posted).joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
+                    listOfNotNull(item.community, handle, posted).joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontSize = MaterialTheme.typography.bodySmall.fontSize * 13f / 12f), color = cs.onSurfaceVariant)
                     }
                 }
