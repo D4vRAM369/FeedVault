@@ -63,6 +63,15 @@ class UrlNormalizerTest {
         assertFalse(UrlNormalizer.isShortLink("https://example.com/s/abc"))
         assertFalse(UrlNormalizer.isShortLink("https://tiktok.com/@tiktok/video/7502551047378832671"))
     }
+    @Test fun quora_drops_its_share_parameters() {
+        // srid/share identifican a quien lo compartió; ninguno cambia el post.
+        assertEquals(
+            "https://es.quora.com/profile/Autora/Mi-gato-Robin",
+            UrlNormalizer.canonicalize("https://es.quora.com/profile/Autora/Mi-gato-Robin?ch=18&oid=251400535&share=7723ed7f&srid=h7bNF8&target_type=post"),
+        )
+        assertEquals("https://quora.com/How-do-bees-make-honey/answer/Ana-Example", UrlNormalizer.canonicalize("https://www.quora.com/How-do-bees-make-honey/answer/Ana-Example?ch=10&share=1&srid=abc"))
+    }
+
     @Test fun network_detection() {
         assertEquals(Network.X, Network.fromCanonicalUrl("https://x.com/a/status/1"))
         assertEquals(Network.THREADS, Network.fromCanonicalUrl("https://threads.com/@a/post/XYZ"))

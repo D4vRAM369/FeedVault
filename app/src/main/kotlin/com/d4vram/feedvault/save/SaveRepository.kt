@@ -1,5 +1,6 @@
 package com.d4vram.feedvault.save
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import com.d4vram.feedvault.data.MediaType
@@ -45,7 +46,10 @@ class SaveRepository(
         }
         val id = postDao.insertOrGetId(
             Post(
-                canonicalUrl = url, originalUrl = shared, network = Network.fromCanonicalUrl(url), title = null, text = null,
+                // Quora: lo compartido lleva ?srid=… (quién lo pasó) y la ruta ya basta para abrirlo: se guarda la limpia.
+                // ponytail: solo Quora; el resto guarda lo compartido (enlaces cortos, parámetros que sí importan).
+                canonicalUrl = url, originalUrl = if (Network.fromCanonicalUrl(url) == Network.QUORA && url.toHttpUrlOrNull()?.host?.endsWith("quora.com") == true) url else shared,
+                network = Network.fromCanonicalUrl(url), title = null, text = null,
                 authorName = null, authorHandle = null, authorAvatarPath = null, publishedAt = null,
                 savedAt = now(), status = SaveStatus.PENDING, failureReason = null, categoryId = null,
             ),

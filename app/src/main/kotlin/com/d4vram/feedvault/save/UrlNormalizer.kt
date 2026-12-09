@@ -46,6 +46,9 @@ object UrlNormalizer {
         // TikTok: el vídeo (o la foto) es el id; ?_r=, ?_t=, ?is_from_webapp=… son del compartido.
         if (host == "tiktok.com" && ("/video/" in path || "/photo/" in path)) params.clear()
 
+        // Quora: el post es la ruta; ?share=, ?srid= (identifica a quien lo compartió), ?ch=, ?oid=… son del compartido.
+        if (host == "quora.com" || host.endsWith(".quora.com")) params.clear()
+
         // Reddit: el post es /r/<sub>/comments/<id>; el título de la ruta es decorativo y a veces llega
         // doblemente codificado (%25C3%25B1) desde el enlace de compartir, así que rompería los duplicados.
         // old./new./np.reddit.com son el mismo post: sin esto, ni el host ni el slug se normalizaban.

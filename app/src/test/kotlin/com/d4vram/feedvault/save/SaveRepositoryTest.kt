@@ -51,6 +51,14 @@ class SaveRepositoryTest {
         assertEquals("https://threads.com/@a/post/XYZ", post.canonicalUrl)
     }
 
+    @Test fun quora_original_url_drops_who_shared_it() = runTest {
+        // En Quora los parámetros del compartido (srid, share) identifican a quien lo pasó: «Compartir» y «Ver original» no los reenvían.
+        val id = (container.saveRepository.save("https://es.quora.com/profile/Autora/Mi-gato-Robin?share=7723ed7f&srid=h7bNF8") as SaveOutcome.Enqueued).postId
+        val post = container.postDao.getById(id)!!
+        assertEquals("https://es.quora.com/profile/Autora/Mi-gato-Robin", post.originalUrl)
+        assertEquals("https://es.quora.com/profile/Autora/Mi-gato-Robin", post.canonicalUrl)
+    }
+
     @Test fun sharing_orphan_pending_post_again_enqueues_it() = runTest {
         // Post PENDING sin trabajo (p. ej. el proceso murió entre insertar y encolar).
         val id = container.postDao.insertOrGetId(

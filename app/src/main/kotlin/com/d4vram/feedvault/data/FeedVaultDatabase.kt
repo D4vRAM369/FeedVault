@@ -81,9 +81,21 @@ abstract class FeedVaultDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE `Post` ADD COLUMN `deadFails` INTEGER NOT NULL DEFAULT 0")
         }
 
-        /** v5: flair de Reddit. Columna nueva y nula: los posts ya guardados quedan sin flair hasta que se regeneren. */
+        /**
+         * v5: flair de Reddit (columna nueva y nula: los posts ya guardados quedan sin flair hasta que se regeneren) y
+         * enlaces de Quora sin los parámetros del compartido (`?srid=` identifica a quien lo pasó), como ya hace UrlNormalizer.
+         * OR IGNORE: si al limpiarlo chocara con otro post ya guardado (índice único), ese se queda como estaba; nunca falla.
+         */
         val MIGRATION_4_5 = object : Migration(4, 5) {
-            override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("ALTER TABLE `Post` ADD COLUMN `flair` TEXT")
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `Post` ADD COLUMN `flair` TEXT")
+                db.execSQL(
+                    "UPDATE OR IGNORE `Post` SET `canonicalUrl` = substr(`canonicalUrl`, 1, instr(`canonicalUrl`, '?') - 1) " +
+                        "WHERE `network` = 'QUORA' AND instr(`canonicalUrl`, '?') > 0 " +
+                        "AND (`canonicalUrl` LIKE 'https://quora.com/%' OR `canonicalUrl` LIKE 'https://%.quora.com/%')",
+                )
+                db.execSQL("UPDATE `Post` SET `originalUrl` = `canonicalUrl` WHERE `network` = 'QUORA' AND `originalUrl` LIKE '%quora.com/%?%'")
+            }
         }
 
         val MIGRATIONS = arrayOf(MIGRATION_1_3, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)

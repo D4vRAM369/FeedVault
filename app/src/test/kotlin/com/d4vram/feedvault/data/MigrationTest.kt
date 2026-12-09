@@ -92,6 +92,32 @@ class MigrationTest {
         FeedVaultDatabase.MIGRATION_4_5,
     )
 
+    /** v4 → v5 limpia los enlaces de Quora ya guardados; si dos quedarían iguales, el segundo se deja como estaba. */
+    @Test fun v4_quora_links_lose_their_share_parameters() = runTest {
+        val file = oldDatabase(4)
+        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            val q = "https://es.quora.com/profile/A/Post"
+            for ((id, url) in listOf(10 to "$q?share=1&srid=x", 11 to "$q?srid=y", 12 to "https://es.quora.com/profile/A/Otro")) {
+                db.execSQL(
+                    "INSERT INTO Post (id, canonicalUrl, originalUrl, network, savedAt, status, favorite, archived, openCount, deadFails) " +
+                        "VALUES ($id, '$url', '$url', 'QUORA', $id, 'OK', 0, 0, 0, 0)",
+                )
+            }
+        }
+        val db = Room.databaseBuilder(context, FeedVaultDatabase::class.java, file.path)
+            .addMigrations(*FeedVaultDatabase.MIGRATIONS).allowMainThreadQueries().build()
+        try {
+            val dao = db.postDao()
+            assertEquals("https://es.quora.com/profile/A/Post", dao.getById(10)?.canonicalUrl)
+            assertEquals("https://es.quora.com/profile/A/Post", dao.getById(10)?.originalUrl)
+            assertEquals("https://es.quora.com/profile/A/Post?srid=y", dao.getById(11)?.canonicalUrl) // chocaría con el 10: se queda
+            assertEquals("https://es.quora.com/profile/A/Otro", dao.getById(12)?.canonicalUrl)
+            assertEquals("https://example.com/1", dao.getById(1)?.canonicalUrl) // otras redes, sin tocar
+        } finally {
+            db.close()
+        }
+    }
+
     @Test fun drop_column_needs_sqlite_3_35() {
         assertTrue(FeedVaultDatabase.supportsDropColumn("3.35.0"))
         assertTrue(FeedVaultDatabase.supportsDropColumn("3.46.1"))
