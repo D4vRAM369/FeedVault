@@ -1,0 +1,5 @@
+Notas más legibles y más datos de Reddit:
+- Elige la fuente de tus notas en Ajustes. Sans es la nueva por defecto; la cursiva de antes sigue ahí.
+- Los posts de Reddit muestran su subreddit y su flair, en el lector y en las tarjetas.
+- Los posts de Quora que fallaban con «No se encuentra el post» ya guardan su texto e imagen.
+- Los enlaces de Quora se guardan sin los parámetros que dicen quién los compartió.

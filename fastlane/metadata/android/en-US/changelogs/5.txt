@@ -1,0 +1,5 @@
+Easier notes and more from Reddit:
+- Pick the font of your notes in Settings. Sans is the new default; the old italic is still there.
+- Reddit posts show their subreddit and flair, in the reader and on the cards.
+- Quora posts that failed with "No post found" now save their text and image.
+- Quora links are saved without the parameters that tell who shared them.
