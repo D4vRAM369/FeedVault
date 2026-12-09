@@ -51,6 +51,7 @@ class GenericExtractor(private val client: OkHttpClient) : Extractor {
     }
 
     private fun fromHtml(network: Network, doc: Document): ExtractedPost {
+        doc.select(QuoraPageParser.HIDDEN).remove() // un aviso oculto (Quora: «Algo ha fallado») no es el texto del post
         val description = doc.meta("og:description")
         val text = if (description != null && description.length >= 200) description else {
             val paragraphs = (doc.selectFirst("article") ?: doc.body()).select("p")

@@ -16,7 +16,7 @@ import org.jsoup.nodes.Document
  */
 object QuoraPageParser {
     fun parse(html: String, url: String): ExtractedPost {
-        val doc = Jsoup.parse(html, url).apply { select(BANNER).remove() } // el banner de cookies no es el post
+        val doc = Jsoup.parse(html, url).apply { select(BANNER).remove(); select(HIDDEN).remove() } // ni el banner de cookies ni lo oculto son el post
         val question = qaPages(doc).firstNotNullOfOrNull { it.optJSONObject("mainEntity") }
             ?: return publication(doc) // una publicación (de un perfil o un espacio), no una pregunta
         val questionText = question.optString("name").trim().ifBlank { null }
@@ -54,12 +54,21 @@ object QuoraPageParser {
         // Reto de Cloudflare o página de error: nada de lo que hay es el post.
         if (isErrorTitle(doc.title())) throw ExtractionException("No Quora question on the page")
         val article = ldObjects(doc).firstOrNull { it.optString("@type") in ARTICLE_TYPES && it.optString("articleBody").isNotBlank() }
-        val title = (article?.optString("headline") ?: doc.meta("og:title"))?.trim()?.ifBlank { null }?.takeUnless(::isErrorTitle)
+        // Tras hidratar la página, Quora puede quitar las og: del DOM: queda el <title> («Título - Quora»).
+        val title = (article?.optString("headline") ?: doc.meta("og:title") ?: doc.title().removeSuffix(" - Quora"))
+            ?.trim()?.ifBlank { null }?.takeUnless(::isErrorTitle)
         val preview = doc.meta("og:description")
-        // Sin artículo: el bloque de párrafos más largo, solo si empieza como la vista previa (que viene recortada).
-        // Sin vista previa la publicación no tiene texto (solo imagen): el bloque más largo sería un comentario.
         val start = preview?.removeSuffix("...")?.removeSuffix("…")?.trim()?.take(30)
-        val block = if (article == null && start != null) mainBlock(doc)?.takeIf { start in it.text && it.text.length > preview.length } else null
+        val block = when {
+            article != null -> null
+            // Con vista previa: el bloque de párrafos más largo, solo si empieza como ella (que viene recortada).
+            start != null -> mainBlock(doc)?.takeIf { start in it.text && it.text.length > preview.length }
+            // Sin ninguna og: (página ya hidratada por el WebView): el bloque más largo, sin nada con qué cotejarlo.
+            // ponytail: en una publicación solo de imagen sin og: podría coger un comentario; cotejar con el <title> si pasa.
+            doc.selectFirst("meta[property^=og:]") == null -> mainBlock(doc)
+            // Con og: pero sin descripción: la publicación no tiene texto (solo imagen); el bloque más largo sería un comentario.
+            else -> null
+        }
         val text = article?.optString("articleBody")?.let(::plainText) ?: block?.text ?: preview
         val ogImage = listOfNotNull(doc.selectFirst("meta[property=og:image]")?.absUrl("content")?.takeIf { "main-qimg" in it }).map(::fullSize)
         val images = block?.images.orEmpty().ifEmpty { ogImage }
@@ -141,6 +150,9 @@ object QuoraPageParser {
     /** `quora.com/<pregunta>/answer/<autor>` → `<autor>`. */
     private fun answerSlug(url: String): String? =
         url.toHttpUrlOrNull()?.pathSegments?.let { s -> s.indexOf("answer").takeIf { it >= 0 }?.let { s.getOrNull(it + 1) } }?.ifBlank { null }
+
+    /** Lo que la página no enseña: Quora deja ahí su aviso «Algo ha fallado» (`#staticError`) aunque el post cargue bien. */
+    internal const val HIDDEN = "[style*=display: none], [style*=display:none], [hidden]"
 
     private const val BANNER = "#onetrust-consent-sdk, [id*=onetrust], [role=dialog], [aria-modal=true]"
 

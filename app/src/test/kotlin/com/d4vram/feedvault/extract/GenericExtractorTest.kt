@@ -44,6 +44,14 @@ class GenericExtractorTest {
         assertFalse(post.complete)
     }
 
+    @Test fun hidden_error_text_is_never_the_post_text() = runTest {
+        serve("""<html><head><title>Mi gato Robin - Quora</title></head><body>
+            <div id="staticError" style="display: none;"><p>Algo ha fallado. Espera un momento y vuelve a intentarlo.</p></div></body></html>""")
+        val post = extractor.extract(url())
+        assertNull(post.text)
+        assertFalse(post.complete)
+    }
+
     @Test fun cloudflare_challenge_is_an_empty_partial_post_not_an_error() = runTest {
         server.enqueue(MockResponse().setResponseCode(403).setHeader("Server", "cloudflare").setHeader("cf-mitigated", "challenge")
             .setHeader("Content-Type", "text/html").setBody("<html><head><title>Just a moment...</title></head><body><p>Enable JavaScript and cookies to continue</p></body></html>"))

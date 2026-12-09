@@ -86,4 +86,12 @@ class QuoraPageParserTest {
         assertEquals(listOf("https://qph.cf2.quoracdn.net/main-qimg-5555ffff"), post.media.map { it.url })
         assertTrue(post.complete)
     }
+
+    @Test fun publication_without_any_meta_reads_the_page_and_never_the_hidden_error() {
+        val post = QuoraPageParser.parse(page("post_no_meta.html"), "https://es.quora.com/profile/Autora/Mi-gato-Robin")
+        assertEquals("Mi gato Robin", post.title)
+        assertEquals("Este es mi gato. Primer párrafo completo de la publicación.\n\nSegundo párrafo de la publicación compartida.", post.text)
+        assertEquals(listOf("https://qph.cf2.quoracdn.net/main-qimg-6666aaaa"), post.media.map { it.url })
+        assertTrue(post.complete)
+    }
 }
