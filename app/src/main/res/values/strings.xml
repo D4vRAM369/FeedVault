@@ -243,6 +243,12 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_dynamic">Dynamic color</string>
+    <string name="settings_note_font">Note font</string>
+    <string name="settings_note_font_body">The font of your notes on saved posts</string>
+    <string name="settings_note_font_sans">Sans</string>
+    <string name="settings_note_font_serif">Serif</string>
+    <string name="settings_note_font_italic">Italic</string>
+    <string name="settings_note_font_mono">Monospace</string>
     <string name="settings_dynamic_body">Use colors from your wallpaper. Category colors stay fixed.</string>
     <string name="settings_dynamic_unsupported">Needs Android 12 or later</string>
     <string name="settings_media">Saving media</string>

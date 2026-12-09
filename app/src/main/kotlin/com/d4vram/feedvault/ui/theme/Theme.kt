@@ -10,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
+import com.d4vram.feedvault.NoteFont
 
 /** Si el tema activo es oscuro: los colores de categoría dependen de él, no del esquema M3. */
 val LocalDarkTheme = staticCompositionLocalOf { false }
@@ -19,10 +20,14 @@ val LocalDarkTheme = staticCompositionLocalOf { false }
  * @param dynamicColor opcional (ajuste futuro): solo las familias primaria y secundaria siguen al fondo
  *   de pantalla; el coral de favoritos, el error, las superficies y las categorías conservan su significado.
  */
+/** Fuente de las notas elegida en Ajustes: la leen el lector y su diálogo con `FeedVaultText.note(LocalNoteFont.current)`. */
+val LocalNoteFont = staticCompositionLocalOf { NoteFont.SANS }
+
 @Composable
 fun FeedVaultTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
+    noteFont: NoteFont = NoteFont.SANS,
     content: @Composable () -> Unit,
 ) {
     val base = if (darkTheme) DarkColors else LightColors
@@ -39,7 +44,7 @@ fun FeedVaultTheme(
     } else {
         base
     }
-    CompositionLocalProvider(LocalDarkTheme provides darkTheme) {
+    CompositionLocalProvider(LocalDarkTheme provides darkTheme, LocalNoteFont provides noteFont) {
         MaterialTheme(colorScheme = colors, typography = FeedVaultTypography, shapes = FeedVaultShapes) {
             // Las pantallas pintan su fondo con background(), no con Surface: sin esto el texto sin color
             // explícito sale negro también en el tema oscuro.

@@ -70,5 +70,5 @@ fun AppTheme(activity: ComponentActivity, settings: AppSettings, content: @Compo
         activity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
         onDispose {}
     }
-    FeedVaultTheme(darkTheme = dark, dynamicColor = appearance.dynamicColor, content = content)
+    FeedVaultTheme(darkTheme = dark, dynamicColor = appearance.dynamicColor, noteFont = appearance.noteFont, content = content)
 }

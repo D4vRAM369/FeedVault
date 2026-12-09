@@ -8,12 +8,15 @@ import java.time.LocalDate
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-data class Appearance(val theme: ThemeMode = ThemeMode.SYSTEM, val dynamicColor: Boolean = false)
+/** Fuente de «Tu nota». SANS por defecto: la cursiva serif era bonita pero poco legible (2026-12-09). */
+enum class NoteFont { SANS, SERIF, ITALIC, MONO }
 
-/** Aviso diario de Marea: apagado por defecto (RF-17); [minuteOfDay] 0…1439, 9:00 por defecto. */
+data class Appearance(val theme: ThemeMode = ThemeMode.SYSTEM, val dynamicColor: Boolean = false, val noteFont: NoteFont = NoteFont.SANS)
+
 /** Vídeos: [download] apagado = nunca se bajan; [wifiOnly] = con datos móviles se dejan para luego (D-028). */
 data class VideoSettings(val download: Boolean = true, val wifiOnly: Boolean = false)
 
+/** Aviso diario de Marea: apagado por defecto (RF-17); [minuteOfDay] 0…1439, 9:00 por defecto. */
 data class Reminder(val enabled: Boolean = false, val minuteOfDay: Int = 9 * 60)
 
 /**
@@ -25,6 +28,8 @@ class AppSettings(private val prefs: SharedPreferences) {
         Appearance(
             theme = prefs.getString(THEME, null)?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
             dynamicColor = prefs.getBoolean(DYNAMIC, false),
+            // Valor desconocido (versión futura, copia rara) → la predeterminada, nunca un cierre.
+            noteFont = prefs.getString(NOTE_FONT, null)?.let { runCatching { NoteFont.valueOf(it) }.getOrNull() } ?: NoteFont.SANS,
         ),
     )
     val appearance: StateFlow<Appearance> = _appearance.asStateFlow()
@@ -37,6 +42,11 @@ class AppSettings(private val prefs: SharedPreferences) {
     fun setDynamicColor(on: Boolean) {
         prefs.edit().putBoolean(DYNAMIC, on).apply()
         _appearance.value = _appearance.value.copy(dynamicColor = on)
+    }
+
+    fun setNoteFont(font: NoteFont) {
+        prefs.edit().putString(NOTE_FONT, font.name).apply()
+        _appearance.value = _appearance.value.copy(noteFont = font)
     }
 
     private val _reminder = MutableStateFlow(Reminder(prefs.getBoolean(REMINDER, false), prefs.getInt(REMINDER_AT, 9 * 60)))
@@ -71,6 +81,7 @@ class AppSettings(private val prefs: SharedPreferences) {
     private companion object {
         const val THEME = "theme"
         const val DYNAMIC = "dynamic_color"
+        const val NOTE_FONT = "note_font"
         const val ONBOARDING = "onboarding_done"
         const val MAREA_DAY = "marea_day"
         const val MAREA_IDS = "marea_ids"

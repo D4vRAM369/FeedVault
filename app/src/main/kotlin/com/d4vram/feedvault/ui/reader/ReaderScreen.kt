@@ -70,6 +70,7 @@ import com.d4vram.feedvault.ui.format.formatBytes
 import com.d4vram.feedvault.ui.format.formatDate
 import com.d4vram.feedvault.ui.format.initials
 import com.d4vram.feedvault.ui.theme.FeedVaultText
+import com.d4vram.feedvault.ui.theme.LocalNoteFont
 import com.d4vram.feedvault.ui.theme.MediaScrim
 import com.d4vram.feedvault.ui.theme.Motion
 import com.d4vram.feedvault.ui.theme.categoryColors
@@ -409,7 +410,7 @@ private fun NoteCard(note: String?, onEdit: () -> Unit) {
             Text(stringResource(R.string.reader_your_note).uppercase(), style = FeedVaultText.overline, color = cs.onSurfaceVariant)
             Text(
                 note ?: stringResource(R.string.reader_note_placeholder),
-                style = FeedVaultText.note,
+                style = FeedVaultText.note(LocalNoteFont.current),
                 color = if (note == null) cs.onSurfaceVariant else cs.onSurface,
             )
         }
@@ -427,7 +428,7 @@ private fun TextDialog(title: String, hint: String, initial: String?, onDismiss:
             OutlinedTextField(
                 value = text, onValueChange = { text = it },
                 placeholder = { Text(hint) },
-                textStyle = if (noteStyle) FeedVaultText.note else MaterialTheme.typography.bodyLarge,
+                textStyle = if (noteStyle) FeedVaultText.note(LocalNoteFont.current) else MaterialTheme.typography.bodyLarge,
                 maxLines = 12,
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth(),

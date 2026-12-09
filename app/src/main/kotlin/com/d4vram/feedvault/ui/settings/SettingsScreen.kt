@@ -44,6 +44,11 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.d4vram.feedvault.NoteFont
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -108,6 +113,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
                 R.string.settings_dynamic, if (dynamicSupported) stringResource(R.string.settings_dynamic_body) else stringResource(R.string.settings_dynamic_unsupported),
                 checked = appearance.dynamicColor && dynamicSupported, enabled = dynamicSupported, onChange = settings::setDynamicColor,
             )
+            NoteFontRow(appearance.noteFont, settings::setNoteFont)
 
             SectionLabel(R.string.settings_media)
             val video by settings.video.collectAsStateWithLifecycle()
@@ -263,6 +269,38 @@ private fun VideoToolRows(tool: VideoTool) {
             refresh++
         }
     }
+}
+
+private val noteFontLabels = mapOf(
+    NoteFont.SANS to R.string.settings_note_font_sans, NoteFont.SERIF to R.string.settings_note_font_serif,
+    NoteFont.ITALIC to R.string.settings_note_font_italic, NoteFont.MONO to R.string.settings_note_font_mono,
+)
+
+/** «Fuente de las notas»: fila con la actual; el diálogo escribe cada opción en su propia fuente para verla antes de elegir. */
+@Composable
+private fun NoteFontRow(current: NoteFont, onPick: (NoteFont) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    NavRow(null, stringResource(R.string.settings_note_font), stringResource(R.string.settings_note_font_body), trailing = stringResource(noteFontLabels.getValue(current))) { open = true }
+    if (!open) return
+    AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(stringResource(R.string.settings_note_font)) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                NoteFont.entries.forEach { font ->
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .selectable(font == current, role = Role.RadioButton) { onPick(font); open = false },
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        RadioButton(selected = font == current, onClick = null)
+                        Text(stringResource(noteFontLabels.getValue(font)), style = FeedVaultText.note(font))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }
 
 @Composable

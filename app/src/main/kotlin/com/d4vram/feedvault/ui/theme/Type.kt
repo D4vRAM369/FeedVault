@@ -9,6 +9,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.d4vram.feedvault.NoteFont
 import com.d4vram.feedvault.R
 
 // Fuentes SIL OFL 1.1 (licencias en assets/licenses/): Newsreader (serif de lectura, variable wght + opsz)
@@ -69,8 +70,14 @@ object FeedVaultText {
     /** Resultado de búsqueda. */
     val searchSnippet = TextStyle(fontFamily = NewsreaderText, fontSize = 16.sp, lineHeight = 24.sp)
 
-    /** Nota del usuario en el lector. */
-    val note = TextStyle(fontFamily = NewsreaderText, fontStyle = FontStyle.Italic, fontSize = 16.sp, lineHeight = 24.sp)
+    /** Nota del usuario en el lector, con la fuente elegida en Ajustes. Mismo tamaño en todas para que no salte el diseño. */
+    fun note(font: NoteFont) = when (font) {
+        NoteFont.SANS -> TextStyle(fontFamily = InstrumentSans, fontSize = 16.sp, lineHeight = 24.sp)
+        NoteFont.SERIF -> TextStyle(fontFamily = NewsreaderText, fontSize = 16.sp, lineHeight = 24.sp)
+        NoteFont.ITALIC -> TextStyle(fontFamily = NewsreaderText, fontStyle = FontStyle.Italic, fontSize = 16.sp, lineHeight = 24.sp)
+        // ponytail: monoespaciada del sistema (0 KB); varía algo según el fabricante, empaquetar una OFL si molesta.
+        NoteFont.MONO -> TextStyle(fontFamily = FontFamily.Monospace, fontSize = 15.sp, lineHeight = 24.sp)
+    }
 
     /** Etiqueta en mayúsculas (categoría, «Recent», secciones). */
     val overline = TextStyle(fontFamily = InstrumentSans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.55.sp)
