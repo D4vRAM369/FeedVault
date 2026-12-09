@@ -36,11 +36,12 @@ abstract class PostDao {
     @Query(
         """UPDATE Post SET title = COALESCE(:title, title), text = COALESCE(:text, text),
            authorName = COALESCE(:authorName, authorName), authorHandle = COALESCE(:authorHandle, authorHandle),
-           publishedAt = COALESCE(:publishedAt, publishedAt), status = :status, failureReason = NULL
+           publishedAt = COALESCE(:publishedAt, publishedAt), flair = COALESCE(:flair, flair), status = :status, failureReason = NULL
            WHERE id = :id""",
     )
     abstract suspend fun applyExtraction(
         id: Long, title: String?, text: String?, authorName: String?, authorHandle: String?, publishedAt: Long?, status: SaveStatus,
+        flair: String? = null,
     )
 
     /** Un enlace que solo redirige (threads.com/share/…) se cambia por la URL del post: título de relleno fuera. */

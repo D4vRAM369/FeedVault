@@ -168,6 +168,7 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                 Text((item.category?.name ?: stringResource(R.string.category_unsorted)).uppercase(), style = FeedVaultText.overline, color = colors.ink)
                 Text("·", style = FeedVaultText.overline, color = cs.onSurfaceVariant)
                 NetworkBadge(post.network)
+                post.flair?.let { FlairChip(it) }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Avatar(item)
@@ -398,6 +399,14 @@ private fun MediaCarousel(item: PostUi) {
     }
     zoomFile?.let { ZoomableImageDialog(it) { zoomFile = null } }
 }
+
+/** Flair de Reddit: neutro (sin el color del subreddit, como la insignia de red) y en una línea. */
+@Composable
+private fun FlairChip(text: String) = Text(
+    text, style = FeedVaultText.networkBadge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+    modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small).padding(horizontal = 6.dp, vertical = 2.dp),
+)
 
 @Composable
 private fun NoteCard(note: String?, onEdit: () -> Unit) {

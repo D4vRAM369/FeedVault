@@ -32,6 +32,8 @@ object RedditPageParser {
             media = media,
             resolvedUrl = post?.attr("permalink")?.ifBlank { null }?.let { "https://www.reddit.com$it" },
             complete = post != null,
+            // ponytail: marcado de shreddit visto en su documentación pública, no en una captura; si sale vacío, mirar capture-last.html.
+            flair = RedditExtractor.flair(post?.selectFirst("shreddit-post-flair")?.text()),
         )
     }
 

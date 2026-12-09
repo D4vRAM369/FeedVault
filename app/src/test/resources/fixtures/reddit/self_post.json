@@ -13,6 +13,7 @@
       "permalink": "/r/prueba/comments/abc/titulo/",
       "is_self": true,
       "selftext": "Cuerpo con **markdown** & acentos.",
+      "link_flair_text": ":pregunta: Pregunta",
       "title": "Título del post",
       "post_hint": "self",
       "url": "https://www.reddit.com/r/prueba/comments/abc/titulo/"

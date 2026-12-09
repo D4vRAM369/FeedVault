@@ -43,6 +43,8 @@ data class Post(
     val note: String? = null,
     /** Intentos seguidos que acabaron sin salida (borrado, privado, 4xx…). Con [com.d4vram.feedvault.save.BulkRegenerate.MAX_DEAD_FAILS] ni «todos» lo vuelve a pedir. */
     @androidx.room.ColumnInfo(defaultValue = "0") val deadFails: Int = 0,
+    /** Etiqueta que la comunidad pone al post (flair de Reddit: «Pregunta», «Meme»…). Room v5. */
+    val flair: String? = null,
 )
 
 @Entity(

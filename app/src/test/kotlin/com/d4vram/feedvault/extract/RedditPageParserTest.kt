@@ -18,6 +18,7 @@ class RedditPageParserTest {
         assertEquals("Programación con IA: lo que aprendí", post.title)
         assertEquals("Primer párrafo del post.\n\n• uno\n\n• dos\n\nÚltimo párrafo.", post.text)
         assertEquals("u/usuario_ejemplo", post.authorHandle)
+        assertEquals("Discusión", post.flair)
         assertEquals(1796061845000L, post.publishedAt)
         assertEquals("https://www.reddit.com/r/ejemplo/comments/abc123/programacion_con_ia/", post.resolvedUrl)
         assertTrue(post.media.isEmpty())

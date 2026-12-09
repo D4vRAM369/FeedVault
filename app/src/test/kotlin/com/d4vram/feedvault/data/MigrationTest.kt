@@ -55,7 +55,7 @@ class MigrationTest {
             .addMigrations(*migrations).allowMainThreadQueries().build()
         try {
             val dao = db.postDao()
-            assertEquals(4, db.openHelper.readableDatabase.version)
+            assertEquals(5, db.openHelper.readableDatabase.version)
             assertEquals(2, dao.search("gatito").size) // el índice FTS sigue lleno
             assertEquals(1, dao.mediaFor(1).size) // los medios no se borran en cascada
             db.openHelper.writableDatabase.execSQL("PRAGMA foreign_keys = ON")
@@ -64,6 +64,7 @@ class MigrationTest {
                 val columns = generateSequence { if (c.moveToNext()) c.getString(1) else null }.toList()
                 assertFalse("isStory" in columns)
                 assertTrue("deadFails" in columns)
+                assertTrue("flair" in columns)
             }
             dao.getById(2)?.let { dao.update(it.copy(title = "perrito")) } // los triggers FTS siguen funcionando
             assertEquals(1, dao.search("perrito").size)
@@ -76,6 +77,8 @@ class MigrationTest {
 
     @Test fun v3_gets_dead_fails_starting_at_zero() = migrateAndCheck(3)
 
+    @Test fun v4_gets_an_empty_flair() = migrateAndCheck(4)
+
     @Test fun v2_from_opencode_reaches_v3_keeping_posts_media_and_search() = migrateAndCheck(2)
 
     /** Android anterior a 14 (SQLite < 3.35): sin DROP COLUMN, se reconstruye la tabla. */
@@ -86,6 +89,7 @@ class MigrationTest {
             override fun migrate(db: SupportSQLiteDatabase) = FeedVaultDatabase.rebuildPostWithoutIsStory(db)
         },
         FeedVaultDatabase.MIGRATION_3_4,
+        FeedVaultDatabase.MIGRATION_4_5,
     )
 
     @Test fun drop_column_needs_sqlite_3_35() {

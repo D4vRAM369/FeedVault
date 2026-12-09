@@ -23,6 +23,8 @@ data class ExtractedPost(
     val resolvedUrl: String? = null,
     /** false si el extractor sabe que falta algo (texto recortado, vídeo sin audio): el post queda PARTIAL. */
     val complete: Boolean = true,
+    /** Etiqueta de la comunidad (flair de Reddit). */
+    val flair: String? = null,
 )
 
 /** [audioUrls]: vídeo sin sonido con el audio aparte (Reddit); el primero que exista se une al vídeo. */

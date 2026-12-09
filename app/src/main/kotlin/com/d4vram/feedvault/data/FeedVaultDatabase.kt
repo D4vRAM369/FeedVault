@@ -11,7 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  */
 @Database(
     entities = [Post::class, Media::class, Category::class, Tag::class, PostTagCrossRef::class, PostFts::class],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class FeedVaultDatabase : RoomDatabase() {
@@ -81,6 +81,11 @@ abstract class FeedVaultDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE `Post` ADD COLUMN `deadFails` INTEGER NOT NULL DEFAULT 0")
         }
 
-        val MIGRATIONS = arrayOf(MIGRATION_1_3, MIGRATION_2_3, MIGRATION_3_4)
+        /** v5: flair de Reddit. Columna nueva y nula: los posts ya guardados quedan sin flair hasta que se regeneren. */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("ALTER TABLE `Post` ADD COLUMN `flair` TEXT")
+        }
+
+        val MIGRATIONS = arrayOf(MIGRATION_1_3, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
     }
 }

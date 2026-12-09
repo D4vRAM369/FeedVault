@@ -60,6 +60,14 @@ class RedditExtractorTest {
         assertEquals("https://www.reddit.com/r/prueba/comments/abc/titulo/", post.resolvedUrl) // para deduplicar con el enlace largo
     }
 
+    @Test fun flair_drops_custom_emoji_codes() = runTest {
+        serveFixture("self_post.json")
+        assertEquals("Pregunta", extractor.extract(postUrl).flair)
+        assertEquals("Meme del día", RedditExtractor.flair(":kek:  Meme del día :fire:"))
+        assertEquals(null, RedditExtractor.flair(":solo_emoji:"))
+        assertEquals(null, RedditExtractor.flair(""))
+    }
+
     @Test fun short_link_is_followed() = runTest {
         server.enqueue(MockResponse().setResponseCode(301).setHeader("Location", "/r/prueba/comments/abc/titulo/?share_id=x&utm_source=share"))
         server.enqueue(MockResponse().setBody("<html>post</html>"))

@@ -72,6 +72,7 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             dao.applyExtraction(
                 post.id, p.title, p.text, p.authorName, p.authorHandle, p.publishedAt,
                 // Una red con captura visible y sin extractor propio (Quora): lo del genérico es solo la vista previa.
+                flair = p.flair,
                 status = if (extracted.usedFallback || downloaded.failedCount > 0 || empty || !p.complete || previewOnly(post.network, extracted.bySpecific)) SaveStatus.PARTIAL else SaveStatus.OK,
             )
             // Con motivo, la tanda sabe si vale la pena volver a pedirlo (BulkRegenerate.deadEnd).

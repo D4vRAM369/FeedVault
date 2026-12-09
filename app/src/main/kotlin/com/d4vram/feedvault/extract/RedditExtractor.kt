@@ -72,6 +72,7 @@ class RedditExtractor(
             // Enlace corto (redd.it, /s/): la URL larga del post, para que el worker detecte duplicados.
             resolvedUrl = if (u.host == "redd.it" || isShareLink(u)) data.optString("permalink").ifBlank { null }?.let { "https://www.reddit.com$it" } else null,
             complete = !skipped,
+            flair = flair(data.optString("link_flair_text")),
         )
     }
 
@@ -165,6 +166,9 @@ class RedditExtractor(
             val family = u.pathSegments[1].substringBefore('_')
             return names.sortedByDescending { it.startsWith(family) }.map { base + it }
         }
+
+        /** «:emoji: Pregunta» → «Pregunta»: los emojis propios del subreddit llegan como `:nombre:` y sin imagen no dicen nada. */
+        internal fun flair(raw: String?): String? = raw?.replace(Regex(""":[A-Za-z0-9_+-]+:"""), "")?.replace(Regex("""\s+"""), " ")?.trim()?.ifBlank { null }
 
         private val ID = Regex("[a-z0-9]+")
         private val COMMENTS_ID = Regex("""/comments/([a-z0-9]+)""")
