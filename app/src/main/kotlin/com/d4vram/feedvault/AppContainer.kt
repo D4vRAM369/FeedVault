@@ -68,6 +68,7 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     }
     /** yt-dlp (solo fdroid); null en play. */
     val videoTool by lazy { StoreCapabilities.videoTool(appContext) }
+    val videoCompressor by lazy { com.d4vram.feedvault.save.VideoCompressor(appContext) }
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }
     /**
      * Para guardar lo compartido: vive lo que el proceso, no lo que la hoja. Si la hoja se cierra (abre la captura,

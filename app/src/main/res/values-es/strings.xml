@@ -458,4 +458,7 @@
     <string name="regenerate_progress">Regenerando %1$d de %2$d</string>
     <string name="settings_videos_body">Apagado: solo se guardan texto e imágenes</string>
     <string name="settings_wifi_body">Con datos móviles los vídeos esperan; luego, «Regenerar medios» con wifi</string>
+    <string name="compress_channel">Compresión de vídeo</string>
+    <string name="compress_progress">Comprimiendo %1$d de %2$d</string>
+    <string name="compress_done">Compresión terminada · %1$s liberados</string>
 </resources>
