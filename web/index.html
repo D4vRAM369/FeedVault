@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -51,17 +51,18 @@
 <body>
 <header>
   <h1>FeedVault</h1>
-  <input type="search" id="q" placeholder="Buscar…" disabled>
-  <select id="cat" disabled><option value="">Todas las categorías</option></select>
-  <select id="net" disabled><option value="">Todas las redes</option></select>
-  <label><input type="checkbox" id="fav" disabled> Favoritos</label>
-  <label><input type="checkbox" id="arch" disabled> Archivados</label>
-  <button id="marea" disabled title="Hasta 7 posts olvidados al día, como en la app">🌊 Marea</button>
+  <input type="search" id="q" data-i18n-ph="search" disabled>
+  <select id="cat" disabled><option value="" data-i18n="allCats"></option></select>
+  <select id="net" disabled><option value="" data-i18n="allNets"></option></select>
+  <label><input type="checkbox" id="fav" disabled> <span data-i18n="favs"></span></label>
+  <label><input type="checkbox" id="arch" disabled> <span data-i18n="archived"></span></label>
+  <button id="marea" disabled data-i18n-title="mareaTip">🌊 Marea</button>
+  <button id="lang" title="English / Español"></button>
 </header>
 <div id="drop">
-  <p><strong>Abre una copia de FeedVault</strong> (el <code>.zip</code> de «Exportar copia»).</p>
-  <p>Arrástrala aquí o <input type="file" id="file" accept=".zip"></p>
-  <p style="font-size:13px">Solo lectura. Nada se sube a ningún sitio: todo se lee dentro de este navegador.</p>
+  <p data-i18n-html="dropTitle"></p>
+  <p><span data-i18n="dropOr"></span> <input type="file" id="file" accept=".zip"></p>
+  <p style="font-size:13px" data-i18n="dropPrivacy"></p>
 </div>
 <div id="count"></div>
 <div id="grid"></div>
@@ -69,6 +70,42 @@
 
 <script>
 "use strict";
+/* ---------- Idiomas: inglés y español, como la app. Se elige por el idioma del navegador y el botón lo cambia (se recuerda). */
+const I18N = {
+  en: {
+    title: "FeedVault · viewer", search: "Search…", allCats: "All categories", allNets: "All networks", favs: "Favourites", archived: "Archived",
+    mareaTip: "Up to 7 forgotten saves a day, like in the app",
+    dropTitle: "<strong>Open a FeedVault backup</strong> (the <code>.zip</code> from “Export backup”).", dropOr: "Drop it here or",
+    dropPrivacy: "Read-only. Nothing is uploaded anywhere: everything is read inside this browser.",
+    opening: "Opening…", openFailed: m => "Could not open it: " + m, notZip: "Not a ZIP file", zipDamaged: "Damaged ZIP index",
+    zipMethod: m => "Unsupported compression: " + m, notBackup: "Not a FeedVault backup",
+    count: n => `${n} post${n === 1 ? "" : "s"}`, tideEmpty: "The tide is empty: nothing saved before today that isn't archived.",
+    saved: ago => "Saved " + ago, anniversary: n => `Saved ${n} year${n === 1 ? "" : "s"} ago today`,
+    notSaved: type => `${type} not saved`, openOriginal: "Open original", close: "Close",
+  },
+  es: {
+    title: "FeedVault · visor", search: "Buscar…", allCats: "Todas las categorías", allNets: "Todas las redes", favs: "Favoritos", archived: "Archivados",
+    mareaTip: "Hasta 7 posts olvidados al día, como en la app",
+    dropTitle: "<strong>Abre una copia de FeedVault</strong> (el <code>.zip</code> de «Exportar copia»).", dropOr: "Arrástrala aquí o",
+    dropPrivacy: "Solo lectura. Nada se sube a ningún sitio: todo se lee dentro de este navegador.",
+    opening: "Abriendo…", openFailed: m => "No se pudo abrir: " + m, notZip: "No es un ZIP", zipDamaged: "Índice del ZIP dañado",
+    zipMethod: m => "Compresión no soportada: " + m, notBackup: "No es una copia de FeedVault",
+    count: n => `${n} post${n === 1 ? "" : "s"}`, tideEmpty: "La marea está vacía: nada guardado antes de hoy sin archivar.",
+    saved: ago => "Guardado " + ago, anniversary: n => `Guardado hace ${n} año${n === 1 ? "" : "s"} hoy`,
+    notSaved: type => `${type} no guardado`, openOriginal: "Abrir original", close: "Cerrar",
+  },
+};
+let lang = localStorage.getItem("lang") || (navigator.language.toLowerCase().startsWith("es") ? "es" : "en");
+const tr = (key, ...args) => { const v = I18N[lang][key]; return typeof v === "function" ? v(...args) : v; };
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = tr("title");
+  document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = tr(e.dataset.i18n));
+  document.querySelectorAll("[data-i18n-html]").forEach(e => e.innerHTML = tr(e.dataset.i18nHtml));   // solo textos propios del diccionario
+  document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = tr(e.dataset.i18nPh));
+  document.querySelectorAll("[data-i18n-title]").forEach(e => e.title = tr(e.dataset.i18nTitle));
+  document.getElementById("lang").textContent = lang === "es" ? "EN" : "ES";   // el botón ofrece el otro idioma
+}
 let zip, db;                      // índice del ZIP y base de datos abierta
 const urls = new Map();           // ruta → object URL ya creado (no se descomprime dos veces)
 const $ = id => document.getElementById(id);
@@ -81,7 +118,7 @@ async function readZip(file) {
   const tail = await buf(tailStart, file.size);
   let eocd = -1;
   for (let i = tail.byteLength - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0) throw new Error("No es un ZIP");
+  if (eocd < 0) throw new Error(tr("notZip"));
   let count = tail.getUint16(eocd + 10, true), cdSize = tail.getUint32(eocd + 12, true), cdOff = tail.getUint32(eocd + 16, true);
   if (count === 0xFFFF || cdOff === 0xFFFFFFFF) {           // ZIP64: el localizador va justo antes del EOCD
     const loc = eocd - 20;
@@ -92,7 +129,7 @@ async function readZip(file) {
   const cd = await buf(cdOff, cdOff + cdSize), dec = new TextDecoder();
   const entries = new Map();
   for (let p = 0, n = 0; n < count; n++) {
-    if (cd.getUint32(p, true) !== 0x02014b50) throw new Error("Índice del ZIP dañado");
+    if (cd.getUint32(p, true) !== 0x02014b50) throw new Error(tr("zipDamaged"));
     const method = cd.getUint16(p + 10, true), nameLen = cd.getUint16(p + 28, true), extraLen = cd.getUint16(p + 30, true), commLen = cd.getUint16(p + 32, true);
     let comp = cd.getUint32(p + 20, true), size = cd.getUint32(p + 24, true), off = cd.getUint32(p + 42, true);
     const name = dec.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nameLen));
@@ -118,7 +155,7 @@ async function readZip(file) {
       const start = e.off + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
       const raw = file.slice(start, start + e.comp);
       if (e.method === 0) return raw.slice(0, raw.size, type);
-      if (e.method !== 8) throw new Error("Compresión no soportada: " + e.method);
+      if (e.method !== 8) throw new Error(tr("zipMethod", e.method));
       return new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw")), { headers: { "Content-Type": type } }).blob();
     },
   };
@@ -126,11 +163,11 @@ async function readZip(file) {
 
 /* ---------- Abrir la copia */
 async function openBackup(file) {
-  $("drop").innerHTML = "<p>Abriendo…</p>";
+  $("drop").replaceChildren(el("p", null, tr("opening")));
   try {
     zip = await readZip(file);
     const manifest = JSON.parse(await (await zip.blob("manifest.json")).text());
-    if (manifest.app !== "FeedVault") throw new Error("No es una copia de FeedVault");
+    if (manifest.app !== "FeedVault") throw new Error(tr("notBackup"));
     const bytes = new Uint8Array(await (await zip.blob("feedvault.db")).arrayBuffer());
     bytes[18] = bytes[19] = 1;     // Room usa WAL; en memoria no hay archivo -wal, así que se abre como diario clásico (solo lectura)
     const SQL = await initSqlJs();
@@ -141,7 +178,7 @@ async function openBackup(file) {
     render();
   } catch (err) {
     $("drop").innerHTML = `<p class="bad"></p><p><input type="file" accept=".zip" onchange="openBackup(this.files[0])"></p>`;
-    $("drop").querySelector(".bad").textContent = "No se pudo abrir: " + err.message;
+    $("drop").querySelector(".bad").textContent = tr("openFailed", err.message);
   }
 }
 
@@ -198,7 +235,7 @@ async function mediaUrl(path, type = "") {
 }
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const date = ms => ms ? new Date(ms).toLocaleDateString() : "";
+const date = ms => ms ? new Date(ms).toLocaleDateString(lang) : "";
 const NETS = { X: "X", YOUTUBE: "YouTube", TIKTOK: "TikTok", BLUESKY: "Bluesky", WEB: "Web" };
 const netName = n => NETS[n] || n.charAt(0) + n.slice(1).toLowerCase();   // INSTAGRAM → Instagram
 
@@ -250,7 +287,7 @@ function rich(text) {
 let shown = [];                                           // lista visible, para pasar de post con ← →
 function render() {
   shown = query();
-  $("count").textContent = `${shown.length} post${shown.length === 1 ? "" : "s"}`;
+  $("count").textContent = tr("count", shown.length);
   const grid = $("grid"); grid.replaceChildren();
   for (const p of shown) {
     const card = el("div", "card"); card.tabIndex = 0;
@@ -307,11 +344,11 @@ if (location.hash === "#selftest") {                     // abrir index.html#sel
 $("marea").onclick = () => {
   const cat = $("cat").value;                            // como en la app: la marea de una categoría o de todo
   const list = mareaPick(cat ? rows("SELECT * FROM Post WHERE categoryId = ?", [+cat]) : rows("SELECT * FROM Post"));
-  if (!list.length) { $("count").textContent = "La marea está vacía: nada guardado antes de hoy sin archivar."; return; }
+  if (!list.length) { $("count").textContent = tr("tideEmpty"); return; }
   showPost(list[0], list, true);
 };
 const ago = ms => {                                      // «hace 7 meses»
-  const rtf = new Intl.RelativeTimeFormat("es", { numeric: "auto" }), days = Math.round((ms - Date.now()) / DAY);
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" }), days = Math.round((ms - Date.now()) / DAY);
   if (Math.abs(days) < 31) return rtf.format(days, "day");
   if (Math.abs(days) < 365) return rtf.format(Math.round(days / 30.4), "month");
   return rtf.format(Math.round(days / 365.25), "year");
@@ -324,17 +361,17 @@ function showPost(p, inList = shown, isTide = false) {
   const d = $("detail"); d.replaceChildren();          // quitar los nodos también para los vídeos que sonaban
   if (tide) {
     const head = el("div", "meta"); head.append(el("span", "pill", "🌊 Marea"));
-    if (isAnniversary(p.savedAt)) head.append(el("span", "pill", `Guardado hace ${new Date().getFullYear() - new Date(p.savedAt).getFullYear()} año(s) hoy`));
+    if (isAnniversary(p.savedAt)) head.append(el("span", "pill", tr("anniversary", new Date().getFullYear() - new Date(p.savedAt).getFullYear())));
     d.append(head);
   }
   d.append(meta(p));
-  d.append(el("div", "meta", "Guardado " + ago(p.savedAt)));
+  d.append(el("div", "meta", tr("saved", ago(p.savedAt))));
   if (p.flair) d.append(el("div", "meta", p.flair));
   if (p.title) d.append(el("h2", null, p.title));
   if (p.text) d.append(rich(p.text));
   if (p.status === "FAILED" && p.failureReason) d.append(el("p", "bad", p.failureReason));
   for (const m of rows("SELECT * FROM Media WHERE postId = ? ORDER BY position", [p.id])) {
-    if (!m.localPath) { d.append(el("p", "meta", `${m.type} no guardado`)); continue; }
+    if (!m.localPath) { d.append(el("p", "meta", tr("notSaved", m.type))); continue; }
     const isVideo = m.type === "VIDEO";
     const node = el(isVideo ? "video" : "img");
     if (isVideo) { node.controls = true; node.playsInline = true; } else node.alt = "";
@@ -344,9 +381,9 @@ function showPost(p, inList = shown, isTide = false) {
   if (p.note) d.append(el("p", "note", p.note));
   const i = list.indexOf(p);
   const btn = (label, fn, off) => { const b = el("button", null, label); b.onclick = fn; b.disabled = off; return b; };
-  const link = el("a", null, "Abrir original"); link.href = p.originalUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
+  const link = el("a", null, tr("openOriginal")); link.href = p.originalUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
   const nav = el("span", "nav");
-  nav.append(btn("←", () => step(-1), i <= 0), el("span", null, `${i + 1} / ${list.length}`), btn("→", () => step(1), i >= list.length - 1), btn("Cerrar", () => d.close()));
+  nav.append(btn("←", () => step(-1), i <= 0), el("span", null, `${i + 1} / ${list.length}`), btn("→", () => step(1), i >= list.length - 1), btn(tr("close"), () => d.close()));
   const foot = el("p", "meta"); foot.append(link, nav); foot.style.justifyContent = "space-between";
   d.append(foot);
   if (!d.open) d.showModal();
@@ -356,6 +393,14 @@ function step(delta) { const n = list[list.indexOf(current) + delta]; if (n) sho
 $("detail").addEventListener("click", e => { if (e.target === $("detail")) $("detail").close(); });
 $("detail").addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
 $("detail").addEventListener("close", () => $("detail").querySelectorAll("video").forEach(v => v.pause()));
+
+/* ---------- Idioma: cambiar repinta lo que haya en pantalla */
+$("lang").onclick = () => {
+  lang = lang === "es" ? "en" : "es"; localStorage.setItem("lang", lang); applyLang();
+  if (db) render();
+  if ($("detail").open) showPost(current, list, tide);
+};
+applyLang();
 
 /* ---------- Entrada: selector o arrastrar y soltar */
 $("file").onchange = e => e.target.files[0] && openBackup(e.target.files[0]);
