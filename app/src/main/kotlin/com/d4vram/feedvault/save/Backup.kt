@@ -62,6 +62,19 @@ class Backup(
         }
     }
 
+    /**
+     * Igual que [export], pero cifrado con contraseña (.fvault, [VaultCrypto]). En streaming: no hace falta
+     * espacio libre para una segunda copia sin cifrar. Cerrar el ZIP cierra el cifrado, que escribe el último bloque.
+     */
+    suspend fun exportEncrypted(out: OutputStream, password: CharArray) = withContext(Dispatchers.IO) {
+        export(VaultCrypto.encrypting(out, password))
+    }
+
+    /** Descifra al vuelo y sigue como [prepare]. Contraseña mala → [WrongPasswordException], sin dejar temporales. */
+    suspend fun prepareEncrypted(input: InputStream, password: CharArray): PreparedBackup = withContext(Dispatchers.IO) {
+        prepare(VaultCrypto.decrypting(input.buffered(), password))
+    }
+
     /** Descomprime en una carpeta temporal y comprueba manifest y base de datos, sin tocar nada del archivo actual. */
     suspend fun prepare(input: InputStream): PreparedBackup = withContext(Dispatchers.IO) {
         val dir = File(workDir, "import").apply { deleteRecursively(); mkdirs() }
