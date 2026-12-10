@@ -40,7 +40,7 @@ object TransferFormat {
     private const val APP = "FeedVault"
     private const val KIND = "transfer"
     private const val FORMAT = 1
-    private const val BOM = '﻿'
+    private const val BOM = '\uFEFF'
     val CSV_HEADER = listOf("url", "network", "title", "text", "author", "handle", "published_at", "saved_at", "category", "category_color", "tags", "favorite", "note")
 
     /** Detecta el formato por el primer carácter útil: `{` → JSON; si no, CSV. */
@@ -122,7 +122,7 @@ object TransferFormat {
         val header = rows.firstOrNull()?.map { it.trim().lowercase(java.util.Locale.ROOT) } ?: throw BackupException("Empty file")
         val col = header.withIndex().associate { (i, name) -> name to i }
         val urlCol = col["url"] ?: throw BackupException("No url column")
-        fun List<String>.get(name: String) = col[name]?.let { getOrNull(it) }?.trim()?.takeIf { it.isNotEmpty() }
+        fun List<String>.get(name: String) = col[name]?.let { getOrNull(it) }?.let(::unescapeFormula)?.trim()?.takeIf { it.isNotEmpty() }
 
         val categories = LinkedHashMap<String, TransferCategory>()
         var skipped = 0
@@ -134,15 +134,25 @@ object TransferFormat {
                 url = url, network = r.get("network"), title = r.get("title"), text = r.get("text"), author = r.get("author"),
                 handle = r.get("handle"), publishedAt = r.get("published_at")?.let(::parseDate), savedAt = r.get("saved_at")?.let(::parseDate),
                 category = category, tags = r.get("tags")?.split(';')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
-                favorite = r.get("favorite")?.lowercase(java.util.Locale.ROOT) in setOf("true", "1", "yes", "sí", "si", "x"),
+                favorite = r.get("favorite")?.lowercase(java.util.Locale.ROOT) in setOf("true", "1", "yes", "sí", "si", "x", "verdadero"), // «VERDADERO»: Excel en español
                 note = r.get("note"), flair = null,
             )
         }
         return TransferFile(categories.values.toList(), posts, System.currentTimeMillis(), skipped)
     }
 
-    private fun csvField(value: String): String =
-        if (value.any { it == ',' || it == ';' || it == '"' || it == '\n' || it == '\r' }) "\"" + value.replace("\"", "\"\"") + "\"" else value
+    /**
+     * Inyección de fórmulas: el texto de un post es de terceros, y en Excel/Sheets una celda que empieza por
+     * `= + - @` (o tabulador) se ejecuta como fórmula. Se le antepone `'` (Excel lo muestra como texto) y al leer se quita.
+     */
+    private fun isFormulaStart(c: Char?) = c == '=' || c == '+' || c == '-' || c == '@' || c == '\t' || c == '\r'
+
+    private fun csvField(raw: String): String {
+        val value = if (isFormulaStart(raw.firstOrNull())) "'$raw" else raw
+        return if (value.any { it == ',' || it == ';' || it == '"' || it == '\n' || it == '\r' }) "\"" + value.replace("\"", "\"\"") + "\"" else value
+    }
+
+    private fun unescapeFormula(value: String) = if (value.startsWith("'") && isFormulaStart(value.getOrNull(1))) value.substring(1) else value
 
     /** Analizador por estados: dentro de comillas, comas y saltos de línea son texto; `""` es una comilla. */
     internal fun parseCsv(text: String, delimiter: Char): List<List<String>> {

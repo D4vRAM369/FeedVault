@@ -44,14 +44,26 @@ class TransferFormatTest {
         assertEquals(sample.categories.filter { c -> sample.posts.any { it.category == c.name } }.map { it.copy(icon = null) }, back.categories)
     }
 
+    @Test fun csv_formulaInjection_neutralizedAndRoundTrips() {
+        val evil = sample.copy(posts = listOf(sample.posts[0].copy(title = "=HYPERLINK(\"http://x\")", text = "+1", note = "@SUM(A1)", author = "-2")))
+        val csv = TransferFormat.toCsv(evil)
+        assertTrue(csv.contains("'=HYPERLINK"))
+        assertTrue(!csv.contains(",=") && !csv.contains(",+1") && !csv.contains(",-2"))
+        assertEquals(evil.posts, TransferFormat.fromCsv(csv).posts)
+    }
+
+    @Test fun csv_spanishExcelBooleans() {
+        assertTrue(TransferFormat.fromCsv("url,favorite\nhttps://a.com/1,VERDADERO\n").posts.single().favorite)
+    }
+
     @Test fun csv_hasBomAndExactHeader() {
         val csv = TransferFormat.toCsv(sample)
-        assertTrue(csv.startsWith("﻿url,network,title,text,author,handle,published_at,saved_at,category,category_color,tags,favorite,note\r\n"))
+        assertTrue(csv.startsWith("\uFEFFurl,network,title,text,author,handle,published_at,saved_at,category,category_color,tags,favorite,note\r\n"))
     }
 
     @Test fun csv_bomAndCrlf_semicolonDelimiter_parsed() {
         // Excel en español exporta con «;».
-        val csv = "﻿url;title;category\r\nhttps://a.com/1;Uno;GTA VI\r\nhttps://a.com/2;\"Dos; con punto y coma\";\r\n"
+        val csv = "\uFEFFurl;title;category\r\nhttps://a.com/1;Uno;GTA VI\r\nhttps://a.com/2;\"Dos; con punto y coma\";\r\n"
         val f = TransferFormat.fromCsv(csv)
         assertEquals(listOf("https://a.com/1", "https://a.com/2"), f.posts.map { it.url })
         assertEquals("Dos; con punto y coma", f.posts[1].title)
@@ -76,7 +88,7 @@ class TransferFormatTest {
     }
 
     @Test fun read_detectsJsonOrCsv() {
-        assertEquals(sample, TransferFormat.read(("﻿  " + TransferFormat.toJson(sample, "1")).toByteArray()))
+        assertEquals(sample, TransferFormat.read(("\uFEFF  " + TransferFormat.toJson(sample, "1")).toByteArray()))
         assertEquals(2, TransferFormat.read(TransferFormat.toCsv(sample).toByteArray()).posts.size)
     }
 }
