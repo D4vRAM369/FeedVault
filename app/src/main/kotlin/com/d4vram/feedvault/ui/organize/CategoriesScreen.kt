@@ -99,6 +99,7 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
     var tagsTab by rememberSaveable { mutableStateOf(false) }
     /** Categoría en edición: null cerrada, id null = nueva. */
     var editing by remember { mutableStateOf<EditTarget?>(null) }
+    var sharing by remember { mutableStateOf<Long?>(null) }
     var renaming by remember { mutableStateOf<Tag?>(null) }
     val drag = remember { DragState { id, steps -> scope.launch { repo.moveCategory(id, steps) } } }
     val categories by dao.observeCategories().collectAsStateWithLifecycle(null)
@@ -191,8 +192,13 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
                 target.category?.let { scope.launch { repo.deleteCategory(it.id); notify(deleted) } }
                 editing = null
             },
+            onShare = {
+                sharing = target.category?.id
+                editing = null
+            },
         )
     }
+    sharing?.let { id -> com.d4vram.feedvault.ui.settings.ExportCategoriesSheet(container, preselected = id, onDismiss = { sharing = null }) }
     renaming?.let { tag ->
         TagDialog(
             tag, others = tags.filter { it.id != tag.id },
@@ -316,7 +322,7 @@ private fun TagDialog(tag: Tag, others: List<Tag>, onDismiss: () -> Unit, onRena
 /** Hoja de editar o crear categoría: nombre, 12 colores, 12 iconos, borrar y guardar. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave: (String, Int, String?) -> Unit, onDelete: () -> Unit) {
+private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave: (String, Int, String?) -> Unit, onDelete: () -> Unit, onShare: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     var name by rememberSaveable { mutableStateOf(category?.name ?: "") }
     var colorArgb by rememberSaveable { mutableStateOf(category?.colorArgb ?: CategoryHue.Tide.seedArgb) }
@@ -394,7 +400,14 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (category != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.action_delete), color = cs.error) }
+                if (category != null) {
+                    TextButton(onClick = onDelete) { Text(stringResource(R.string.action_delete), color = cs.error) }
+                    // Compartir esta lista con amigos (.json/.csv): abre Exportar categorías con ella marcada.
+                    TextButton(onClick = onShare) {
+                        FvIcon(R.drawable.ic_share, null, size = 18.dp)
+                        Text(stringResource(R.string.action_share), Modifier.padding(start = 6.dp))
+                    }
+                }
                 Box(Modifier.weight(1f))
                 Button(onClick = { onSave(name, colorArgb, icon) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.action_save)) }
             }
