@@ -71,7 +71,7 @@ class MediaDownloader(
             // Un archivo que ya bajó yt-dlp (`file:`) se acepta igual: esos datos ya se gastaron.
             val deferred = video && policy == VideoPolicy.DEFER && !item.url.startsWith("file:")
             val path = if (skip) null else if (deferred) existing[item.url] ?: null.also { failed++ } else {
-                fetch(item.url, folder, "$position")?.let { name -> withAudio(item, folder, name, position); "$postId/$name" }
+                fetch(item.url, folder, "$position") { SaveProgress.set(postId, (position + it) / items.size) }?.let { name -> withAudio(item, folder, name, position); "$postId/$name" }
                     ?: existing[item.url]
                     ?: null.also { failed++ }
             }
@@ -102,7 +102,7 @@ class MediaDownloader(
      * Escribe a un `.part` y lo renombra al acabar: nunca queda un archivo a medias con nombre final.
      * Devuelve el nombre del archivo, o null si falla (URL no http, HTTP de error, red, demasiado grande).
      */
-    private suspend fun fetch(url: String, folder: File, base: String): String? {
+    private suspend fun fetch(url: String, folder: File, base: String, progress: (Float) -> Unit = {}): String? {
         if (url.startsWith("file:")) return moveLocal(url, folder, base)
         val part = File(folder, "$base.part")
         try {
@@ -122,6 +122,7 @@ class MediaDownloader(
                         if (read == -1L) break
                         total += read
                         if (total > maxBytes) return null
+                        if (body.contentLength() > 0) progress(total.toFloat() / body.contentLength())
                         sink.write(chunk, read)
                     }
                 }

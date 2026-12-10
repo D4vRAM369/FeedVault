@@ -35,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -154,7 +155,7 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
             SaveStatus.PENDING -> Banner(
                 R.drawable.ic_downloading, stringResource(R.string.reader_saving_title), stringResource(R.string.reader_saving_body),
                 stringResource(R.string.action_pause), vm::pause,
-            )
+            ) { SaveProgressBar(post.id) }
             SaveStatus.FAILED -> Banner(
                 R.drawable.ic_error, stringResource(R.string.card_failed_title),
                 com.d4vram.feedvault.ui.components.failureText(post.failureReason), stringResource(R.string.action_try_again), vm::retry,
@@ -456,5 +457,19 @@ private fun ActionRow(icon: Int, label: String, color: Color, onClick: () -> Uni
             FvIcon(icon, null, tint = if (color == MaterialTheme.colorScheme.error) color else MaterialTheme.colorScheme.onSurfaceVariant, size = 22.dp)
             Text(label, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = MaterialTheme.typography.titleMedium.fontFamily, fontSize = MaterialTheme.typography.titleMedium.fontSize * 15f / 16f, lineHeight = MaterialTheme.typography.titleSmall.lineHeight, fontWeight = FontWeight.Medium), modifier = Modifier.weight(1f))
         }
+    }
+}
+
+/** Barra con porcentaje mientras se bajan los medios; antes de que empiece la descarga (leyendo la página) no sale nada. */
+@Composable
+private fun SaveProgressBar(postId: Long) {
+    val progress = com.d4vram.feedvault.save.SaveProgress.byPost.collectAsState().value[postId] ?: return
+    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        androidx.compose.material3.LinearProgressIndicator(progress = { progress }, modifier = Modifier.weight(1f))
+        // getPercentInstance: «42 %» en español y «42%» en inglés.
+        Text(
+            java.text.NumberFormat.getPercentInstance().format(progress), style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

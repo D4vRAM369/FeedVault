@@ -5,6 +5,8 @@ import com.d4vram.feedvault.data.MediaType
 import com.d4vram.feedvault.model.Network
 import com.d4vram.feedvault.model.fromCanonicalUrl
 import com.d4vram.feedvault.save.MAX_MEDIA_MB
+import com.d4vram.feedvault.save.ProgressTarget
+import com.d4vram.feedvault.save.SaveProgress
 import com.d4vram.feedvault.save.VideoPolicy
 import com.d4vram.feedvault.save.UrlNormalizer
 import com.yausername.youtubedl_android.YoutubeDL
@@ -14,6 +16,7 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.runInterruptible
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONObject
@@ -46,7 +49,12 @@ class YtDlpExtractor(
         throw IOException(shortError(e.message))
     }
 
-    private suspend fun download(url: String): ExtractedPost = runInterruptible(Dispatchers.IO) {
+    private suspend fun download(url: String): ExtractedPost {
+        val target = currentCoroutineContext()[ProgressTarget]
+        return runInterruptible(Dispatchers.IO) { download(url, target) }
+    }
+
+    private fun download(url: String, target: ProgressTarget?): ExtractedPost {
         val ytdl = YoutubeDL.getInstance()
         ytdl.init(context) // la primera vez descomprime Python (segundos); luego no hace nada
         cleanOld()
@@ -56,7 +64,6 @@ class YtDlpExtractor(
         val request = YoutubeDLRequest(url).apply {
             addOption("--no-playlist")
             addOption("--no-mtime")
-            addOption("--no-progress")
             addOption("-f", FORMAT)
             // h264 primero: MediaMuxer y cualquier móvil lo reproducen; AV1 y VP9 no siempre.
             // Tope de 720p (D-028) y 30 fps: YouTube da 720p60 y pesa casi el doble sin verse mejor en un móvil.
@@ -65,11 +72,15 @@ class YtDlpExtractor(
             addOption("-o", File(out, "%(id)s.%(ext)s").path)
             addOption("--dump-json")
             addOption(if (fetch) "--no-simulate" else "--skip-download") // --dump-json solo simula; --no-simulate además baja
+            // --dump-json calla todo; --no-quiet devuelve el «[download]  12.3% … ETA» a stdout, que la librería lee
+            // para el callback (el JSON sigue saliendo en su propia línea). --newline: una línea por avance.
+            addOption("--no-quiet")
+            addOption("--newline")
         }
         val id = out.name
         try {
-            val response = ytdl.execute(request, id)
-            parseYtDlpInfo(response.out.lineSequence().last { it.startsWith("{") }, url, out.listFiles().orEmpty().toList(), downloaded = fetch)
+            val response = ytdl.execute(request, id) { percent, _, _ -> target?.let { SaveProgress.set(it.postId, percent / 100f) } }
+            return parseYtDlpInfo(response.out.lineSequence().last { it.startsWith("{") }, url, out.listFiles().orEmpty().toList(), downloaded = fetch)
         } finally {
             ytdl.destroyProcessById(id) // si WorkManager cancela, no queda Python bajando
         }

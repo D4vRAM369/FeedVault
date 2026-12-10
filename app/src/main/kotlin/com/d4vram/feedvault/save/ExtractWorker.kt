@@ -30,9 +30,11 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val index = inputData.getInt(BulkRegenerate.KEY_INDEX, 0)
         val total = inputData.getInt(BulkRegenerate.KEY_TOTAL, 0)
         if (force) BulkRegenerate.showProgress(applicationContext, index, total, id)
+        SaveProgress.clear(post.id) // un intento anterior pudo dejarla a medias
         try {
-            return extract(post, force)
+            return kotlinx.coroutines.withContext(ProgressTarget(post.id)) { extract(post, force) }
         } finally {
+            SaveProgress.clear(post.id)
             if (force) BulkRegenerate.finish(applicationContext, index, total)
         }
     }
