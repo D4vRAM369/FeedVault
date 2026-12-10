@@ -631,7 +631,7 @@
     <string name="import_dup_replace_body">Overwrite, and posts of yours that aren’t in the file leave the category (they move to No category; nothing is deleted).</string>
     <!-- Actualizador en la introducción y en Consejos (v1.5.0) -->
     <string name="onboarding_update_title">It updates itself</string>
-    <string name="onboarding_update_body">Since v1.5.0, FeedVault has its own updater: when you open it, it checks its GitHub repository for a new version (at most every 6 hours) and installs it with one tap. If it works for you, this is the last version you’ll have to download by hand.</string>
+    <string name="onboarding_update_body">Since v1.5.0, FeedVault has its own updater: when you open it, it checks its GitHub repository for a new version and installs it with one tap. It never runs in the background or uses battery while the app is closed. If it works for you, this is the last version you’ll have to download by hand.</string>
     <string name="onboarding_update_done">Got it</string>
     <string name="onboarding_update_repo" translatable="false">GitHub · FeedVault</string>
     <string name="onboarding_update_checking">Looking for a new version…</string>

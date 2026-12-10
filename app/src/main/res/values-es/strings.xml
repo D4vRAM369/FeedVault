@@ -656,7 +656,7 @@
     <string name="import_dup_replace_body">Sobrescribe y, además, tus posts que no vienen en el archivo salen de la categoría (pasan a Sin categoría; no se borra nada).</string>
     <!-- Actualizador en la introducción y en Consejos (v1.5.0) -->
     <string name="onboarding_update_title">Se actualiza sola</string>
-    <string name="onboarding_update_body">Desde la v1.5.0, FeedVault trae su propio actualizador: al abrirla, mira en su repositorio de GitHub si hay una versión nueva (como mucho cada 6 horas) y la instala con un toque. Si te funciona, esta es la última versión que tendrás que descargar a mano.</string>
+    <string name="onboarding_update_body">Desde la v1.5.0, FeedVault trae su propio actualizador: al abrirla, mira en su repositorio de GitHub si hay una versión nueva y la instala con un toque. No funciona en segundo plano ni gasta batería con la app cerrada. Si te funciona, esta es la última versión que tendrás que descargar a mano.</string>
     <string name="onboarding_update_done">Entendido</string>
     <string name="onboarding_update_checking">Buscando una versión nueva…</string>
     <string name="onboarding_update_found">Versión nueva: instalando</string>
