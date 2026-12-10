@@ -137,6 +137,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
             NavRow(R.drawable.ic_lightbulb, stringResource(R.string.tips_title), stringResource(R.string.settings_tips_body), onClick = onTips)
             NavRow(R.drawable.ic_waving_hand, stringResource(R.string.settings_intro), stringResource(R.string.settings_intro_body), onClick = onIntro)
             NavRow(R.drawable.ic_code, stringResource(R.string.about_title), stringResource(R.string.settings_about_body, appVersion(context)), onClick = onAbout)
+            container.updater?.let { UpdaterRows(it) }
 
             Row(
                 Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp).fillMaxWidth().background(cs.surfaceContainerLow, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
@@ -193,6 +194,43 @@ private fun VideoToolRows(tool: VideoTool) {
             Toast.makeText(context, text, Toast.LENGTH_LONG).show()
             busy = false
             refresh++
+        }
+    }
+}
+
+/** Actualizador propio (D-047): interruptor y «Buscar ahora», que abre el diálogo si hay versión nueva. */
+@Composable
+private fun UpdaterRows(updater: com.d4vram.feedvault.update.AppUpdater) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var enabled by remember { mutableStateOf(updater.enabled) }
+    var busy by remember { mutableStateOf(false) }
+    val available by updater.available.collectAsStateWithLifecycle()
+    SwitchRow(R.string.settings_update_auto, stringResource(R.string.settings_update_auto_body), checked = enabled, enabled = true) {
+        updater.enabled = it
+        enabled = it
+    }
+    val current = com.d4vram.feedvault.BuildConfig.VERSION_NAME
+    val upToDate = stringResource(R.string.update_up_to_date, current)
+    val failed = stringResource(R.string.update_check_failed)
+    NavRow(
+        R.drawable.ic_download, stringResource(R.string.settings_update_check),
+        when {
+            busy -> stringResource(R.string.settings_ytdlp_checking)
+            available != null -> stringResource(R.string.settings_update_available, available!!.version)
+            else -> stringResource(R.string.settings_update_current, current)
+        },
+        enabled = !busy,
+    ) {
+        available?.let { return@NavRow updater.showDialog(it) }
+        busy = true
+        scope.launch {
+            when (val result = updater.check(force = true)) {
+                is com.d4vram.feedvault.update.CheckResult.Available -> updater.showDialog(result.release)
+                com.d4vram.feedvault.update.CheckResult.UpToDate -> Toast.makeText(context, upToDate, Toast.LENGTH_LONG).show()
+                com.d4vram.feedvault.update.CheckResult.Failed -> Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+            }
+            busy = false
         }
     }
 }

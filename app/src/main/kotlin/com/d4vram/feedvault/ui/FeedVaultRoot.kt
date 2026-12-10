@@ -237,6 +237,19 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
     SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
     }
 
+    container.updater?.let { updater ->
+        // Cada vuelta a primer plano; el propio updater limita a una consulta cada 6 h.
+        androidx.lifecycle.compose.LifecycleResumeEffect(updater) {
+            val job = scope.launch { updater.checkAndPrompt() }
+            onPauseOrDispose { job.cancel() }
+        }
+        val prompt by updater.prompt.collectAsStateWithLifecycle()
+        val updateState by updater.state.collectAsStateWithLifecycle()
+        prompt?.let { release ->
+            com.d4vram.feedvault.ui.update.UpdateDialog(release, updateState, onUpdate = { updater.update(release) }, onLater = { updater.snooze(release) })
+        }
+    }
+
     organizing?.let { (postId, mode) ->
         OrganizeSheet(
             container, postId, mode,

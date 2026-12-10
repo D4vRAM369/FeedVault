@@ -471,7 +471,7 @@
     <string name="compress_on_save_body">Re-encode each new video to HEVC after saving it. Uses battery for a while.</string>
     <string name="card_imported_reason">Imported from a file: photos and videos not downloaded yet.</string>
 
-    <!-- Exportar/importar copias y categorías (paso 79) -->
+    <!-- Exportar/importar copias y categorías (paso 80) -->
     <string name="fmt_zip_title">Full backup (.zip)</string>
     <string name="fmt_zip_body">Posts, photos and videos. Importing it replaces everything.</string>
     <string name="fmt_fvault_title">Encrypted backup (.fvault)</string>
@@ -540,7 +540,7 @@
         <item quantity="other">Download the photos and videos of the %d imported posts? They download one by one in the background; you can also do it later from each post or with Regenerate.</item>
     </plurals>
 
-    <!-- Consejos: listas colaborativas, formatos y contraseña (paso 79) -->
+    <!-- Consejos: listas colaborativas, formatos y contraseña (paso 80) -->
     <string name="tip_collab_title">Collaborative lists with friends</string>
     <string name="tip_collab_intro">A category is a list you can share: all its posts, whatever network they come from. Your friend adds theirs and sends it back.</string>
     <string name="tip_collab_step1">Settings → Export categories (or Categories → edit one → Share). Pick JSON and send it.</string>
@@ -598,4 +598,23 @@
     <string name="uncategorized_deleted">%1$s posts deleted</string>
     <string name="uncategorized_delete">Delete posts with no category</string>
     <string name="uncategorized_open">Show posts with no category</string>
+
+    <!-- Actualizador propio (D-047): solo en la build de GitHub -->
+    <string name="update_title">FeedVault %1$s is available</string>
+    <string name="update_install">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_downloading">Downloading… %1$d %%</string>
+    <string name="update_installing">Verified. Confirm the update in the Android prompt.</string>
+    <string name="update_failed_network">Couldn\'t download it. Check your connection and try again.</string>
+    <string name="update_failed_corrupt">The download arrived damaged (size or SHA-256 don\'t match). Nothing was installed.</string>
+    <string name="update_failed_signature">This APK isn\'t signed with this app\'s key, so it wasn\'t installed.</string>
+    <string name="update_failed_install">Android couldn\'t install the update.</string>
+    <string name="settings_update_auto">Check for updates</string>
+    <string name="settings_update_auto_body">When you open the app, at most every 6 hours. Only asks api.github.com, nothing about you is sent.</string>
+    <string name="settings_update_check">Check now</string>
+    <string name="settings_update_current">You have version %1$s</string>
+    <string name="settings_update_available">Version %1$s is available · tap to see what\'s new</string>
+    <string name="update_up_to_date">You have the latest version (%1$s)</string>
+    <string name="update_check_failed">Couldn\'t reach GitHub. Try again later.</string>
 </resources>

@@ -27,6 +27,9 @@ object StoreCapabilities {
     /** Software de terceros que solo lleva este flavor, para «Acerca de y licencias». */
     val EXTRA_LIBRARIES: List<String> = emptyList()
 
+    /** Sin actualizador propio: Google Play prohíbe que una app se actualice fuera de Play (D-047). */
+    const val SELF_UPDATE: Boolean = false
+
     /** Sin el consejo de parchear Instagram: Google puede tratarlo como facilitar modificar otra app (D-024). */
     const val SHOW_STORY_TIP: Boolean = false
 }

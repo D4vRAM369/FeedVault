@@ -68,6 +68,8 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     }
     /** yt-dlp (solo fdroid); null en play. */
     val videoTool by lazy { StoreCapabilities.videoTool(appContext) }
+    /** Actualizador propio (D-047): solo en la build de GitHub; null en play y en la de F-Droid. */
+    val updater by lazy { if (StoreCapabilities.SELF_UPDATE) com.d4vram.feedvault.update.AppUpdater(appContext, Http.client()) else null }
     val videoCompressor by lazy { com.d4vram.feedvault.save.VideoCompressor(appContext) }
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }
     /**

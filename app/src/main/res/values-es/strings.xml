@@ -487,7 +487,7 @@
     <string name="compress_on_save_body">Recodifica a HEVC cada vídeo nuevo tras guardarlo. Gasta batería un rato.</string>
     <string name="card_imported_reason">Importado de un archivo: aún sin fotos ni vídeos.</string>
 
-    <!-- Exportar/importar copias y categorías (paso 79) -->
+    <!-- Exportar/importar copias y categorías (paso 80) -->
     <string name="fmt_zip_title">Copia completa (.zip)</string>
     <string name="fmt_zip_body">Posts, fotos y vídeos. Al importarla reemplaza todo.</string>
     <string name="fmt_fvault_title">Copia cifrada (.fvault)</string>
@@ -562,7 +562,7 @@
         <item quantity="other">¿Quieres pulsar Recuperar medios (fotos/vídeos) para los %d posts importados? Se descargan de uno en uno en segundo plano; también puedes hacerlo luego desde cada post o con Regenerar.</item>
     </plurals>
 
-    <!-- Consejos: listas colaborativas, formatos y contraseña (paso 79) -->
+    <!-- Consejos: listas colaborativas, formatos y contraseña (paso 80) -->
     <string name="tip_collab_title">Listas colaborativas con amigos</string>
     <string name="tip_collab_intro">Una categoría es una lista que puedes compartir: todos sus posts, vengan de la red que vengan. Tu amigo añade los suyos y te la devuelve.</string>
     <string name="tip_collab_step1">Ajustes → Exportar categorías (o Categorías → edita una → Compartir). Elige JSON y envíala.</string>
@@ -622,4 +622,23 @@
     <string name="uncategorized_deleted">%1$s posts borrados</string>
     <string name="uncategorized_delete">Borrar los posts sin categoría</string>
     <string name="uncategorized_open">Ver los posts sin categoría</string>
+
+    <!-- Actualizador propio (D-047): solo en la build de GitHub -->
+    <string name="update_title">FeedVault %1$s disponible</string>
+    <string name="update_install">Actualizar</string>
+    <string name="update_later">Más tarde</string>
+    <string name="update_retry">Reintentar</string>
+    <string name="update_downloading">Descargando… %1$d %%</string>
+    <string name="update_installing">Verificada. Confirma la actualización en el aviso de Android.</string>
+    <string name="update_failed_network">No se pudo descargar. Revisa la conexión y vuelve a intentarlo.</string>
+    <string name="update_failed_corrupt">La descarga llegó dañada (el tamaño o el SHA-256 no coinciden). No se ha instalado nada.</string>
+    <string name="update_failed_signature">Este APK no está firmado con la clave de esta app, así que no se ha instalado.</string>
+    <string name="update_failed_install">Android no pudo instalar la actualización.</string>
+    <string name="settings_update_auto">Buscar actualizaciones</string>
+    <string name="settings_update_auto_body">Al abrir la app, como mucho cada 6 horas. Solo se consulta api.github.com y no se envía nada tuyo.</string>
+    <string name="settings_update_check">Buscar ahora</string>
+    <string name="settings_update_current">Tienes la versión %1$s</string>
+    <string name="settings_update_available">Versión %1$s disponible · toca para ver las novedades</string>
+    <string name="update_up_to_date">Tienes la última versión (%1$s)</string>
+    <string name="update_check_failed">No se pudo contactar con GitHub. Inténtalo más tarde.</string>
 </resources>

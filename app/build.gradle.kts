@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val selfUpdate = providers.gradleProperty("selfUpdate").orNull?.toBoolean() ?: true
+
 android {
     namespace = "com.d4vram.feedvault"
     compileSdk = 37
@@ -30,6 +32,9 @@ android {
         buildConfigField("String", "REDDIT_CLIENT_ID", "\"${local.getProperty("reddit.clientId", "")}\"")
         // Actualización automática de yt-dlp (fdroid): activada en GitHub; la receta de F-Droid pasa -PytdlpAutoUpdate=false (D-021).
         buildConfigField("boolean", "YTDLP_AUTO_UPDATE", providers.gradleProperty("ytdlpAutoUpdate").orNull?.toBoolean()?.toString() ?: "true")
+        // Actualizador propio (D-047): activo en la build de GitHub; la receta de F-Droid pasa -PselfUpdate=false
+        // y entonces no hay ni comprobación ni permiso de instalar (lo actualiza el cliente de F-Droid).
+        buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
         buildConfigField("String", "REDDIT_USERNAME", "\"${local.getProperty("reddit.username", "")}\"")
     }
 
@@ -39,6 +44,8 @@ android {
         create("fdroid") { dimension = "store" }
         create("play") { dimension = "store" }
     }
+    // El permiso REQUEST_INSTALL_PACKAGES y el receptor del instalador solo entran en fdroid con el actualizador encendido.
+    if (selfUpdate) sourceSets.getByName("fdroid").manifest.srcFile("src/fdroidSelfUpdate/AndroidManifest.xml")
 
     // Firma de release desde keystore.properties (fuera de git: storeFile, keyAlias, storePassword, keyPassword).
     // Sin ese archivo (servidor de F-Droid, clones) el APK de release sale sin firmar, que es lo que F-Droid espera.
