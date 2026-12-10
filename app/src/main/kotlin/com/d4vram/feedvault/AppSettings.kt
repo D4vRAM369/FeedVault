@@ -25,6 +25,27 @@ data class CompressionSettings(val maxHeight: Int = 720, val onSave: Boolean = f
 data class Reminder(val enabled: Boolean = false, val minuteOfDay: Int = 9 * 60)
 
 /**
+ * Copia automática a una carpeta elegida con SAF ([folder] = URI del árbol). Se conservan las [keep] más nuevas
+ * (3 por defecto); cada [intervalHours] (24 h…). [lastAt]/[lastError]: resultado de la última, para Ajustes.
+ */
+data class AutoBackupSettings(
+    val enabled: Boolean = false,
+    val folder: String? = null,
+    val keep: Int = 3,
+    val intervalHours: Int = 24,
+    val lastAt: Long = 0L,
+    val lastError: String? = null,
+) {
+    companion object {
+        /** 24 h, 2 d, 3 d, 5 d, 1 sem. Cualquier otro valor es «Personalizado». */
+        val PRESETS = listOf(24, 48, 72, 120, 168)
+        const val MAX_KEEP = 30
+        /** Personalizado: hasta 90 días. */
+        const val MAX_HOURS = 90 * 24
+    }
+}
+
+/**
  * Ajustes del móvil. SharedPreferences, como las búsquedas recientes: tres valores no justifican
  * DataStore (otra dependencia). ponytail: migrar a DataStore si crecen o se leen en caliente desde varios procesos.
  */
@@ -84,6 +105,25 @@ class AppSettings(private val prefs: SharedPreferences) {
         _compression.value = value
     }
 
+    private val _autoBackup = MutableStateFlow(
+        AutoBackupSettings(
+            enabled = prefs.getBoolean(AUTO_BACKUP, false),
+            folder = prefs.getString(AUTO_BACKUP_FOLDER, null),
+            keep = prefs.getInt(AUTO_BACKUP_KEEP, 3).coerceIn(1, AutoBackupSettings.MAX_KEEP),
+            intervalHours = prefs.getInt(AUTO_BACKUP_HOURS, 24).coerceIn(24, AutoBackupSettings.MAX_HOURS),
+            lastAt = prefs.getLong(AUTO_BACKUP_LAST_AT, 0L),
+            lastError = prefs.getString(AUTO_BACKUP_LAST_ERROR, null),
+        ),
+    )
+    val autoBackup: StateFlow<AutoBackupSettings> = _autoBackup.asStateFlow()
+
+    fun setAutoBackup(value: AutoBackupSettings) {
+        prefs.edit().putBoolean(AUTO_BACKUP, value.enabled).putString(AUTO_BACKUP_FOLDER, value.folder)
+            .putInt(AUTO_BACKUP_KEEP, value.keep).putInt(AUTO_BACKUP_HOURS, value.intervalHours)
+            .putLong(AUTO_BACKUP_LAST_AT, value.lastAt).putString(AUTO_BACKUP_LAST_ERROR, value.lastError).apply()
+        _autoBackup.value = value
+    }
+
     var onboardingDone: Boolean
         get() = prefs.getBoolean(ONBOARDING, false)
         set(value) = prefs.edit().putBoolean(ONBOARDING, value).apply()
@@ -110,5 +150,11 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val VIDEO_WIFI_ONLY = "video_wifi_only"
         const val VIDEO_MAX_HEIGHT = "video_max_height"
         const val COMPRESS_ON_SAVE = "compress_on_save"
+        const val AUTO_BACKUP = "auto_backup"
+        const val AUTO_BACKUP_FOLDER = "auto_backup_folder"
+        const val AUTO_BACKUP_KEEP = "auto_backup_keep"
+        const val AUTO_BACKUP_HOURS = "auto_backup_hours"
+        const val AUTO_BACKUP_LAST_AT = "auto_backup_last_at"
+        const val AUTO_BACKUP_LAST_ERROR = "auto_backup_last_error"
     }
 }

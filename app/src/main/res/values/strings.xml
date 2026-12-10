@@ -556,5 +556,30 @@
     <string name="tip_password_body">It is never saved anywhere and nobody can recover it: if you forget it, the .fvault backup can\'t be opened. Keep it in your password manager. A long phrase is better than a short complicated word.</string>
     <string name="categories_share">Share %1$s</string>
     <string name="transfer_interrupted">The export was interrupted and nothing was saved. Try again.</string>
+    <!-- Copia automática -->
+    <string name="autobackup_title">Automatic backup</string>
+    <string name="autobackup_off">Off. When on, FeedVault saves a .zip copy of your whole vault to a folder you choose and keeps the newest ones.</string>
+    <string name="autobackup_never">On. The first copy is on its way.</string>
+    <string name="autobackup_last">Last copy: %1$s</string>
+    <string name="autobackup_failed">The last copy failed: %1$s</string>
+    <string name="autobackup_folder">Folder</string>
+    <string name="autobackup_folder_none">Choose a folder</string>
+    <string name="autobackup_interval">Frequency</string>
+    <string name="autobackup_interval_body">How often a new copy is made</string>
+    <string name="autobackup_every_24h">Every 24 h</string>
+    <string name="autobackup_every_week">Every week</string>
+    <plurals name="autobackup_every_days">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %1$d days</item>
+    </plurals>
+    <string name="autobackup_custom">Custom</string>
+    <string name="autobackup_custom_title">Custom frequency</string>
+    <string name="autobackup_custom_label">Days between copies</string>
+    <string name="autobackup_keep">Copies to keep</string>
+    <string name="autobackup_keep_body">Older automatic copies are replaced; your other files are never touched</string>
+    <string name="autobackup_keep_label">Copies</string>
+    <string name="autobackup_range">From %1$d to %2$d</string>
+    <string name="autobackup_now">Back up now</string>
+    <string name="autobackup_now_body">Make a copy in the folder right away</string>
     <string name="transfer_share">Share</string>
 </resources>

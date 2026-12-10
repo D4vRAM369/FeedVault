@@ -578,5 +578,31 @@
     <string name="tip_password_body">No se guarda en ningún sitio y nadie puede recuperarla: si la olvidas, la copia .fvault no se puede abrir. Guárdala en tu gestor de contraseñas. Mejor una frase larga que una palabra corta y rara.</string>
     <string name="categories_share">Compartir %1$s</string>
     <string name="transfer_interrupted">La exportación se interrumpió y no se guardó nada. Vuelve a intentarlo.</string>
+    <!-- Copia automática -->
+    <string name="autobackup_title">Copia automática</string>
+    <string name="autobackup_off">Apagada. Al encenderla, FeedVault guarda una copia .zip de todo tu archivo en la carpeta que elijas y conserva las más recientes.</string>
+    <string name="autobackup_never">Encendida. La primera copia está en camino.</string>
+    <string name="autobackup_last">Última copia: %1$s</string>
+    <string name="autobackup_failed">La última copia falló: %1$s</string>
+    <string name="autobackup_folder">Carpeta</string>
+    <string name="autobackup_folder_none">Elige una carpeta</string>
+    <string name="autobackup_interval">Frecuencia</string>
+    <string name="autobackup_interval_body">Cada cuánto se hace una copia nueva</string>
+    <string name="autobackup_every_24h">Cada 24 h</string>
+    <string name="autobackup_every_week">Cada semana</string>
+    <plurals name="autobackup_every_days">
+        <item quantity="one">Cada día</item>
+        <item quantity="many">Cada %1$d días</item>
+        <item quantity="other">Cada %1$d días</item>
+    </plurals>
+    <string name="autobackup_custom">Personalizado</string>
+    <string name="autobackup_custom_title">Frecuencia personalizada</string>
+    <string name="autobackup_custom_label">Días entre copias</string>
+    <string name="autobackup_keep">Copias a conservar</string>
+    <string name="autobackup_keep_body">Las copias automáticas más viejas se sustituyen; tus otros archivos no se tocan nunca</string>
+    <string name="autobackup_keep_label">Copias</string>
+    <string name="autobackup_range">De %1$d a %2$d</string>
+    <string name="autobackup_now">Hacer copia ahora</string>
+    <string name="autobackup_now_body">Guarda una copia en la carpeta ya mismo</string>
     <string name="transfer_share">Compartir</string>
 </resources>

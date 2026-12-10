@@ -126,6 +126,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
             StorageBlock(storage, saves)
             NavRow(R.drawable.ic_movie, stringResource(R.string.compress_title), stringResource(R.string.settings_compress_body), onClick = onCompression)
             TransferRows(container)
+            AutoBackupRows(container)
             RegenerateRows(container)
             NavRow(
                 R.drawable.ic_folder_open, stringResource(R.string.categories_title),
