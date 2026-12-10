@@ -1,5 +1,6 @@
 package com.d4vram.feedvault.ui.reader
 
+import com.d4vram.feedvault.model.Markdown
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -187,9 +188,9 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
 
         // Texto: título solo si aporta algo distinto del cuerpo (páginas web del extractor genérico).
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            val title = post.title?.takeIf { it.isNotBlank() && post.text?.startsWith(it.take(40)) != true }
+            val title = post.title?.takeIf { it.isNotBlank() && post.text?.let(Markdown::plain)?.startsWith(it.take(40)) != true }
             title?.let { Text(it, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() }) }
-            post.text?.takeIf { it.isNotBlank() }?.let { LinkedText(it, style = MaterialTheme.typography.bodyLarge) }
+            post.text?.takeIf { it.isNotBlank() }?.let { MarkdownText(it, style = MaterialTheme.typography.bodyLarge) }
             if (title == null && post.text.isNullOrBlank()) {
                 Text(post.canonicalUrl, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
             }

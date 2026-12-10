@@ -1,5 +1,6 @@
 package com.d4vram.feedvault.ui.marea
 
+import com.d4vram.feedvault.model.Markdown
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -92,7 +93,7 @@ object MareaReminder {
             context, 0, MainActivity.openMarea(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-        val excerpt = post.text?.takeIf { it.isNotBlank() } ?: post.title?.takeIf { it.isNotBlank() } ?: post.canonicalUrl
+        val excerpt = post.text?.takeIf { it.isNotBlank() }?.let(Markdown::plain) ?: post.title?.takeIf { it.isNotBlank() } ?: post.canonicalUrl
         val author = post.authorName?.takeIf { it.isNotBlank() }
             ?: post.authorHandle?.takeIf { it.isNotBlank() }
             ?: post.canonicalUrl.substringAfter("://").substringBefore('/')

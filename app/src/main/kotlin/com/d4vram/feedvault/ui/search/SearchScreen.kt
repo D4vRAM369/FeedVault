@@ -1,5 +1,6 @@
 package com.d4vram.feedvault.ui.search
 
+import com.d4vram.feedvault.model.Markdown
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -175,7 +176,7 @@ private fun ResultRow(item: PostUi, query: String, onClick: () -> Unit) {
     val dark = com.d4vram.feedvault.ui.theme.LocalDarkTheme.current
     // Resaltado en el tono «Tide» translúcido, como en el diseño.
     val highlight = if (dark) oklch(0.8f, 0.11f, 185f, alpha = 0.28f) else oklch(0.75f, 0.12f, 185f, alpha = 0.35f)
-    val full = listOfNotNull(item.post.title, item.post.text, item.post.note).joinToString(" ").ifBlank { item.excerpt }
+    val full = listOfNotNull(item.post.title, item.post.text?.let(Markdown::plain), item.post.note).joinToString(" ").ifBlank { item.excerpt }
     val snippet = SearchQuery.snippet(full, query)
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -1,5 +1,6 @@
 package com.d4vram.feedvault.ui.components
 
+import com.d4vram.feedvault.model.Markdown
 import androidx.compose.runtime.Immutable
 import com.d4vram.feedvault.data.Category
 import com.d4vram.feedvault.data.Media
@@ -32,8 +33,8 @@ data class PostUi(
     /** No es copia offline completa: PARCIAL o FALLIDO (filtro «Incompletos» de la biblioteca). */
     val incomplete: Boolean = post.status == SaveStatus.PARTIAL || post.status == SaveStatus.FAILED
 
-    /** Texto principal; si la extracción aún no dio nada, el título o la propia URL. */
-    val excerpt: String = post.text?.takeIf { it.isNotBlank() } ?: post.title?.takeIf { it.isNotBlank() } ?: post.canonicalUrl
+    /** Texto principal sin marcas de Markdown (D-041); si la extracción aún no dio nada, el título o la propia URL. */
+    val excerpt: String = post.text?.takeIf { it.isNotBlank() }?.let(Markdown::plain) ?: post.title?.takeIf { it.isNotBlank() } ?: post.canonicalUrl
 
     /** Autor visible; si no se conoce, el dominio de la URL. */
     val author: String = post.authorName?.takeIf { it.isNotBlank() }
