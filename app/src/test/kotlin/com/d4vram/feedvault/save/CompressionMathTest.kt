@@ -29,4 +29,14 @@ class CompressionMathTest {
     @Test fun accepts_silent_video_that_was_silent() = assertTrue(CompressionMath.accept(100, 50, outHasHevc = true, originalHadAudio = false, outHasAudio = false))
 
     @Test fun rejects_empty_output() = assertFalse(CompressionMath.accept(100, 0, outHasHevc = true, originalHadAudio = false, outHasAudio = false))
+
+    @Test fun post_fraction_spreads_progress_over_its_videos() {
+        assertEquals(0.25f, CompressionMath.postFraction(videoIndex = 0, videoCount = 2, videoFraction = 0.5f), 1e-6f)
+        assertEquals(0.75f, CompressionMath.postFraction(videoIndex = 1, videoCount = 2, videoFraction = 0.5f), 1e-6f)
+    }
+
+    @Test fun overall_fraction_counts_finished_posts() {
+        assertEquals(0.375f, CompressionMath.overall(index = 2, total = 4, postFraction = 0.5f), 1e-6f)
+        assertEquals(1f, CompressionMath.overall(index = 4, total = 4, postFraction = 1f), 1e-6f)
+    }
 }

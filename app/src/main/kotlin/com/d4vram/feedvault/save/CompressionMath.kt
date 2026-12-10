@@ -26,4 +26,12 @@ object CompressionMath {
     /** Solo sustituye al original si el resultado es HEVC, no pierde el audio y ahorra al menos un 20 %. */
     fun accept(originalBytes: Long, outBytes: Long, outHasHevc: Boolean, originalHadAudio: Boolean, outHasAudio: Boolean): Boolean =
         outHasHevc && outBytes > 0 && (outHasAudio || !originalHadAudio) && outBytes * 100 <= originalBytes * ACCEPT_MAX_PERCENT
+
+    /** Progreso del post (0..1) cuando tiene varios vídeos: cada uno pesa lo mismo. */
+    fun postFraction(videoIndex: Int, videoCount: Int, videoFraction: Float): Float =
+        ((videoIndex + videoFraction) / videoCount.coerceAtLeast(1)).coerceIn(0f, 1f)
+
+    /** Progreso de la tanda (0..1): [index] es 1-based, como en «Comprimiendo 2 de 4». */
+    fun overall(index: Int, total: Int, postFraction: Float): Float =
+        ((index - 1 + postFraction) / total.coerceAtLeast(1)).coerceIn(0f, 1f)
 }

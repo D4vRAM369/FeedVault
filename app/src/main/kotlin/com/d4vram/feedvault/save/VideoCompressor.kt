@@ -14,11 +14,15 @@ import androidx.media3.transformer.Composition
 import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
 import androidx.media3.transformer.VideoEncoderSettings
 import java.io.File
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
@@ -38,14 +42,17 @@ class VideoCompressor(private val context: Context) {
     /** Tiene vídeo y no es HEVC. Un archivo ilegible no se toca. */
     fun isCompressible(file: File): Boolean = tracks(file)?.video?.let { it != MimeTypes.VIDEO_H265 } ?: false
 
-    /** Bytes liberados; 0 si se descartó el resultado o falló (el original queda como estaba). */
-    suspend fun compress(file: File): Long {
+    /**
+     * Bytes liberados; 0 si se descartó el resultado o falló (el original queda como estaba).
+     * [onProgress] recibe 0..1 cada medio segundo mientras Transformer trabaja.
+     */
+    suspend fun compress(file: File, onProgress: suspend (Float) -> Unit = {}): Long {
         val original = tracks(file) ?: return 0
         if (original.video == null || original.video == MimeTypes.VIDEO_H265) return 0
         val before = file.length()
         val part = File(file.parentFile, "${file.name}.hevc.part")
         try {
-            val ok = export(file, part, CompressionMath.targetBitrate(original.videoBitrate, before, original.durationUs))
+            val ok = export(file, part, CompressionMath.targetBitrate(original.videoBitrate, before, original.durationUs), onProgress)
             if (!ok) return 0
             val out = tracks(part)
             val accepted = out != null && CompressionMath.accept(
@@ -59,29 +66,39 @@ class VideoCompressor(private val context: Context) {
         }
     }
 
-    /** Transformer exige un hilo con Looper: se arranca y se cancela en el principal. */
-    private suspend fun export(input: File, output: File, bitrate: Int): Boolean = withContext(Dispatchers.Main) {
-        suspendCancellableCoroutine { cont ->
-            val transformer = Transformer.Builder(context)
-                .setVideoMimeType(MimeTypes.VIDEO_H265)
-                .setEncoderFactory(
-                    DefaultEncoderFactory.Builder(context)
-                        .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(bitrate).build())
-                        .build(),
-                )
-                .addListener(object : Transformer.Listener {
-                    override fun onCompleted(composition: Composition, exportResult: ExportResult) {
-                        if (cont.isActive) cont.resume(true)
-                    }
+    /** Transformer exige un hilo con Looper: se arranca, se consulta y se cancela en el principal. */
+    private suspend fun export(input: File, output: File, bitrate: Int, onProgress: suspend (Float) -> Unit): Boolean = withContext(Dispatchers.Main) {
+        var listener: ((Boolean) -> Unit)? = null
+        val transformer = Transformer.Builder(context)
+            .setVideoMimeType(MimeTypes.VIDEO_H265)
+            .setEncoderFactory(
+                DefaultEncoderFactory.Builder(context)
+                    .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(bitrate).build())
+                    .build(),
+            )
+            .addListener(object : Transformer.Listener {
+                override fun onCompleted(composition: Composition, exportResult: ExportResult) { listener?.invoke(true) }
 
-                    override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
-                        if (cont.isActive) cont.resume(false)
-                    }
-                })
-                .build()
-            transformer.start(MediaItem.fromUri(android.net.Uri.fromFile(input)), output.absolutePath)
-            val main = Handler(Looper.getMainLooper())
-            cont.invokeOnCancellation { main.post { transformer.cancel() } }
+                override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) { listener?.invoke(false) }
+            })
+            .build()
+        // Transformer no avisa del avance: se le pregunta cada medio segundo (getProgress, mismo hilo).
+        val poll = launch {
+            val holder = ProgressHolder()
+            while (isActive) {
+                delay(500)
+                if (transformer.getProgress(holder) == Transformer.PROGRESS_STATE_AVAILABLE) onProgress(holder.progress / 100f)
+            }
+        }
+        try {
+            suspendCancellableCoroutine { cont ->
+                listener = { ok -> if (cont.isActive) cont.resume(ok) }
+                transformer.start(MediaItem.fromUri(android.net.Uri.fromFile(input)), output.absolutePath)
+                val main = Handler(Looper.getMainLooper())
+                cont.invokeOnCancellation { main.post { transformer.cancel() } }
+            }
+        } finally {
+            poll.cancel()
         }
     }
 

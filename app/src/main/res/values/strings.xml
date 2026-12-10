@@ -444,7 +444,7 @@
     <string name="settings_videos_body">Off: only text and images are saved</string>
     <string name="settings_wifi_body">On mobile data, videos wait; then use Regenerate media on Wi-Fi</string>
     <string name="compress_channel">Video compression</string>
-    <string name="compress_progress">Compressing %1$d of %2$d</string>
+    <string name="compress_progress">Compressing %1$d of %2$d · %3$d%%</string>
     <string name="compress_done">Compression finished · %1$s freed</string>
     <string name="compress_title">Compression</string>
     <string name="settings_compress_body">Shrink saved videos without deleting posts</string>

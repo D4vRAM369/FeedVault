@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
@@ -62,6 +63,12 @@ fun CompressionScreen(container: AppContainer, onBack: () -> Unit) {
     val hevc = remember { compressor.hevcSupported() }
     val works by container.workManager.getWorkInfosForUniqueWorkFlow(Compress.WORK_NAME).collectAsStateWithLifecycle(emptyList())
     val running = works.any { !it.state.isFinished }
+    // «2 de 5 · 43 %»: lo publica CompressWorker con setProgress mientras trabaja.
+    val live = works.firstOrNull { it.state == androidx.work.WorkInfo.State.RUNNING }?.progress
+    val livePost = live?.getLong(Compress.KEY_POST_ID, -1L)?.takeIf { it >= 0 }
+    val liveIndex = live?.getInt(Compress.KEY_INDEX, 1) ?: 1
+    val liveTotal = live?.getInt(Compress.KEY_TOTAL, 1) ?: 1
+    val livePercent = live?.getInt(Compress.KEY_PERCENT, 0) ?: 0
     val doneLinks = works.count { it.state.isFinished }
     // Se recalcula al terminar cada eslabón: la fila del post comprimido pasa a «ya comprimido».
     val items by produceState<List<CompressionItem>?>(null, doneLinks) {
@@ -108,7 +115,7 @@ fun CompressionScreen(container: AppContainer, onBack: () -> Unit) {
                         ) { Text(stringResource(if (chosen.size == pending.size) R.string.compress_select_none else R.string.compress_select_all)) }
                     }
                     items(items!!, key = { it.postId }) { item ->
-                        CompressionRow(item, checked = item.postId in selected, enabled = hevc && !running) { on ->
+                        CompressionRow(item, checked = item.postId in selected, enabled = hevc && !running, percent = livePercent.takeIf { item.postId == livePost }) { on ->
                             selected = if (on) selected + item.postId else selected - item.postId
                         }
                     }
@@ -117,7 +124,13 @@ fun CompressionScreen(container: AppContainer, onBack: () -> Unit) {
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
             if (running) {
-                LinearProgressIndicator(Modifier.fillMaxWidth().padding(bottom = 8.dp))
+                if (livePost != null) {
+                    val overall = com.d4vram.feedvault.save.CompressionMath.overall(liveIndex, liveTotal, livePercent / 100f)
+                    Text(stringResource(R.string.compress_progress, liveIndex, liveTotal, livePercent), style = MaterialTheme.typography.labelLarge)
+                    LinearProgressIndicator(progress = { overall }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp))
+                } else {
+                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(bottom = 8.dp)) // en cola, aún sin datos
+                }
                 OutlinedButton(onClick = { Compress.cancel(container.workManager, context) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.compress_cancel))
                 }
@@ -138,7 +151,7 @@ fun CompressionScreen(container: AppContainer, onBack: () -> Unit) {
 }
 
 @Composable
-private fun CompressionRow(item: CompressionItem, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+private fun CompressionRow(item: CompressionItem, checked: Boolean, enabled: Boolean, percent: Int?, onChange: (Boolean) -> Unit) {
     val cs = MaterialTheme.colorScheme
     val active = enabled && !item.done
     Row(
@@ -152,6 +165,14 @@ private fun CompressionRow(item: CompressionItem, checked: Boolean, enabled: Boo
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(item.title ?: item.network.displayName(), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(item.network.displayName(), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
+        }
+        if (percent != null) {
+            // El que se está comprimiendo ahora: porcentaje en vez de tamaños.
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(java.text.NumberFormat.getPercentInstance().format(percent / 100f), style = MaterialTheme.typography.labelMedium, color = cs.primary)
+                LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.width(72.dp))
+            }
+            return@Row
         }
         Text(
             if (item.done) stringResource(R.string.compress_row_done, formatBytes(item.videoBytes))

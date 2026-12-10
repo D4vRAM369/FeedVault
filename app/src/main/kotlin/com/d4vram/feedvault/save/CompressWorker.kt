@@ -37,19 +37,38 @@ class CompressWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val index = inputData.getInt(Compress.KEY_INDEX, 1)
         val total = inputData.getInt(Compress.KEY_TOTAL, 1)
         if (post != null && post.status != SaveStatus.PENDING) {
-            setForeground(getForegroundInfo())
-            container.postDao.mediaFor(post.id)
+            report(post.id, index, total, 0f)
+            val videos = container.postDao.mediaFor(post.id)
                 .filter { it.type == MediaType.VIDEO }
                 .mapNotNull { m -> m.localPath?.let(container.mediaDownloader::file) }
                 .filter(container.videoCompressor::isCompressible)
-                .forEach { freed += container.videoCompressor.compress(it) }
+            videos.forEachIndexed { i, file ->
+                freed += container.videoCompressor.compress(file) { f -> report(post.id, index, total, CompressionMath.postFraction(i, videos.size, f)) }
+            }
         }
         if (index >= total) Compress.showDone(applicationContext, freed)
         return Result.success(workDataOf(Compress.KEY_FREED to freed))
     }
 
-    override suspend fun getForegroundInfo(): ForegroundInfo {
-        val notification = Compress.progress(applicationContext, inputData.getInt(Compress.KEY_INDEX, 1), inputData.getInt(Compress.KEY_TOTAL, 1), id)
+    private var lastPercent = -1
+
+    /**
+     * «Comprimiendo 2 de 5 · 43 %»: en la notificación (setForeground la actualiza sin pedir permiso) y en
+     * WorkInfo.progress, que lee la pantalla. Solo al cambiar de 1 %, para no escribir en la BD de WorkManager cada vez.
+     */
+    private suspend fun report(postId: Long, index: Int, total: Int, postFraction: Float) {
+        val percent = (postFraction * 100).toInt()
+        if (percent == lastPercent) return
+        lastPercent = percent
+        setProgress(workDataOf(Compress.KEY_POST_ID to postId, Compress.KEY_INDEX to index, Compress.KEY_TOTAL to total, Compress.KEY_PERCENT to percent))
+        setForeground(foregroundInfo(index, total, percent))
+    }
+
+    override suspend fun getForegroundInfo(): ForegroundInfo =
+        foregroundInfo(inputData.getInt(Compress.KEY_INDEX, 1), inputData.getInt(Compress.KEY_TOTAL, 1), 0)
+
+    private fun foregroundInfo(index: Int, total: Int, percent: Int): ForegroundInfo {
+        val notification = Compress.progress(applicationContext, index, total, percent, id)
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ForegroundInfo(Compress.NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
@@ -65,6 +84,7 @@ object Compress {
     const val KEY_INDEX = "index"
     const val KEY_TOTAL = "total"
     const val KEY_FREED = "freed"
+    const val KEY_PERCENT = "percent"
     const val NOTIFICATION_ID = 3
     private const val DONE_ID = 4
     private const val CHANNEL = "compress"
@@ -95,13 +115,13 @@ object Compress {
         NotificationChannel(CHANNEL, context.getString(R.string.compress_channel), NotificationManager.IMPORTANCE_LOW),
     )
 
-    /** «Comprimiendo 3 de 12», con Cancelar: cancelar el eslabón en curso cancela también los siguientes. */
-    fun progress(context: Context, index: Int, total: Int, workId: java.util.UUID): Notification {
+    /** «Comprimiendo 3 de 12 · 43 %», con Cancelar: cancelar el eslabón en curso cancela también los siguientes. */
+    fun progress(context: Context, index: Int, total: Int, percent: Int, workId: java.util.UUID): Notification {
         channel(context)
         return NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_movie)
-            .setContentTitle(context.getString(R.string.compress_progress, index, total))
-            .setProgress(total, index - 1, false)
+            .setContentTitle(context.getString(R.string.compress_progress, index, total, percent))
+            .setProgress(100, percent, false)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .addAction(0, context.getString(R.string.action_cancel), WorkManager.getInstance(context).createCancelPendingIntent(workId))
