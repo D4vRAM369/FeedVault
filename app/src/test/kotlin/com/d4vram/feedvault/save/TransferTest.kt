@@ -43,9 +43,9 @@ class TransferTest {
     private fun tp(url: String, category: String? = "GTA VI", tags: List<String> = emptyList(), note: String? = "de mi amigo", favorite: Boolean = true) =
         TransferPost(url, null, "Título", "texto", "autor", "@a", null, null, category, tags, favorite, note, null)
 
-    private suspend fun importAll(file: TransferFile, conflict: CategoryConflict = CategoryConflict.MERGE): List<Long> {
+    private suspend fun importAll(file: TransferFile, conflict: CategoryConflict = CategoryConflict.MERGE, duplicates: DuplicateMode = DuplicateMode.SKIP): List<Long> {
         val preview = transfer.preview(file)
-        return transfer.import(preview, preview.perCategory.map { it.name }.toSet(), conflict, includeUncategorized = true)
+        return transfer.import(preview, preview.perCategory.map { it.name }.toSet(), conflict, includeUncategorized = true, duplicates = duplicates)
     }
 
     @Test fun export_onlySelectedCategories_excludesLocal() = runTest {
@@ -152,5 +152,49 @@ class TransferTest {
         assertEquals(2, preview.newPosts)
         assertEquals(1, preview.existing)
         assertEquals(1, preview.discarded)
+    }
+
+    @Test fun import_overwrite_replacesDataAndTags_keepsWhatFileLeavesEmpty() = runTest {
+        val other = category("Otra")
+        val id = post("https://a.com/1", other, note = "mi nota", favorite = false)
+        dao.addTag(PostTagCrossRef(id, dao.tagId("vieja")))
+        importAll(incoming(tp("https://a.com/1", tags = listOf("nueva"), note = null, favorite = true)), duplicates = DuplicateMode.OVERWRITE)
+        val p = dao.getById(id)!!
+        assertEquals("texto", p.text)
+        assertEquals("Título", p.title)
+        assertTrue(p.favorite)
+        assertEquals("mi nota", p.note) // el archivo no trae nota: se queda la tuya
+        assertEquals(SaveStatus.OK, p.status) // sus medios no se tocan
+        assertEquals("GTA VI", dao.categories().single { it.id == p.categoryId }.name)
+        assertEquals(listOf("nueva"), dao.observeTagsFor(id).first().map { it.name })
+    }
+
+    @Test fun import_skip_leavesExistingInItsCategory() = runTest {
+        val other = category("Otra")
+        val id = post("https://a.com/1", other, note = "mi nota")
+        importAll(incoming(tp("https://a.com/1")), duplicates = DuplicateMode.SKIP)
+        val p = dao.getById(id)!!
+        assertEquals("mío", p.text)
+        assertEquals(other, p.categoryId)
+    }
+
+    @Test fun import_replaceCategory_postsNotInFileLeaveIt() = runTest {
+        val gta = category("GTA VI")
+        val kept = post("https://a.com/1", gta)
+        val gone = post("https://a.com/2", gta)
+        val elsewhere = post("https://a.com/3", category("Otra"))
+        importAll(incoming(tp("https://a.com/1"), tp("https://a.com/4")), duplicates = DuplicateMode.REPLACE)
+        assertEquals(gta, dao.getById(kept)!!.categoryId)
+        assertEquals("texto", dao.getById(kept)!!.text) // reemplazar también sobrescribe
+        assertEquals(null, dao.getById(gone)!!.categoryId) // pasa a «Sin categoría», no se borra
+        assertTrue(dao.getById(elsewhere)!!.categoryId != null)
+        assertEquals(2, dao.postIdsIn(gta).size) // el que se quedó + el nuevo del archivo
+    }
+
+    @Test fun import_replace_withCopy_removesNothing() = runTest {
+        val gta = category("GTA VI")
+        val mine = post("https://a.com/2", gta)
+        importAll(incoming(tp("https://a.com/1")), conflict = CategoryConflict.COPY, duplicates = DuplicateMode.REPLACE)
+        assertEquals(gta, dao.getById(mine)!!.categoryId)
     }
 }

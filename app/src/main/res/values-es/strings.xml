@@ -641,4 +641,17 @@
     <string name="settings_update_available">Versión %1$s disponible · toca para ver las novedades</string>
     <string name="update_up_to_date">Tienes la última versión (%1$s)</string>
     <string name="update_check_failed">No se pudo contactar con GitHub. Inténtalo más tarde.</string>
+
+    <plurals name="import_duplicates_title">
+        <item quantity="one">Ya tienes 1 de estas publicaciones. ¿Qué quieres hacer?</item>
+        <item quantity="many">Ya tienes %1$d de estas publicaciones. ¿Qué quieres hacer?</item>
+        <item quantity="other">Ya tienes %1$d de estas publicaciones. ¿Qué quieres hacer?</item>
+    </plurals>
+    <string name="import_replace_only_title">Ya tienes esta categoría. ¿Qué quieres hacer?</string>
+    <string name="import_dup_skip">Omitir duplicados</string>
+    <string name="import_dup_skip_body">Tus publicaciones se quedan como están.</string>
+    <string name="import_dup_overwrite">Sobrescribir</string>
+    <string name="import_dup_overwrite_body">Usa el título, texto, nota, favorito, etiquetas y categoría del archivo. Tus fotos y vídeos se conservan.</string>
+    <string name="import_dup_replace">Reemplazar categoría</string>
+    <string name="import_dup_replace_body">Sobrescribe y, además, tus posts que no vienen en el archivo salen de la categoría (pasan a Sin categoría; no se borra nada).</string>
 </resources>
