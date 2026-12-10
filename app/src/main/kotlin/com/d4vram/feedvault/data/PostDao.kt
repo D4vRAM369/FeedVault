@@ -173,6 +173,10 @@ abstract class PostDao {
     @Query("UPDATE Post SET categoryId = :categoryId WHERE id = :id")
     abstract suspend fun setCategory(id: Long, categoryId: Long?)
 
+    /** Posts sin categoría (para borrarlos todos desde Categorías). */
+    @Query("SELECT id FROM Post WHERE categoryId IS NULL")
+    abstract suspend fun uncategorizedIds(): List<Long>
+
     @Query("SELECT categoryId, COUNT(*) AS n FROM Post GROUP BY categoryId")
     abstract fun observeCategoryCounts(): Flow<List<CategoryCount>>
 

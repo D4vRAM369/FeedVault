@@ -34,6 +34,11 @@ data class LibraryFilters(
     val incompleteOnly: Boolean = false,
 ) {
     val any: Boolean get() = favoritesOnly || network != null || tagId != null || categoryId != null || archivedOnly || incompleteOnly
+
+    companion object {
+        /** [categoryId] especial: los posts sin categoría (Room nunca da ids negativos). */
+        const val UNCATEGORIZED = -1L
+    }
 }
 
 data class LibraryState(
@@ -46,6 +51,7 @@ data class LibraryState(
     val mediaBytes: Long,
     val archivedCount: Int = 0,
     val incompleteCount: Int = 0,
+    val uncategorizedCount: Int = 0,
 )
 
 /** Aplica los filtros (lógica pura, con tests). `tagsByPost`: postId → ids de sus etiquetas. */
@@ -54,7 +60,7 @@ fun List<PostUi>.filteredBy(filters: LibraryFilters, tagsByPost: Map<Long, Set<L
         (!filters.favoritesOnly || item.post.favorite) &&
         (!filters.incompleteOnly || item.incomplete) &&
         (filters.network == null || item.post.network == filters.network) &&
-        (filters.categoryId == null || item.post.categoryId == filters.categoryId) &&
+        (filters.categoryId == null || item.post.categoryId == filters.categoryId.takeUnless { it == LibraryFilters.UNCATEGORIZED }) &&
         (filters.tagId == null || tagsByPost[item.id]?.contains(filters.tagId) == true)
 }
 
@@ -89,6 +95,7 @@ class LibraryViewModel(
             total = all.count { !it.post.archived },
             archivedCount = all.count { it.post.archived },
             incompleteCount = all.count { it.incomplete && !it.post.archived },
+            uncategorizedCount = all.count { it.post.categoryId == null && !it.post.archived },
             posts = all.filteredBy(f, tagsByPost),
             categories = categories,
             tags = tags.filter { tag -> tagsByPost.values.any { tag.id in it } },
@@ -106,6 +113,8 @@ class LibraryViewModel(
     fun setNetwork(network: Network?) = filters.update { it.copy(network = network) }
     fun setTag(tagId: Long?) = filters.update { it.copy(tagId = tagId) }
     fun toggleCategory(id: Long) = filters.update { it.copy(categoryId = if (it.categoryId == id) null else id) }
+    /** Desde Categorías: muestra solo esa categoría (o [LibraryFilters.UNCATEGORIZED]) en Inicio. */
+    fun showCategory(id: Long) = filters.update { LibraryFilters(categoryId = id) }
 
     fun retry(postId: Long) = viewModelScope.launch { saver.retry(postId) }
     fun pause(postId: Long) = viewModelScope.launch { saver.pause(postId) }

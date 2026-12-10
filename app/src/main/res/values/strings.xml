@@ -589,4 +589,13 @@
         <item quantity="other">«%1$s» has %2$d saved posts. They move to No category; nothing is deleted.</item>
     </plurals>
     <string name="categories_delete">Delete %1$s</string>
+    <string name="filter_uncategorized">No category</string>
+    <plurals name="uncategorized_delete_title">
+        <item quantity="one">Delete the %1$d post with no category?</item>
+        <item quantity="other">Delete the %1$d posts with no category?</item>
+    </plurals>
+    <string name="uncategorized_delete_body">Their photos and videos are deleted from the phone too. This can’t be undone.</string>
+    <string name="uncategorized_deleted">%1$s posts deleted</string>
+    <string name="uncategorized_delete">Delete posts with no category</string>
+    <string name="uncategorized_open">Show posts with no category</string>
 </resources>

@@ -612,4 +612,14 @@
         <item quantity="other">«%1$s» tiene %2$d guardados. Pasan a Sin categoría; no se borra ningún post.</item>
     </plurals>
     <string name="categories_delete">Eliminar %1$s</string>
+    <string name="filter_uncategorized">Sin categoría</string>
+    <plurals name="uncategorized_delete_title">
+        <item quantity="one">¿Borrar el %1$d post sin categoría?</item>
+        <item quantity="many">¿Borrar los %1$d posts sin categoría?</item>
+        <item quantity="other">¿Borrar los %1$d posts sin categoría?</item>
+    </plurals>
+    <string name="uncategorized_delete_body">También se borran sus fotos y vídeos del móvil. No se puede deshacer.</string>
+    <string name="uncategorized_deleted">%1$s posts borrados</string>
+    <string name="uncategorized_delete">Borrar los posts sin categoría</string>
+    <string name="uncategorized_open">Ver los posts sin categoría</string>
 </resources>
