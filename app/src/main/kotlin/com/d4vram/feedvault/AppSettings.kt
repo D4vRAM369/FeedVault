@@ -16,6 +16,11 @@ data class Appearance(val theme: ThemeMode = ThemeMode.SYSTEM, val dynamicColor:
 /** Vídeos: [download] apagado = nunca se bajan; [wifiOnly] = con datos móviles se dejan para luego (D-028). */
 data class VideoSettings(val download: Boolean = true, val wifiOnly: Boolean = false)
 
+/** Compresión: [maxHeight] tope de los vídeos que baja yt-dlp (720/480/360); [onSave] = recomprimir a HEVC al guardar. */
+data class CompressionSettings(val maxHeight: Int = 720, val onSave: Boolean = false) {
+    companion object { val HEIGHTS = listOf(720, 480, 360) }
+}
+
 /** Aviso diario de Marea: apagado por defecto (RF-17); [minuteOfDay] 0…1439, 9:00 por defecto. */
 data class Reminder(val enabled: Boolean = false, val minuteOfDay: Int = 9 * 60)
 
@@ -65,6 +70,20 @@ class AppSettings(private val prefs: SharedPreferences) {
         _video.value = value
     }
 
+    private val _compression = MutableStateFlow(
+        CompressionSettings(
+            // Valor raro (copia, versión futura) → 720, nunca un -S inválido para yt-dlp.
+            maxHeight = prefs.getInt(VIDEO_MAX_HEIGHT, 720).takeIf { it in CompressionSettings.HEIGHTS } ?: 720,
+            onSave = prefs.getBoolean(COMPRESS_ON_SAVE, false),
+        ),
+    )
+    val compression: StateFlow<CompressionSettings> = _compression.asStateFlow()
+
+    fun setCompression(value: CompressionSettings) {
+        prefs.edit().putInt(VIDEO_MAX_HEIGHT, value.maxHeight).putBoolean(COMPRESS_ON_SAVE, value.onSave).apply()
+        _compression.value = value
+    }
+
     var onboardingDone: Boolean
         get() = prefs.getBoolean(ONBOARDING, false)
         set(value) = prefs.edit().putBoolean(ONBOARDING, value).apply()
@@ -89,5 +108,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val REMINDER_AT = "marea_reminder_at"
         const val VIDEO_DOWNLOAD = "video_download"
         const val VIDEO_WIFI_ONLY = "video_wifi_only"
+        const val VIDEO_MAX_HEIGHT = "video_max_height"
+        const val COMPRESS_ON_SAVE = "compress_on_save"
     }
 }

@@ -14,9 +14,9 @@ import java.io.File
 object StoreCapabilities {
     fun canDownloadVideo(network: Network): Boolean = true
 
-    /** Vídeo con yt-dlp (D-021). [dir]: carpeta temporal donde deja los archivos; [videoPolicy]: ajustes de vídeo. */
-    fun videoExtractors(context: Context, dir: File, videoPolicy: () -> VideoPolicy): List<Extractor> =
-        listOf(YtDlpExtractor(context, dir, videoTool(context), videoPolicy))
+    /** Vídeo con yt-dlp (D-021). [dir]: carpeta temporal donde deja los archivos; [videoPolicy]: ajustes de vídeo; [maxHeight]: tope de calidad. */
+    fun videoExtractors(context: Context, dir: File, videoPolicy: () -> VideoPolicy, maxHeight: () -> Int): List<Extractor> =
+        listOf(YtDlpExtractor(context, dir, videoTool(context), videoPolicy, maxHeight))
 
     /** yt-dlp y su actualización verificada (D-021). */
     fun videoTool(context: Context): VideoTool? = YtDlpUpdater(context, Http.client())
