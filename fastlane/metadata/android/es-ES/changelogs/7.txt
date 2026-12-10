@@ -1,0 +1,3 @@
+Arreglo de la compresión:
+- La compresión ya reduce de verdad los vídeos en móviles que subían por su cuenta la calidad pedida (p. ej. Pixel 9a): ocupan un 30-45 % menos en vez de quedarse igual.
+- Un vídeo que aun así no compensa queda marcado como «no compensa» y se salta la próxima vez.

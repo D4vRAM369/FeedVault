@@ -1,0 +1,3 @@
+Compression fix:
+- Compression now actually shrinks videos on phones that raised the requested quality on their own (e.g. Pixel 9a): saved videos come out 30-45 % smaller instead of being kept as they were.
+- A video that still isn't worth compressing is marked "not worth it" and skipped next time.
