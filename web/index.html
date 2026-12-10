@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FeedVault · visor</title>
-<!-- ponytail: sql.js desde CDN; el CDN solo sirve la librería, el ZIP nunca sale del navegador. Copiarlo a web/vendor/ si se quiere 100 % offline. -->
-<script src="https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist/sql-wasm.js"></script>
+<!-- sql.js 1.12.0 (MIT, web/vendor/sql.js-LICENSE), versión asm.js: un solo archivo, sin red y sin .wasm,
+     que el navegador no deja cargar desde file:// al abrir la página con doble clic. -->
+<script src="vendor/sql-asm.js"></script>
 <style>
   :root { --primary:#0A6A5B; --bg:#F7F5F0; --on:#121D23; --muted:#445259; --card:#fff; --line:#E5E3DC; }
   @media (prefers-color-scheme: dark) { :root { --primary:#7FD6C3; --bg:#0F1416; --on:#E1E3E0; --muted:#A9B4B8; --card:#1A2124; --line:#2C3538; } }
@@ -130,7 +131,7 @@ async function openBackup(file) {
     if (manifest.app !== "FeedVault") throw new Error("No es una copia de FeedVault");
     const bytes = new Uint8Array(await (await zip.blob("feedvault.db")).arrayBuffer());
     bytes[18] = bytes[19] = 1;     // Room usa WAL; en memoria no hay archivo -wal, así que se abre como diario clásico (solo lectura)
-    const SQL = await initSqlJs({ locateFile: f => "https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist/" + f });
+    const SQL = await initSqlJs();
     db = new SQL.Database(bytes);
     if (manifest.schemaVersion > 5) console.warn("Copia de una versión más nueva del esquema:", manifest.schemaVersion);
     $("drop").remove();
