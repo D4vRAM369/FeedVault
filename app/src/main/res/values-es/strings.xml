@@ -654,4 +654,12 @@
     <string name="import_dup_overwrite_body">Usa el título, texto, nota, favorito, etiquetas y categoría del archivo. Tus fotos y vídeos se conservan.</string>
     <string name="import_dup_replace">Reemplazar categoría</string>
     <string name="import_dup_replace_body">Sobrescribe y, además, tus posts que no vienen en el archivo salen de la categoría (pasan a Sin categoría; no se borra nada).</string>
+    <!-- Actualizador en la introducción y en Consejos (v1.5.0) -->
+    <string name="onboarding_update_title">Se actualiza sola</string>
+    <string name="onboarding_update_body">Desde la v1.5.0, FeedVault trae su propio actualizador: al abrirla, mira en su repositorio de GitHub si hay una versión nueva (como mucho cada 6 horas) y la instala con un toque. Si te funciona, esta es la última versión que tendrás que descargar a mano.</string>
+    <string name="onboarding_update_done">Entendido</string>
+    <string name="onboarding_update_checking">Buscando una versión nueva…</string>
+    <string name="onboarding_update_found">Versión nueva: instalando</string>
+    <string name="tip_update_title">Actualizaciones dentro de la app</string>
+    <string name="tip_update_link">GitHub: más información y el autor</string>
 </resources>

@@ -128,6 +128,11 @@ class AppSettings(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(ONBOARDING, false)
         set(value) = prefs.edit().putBoolean(ONBOARDING, value).apply()
 
+    /** Ya vio la página del actualizador (en la introducción, o sola tras actualizar a la 1.5.0). */
+    var updaterIntroSeen: Boolean
+        get() = prefs.getBoolean(UPDATER_INTRO, false)
+        set(value) = prefs.edit().putBoolean(UPDATER_INTRO, value).apply()
+
     /** La marea del día se fija al abrirla la primera vez: abrir un post no la reordena. */
     fun mareaFor(day: LocalDate): List<Long>? {
         if (prefs.getString(MAREA_DAY, null) != day.toString()) return null
@@ -142,6 +147,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val DYNAMIC = "dynamic_color"
         const val NOTE_FONT = "note_font"
         const val ONBOARDING = "onboarding_done"
+        const val UPDATER_INTRO = "updater_intro_seen"
         const val MAREA_DAY = "marea_day"
         const val MAREA_IDS = "marea_ids"
         const val REMINDER = "marea_reminder"

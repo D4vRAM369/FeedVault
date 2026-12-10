@@ -52,6 +52,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.d4vram.feedvault.AppContainer
+import com.d4vram.feedvault.BuildConfig
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.share.ShareActivity
 import com.d4vram.feedvault.ui.components.FvIcon
@@ -72,7 +73,7 @@ import com.d4vram.feedvault.ui.marea.MareaViewModel
 private enum class Tab { LIBRARY, MAREA, SEARCH }
 
 /** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
-private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, COMPRESSION }
+private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, COMPRESSION, UPDATER_INTRO }
 
 private val OverlaySaver = Saver<List<Overlay>, String>(
     save = { list -> list.joinToString(",") { it.name } },
@@ -94,6 +95,8 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
     // Primera vez: la introducción tapa la Biblioteca hasta que se acaba o se salta.
     androidx.compose.runtime.LaunchedEffect(Unit) {
         if (!container.settings.onboardingDone && Overlay.ONBOARDING !in overlays) overlays = overlays + Overlay.ONBOARDING
+        // Quien ya usaba FeedVault y actualiza a mano a la 1.5.0 ve una vez la página del actualizador (solo build de GitHub).
+        else if (BuildConfig.SELF_UPDATE && !container.settings.updaterIntroSeen && Overlay.UPDATER_INTRO !in overlays) overlays = overlays + Overlay.UPDATER_INTRO
     }
     val push: (Overlay) -> Unit = { overlays = overlays + it }
     val pop: () -> Unit = { overlays = overlays.dropLast(1) }
@@ -183,7 +186,8 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                 Overlay.ABOUT -> AboutScreen(onBack = pop)
                 Overlay.TIPS -> com.d4vram.feedvault.ui.settings.TipsScreen(onBack = pop)
                 Overlay.COMPRESSION -> com.d4vram.feedvault.ui.settings.CompressionScreen(container, onBack = pop)
-                Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; pop() })
+                Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; container.settings.updaterIntroSeen = true; pop() })
+                Overlay.UPDATER_INTRO -> OnboardingScreen(onDone = { container.settings.updaterIntroSeen = true; pop() }, updaterOnly = true)
             }
         } else {
             Scaffold(

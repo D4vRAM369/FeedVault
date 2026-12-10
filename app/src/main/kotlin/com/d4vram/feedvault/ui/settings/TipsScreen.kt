@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.d4vram.feedvault.BuildConfig
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.StoreCapabilities
 import com.d4vram.feedvault.ui.components.FvIcon
@@ -40,6 +41,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 /** Releases oficiales, mantenidas (comprobado 2026-12-04). El LSPatch original (LSPosed/LSPatch) está archivado. */
 private const val ECLIPSE_URL = "https://github.com/somilkhan/Eclipse-2/releases/latest"
 private const val LSPATCH_URL = "https://github.com/JingMatrix/LSPatch/releases/latest"
+private const val REPO_URL = "https://github.com/D4vRAM369/FeedVault"
 
 private val STORY_STEPS = listOf(
     R.string.tip_stories_step1, R.string.tip_stories_step2, R.string.tip_stories_step3, R.string.tip_stories_step4,
@@ -72,6 +74,10 @@ fun TipsScreen(onBack: () -> Unit) {
             Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (BuildConfig.SELF_UPDATE) TipCard(R.drawable.ic_download, R.string.tip_update_title) {
+                Text(stringResource(R.string.onboarding_update_body), style = MaterialTheme.typography.bodyMedium)
+                Link(R.string.tip_update_link, REPO_URL, R.drawable.ic_github)
+            }
             if (StoreCapabilities.SHOW_STORY_TIP) StoriesTip()
             TipCard(R.drawable.ic_share, R.string.tip_files_title) {
                 Text(stringResource(R.string.tip_files_body), style = MaterialTheme.typography.bodyMedium)
@@ -155,7 +161,7 @@ private fun Step(number: Int, text: String) {
 
 /** Enlace a una release oficial; se abre en el navegador del sistema. */
 @Composable
-private fun Link(@StringRes label: Int, url: String) {
+private fun Link(@StringRes label: Int, url: String, @DrawableRes icon: Int = R.drawable.ic_download) {
     val cs = MaterialTheme.colorScheme
     val uri = LocalUriHandler.current
     Row(
@@ -164,7 +170,7 @@ private fun Link(@StringRes label: Int, url: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        FvIcon(R.drawable.ic_download, null, tint = cs.primary)
+        FvIcon(icon, null, tint = cs.primary)
         Text(stringResource(label), style = MaterialTheme.typography.titleSmall, color = cs.primary, modifier = Modifier.weight(1f))
         FvIcon(R.drawable.ic_open_in_new, null, tint = cs.onSurfaceVariant, size = 18.dp)
     }

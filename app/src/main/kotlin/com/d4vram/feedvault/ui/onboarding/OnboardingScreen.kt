@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
+import com.d4vram.feedvault.BuildConfig
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.ui.components.CategoryTab
 import com.d4vram.feedvault.ui.components.FvIcon
@@ -80,23 +81,35 @@ private val STEPS = listOf(
     R.string.onboarding_4_title to R.string.onboarding_4_body,
 )
 
-/** Introducción de cuatro pasos: compartir, Marea, privacidad y ordenar/copia. [onDone] tanto al acabar como al saltar. */
+/** Página del actualizador propio (v1.5.0, D-047): solo en la build de GitHub, que es la que lo trae. */
+private val UPDATE_STEP = R.string.onboarding_update_title to R.string.onboarding_update_body
+
+/**
+ * Introducción de cuatro pasos: compartir, Marea, privacidad y ordenar/copia (+ el actualizador en la build de GitHub).
+ * Con [updaterOnly], solo la página del actualizador: la ve una vez quien ya hizo la introducción y actualiza a mano.
+ * [onDone] tanto al acabar como al saltar.
+ */
 @Composable
-fun OnboardingScreen(onDone: () -> Unit) {
+fun OnboardingScreen(onDone: () -> Unit, updaterOnly: Boolean = false) {
     val cs = MaterialTheme.colorScheme
-    val pager = rememberPagerState { STEPS.size }
+    val steps = when {
+        updaterOnly -> listOf(UPDATE_STEP)
+        BuildConfig.SELF_UPDATE -> STEPS + UPDATE_STEP
+        else -> STEPS
+    }
+    val pager = rememberPagerState { steps.size }
     val scope = rememberCoroutineScope()
-    val last = pager.currentPage == STEPS.lastIndex
+    val last = pager.currentPage == steps.lastIndex
     Column(Modifier.fillMaxSize().background(cs.surface).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onDone) { Text(stringResource(R.string.onboarding_skip)) }
+            if (!updaterOnly) TextButton(onClick = onDone) { Text(stringResource(R.string.onboarding_skip)) }
         }
         HorizontalPager(pager, Modifier.weight(1f)) { page ->
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
                     // Solo se anima la página visible: las de al lado se quedan quietas (batería).
                     val active = pager.currentPage == page
-                    when (page) {
+                    if (steps[page] == UPDATE_STEP) UpdateIllustration(active) else when (page) {
                         0 -> ShareIllustration(active)
                         1 -> TideIllustration(active)
                         2 -> PrivacyIllustration(active)
@@ -104,21 +117,21 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     }
                 }
                 Column(Modifier.padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(STEPS[page].first), style = MaterialTheme.typography.headlineMedium)
-                    Text(stringResource(STEPS[page].second), style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant, modifier = Modifier.heightIn(min = 72.dp))
+                    Text(stringResource(steps[page].first), style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(steps[page].second), style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant, modifier = Modifier.heightIn(min = 72.dp))
                 }
             }
         }
         Row(Modifier.fillMaxWidth().height(88.dp).padding(start = 28.dp, end = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val step = stringResource(R.string.onboarding_step, pager.currentPage + 1, STEPS.size)
+            val step = stringResource(R.string.onboarding_step, pager.currentPage + 1, steps.size)
             Row(Modifier.weight(1f).semantics { contentDescription = step }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                repeat(STEPS.size) { i ->
+                if (steps.size > 1) repeat(steps.size) { i ->
                     val w by animateDpAsState(if (i == pager.currentPage) 24.dp else 8.dp, label = "dot")
                     Box(Modifier.width(w).height(8.dp).background(if (i == pager.currentPage) cs.primary else cs.outlineVariant, CircleShape))
                 }
             }
             Button(onClick = { if (last) onDone() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }, modifier = Modifier.height(48.dp)) {
-                Text(stringResource(if (last) R.string.onboarding_start else R.string.onboarding_next))
+                Text(stringResource(if (updaterOnly) R.string.onboarding_update_done else if (last) R.string.onboarding_start else R.string.onboarding_next))
                 FvIcon(R.drawable.ic_arrow_forward, null, size = 20.dp, modifier = Modifier.padding(start = 8.dp))
             }
         }
@@ -297,6 +310,39 @@ private fun TideIllustration(active: Boolean) {
             }
             wave(0.80f, 8.dp.toPx(), phase, tide.mediaTop.copy(alpha = 0.75f), tide.ink.copy(alpha = 0.5f))
             wave(0.88f, 6.dp.toPx(), phase + 0.35f, tide.mediaBottom, tide.ink.copy(alpha = 0.3f))
+        }
+    }
+}
+
+/** GitHub consultado → aviso de versión nueva que se descarga e instala sola (bucle de 3,2 s). */
+@Composable
+private fun UpdateIllustration(active: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    val progress = loopPhase(active, 3200)
+    val found = progress > 0.3f
+    val download = ((progress - 0.3f) / 0.5f).coerceIn(0f, 1f)
+    Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(
+            Modifier.fillMaxWidth().background(cs.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(Modifier.size(40.dp).background(cs.surfaceContainerHigh, CircleShape), contentAlignment = Alignment.Center) {
+                FvIcon(R.drawable.ic_github, null, tint = cs.onSurface, size = 22.dp)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.onboarding_update_repo), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.onboarding_update_checking), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().alpha(if (found) 1f else 0f).background(cs.primaryContainer, RoundedCornerShape(20.dp)).padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            FvIcon(if (download >= 1f) R.drawable.ic_check else R.drawable.ic_download, null, tint = cs.onPrimaryContainer)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.onboarding_update_found), style = MaterialTheme.typography.titleSmall, color = cs.onPrimaryContainer)
+                LinearProgressIndicator(progress = { download }, modifier = Modifier.fillMaxWidth())
+            }
         }
     }
 }
