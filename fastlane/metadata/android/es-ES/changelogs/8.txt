@@ -1,0 +1,6 @@
+Comparte categorías y haz copias en cuatro formatos:
+- Exporta, comparte e importa categorías (JSON o CSV) para hacer listas con amigos. Si un post ya lo tienes: omitir, sobrescribir o reemplazar la categoría.
+- «Sin categoría»: eliminar una categoría nunca borra posts; puedes verlos o vaciarlos.
+- Copias en .zip, .fvault cifrado con contraseña, JSON o CSV.
+- Copia automática a la carpeta que elijas.
+- Consejos nuevos.

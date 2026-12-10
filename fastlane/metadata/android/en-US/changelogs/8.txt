@@ -1,0 +1,6 @@
+Share categories and back up in four formats:
+- Export, share and import categories (JSON or CSV) to build lists with friends. When a post is already yours: skip, overwrite or replace the category.
+- "No category": deleted categories never delete posts; browse or empty them.
+- Backups as .zip, password-encrypted .fvault, JSON or CSV.
+- Automatic backups to a folder you choose.
+- New tips.
