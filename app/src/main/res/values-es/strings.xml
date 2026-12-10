@@ -561,4 +561,19 @@
         <item quantity="many">¿Quieres pulsar Recuperar medios (fotos/vídeos) para los %d posts importados? Se descargan de uno en uno en segundo plano; también puedes hacerlo luego desde cada post o con Regenerar.</item>
         <item quantity="other">¿Quieres pulsar Recuperar medios (fotos/vídeos) para los %d posts importados? Se descargan de uno en uno en segundo plano; también puedes hacerlo luego desde cada post o con Regenerar.</item>
     </plurals>
+
+    <!-- Consejos: listas colaborativas, formatos y contraseña (paso 79) -->
+    <string name="tip_collab_title">Listas colaborativas con amigos</string>
+    <string name="tip_collab_intro">Una categoría es una lista que puedes compartir: todos sus posts, vengan de la red que vengan. Tu amigo añade los suyos y te la devuelve.</string>
+    <string name="tip_collab_step1">Ajustes → Exportar categorías (o Categorías → edita una → Compartir). Elige JSON y envíala.</string>
+    <string name="tip_collab_step2">Tu amigo abre FeedVault → Ajustes → Importar categorías y elige el archivo.</string>
+    <string name="tip_collab_step3">Pulsa Recuperar medios para bajar fotos y vídeos, añade posts a la categoría y la vuelve a exportar.</string>
+    <string name="tip_collab_step4">Importas su archivo: solo entran los posts nuevos. Tus notas y etiquetas se quedan como estaban.</string>
+    <string name="tip_formats_title">Qué formato elegir</string>
+    <string name="tip_formats_zip">.zip: la copia completa, con fotos y vídeos. Para pasarte a otro móvil. Al importarla reemplaza todo.</string>
+    <string name="tip_formats_fvault">.fvault: el mismo .zip, cifrado con contraseña. Para guardarlo en la nube o en un USB.</string>
+    <string name="tip_formats_json">.json: todos los datos, sin medios. Al importarlo se mezcla con lo que tienes. El mejor para compartir listas.</string>
+    <string name="tip_formats_csv">.csv: lo mismo en tabla, para abrirlo en Excel, Sheets u otra app.</string>
+    <string name="tip_password_title">La contraseña de la copia cifrada</string>
+    <string name="tip_password_body">No se guarda en ningún sitio y nadie puede recuperarla: si la olvidas, la copia .fvault no se puede abrir. Guárdala en tu gestor de contraseñas. Mejor una frase larga que una palabra corta y rara.</string>
 </resources>
