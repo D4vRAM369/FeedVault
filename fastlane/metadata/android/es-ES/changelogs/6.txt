@@ -1,6 +1,6 @@
 Libera espacio y conserva el formato:
-- Nuevo Ajustes > Compresión: mira qué posts ocupan más y reduce sus vídeos a HEVC sin borrar nada, con progreso en vivo.
-- Elige la calidad máxima de los vídeos nuevos (720p, 480p o 360p) y, si quieres, comprímelos al guardar.
-- Los posts de Reddit y Quora conservan negritas, cursivas, enlaces y listas.
-- Los vídeos largos de YouTube ya se guardan (hasta 300 MB), con porcentaje mientras se guardan.
-- Abre una copia de seguridad en el navegador con el nuevo visor de solo lectura.
+- Nuevo Ajustes > Compresión: mira qué posts ocupan más y reduce sus vídeos a HEVC sin borrar nada.
+- Elige la calidad máxima de los vídeos nuevos (720p/480p/360p) y, si quieres, comprímelos al guardar.
+- Reddit y Quora conservan negritas, cursivas, enlaces y listas.
+- Los vídeos largos de YouTube ya se guardan (hasta 300 MB), con porcentaje.
+- Abre una copia de seguridad en el navegador con el nuevo visor.
