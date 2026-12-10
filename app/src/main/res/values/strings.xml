@@ -556,4 +556,5 @@
     <string name="tip_password_body">It is never saved anywhere and nobody can recover it: if you forget it, the .fvault backup can\'t be opened. Keep it in your password manager. A long phrase is better than a short complicated word.</string>
     <string name="categories_share">Share %1$s</string>
     <string name="transfer_interrupted">The export was interrupted and nothing was saved. Try again.</string>
+    <string name="transfer_share">Share</string>
 </resources>

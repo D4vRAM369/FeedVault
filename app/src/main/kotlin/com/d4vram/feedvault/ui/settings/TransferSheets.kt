@@ -379,20 +379,29 @@ fun ExportCategoriesSheet(container: AppContainer, preselected: Long?, onDismiss
                     }
                 }
             }
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
+            // Etiquetas cortas («CSV (hoja de cálculo)» se partía en dos líneas); qué es cada uno, en la línea de debajo.
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp)) {
                 listOf(FileKind.JSON, FileKind.CSV).forEachIndexed { i, k ->
-                    SegmentedButton(selected = kind == k, onClick = { kind = k }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(stringResource(k.title)) }
+                    SegmentedButton(selected = kind == k, onClick = { kind = k }, shape = SegmentedButtonDefaults.itemShape(i, 2)) {
+                        Text(k.ext.uppercase(), maxLines = 1)
+                    }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
+            Text(
+                stringResource(kind.body), style = FeedVaultText.meta, color = cs.onSurfaceVariant,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
+            )
+            // Guardar y Compartir: mismo ancho (weight 1 cada uno) y misma altura, uno al lado del otro.
+            Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val enabled = selected.isNotEmpty()
-                FilledTonalButton(onClick = { (if (kind == FileKind.JSON) saveJson else saveCsv).launch(fileName()) }, enabled = enabled) {
+                val half = Modifier.weight(1f).heightIn(min = 48.dp)
+                FilledTonalButton(onClick = { (if (kind == FileKind.JSON) saveJson else saveCsv).launch(fileName()) }, enabled = enabled, modifier = half) {
                     FvIcon(R.drawable.ic_download, null, size = 18.dp)
-                    Text(stringResource(R.string.action_save), Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.action_save), Modifier.padding(start = 8.dp), maxLines = 1)
                 }
-                Button(onClick = { run { share(context, fileName(), kind, content(), chooserTitle) } }, enabled = enabled) {
+                Button(onClick = { run { share(context, fileName(), kind, content(), chooserTitle) } }, enabled = enabled, modifier = half) {
                     FvIcon(R.drawable.ic_share, null, size = 18.dp)
-                    Text(stringResource(R.string.action_share), Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.transfer_share), Modifier.padding(start = 8.dp), maxLines = 1)
                 }
             }
         }
