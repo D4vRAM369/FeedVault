@@ -72,7 +72,7 @@ import com.d4vram.feedvault.ui.marea.MareaViewModel
 private enum class Tab { LIBRARY, MAREA, SEARCH }
 
 /** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
-private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS }
+private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, COMPRESSION }
 
 private val OverlaySaver = Saver<List<Overlay>, String>(
     save = { list -> list.joinToString(",") { it.name } },
@@ -174,10 +174,11 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                 Overlay.CATEGORIES -> CategoriesScreen(container, onBack = pop, notify = { notify(it, null) })
                 Overlay.SETTINGS -> SettingsScreen(
                     container, onBack = pop,
-                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) }, onTips = { push(Overlay.TIPS) },
+                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) }, onTips = { push(Overlay.TIPS) }, onCompression = { push(Overlay.COMPRESSION) },
                 )
                 Overlay.ABOUT -> AboutScreen(onBack = pop)
                 Overlay.TIPS -> com.d4vram.feedvault.ui.settings.TipsScreen(onBack = pop)
+                Overlay.COMPRESSION -> com.d4vram.feedvault.ui.settings.CompressionScreen(container, onBack = pop)
                 Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; pop() })
             }
         } else {

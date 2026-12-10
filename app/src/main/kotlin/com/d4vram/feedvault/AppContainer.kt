@@ -43,7 +43,7 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
         registry ?: Http.client().let { http ->
             val own = listOf(XExtractor(http), RedditExtractor(http, auth = redditAuth(http)), BlueskyExtractor(http), MastodonExtractor(http), ThreadsExtractor(http), PinterestExtractor(http))
             // Instagram antes que yt-dlp: su página de incrustar es más rápida y también vale en play.
-            ExtractorRegistry(listOf(InstagramExtractor(http)) + StoreCapabilities.videoExtractors(appContext, videoToolDir, ::videoPolicy) + own, GenericExtractor(http))
+            ExtractorRegistry(listOf(InstagramExtractor(http)) + StoreCapabilities.videoExtractors(appContext, videoToolDir, ::videoPolicy) { settings.compression.value.maxHeight } + own, GenericExtractor(http))
         }
     }
     /** Sin client_id (builds de F-Droid, clones sin local.properties) no hay API: Reddit va por la vía anónima. */
@@ -68,6 +68,7 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     }
     /** yt-dlp (solo fdroid); null en play. */
     val videoTool by lazy { StoreCapabilities.videoTool(appContext) }
+    val videoCompressor by lazy { com.d4vram.feedvault.save.VideoCompressor(appContext) }
     val workManager: WorkManager by lazy { WorkManager.getInstance(appContext) }
     /**
      * Para guardar lo compartido: vive lo que el proceso, no lo que la hoja. Si la hoja se cierra (abre la captura,

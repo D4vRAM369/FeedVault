@@ -19,6 +19,11 @@ class YtDlpExtractorTest {
     private val json = javaClass.getResource("/fixtures/ytdlp/tiktok.json")!!.readText()
     private val url = "https://www.tiktok.com/@tiktok/video/7502551047378832671?lang=en"
 
+    @Test fun sort_option_caps_height_at_30_fps_h264() {
+        assertEquals("res:720,fps:30,vcodec:h264", YtDlpExtractor.sortOption(720))
+        assertEquals("res:360,fps:30,vcodec:h264", YtDlpExtractor.sortOption(360))
+    }
+
     @Test fun handles_tiktok_videos_and_short_links_only() {
         assertTrue(YtDlpExtractor.handles(url))
         assertTrue(YtDlpExtractor.handles("https://vm.tiktok.com/ZMabc/"))

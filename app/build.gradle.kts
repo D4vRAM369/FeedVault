@@ -130,6 +130,7 @@ dependencies {
     implementation(libs.coil.video)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
+    implementation(libs.androidx.media3.transformer) // recomprimir vídeo a HEVC (Ajustes → Compresión)
     implementation(libs.okhttp)
     implementation(libs.jsoup)
     implementation(libs.androidx.room.runtime)

@@ -32,6 +32,8 @@ class YtDlpExtractor(
     private val tool: VideoTool? = null,
     /** Ajustes de vídeo: si no toca descargar, yt-dlp solo lee los datos y MediaDownloader decide (como en las demás redes). */
     private val videoPolicy: () -> VideoPolicy = { VideoPolicy.DOWNLOAD },
+    /** Tope de altura elegido en Ajustes → Compresión (720 por defecto, D-028). */
+    private val maxHeight: () -> Int = { 720 },
 ) : Extractor {
     override val network = Network.TIKTOK // ponytail: la red real sale de la URL en parseYtDlpInfo
 
@@ -66,8 +68,8 @@ class YtDlpExtractor(
             addOption("--no-mtime")
             addOption("-f", FORMAT)
             // h264 primero: MediaMuxer y cualquier móvil lo reproducen; AV1 y VP9 no siempre.
-            // Tope de 720p (D-028) y 30 fps: YouTube da 720p60 y pesa casi el doble sin verse mejor en un móvil.
-            addOption("-S", "res:720,fps:30,vcodec:h264")
+            // Tope de altura (Ajustes, 720 por defecto, D-028) y 30 fps: YouTube da 720p60 y pesa casi el doble sin verse mejor en un móvil.
+            addOption("-S", sortOption(maxHeight()))
             addOption("--max-filesize", "${MAX_MEDIA_MB}M") // mismo tope que MediaDownloader
             addOption("-o", File(out, "%(id)s.%(ext)s").path)
             addOption("--dump-json")
@@ -93,6 +95,8 @@ class YtDlpExtractor(
     }
 
     companion object {
+        fun sortOption(maxHeight: Int) = "res:$maxHeight,fps:30,vcodec:h264"
+
         /**
          * Un solo archivo http (no HLS: sin ffmpeg quedaría en .ts) o vídeo + audio m4a para unirlos aquí.
          * Vídeo aparte solo si es H.264: MediaMuxer no mete VP9 en MP4 y el vídeo quedaba mudo (reels de Instagram,

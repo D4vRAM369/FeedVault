@@ -16,7 +16,7 @@ object StoreCapabilities {
 
     /** Sin yt-dlp en Play (D-021): el vídeo va por los extractores propios o se queda sin bajar. */
     @Suppress("UNUSED_PARAMETER")
-    fun videoExtractors(context: Context, dir: File, videoPolicy: () -> VideoPolicy): List<Extractor> = emptyList()
+    fun videoExtractors(context: Context, dir: File, videoPolicy: () -> VideoPolicy, maxHeight: () -> Int): List<Extractor> = emptyList()
 
     @Suppress("UNUSED_PARAMETER")
     fun videoTool(context: Context): VideoTool? = null

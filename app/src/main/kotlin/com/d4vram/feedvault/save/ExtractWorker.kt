@@ -81,6 +81,7 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             val reason = extracted.fallbackReason ?: REASON_EMPTY_PAGE.takeIf { empty }
             reason?.let { dao.setStatus(post.id, SaveStatus.PARTIAL, it) }
             dao.countAttempt(post.id, FailureKind.of(reason)?.dead == true)
+            compressIfWanted(container, post.id, downloaded.media)
             Result.success()
         } catch (e: CancellationException) {
             throw e
@@ -108,6 +109,17 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             dead -> dao.setFailureReason(post.id, reason)
         }
         return Result.success()
+    }
+
+    /** «Comprimir al guardar» (Ajustes → Compresión): encola el post; el guardado no espera a la compresión. */
+    private suspend fun compressIfWanted(container: com.d4vram.feedvault.AppContainer, postId: Long, media: List<com.d4vram.feedvault.data.Media>) {
+        val onSave = container.settings.compression.value.onSave
+        if (!onSave) return // no consultar encoders si está apagado
+        val status = container.postDao.getById(postId)?.status ?: return
+        val hasVideo = media.any { it.type == com.d4vram.feedvault.data.MediaType.VIDEO && it.localPath != null }
+        if (Compress.shouldCompressAfterSave(onSave, container.videoCompressor.hevcSupported(), status, hasVideo)) {
+            Compress.enqueue(container.workManager, listOf(postId))
+        }
     }
 
     companion object {

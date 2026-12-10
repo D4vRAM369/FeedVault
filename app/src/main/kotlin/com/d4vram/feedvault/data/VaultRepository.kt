@@ -1,6 +1,7 @@
 package com.d4vram.feedvault.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -48,9 +49,39 @@ class VaultRepository(
         StorageBreakdown(images = bytes[false] ?: 0L, video = bytes[true] ?: 0L, text = text)
     }
 
+    /**
+     * Ajustes → Compresión: posts con algún vídeo en el móvil, los que más pesan primero. [isCompressible] lo da
+     * VideoCompressor (lee el códec del archivo); se inyecta para poder probar esto sin MediaCodec.
+     */
+    suspend fun compressionCandidates(isCompressible: (File) -> Boolean): List<CompressionItem> = withContext(Dispatchers.IO) {
+        postDao.observeAllWithMedia().first().mapNotNull { item ->
+            val videos = item.media.filter { it.type == MediaType.VIDEO }.mapNotNull { m -> m.localPath?.let(::mediaFile)?.takeIf { it.isFile } }
+            if (videos.isEmpty()) return@mapNotNull null
+            CompressionItem(
+                postId = item.post.id,
+                title = item.post.title ?: item.post.text?.lineSequence()?.firstOrNull { it.isNotBlank() },
+                network = item.post.network,
+                videoBytes = videos.sumOf { it.length() },
+                compressibleBytes = videos.filter(isCompressible).sumOf { it.length() },
+            )
+        }.sortedByDescending { it.videoBytes }
+    }
+
     private fun sizeOf(dir: File): Long = if (!dir.exists()) 0L else dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
 }
 
 data class StorageBreakdown(val images: Long, val video: Long, val text: Long) {
     val total get() = images + video + text
+}
+
+/** Una fila de Ajustes → Compresión. [done]: nada que comprimir (ya es HEVC). */
+data class CompressionItem(
+    val postId: Long,
+    val title: String?,
+    val network: com.d4vram.feedvault.model.Network,
+    val videoBytes: Long,
+    val compressibleBytes: Long,
+) {
+    val done get() = compressibleBytes == 0L
+    val estimated get() = videoBytes - compressibleBytes + com.d4vram.feedvault.save.CompressionMath.estimate(compressibleBytes)
 }
