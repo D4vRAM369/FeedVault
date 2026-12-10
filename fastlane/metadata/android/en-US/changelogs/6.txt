@@ -1,0 +1,6 @@
+Free up space and keep formatting:
+- New Settings > Compression: see which posts take the most space and shrink their videos to HEVC without deleting anything, with live progress.
+- Choose the maximum quality for new videos (720p, 480p or 360p) and, if you like, compress them as you save.
+- Reddit and Quora posts keep their bold, italics, links and lists.
+- Long YouTube videos now save (up to 300 MB), with a percentage while saving.
+- Browse a backup in your web browser with the new read-only viewer.
