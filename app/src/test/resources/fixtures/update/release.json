@@ -1,0 +1,21 @@
+{
+  "tag_name": "v1.4.1",
+  "name": "FeedVault 1.4.1",
+  "draft": false,
+  "prerelease": false,
+  "body": "## FeedVault 1.4.1\n\n### English\n\nFixes for video compression.\n\n#### Fixed\n\n- **Compression didn't shrink anything on some phones:** in VBR mode, Android 12+ applies a minimum video quality and quietly raises the bitrate FeedVault asks for. On a Pixel 9a every HEVC result came out at ~91 % of the original, so every video was rejected and kept as it was. FeedVault now asks the encoder for constant bitrate (CBR), and the same videos come out 30–45 % smaller with the same resolution and sound.\n- **\"Compress all\" never finished:** a video whose result wasn't worth keeping stayed in the list as pending, so every new batch re-encoded it again without freeing anything. Now it's marked **\"not worth it\"** and skipped next time. If you regenerate its media, it gets another chance.\n- **\"Could free\"** only counts videos that can still shrink.\n\n#### Which APK should I download?\n\n- **Most people:** `FeedVault-1.4.1.apk` (22 MB). If Android says it can't install it, download the universal one instead.\n- **Technical details:** the small APK only contains native libraries for `arm64-v8a`. `FeedVault-1.4.1-universal.apk` (64 MB) also includes `armeabi-v7a`, `x86` and `x86_64`. Same code and signing key: either one updates the other without losing data.\n\n#### Upgrade notes\n\n- No database migration (still version 5). No new permissions.\n\n---\n\n### Español\n\nArreglos de la compresión de vídeo.\n\n#### Corregido\n\n- **La compresión no reducía nada en algunos móviles:** en modo VBR, Android 12+ aplica una calidad mínima de vídeo y sube por su cuenta el bitrate que pide FeedVault. En un Pixel 9a cada resultado HEVC salía con ~91 % del original, así que todos se rechazaban y se quedaban igual. Ahora FeedVault pide al encoder bitrate constante (CBR) y esos mismos vídeos ocupan un 30–45 % menos, con la misma resolución y sonido.\n- **«Comprimir todos» no acababa nunca:** un vídeo cuyo resultado no compensaba seguía en la lista como pendiente, y cada tanda nueva lo volvía a recomprimir sin liberar nada. Ahora queda marcado como **«no compensa»** y se salta la próxima vez. Si regeneras sus medios, tiene otra oportunidad.\n- **«Se podrían liberar»** solo cuenta los vídeos que aún pueden reducirse.\n\n#### ¿Qué APK descargo?\n\n- **La mayoría:** `FeedVault-1.4.1.apk` (22 MB). Si Android dice que no puede instalarla, descarga la universal.\n- **Detalles técnicos:** la APK pequeña solo trae librerías nativas para `arm64-v8a`. `FeedVault-1.4.1-universal.apk` (64 MB) incluye también `armeabi-v7a`, `x86` y `x86_64`. Mismo código y misma firma: cualquiera actualiza a la otra sin perder datos.\n\n#### Notas de actualización\n\n- Sin migración de base de datos (sigue en la versión 5). Sin permisos nuevos.\n",
+  "assets": [
+    {
+      "name": "FeedVault-1.4.1-universal.apk",
+      "size": 64191285,
+      "digest": "sha256:c9977126c187dfb17e2d0bb2b74ad6a9ca00be295acfba049edf55b683765fb4",
+      "browser_download_url": "https://github.com/D4vRAM369/FeedVault/releases/download/v1.4.1/FeedVault-1.4.1-universal.apk"
+    },
+    {
+      "name": "FeedVault-1.4.1.apk",
+      "size": 22515094,
+      "digest": "sha256:5dfb2265459f59a303e03577d35d45a527859eb5eeeaa5857fd7a4e37afbaffc",
+      "browser_download_url": "https://github.com/D4vRAM369/FeedVault/releases/download/v1.4.1/FeedVault-1.4.1.apk"
+    }
+  ]
+}
