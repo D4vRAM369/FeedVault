@@ -39,8 +39,8 @@ class VideoCompressor(private val context: Context) {
         info.isEncoder && info.supportedTypes.any { it.equals(MimeTypes.VIDEO_H265, ignoreCase = true) }
     }
 
-    /** Vídeo H.264 ([CompressionMath.compressibleMime]). Un archivo ilegible no se toca. */
-    fun isCompressible(file: File): Boolean = CompressionMath.compressibleMime(tracks(file)?.video)
+    /** Vídeo H.264 ([CompressionMath.compressibleMime]) que no se intentó ya sin éxito. Un archivo ilegible no se toca. */
+    fun isCompressible(file: File): Boolean = !CompressionMath.notWorthIt(file) && CompressionMath.compressibleMime(tracks(file)?.video)
 
     /**
      * Bytes liberados; 0 si se descartó el resultado o falló (el original queda como estaba).
@@ -56,12 +56,18 @@ class VideoCompressor(private val context: Context) {
             val ok = export(file, part, CompressionMath.targetBitrate(original.videoBitrate, before, original.durationUs), onProgress)
             if (!ok) return 0
             val out = tracks(part)
+            val unchanged = file.length() == before && file.lastModified() == modified
             val accepted = out != null && CompressionMath.accept(
                 before, part.length(), outHasHevc = out.video == MimeTypes.VIDEO_H265,
-                originalHadAudio = original.hasAudio, outHasAudio = out.hasAudio,
-                originalUnchanged = file.length() == before && file.lastModified() == modified,
+                originalHadAudio = original.hasAudio, outHasAudio = out.hasAudio, originalUnchanged = unchanged,
             )
-            if (!accepted || !part.renameTo(file)) return 0
+            if (!accepted) {
+                // Rechazado (ahorra poco, sin audio…): no volver a intentarlo. Si el original cambió, sí merece otro intento.
+                android.util.Log.i("FeedVault", "compress rejected ${file.name}: $before -> ${part.length()} B, out=${out?.video} audio=${original.hasAudio}->${out?.hasAudio} unchanged=$unchanged")
+                if (unchanged) CompressionMath.skipMarker(file).writeBytes(ByteArray(0))
+                return 0
+            }
+            if (!part.renameTo(file)) return 0
             return before - file.length()
         } finally {
             part.delete() // tras renameTo ya no existe; en cualquier otro caso (error, cancelación) no deja basura

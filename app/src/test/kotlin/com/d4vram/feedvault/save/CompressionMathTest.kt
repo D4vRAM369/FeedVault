@@ -50,4 +50,15 @@ class CompressionMathTest {
         assertFalse(CompressionMath.compressibleMime("video/av01"))
         assertFalse(CompressionMath.compressibleMime(null))
     }
+
+    @Test fun skip_marker_holds_until_the_video_changes() {
+        val dir = kotlin.io.path.createTempDirectory().toFile()
+        val video = java.io.File(dir, "0.mp4").apply { writeBytes(ByteArray(10)); setLastModified(1_000_000) }
+        assertFalse(CompressionMath.notWorthIt(video))
+        CompressionMath.skipMarker(video).apply { writeBytes(ByteArray(0)); setLastModified(2_000_000) }
+        assertTrue(CompressionMath.notWorthIt(video))
+        video.setLastModified(3_000_000) // «Regenerar medios» bajó otro
+        assertFalse(CompressionMath.notWorthIt(video))
+        dir.deleteRecursively()
+    }
 }

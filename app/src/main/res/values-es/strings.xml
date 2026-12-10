@@ -472,6 +472,7 @@
     <string name="compress_select_none">Quitar selección</string>
     <string name="compress_row">%1$s → ≈ %2$s</string>
     <string name="compress_row_done">%1$s · ya comprimido</string>
+    <string name="compress_row_not_worth">%1$s · no compensa</string>
     <string name="compress_pick">Elige los posts que comprimir</string>
     <plurals name="compress_action">
         <item quantity="one">Comprimir %1$d post · ≈ %2$s</item>

@@ -175,7 +175,7 @@ private fun CompressionRow(item: CompressionItem, checked: Boolean, enabled: Boo
             return@Row
         }
         Text(
-            if (item.done) stringResource(R.string.compress_row_done, formatBytes(item.videoBytes))
+            if (item.done) stringResource(if (item.notWorthIt) R.string.compress_row_not_worth else R.string.compress_row_done, formatBytes(item.videoBytes))
             else stringResource(R.string.compress_row, formatBytes(item.videoBytes), formatBytes(item.estimated)),
             style = MaterialTheme.typography.labelMedium, color = if (item.done) cs.onSurfaceVariant else cs.primary,
         )

@@ -1,5 +1,7 @@
 package com.d4vram.feedvault.save
 
+import java.io.File
+
 /**
  * Cuentas de la compresión a HEVC, sin Android para poder probarlas. HEVC da la misma calidad visual que
  * H.264 con ~la mitad de bits: pedimos el 55 % del bitrate de origen y solo aceptamos si ahorra de verdad.
@@ -43,4 +45,13 @@ object CompressionMath {
     /** Progreso de la tanda (0..1): [index] es 1-based, como en «Comprimiendo 2 de 4». */
     fun overall(index: Int, total: Int, postFraction: Float): Float =
         ((index - 1 + postFraction) / total.coerceAtLeast(1)).coerceIn(0f, 1f)
+
+    /**
+     * Marca «se intentó y no compensaba» junto al vídeo: sin ella, un resultado rechazado por [accept] deja el vídeo en
+     * H.264 y vuelve a la lista de pendientes en cada tanda, para siempre. Un archivo vacío evita una migración de Room.
+     */
+    fun skipMarker(video: File) = File(video.parentFile, "${video.name}.nohevc")
+
+    /** La marca caduca si el vídeo es posterior a ella («Regenerar medios» bajó otro): ese merece otro intento. */
+    fun notWorthIt(video: File): Boolean = skipMarker(video).let { it.isFile && it.lastModified() >= video.lastModified() }
 }

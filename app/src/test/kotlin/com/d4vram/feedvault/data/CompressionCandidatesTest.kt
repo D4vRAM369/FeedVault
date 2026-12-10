@@ -73,4 +73,13 @@ class CompressionCandidatesTest {
         post("https://x.com/1", MediaType.VIDEO, 100, writeFile = false)
         assertTrue(vault.compressionCandidates { true }.isEmpty())
     }
+
+    @Test fun rejected_before_is_done_and_not_worth_it() = runTest {
+        val id = post("https://x.com/1", MediaType.VIDEO, 100)
+        val video = File(mediaRoot, "$id/0.mp4")
+        com.d4vram.feedvault.save.CompressionMath.skipMarker(video).apply { writeBytes(ByteArray(0)); setLastModified(video.lastModified() + 1000) }
+        val item = vault.compressionCandidates { false }.single()
+        assertTrue(item.done)
+        assertTrue(item.notWorthIt)
+    }
 }

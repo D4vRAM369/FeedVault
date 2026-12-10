@@ -63,6 +63,7 @@ class VaultRepository(
                 network = item.post.network,
                 videoBytes = videos.sumOf { it.length() },
                 compressibleBytes = videos.filter(isCompressible).sumOf { it.length() },
+                notWorthIt = videos.any(com.d4vram.feedvault.save.CompressionMath::notWorthIt),
             )
         }.sortedByDescending { it.videoBytes }
     }
@@ -74,13 +75,14 @@ data class StorageBreakdown(val images: Long, val video: Long, val text: Long) {
     val total get() = images + video + text
 }
 
-/** Una fila de Ajustes → Compresión. [done]: nada que comprimir (ya es HEVC). */
+/** Una fila de Ajustes → Compresión. [done]: nada que comprimir (ya es HEVC, o [notWorthIt]: se intentó y ahorraba poco). */
 data class CompressionItem(
     val postId: Long,
     val title: String?,
     val network: com.d4vram.feedvault.model.Network,
     val videoBytes: Long,
     val compressibleBytes: Long,
+    val notWorthIt: Boolean = false,
 ) {
     val done get() = compressibleBytes == 0L
     val estimated get() = videoBytes - compressibleBytes + com.d4vram.feedvault.save.CompressionMath.estimate(compressibleBytes)
