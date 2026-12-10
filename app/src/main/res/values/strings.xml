@@ -549,7 +549,7 @@
     <string name="tip_collab_step4">You import their file: only the new posts come in. Your notes and tags stay as they were.</string>
     <string name="tip_formats_title">Which format to choose</string>
     <string name="tip_formats_zip">.zip: the full copy, with photos and videos. To move to another phone. Importing it replaces everything.</string>
-    <string name="tip_formats_fvault">.fvault: the same .zip, encrypted with a password. For keeping it in the cloud or on a USB stick.</string>
+    <string name="tip_formats_fvault">.fvault: FeedVault’s own format. It’s the same .zip encrypted with your password, and only FeedVault can open it. For keeping it in the cloud or on a USB stick.</string>
     <string name="tip_formats_json">.json: all the data, no media. Importing it merges with what you have. The best one for sharing lists.</string>
     <string name="tip_formats_csv">.csv: the same in a table, to open in Excel, Sheets or another app.</string>
     <string name="tip_password_title">The encrypted backup password</string>
