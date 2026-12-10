@@ -27,6 +27,9 @@ fun interface AudioMuxer {
 
 enum class VideoPolicy { DOWNLOAD, DEFER, SKIP }
 
+/** Tope por medio, compartido con yt-dlp. 300 MB ≈ 20-25 min de YouTube a 720p30; con 50 casi ningún vídeo largo entraba. */
+const val MAX_MEDIA_MB = 300
+
 /**
  * Descarga los medios de un post a `mediaRoot/<postId>/<posición>.<ext>`. Un medio roto no tumba al resto.
  * En la base de datos se guarda la ruta RELATIVA (`12/0.jpg`): sobrevive a cambios de usuario,
@@ -35,8 +38,8 @@ enum class VideoPolicy { DOWNLOAD, DEFER, SKIP }
 class MediaDownloader(
     private val client: OkHttpClient,
     private val mediaRoot: File,
-    // ponytail: tope fijo hasta la fase de vídeo (calidad 720p, solo Wi-Fi, ajustes).
-    private val maxBytes: Long = 50L * 1024 * 1024,
+    // ponytail: tope fijo; hacerlo ajustable en Ajustes si 300 MB se queda corto o largo.
+    private val maxBytes: Long = MAX_MEDIA_MB * 1024L * 1024,
     private val muxer: AudioMuxer? = null,
     /** Carpeta donde otra herramienta (yt-dlp) deja archivos ya bajados: solo de aquí se aceptan URLs `file:`. */
     private val localRoot: File? = null,

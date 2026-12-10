@@ -4,6 +4,7 @@ import android.content.Context
 import com.d4vram.feedvault.data.MediaType
 import com.d4vram.feedvault.model.Network
 import com.d4vram.feedvault.model.fromCanonicalUrl
+import com.d4vram.feedvault.save.MAX_MEDIA_MB
 import com.d4vram.feedvault.save.VideoPolicy
 import com.d4vram.feedvault.save.UrlNormalizer
 import com.yausername.youtubedl_android.YoutubeDL
@@ -58,8 +59,9 @@ class YtDlpExtractor(
             addOption("--no-progress")
             addOption("-f", FORMAT)
             // h264 primero: MediaMuxer y cualquier móvil lo reproducen; AV1 y VP9 no siempre.
-            addOption("-S", "res:720,vcodec:h264") // tope de 720p (D-028): de sobra en un móvil y la mitad de espacio
-            addOption("--max-filesize", "50M") // ponytail: mismo tope que MediaDownloader hasta los ajustes de vídeo
+            // Tope de 720p (D-028) y 30 fps: YouTube da 720p60 y pesa casi el doble sin verse mejor en un móvil.
+            addOption("-S", "res:720,fps:30,vcodec:h264")
+            addOption("--max-filesize", "${MAX_MEDIA_MB}M") // mismo tope que MediaDownloader
             addOption("-o", File(out, "%(id)s.%(ext)s").path)
             addOption("--dump-json")
             addOption(if (fetch) "--no-simulate" else "--skip-download") // --dump-json solo simula; --no-simulate además baja
@@ -73,7 +75,7 @@ class YtDlpExtractor(
         }
     }
 
-    /** Lo que MediaDownloader no se llevó (vídeo de más de 50 MB, trabajo cancelado) se borra pasada una hora. */
+    /** Lo que MediaDownloader no se llevó (vídeo de más de MAX_MEDIA_MB, trabajo cancelado) se borra pasada una hora. */
     private fun cleanOld() {
         val limit = System.currentTimeMillis() - 60 * 60 * 1000
         dir.listFiles().orEmpty().filter { it.lastModified() < limit }.forEach { it.deleteRecursively() }

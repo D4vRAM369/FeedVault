@@ -111,7 +111,7 @@ class SaveRepository(
         val downloaded = downloader.download(id, network, files.map { ExtractedMedia(it.type, it.file.toURI().toString()) })
         files.forEach { it.file.delete() } // los que no se movieron (demasiado grandes)
         postDao.replaceMedia(id, downloaded.media)
-        // ponytail: un archivo que no entra (más de 50 MB) deja el post PARCIAL sin motivo escrito; añadirlo si confunde.
+        // ponytail: un archivo que no entra (más de MAX_MEDIA_MB) deja el post PARCIAL sin motivo escrito; añadirlo si confunde.
         postDao.setStatus(id, if (downloaded.failedCount == 0) SaveStatus.OK else SaveStatus.PARTIAL, null)
         return SaveOutcome.Enqueued(id)
     }
