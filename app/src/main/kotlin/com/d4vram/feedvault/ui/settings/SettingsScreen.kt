@@ -76,7 +76,7 @@ import com.d4vram.feedvault.ui.theme.FeedVaultText
  * (vídeo, Wi‑Fi, calidad, recordatorio) se ve pero desactivado, con «Próximamente».
  */
 @Composable
-fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: () -> Unit, onIntro: () -> Unit, onAbout: () -> Unit, onTips: () -> Unit) {
+fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: () -> Unit, onIntro: () -> Unit, onAbout: () -> Unit, onTips: () -> Unit, onCompression: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     val settings = container.settings
@@ -130,6 +130,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
 
             SectionLabel(R.string.settings_storage)
             StorageBlock(storage, saves)
+            NavRow(R.drawable.ic_movie, stringResource(R.string.compress_title), stringResource(R.string.settings_compress_body), onClick = onCompression)
             BackupRows(container)
             RegenerateRows(container)
             NavRow(
@@ -229,7 +230,7 @@ private fun BackupRows(container: AppContainer) {
 }
 
 @Composable
-private fun SectionLabel(label: Int, top: androidx.compose.ui.unit.Dp = 20.dp) = Text(
+internal fun SectionLabel(label: Int, top: androidx.compose.ui.unit.Dp = 20.dp) = Text(
     stringResource(label).uppercase(),
     style = MaterialTheme.typography.labelMedium,
     color = MaterialTheme.colorScheme.primary,
@@ -304,7 +305,7 @@ private fun NoteFontRow(current: NoteFont, onPick: (NoteFont) -> Unit) {
 }
 
 @Composable
-private fun SwitchRow(title: Int, body: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(title: Int, body: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 72.dp)
             .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)

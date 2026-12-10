@@ -461,4 +461,27 @@
     <string name="compress_channel">Compresión de vídeo</string>
     <string name="compress_progress">Comprimiendo %1$d de %2$d</string>
     <string name="compress_done">Compresión terminada · %1$s liberados</string>
+    <string name="compress_title">Compresión</string>
+    <string name="settings_compress_body">Reduce los vídeos guardados sin borrar posts</string>
+    <string name="compress_used">Ocupado: %1$s · vídeo %2$s</string>
+    <string name="compress_could_free">Se podrían liberar ≈ %1$s</string>
+    <string name="compress_unsupported">Este móvil no tiene codificador de vídeo HEVC: no se pueden comprimir vídeos.</string>
+    <string name="compress_saved_videos">Vídeos guardados</string>
+    <string name="compress_empty">Todavía no hay vídeos guardados en el móvil.</string>
+    <string name="compress_select_all">Seleccionar todo</string>
+    <string name="compress_select_none">Quitar selección</string>
+    <string name="compress_row">%1$s → ≈ %2$s</string>
+    <string name="compress_row_done">%1$s · ya comprimido</string>
+    <string name="compress_pick">Elige los posts que comprimir</string>
+    <plurals name="compress_action">
+        <item quantity="one">Comprimir %1$d post · ≈ %2$s</item>
+        <item quantity="many">Comprimir %1$d posts · ≈ %2$s</item>
+        <item quantity="other">Comprimir %1$d posts · ≈ %2$s</item>
+    </plurals>
+    <string name="compress_cancel">Cancelar compresión</string>
+    <string name="compress_new_videos">Vídeos nuevos</string>
+    <string name="compress_max_quality">Calidad máxima</string>
+    <string name="compress_max_quality_body">Para YouTube y otros vídeos que baja yt-dlp. Instagram y X mandan su propio archivo.</string>
+    <string name="compress_on_save">Comprimir al guardar</string>
+    <string name="compress_on_save_body">Recodifica a HEVC cada vídeo nuevo tras guardarlo. Gasta batería un rato.</string>
 </resources>

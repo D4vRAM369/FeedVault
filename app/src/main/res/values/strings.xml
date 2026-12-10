@@ -446,4 +446,26 @@
     <string name="compress_channel">Video compression</string>
     <string name="compress_progress">Compressing %1$d of %2$d</string>
     <string name="compress_done">Compression finished · %1$s freed</string>
+    <string name="compress_title">Compression</string>
+    <string name="settings_compress_body">Shrink saved videos without deleting posts</string>
+    <string name="compress_used">Used: %1$s · video %2$s</string>
+    <string name="compress_could_free">About %1$s could be freed</string>
+    <string name="compress_unsupported">This phone has no HEVC video encoder, so videos can\'t be compressed.</string>
+    <string name="compress_saved_videos">Saved videos</string>
+    <string name="compress_empty">No saved videos on this phone yet.</string>
+    <string name="compress_select_all">Select all</string>
+    <string name="compress_select_none">Select none</string>
+    <string name="compress_row">%1$s → ≈ %2$s</string>
+    <string name="compress_row_done">%1$s · already compressed</string>
+    <string name="compress_pick">Pick the posts to compress</string>
+    <plurals name="compress_action">
+        <item quantity="one">Compress %1$d post · ≈ %2$s</item>
+        <item quantity="other">Compress %1$d posts · ≈ %2$s</item>
+    </plurals>
+    <string name="compress_cancel">Cancel compression</string>
+    <string name="compress_new_videos">New videos</string>
+    <string name="compress_max_quality">Maximum quality</string>
+    <string name="compress_max_quality_body">Applies to YouTube and other videos downloaded with yt-dlp. Instagram and X send their own file.</string>
+    <string name="compress_on_save">Compress when saving</string>
+    <string name="compress_on_save_body">Re-encode each new video to HEVC after saving it. Uses battery for a while.</string>
 </resources>
