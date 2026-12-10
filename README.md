@@ -201,6 +201,7 @@ Browse your archive on a computer. [`web/index.html`](web/index.html) is a singl
 - Filters by category, network, favourites and archived.
 - Search through the same full-text index as the app.
 - Post detail with text, lists and links, all photos and videos, your note and a link to the original. Use ← → to move between posts.
+- 🌊 **Marea**: up to 7 forgotten saves a day, picked like in the app (anniversaries first, then what you have not opened in longest). Respects the category filter.
 
 It is **read-only**: it never changes the backup. It works **offline** and makes no network requests: the file is read inside your browser and nothing is uploaded. SQLite runs in the page through [sql.js](https://github.com/sql-js/sql.js) (MIT), bundled in `web/vendor/`. Large backups are fine, because each photo or video is only unpacked when it is shown.
 
@@ -215,7 +216,7 @@ It is **read-only**: it never changes the backup. It works **offline** and makes
 **Roadmap**
 
 - ~~Online copy on GitHub Pages~~ ✅
-- Marea in the browser: rediscover random saves from your archive.
+- ~~Marea in the browser~~ ✅
 
 ## How it works
 
