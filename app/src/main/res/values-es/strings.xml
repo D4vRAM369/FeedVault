@@ -367,8 +367,8 @@
     <string name="capture_not_found">No encuentro el post en esta página. Espera a que cargue y vuelve a probar.</string>
     <string name="capture_hint_auto">Guardando desde %1$s en cuanto aparezca el post…</string>
     <string name="capture_timeout">%1$s no mostró el post a tiempo. Queda guardado como parcial: ábrelo y pulsa Completar desde %1$s.</string>
-    <string name="settings_export_body">Un .zip con todos tus posts y sus medios</string>
-    <string name="settings_import_body">Reemplaza todo lo que hay en FeedVault</string>
+    <string name="settings_export_body">Copia completa, cifrada, JSON o CSV</string>
+    <string name="settings_import_body">Desde .zip, .fvault, .json o .csv</string>
     <string name="backup_working">Trabajando…</string>
     <string name="backup_exported">Copia guardada</string>
     <string name="backup_failed">La copia falló: %1$s</string>
@@ -486,4 +486,79 @@
     <string name="compress_on_save">Comprimir al guardar</string>
     <string name="compress_on_save_body">Recodifica a HEVC cada vídeo nuevo tras guardarlo. Gasta batería un rato.</string>
     <string name="card_imported_reason">Importado de un archivo: aún sin fotos ni vídeos.</string>
+
+    <!-- Exportar/importar copias y categorías (paso 79) -->
+    <string name="fmt_zip_title">Copia completa (.zip)</string>
+    <string name="fmt_zip_body">Posts, fotos y vídeos. Al importarla reemplaza todo.</string>
+    <string name="fmt_fvault_title">Copia cifrada (.fvault)</string>
+    <string name="fmt_fvault_body">Igual que el .zip, cerrada con contraseña (AES-256).</string>
+    <string name="fmt_json_title">JSON</string>
+    <string name="fmt_json_body">Todos los datos de tus posts, sin medios. Al importarlo se mezcla.</string>
+    <string name="fmt_csv_title">CSV (hoja de cálculo)</string>
+    <string name="fmt_csv_body">Se abre en Excel o Sheets. Sin medios. Al importarlo se mezcla.</string>
+    <string name="transfer_replaces_all">Reemplaza todo</string>
+    <string name="transfer_import_title">Importar desde…</string>
+    <string name="settings_export_categories">Exportar categorías</string>
+    <string name="settings_export_categories_body">Comparte una lista con amigos (.json o .csv)</string>
+    <string name="settings_import_categories">Importar categorías</string>
+    <string name="settings_import_categories_body">Añade la lista de un amigo: solo entra lo nuevo</string>
+    <string name="export_categories_all">Todas</string>
+    <string name="export_categories_empty">Aún no has creado ninguna categoría.</string>
+    <string name="transfer_share_chooser">Compartir lista</string>
+    <string name="transfer_exported">Archivo guardado</string>
+    <string name="transfer_failed">No se pudo: %1$s</string>
+    <string name="password_title_set">Contraseña de la copia</string>
+    <string name="password_title_enter">Escribe la contraseña de la copia</string>
+    <string name="password_field">Contraseña</string>
+    <string name="password_repeat">Repite la contraseña</string>
+    <string name="password_show">Mostrar contraseña</string>
+    <string name="password_hide">Ocultar contraseña</string>
+    <string name="password_mismatch">Las contraseñas no coinciden</string>
+    <string name="password_short">Una contraseña corta es fácil de adivinar: mejor 8 caracteres o más.</string>
+    <string name="password_warning">Si la olvidas, la copia no se puede abrir. Nadie puede recuperarla.</string>
+    <string name="password_wrong">Contraseña incorrecta</string>
+    <string name="action_continue">Continuar</string>
+    <string name="action_import">Importar</string>
+    <string name="action_not_now">Ahora no</string>
+    <string name="import_preview_title">Qué se va a importar</string>
+    <string name="import_exists_chip">Ya existe</string>
+    <string name="import_conflict_label">Categorías con el mismo nombre</string>
+    <string name="import_merge">Fusionar</string>
+    <string name="import_copy">Crear copia</string>
+    <string name="import_nothing">Nada que importar: el archivo no tiene posts.</string>
+    <string name="import_done_none">Nada nuevo: ya los tenías todos.</string>
+    <string name="recover_title">¿Recuperar medios?</string>
+    <string name="recover_action">Recuperar medios</string>
+    <string name="card_imported_short">Importado</string>
+    <string name="reader_imported_title">Importado sin medios</string>
+    <plurals name="import_new">
+        <item quantity="one">%d nuevo</item>
+        <item quantity="many">%d nuevos</item>
+        <item quantity="other">%d nuevos</item>
+    </plurals>
+    <plurals name="import_existing">
+        <item quantity="one">%d ya lo tienes</item>
+        <item quantity="many">%d ya los tienes</item>
+        <item quantity="other">%d ya los tienes</item>
+    </plurals>
+    <plurals name="import_uncategorized">
+        <item quantity="one">%d sin categoría</item>
+        <item quantity="many">%d sin categoría</item>
+        <item quantity="other">%d sin categoría</item>
+    </plurals>
+    <plurals name="import_discarded">
+        <item quantity="one">Se ignora %d fila sin enlace válido.</item>
+        <item quantity="many">Se ignoran %d filas sin enlace válido.</item>
+        <item quantity="other">Se ignoran %d filas sin enlace válido.</item>
+    </plurals>
+    <plurals name="import_done">
+        <item quantity="one">%d post importado</item>
+        <item quantity="many">%d posts importados</item>
+        <item quantity="other">%d posts importados</item>
+    </plurals>
+    <plurals name="recover_body">
+        <item quantity="one">¿Quieres pulsar Recuperar medios (fotos/vídeos) para el %d post importado? Se descarga en segundo plano; también puedes hacerlo luego desde el post o con Regenerar.</item>
+        <item quantity="many">¿Quieres pulsar Recuperar medios (fotos/vídeos) para los %d posts importados? Se descargan de uno en uno en segundo plano; también puedes hacerlo luego desde cada post o con Regenerar.</item>
+        <item quantity="other">¿Quieres pulsar Recuperar medios (fotos/vídeos) para los %d posts importados? Se descargan de uno en uno en segundo plano; también puedes hacerlo luego desde cada post o con Regenerar.</item>
+    </plurals>
 </resources>

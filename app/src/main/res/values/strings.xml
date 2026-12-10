@@ -357,8 +357,8 @@
     <string name="capture_not_found">Couldn’t find the post on this page. Wait for it to load and try again.</string>
     <string name="capture_hint_auto">Saving from %1$s as soon as the post appears…</string>
     <string name="capture_timeout">%1$s didn’t show the post in time. It’s saved as partial: open it and tap Complete from %1$s.</string>
-    <string name="settings_export_body">A .zip with all your posts and their media</string>
-    <string name="settings_import_body">Replaces everything in FeedVault</string>
+    <string name="settings_export_body">Full, encrypted, JSON or CSV</string>
+    <string name="settings_import_body">From .zip, .fvault, .json or .csv</string>
     <string name="backup_working">Working…</string>
     <string name="backup_exported">Backup saved</string>
     <string name="backup_failed">Backup failed: %1$s</string>
@@ -470,4 +470,73 @@
     <string name="compress_on_save">Compress when saving</string>
     <string name="compress_on_save_body">Re-encode each new video to HEVC after saving it. Uses battery for a while.</string>
     <string name="card_imported_reason">Imported from a file: photos and videos not downloaded yet.</string>
+
+    <!-- Exportar/importar copias y categorías (paso 79) -->
+    <string name="fmt_zip_title">Full backup (.zip)</string>
+    <string name="fmt_zip_body">Posts, photos and videos. Importing it replaces everything.</string>
+    <string name="fmt_fvault_title">Encrypted backup (.fvault)</string>
+    <string name="fmt_fvault_body">Same as the .zip, locked with a password (AES-256).</string>
+    <string name="fmt_json_title">JSON</string>
+    <string name="fmt_json_body">All your posts\' data, without media. Importing it merges.</string>
+    <string name="fmt_csv_title">CSV (spreadsheet)</string>
+    <string name="fmt_csv_body">Opens in Excel or Sheets. Without media. Importing it merges.</string>
+    <string name="transfer_replaces_all">Replaces everything</string>
+    <string name="transfer_import_title">Import from…</string>
+    <string name="settings_export_categories">Export categories</string>
+    <string name="settings_export_categories_body">Share a list with friends (.json or .csv)</string>
+    <string name="settings_import_categories">Import categories</string>
+    <string name="settings_import_categories_body">Add a friend\'s list: only new posts come in</string>
+    <string name="export_categories_all">All</string>
+    <string name="export_categories_empty">You haven\'t created any category yet.</string>
+    <string name="transfer_share_chooser">Share list</string>
+    <string name="transfer_exported">File saved</string>
+    <string name="transfer_failed">It didn\'t work: %1$s</string>
+    <string name="password_title_set">Password for the backup</string>
+    <string name="password_title_enter">Enter the backup password</string>
+    <string name="password_field">Password</string>
+    <string name="password_repeat">Repeat password</string>
+    <string name="password_show">Show password</string>
+    <string name="password_hide">Hide password</string>
+    <string name="password_mismatch">Passwords don\'t match</string>
+    <string name="password_short">Short passwords are easy to guess: better 8 characters or more.</string>
+    <string name="password_warning">If you forget it, the backup can\'t be opened. Nobody can recover it.</string>
+    <string name="password_wrong">Wrong password</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_import">Import</string>
+    <string name="action_not_now">Not now</string>
+    <string name="import_preview_title">What will be imported</string>
+    <string name="import_exists_chip">Already exists</string>
+    <string name="import_conflict_label">Categories with the same name</string>
+    <string name="import_merge">Merge</string>
+    <string name="import_copy">Create copy</string>
+    <string name="import_nothing">Nothing to import: the file has no posts.</string>
+    <string name="import_done_none">Nothing new: you already had them all.</string>
+    <string name="recover_title">Recover media?</string>
+    <string name="recover_action">Recover media</string>
+    <string name="card_imported_short">Imported</string>
+    <string name="reader_imported_title">Imported without media</string>
+    <plurals name="import_new">
+        <item quantity="one">%d new</item>
+        <item quantity="other">%d new</item>
+    </plurals>
+    <plurals name="import_existing">
+        <item quantity="one">%d already saved</item>
+        <item quantity="other">%d already saved</item>
+    </plurals>
+    <plurals name="import_uncategorized">
+        <item quantity="one">%d without category</item>
+        <item quantity="other">%d without category</item>
+    </plurals>
+    <plurals name="import_discarded">
+        <item quantity="one">%d row without a valid link is skipped.</item>
+        <item quantity="other">%d rows without a valid link are skipped.</item>
+    </plurals>
+    <plurals name="import_done">
+        <item quantity="one">%d post imported</item>
+        <item quantity="other">%d posts imported</item>
+    </plurals>
+    <plurals name="recover_body">
+        <item quantity="one">Download the photos and videos of the %d imported post? It downloads in the background; you can also do it later from the post or with Regenerate.</item>
+        <item quantity="other">Download the photos and videos of the %d imported posts? They download one by one in the background; you can also do it later from each post or with Regenerate.</item>
+    </plurals>
 </resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo esta carpeta se puede compartir con otras apps: listas exportadas (cache/share/), se vacía en cada exportación. -->
+<paths>
+    <cache-path name="share" path="share/" />
+</paths>
