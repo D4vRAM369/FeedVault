@@ -1,0 +1,32 @@
+package com.d4vram.feedvault.save
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CompressionMathTest {
+    @Test fun estimate_is_55_percent() = assertEquals(55_000_000L, CompressionMath.estimate(100_000_000))
+
+    @Test fun target_bitrate_is_55_percent_of_source() = assertEquals(1_100_000, CompressionMath.targetBitrate(2_000_000, 0, 0))
+
+    @Test fun target_bitrate_without_metadata_uses_size_over_duration_minus_audio() =
+        assertEquals((8_000_000 - 128_000) * 55 / 100, CompressionMath.targetBitrate(null, 10_000_000, 10_000_000))
+
+    @Test fun target_bitrate_never_below_floor() = assertEquals(200_000, CompressionMath.targetBitrate(null, 1000, 10_000_000))
+
+    @Test fun target_bitrate_with_unknown_duration_uses_floor() = assertEquals(200_000, CompressionMath.targetBitrate(null, 10_000_000, 0))
+
+    @Test fun accepts_up_to_80_percent() {
+        assertTrue(CompressionMath.accept(100, 80, outHasHevc = true, originalHadAudio = true, outHasAudio = true))
+        assertFalse(CompressionMath.accept(100, 81, outHasHevc = true, originalHadAudio = true, outHasAudio = true))
+    }
+
+    @Test fun rejects_without_hevc() = assertFalse(CompressionMath.accept(100, 50, outHasHevc = false, originalHadAudio = true, outHasAudio = true))
+
+    @Test fun rejects_lost_audio() = assertFalse(CompressionMath.accept(100, 50, outHasHevc = true, originalHadAudio = true, outHasAudio = false))
+
+    @Test fun accepts_silent_video_that_was_silent() = assertTrue(CompressionMath.accept(100, 50, outHasHevc = true, originalHadAudio = false, outHasAudio = false))
+
+    @Test fun rejects_empty_output() = assertFalse(CompressionMath.accept(100, 0, outHasHevc = true, originalHadAudio = false, outHasAudio = false))
+}

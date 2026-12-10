@@ -1,0 +1,29 @@
+package com.d4vram.feedvault.save
+
+/**
+ * Cuentas de la compresión a HEVC, sin Android para poder probarlas. HEVC da la misma calidad visual que
+ * H.264 con ~la mitad de bits: pedimos el 55 % del bitrate de origen y solo aceptamos si ahorra de verdad.
+ */
+object CompressionMath {
+    private const val KEEP_PERCENT = 55
+    private const val ACCEPT_MAX_PERCENT = 80
+    private const val AUDIO_BPS = 128_000
+    private const val MIN_BPS = 200_000
+
+    /** Lo que ocuparía un vídeo H.264 tras comprimirlo (para la lista: «212 MB → ≈ 117 MB»). */
+    fun estimate(bytes: Long): Long = bytes * KEEP_PERCENT / 100
+
+    /**
+     * Bitrate a pedir al encoder. El por defecto de Transformer puede salir MAYOR que el original.
+     * Sin bitrate en el archivo, se deduce del tamaño y la duración, quitando lo que suele ocupar el audio.
+     */
+    fun targetBitrate(videoBitrate: Int?, fileBytes: Long, durationUs: Long): Int {
+        val source = videoBitrate?.takeIf { it > 0 }?.toLong()
+            ?: if (durationUs > 0) fileBytes * 8 * 1_000_000 / durationUs - AUDIO_BPS else 0
+        return (source * KEEP_PERCENT / 100).toInt().coerceAtLeast(MIN_BPS)
+    }
+
+    /** Solo sustituye al original si el resultado es HEVC, no pierde el audio y ahorra al menos un 20 %. */
+    fun accept(originalBytes: Long, outBytes: Long, outHasHevc: Boolean, originalHadAudio: Boolean, outHasAudio: Boolean): Boolean =
+        outHasHevc && outBytes > 0 && (outHasAudio || !originalHadAudio) && outBytes * 100 <= originalBytes * ACCEPT_MAX_PERCENT
+}
