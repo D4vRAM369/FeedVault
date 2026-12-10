@@ -485,4 +485,22 @@
     <string name="compress_max_quality_body">Para YouTube y otros vídeos que baja yt-dlp. Instagram y X mandan su propio archivo.</string>
     <string name="compress_on_save">Comprimir al guardar</string>
     <string name="compress_on_save_body">Recodifica a HEVC cada vídeo nuevo tras guardarlo. Gasta batería un rato.</string>
+    <!-- Actualizador propio (D-047): solo en la build de GitHub -->
+    <string name="update_title">FeedVault %1$s disponible</string>
+    <string name="update_install">Actualizar</string>
+    <string name="update_later">Más tarde</string>
+    <string name="update_retry">Reintentar</string>
+    <string name="update_downloading">Descargando… %1$d %%</string>
+    <string name="update_installing">Verificada. Confirma la actualización en el aviso de Android.</string>
+    <string name="update_failed_network">No se pudo descargar. Revisa la conexión y vuelve a intentarlo.</string>
+    <string name="update_failed_corrupt">La descarga llegó dañada (el tamaño o el SHA-256 no coinciden). No se ha instalado nada.</string>
+    <string name="update_failed_signature">Este APK no está firmado con la clave de esta app, así que no se ha instalado.</string>
+    <string name="update_failed_install">Android no pudo instalar la actualización.</string>
+    <string name="settings_update_auto">Buscar actualizaciones</string>
+    <string name="settings_update_auto_body">Al abrir la app, como mucho cada 6 horas. Solo se consulta api.github.com y no se envía nada tuyo.</string>
+    <string name="settings_update_check">Buscar ahora</string>
+    <string name="settings_update_current">Tienes la versión %1$s</string>
+    <string name="settings_update_available">Versión %1$s disponible · toca para ver las novedades</string>
+    <string name="update_up_to_date">Tienes la última versión (%1$s)</string>
+    <string name="update_check_failed">No se pudo contactar con GitHub. Inténtalo más tarde.</string>
 </resources>

@@ -63,6 +63,12 @@ class AppUpdater(
     private val _available = MutableStateFlow<Release?>(null)
     val available: StateFlow<Release?> = _available.asStateFlow()
 
+    /** La release cuyo diálogo está abierto. Vive aquí (no en la pantalla) para que girar el móvil no lo cierre. */
+    private val _prompt = MutableStateFlow<Release?>(null)
+    val prompt: StateFlow<Release?> = _prompt.asStateFlow()
+
+    fun showDialog(release: Release) { _prompt.value = release }
+
     var enabled: Boolean
         get() = prefs.getBoolean(ENABLED, true)
         set(value) = prefs.edit().putBoolean(ENABLED, value).apply()
@@ -102,9 +108,16 @@ class AppUpdater(
     fun shouldPrompt(release: Release): Boolean =
         prefs.getString(SNOOZED_VERSION, null) != release.version || System.currentTimeMillis() >= prefs.getLong(SNOOZED_UNTIL, 0)
 
+    /** Al reanudar la app: comprueba (respetando las 6 h) y abre el diálogo si hay versión nueva no pospuesta. */
+    suspend fun checkAndPrompt() {
+        val result = check()
+        if (result is CheckResult.Available && shouldPrompt(result.release)) showDialog(result.release)
+    }
+
     /** «Más tarde»: no vuelve a preguntar por esta versión en 24 h (en Ajustes sigue la fila para instalarla). */
     fun snooze(release: Release) {
         prefs.edit().putString(SNOOZED_VERSION, release.version).putLong(SNOOZED_UNTIL, System.currentTimeMillis() + SNOOZE_MS).apply()
+        _prompt.value = null
         if (_state.value is UpdateState.Failed) _state.value = UpdateState.Idle
     }
 
