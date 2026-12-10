@@ -203,7 +203,8 @@ private fun TagToggles(tags: List<Tag>, selected: Set<Long>, onToggle: (Tag, Boo
             Text(stringResource(R.string.sheet_tags_empty), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp))
         }
         FlowRow(
-            Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState()),
+            // Relleno DENTRO del scroll: sin él, el borde de la primera y la última fila quedaba cortado por el recorte del scroll.
+            Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
