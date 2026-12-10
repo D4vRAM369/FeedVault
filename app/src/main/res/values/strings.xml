@@ -598,4 +598,15 @@
     <string name="uncategorized_deleted">%1$s posts deleted</string>
     <string name="uncategorized_delete">Delete posts with no category</string>
     <string name="uncategorized_open">Show posts with no category</string>
+    <plurals name="import_duplicates_title">
+        <item quantity="one">You already have 1 of these posts. What do you want to do?</item>
+        <item quantity="other">You already have %1$d of these posts. What do you want to do?</item>
+    </plurals>
+    <string name="import_replace_only_title">You already have this category. What do you want to do?</string>
+    <string name="import_dup_skip">Skip duplicates</string>
+    <string name="import_dup_skip_body">Your posts stay exactly as they are.</string>
+    <string name="import_dup_overwrite">Overwrite</string>
+    <string name="import_dup_overwrite_body">Use the file’s title, text, note, favorite, tags and category. Your photos and videos are kept.</string>
+    <string name="import_dup_replace">Replace category</string>
+    <string name="import_dup_replace_body">Overwrite, and posts of yours that aren’t in the file leave the category (they move to No category; nothing is deleted).</string>
 </resources>

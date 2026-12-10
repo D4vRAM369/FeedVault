@@ -173,6 +173,12 @@ abstract class PostDao {
     @Query("UPDATE Post SET categoryId = :categoryId WHERE id = :id")
     abstract suspend fun setCategory(id: Long, categoryId: Long?)
 
+    @Query("SELECT id FROM Post WHERE categoryId = :categoryId")
+    abstract suspend fun postIdsIn(categoryId: Long): List<Long>
+
+    @Query("DELETE FROM PostTagCrossRef WHERE postId = :postId")
+    abstract suspend fun clearTags(postId: Long)
+
     /** Posts sin categoría (para borrarlos todos desde Categorías). */
     @Query("SELECT id FROM Post WHERE categoryId IS NULL")
     abstract suspend fun uncategorizedIds(): List<Long>

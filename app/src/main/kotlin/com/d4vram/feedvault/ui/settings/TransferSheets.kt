@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -33,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
@@ -65,6 +67,7 @@ import com.d4vram.feedvault.MainActivity
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.save.BulkRegenerate
 import com.d4vram.feedvault.save.CategoryConflict
+import com.d4vram.feedvault.save.DuplicateMode
 import com.d4vram.feedvault.save.ImportPreview
 import com.d4vram.feedvault.save.PreparedBackup
 import com.d4vram.feedvault.save.TransferFile
@@ -262,10 +265,10 @@ internal fun TransferRows(container: AppContainer) {
     val doneNone = stringResource(R.string.import_done_none)
     val res = context.resources
     pending?.let { p ->
-        ImportPreviewDialog(p.preview, includeUncategorized = p.wholeCopy, onDismiss = { pending = null }) { selected, conflict ->
+        ImportPreviewDialog(p.preview, includeUncategorized = p.wholeCopy, onDismiss = { pending = null }) { selected, conflict, duplicates ->
             pending = null
             work {
-                val ids = container.transfer.import(p.preview, selected, conflict, includeUncategorized = p.wholeCopy)
+                val ids = container.transfer.import(p.preview, selected, conflict, includeUncategorized = p.wholeCopy, duplicates = duplicates)
                 toast(if (ids.isEmpty()) doneNone else res.getQuantityString(R.plurals.import_done, ids.size, ids.size))
                 recoverIds = ids
             }
@@ -487,11 +490,17 @@ private fun PasswordField(value: String, onChange: (String) -> Unit, @StringRes 
 
 /** Vista previa: por categoría, cuántos son nuevos y cuántos ya tienes; si alguna existe, Fusionar o Crear copia. */
 @Composable
-private fun ImportPreviewDialog(preview: ImportPreview, includeUncategorized: Boolean, onDismiss: () -> Unit, onImport: (Set<String>, CategoryConflict) -> Unit) {
+private fun ImportPreviewDialog(preview: ImportPreview, includeUncategorized: Boolean, onDismiss: () -> Unit, onImport: (Set<String>, CategoryConflict, DuplicateMode) -> Unit) {
     val cs = MaterialTheme.colorScheme
     val selected = remember { mutableStateListOf<String>().apply { addAll(preview.perCategory.map { it.name }) } }
     var conflict by remember { mutableStateOf(CategoryConflict.MERGE) }
     val anyExists = preview.perCategory.any { it.exists && it.name in selected }
+    var duplicates by remember { mutableStateOf(DuplicateMode.SKIP) }
+    val existing = preview.perCategory.filter { it.name in selected }.sumOf { it.existing }
+    // «Reemplazar» vacía la categoría tuya que recibe el archivo: solo tiene sentido al fusionar con una que ya existe.
+    val canReplace = anyExists && conflict == CategoryConflict.MERGE
+    // Si al desmarcar o elegir «Crear copia» deja de poder reemplazarse, vale como «Omitir» (sin escribir estado al pintar).
+    val mode = if (duplicates == DuplicateMode.REPLACE && !canReplace) DuplicateMode.SKIP else duplicates
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.import_preview_title)) },
@@ -526,6 +535,30 @@ private fun ImportPreviewDialog(preview: ImportPreview, includeUncategorized: Bo
                         }
                     }
                 }
+                if (existing > 0 || canReplace) {
+                    Text(
+                        if (existing > 0) pluralStringResource(R.plurals.import_duplicates_title, existing, existing) else stringResource(R.string.import_replace_only_title),
+                        style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                    )
+                    listOf(
+                        Triple(DuplicateMode.SKIP, R.string.import_dup_skip, R.string.import_dup_skip_body),
+                        Triple(DuplicateMode.OVERWRITE, R.string.import_dup_overwrite, R.string.import_dup_overwrite_body),
+                        Triple(DuplicateMode.REPLACE, R.string.import_dup_replace, R.string.import_dup_replace_body),
+                    ).filter { it.first != DuplicateMode.REPLACE || canReplace }
+                        .filter { existing > 0 || it.first != DuplicateMode.OVERWRITE } // sin duplicados no hay nada que sobrescribir
+                        .forEach { (option, title, body) ->
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 56.dp).selectable(mode == option, role = Role.RadioButton) { duplicates = option },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = mode == option, onClick = null, modifier = Modifier.padding(end = 12.dp))
+                                Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+                                    Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
+                                    Text(stringResource(body), style = FeedVaultText.meta, color = if (option == DuplicateMode.REPLACE) cs.error else cs.onSurfaceVariant)
+                                }
+                            }
+                        }
+                }
                 if (preview.discarded > 0) {
                     Spacer(Modifier.size(8.dp))
                     Text(pluralStringResource(R.plurals.import_discarded, preview.discarded, preview.discarded), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
@@ -533,7 +566,7 @@ private fun ImportPreviewDialog(preview: ImportPreview, includeUncategorized: Bo
             }
         },
         confirmButton = {
-            TextButton(onClick = { onImport(selected.toSet(), conflict) }, enabled = selected.isNotEmpty() || (includeUncategorized && preview.uncategorized > 0)) {
+            TextButton(onClick = { onImport(selected.toSet(), conflict, mode) }, enabled = selected.isNotEmpty() || (includeUncategorized && preview.uncategorized > 0)) {
                 Text(stringResource(R.string.action_import))
             }
         },

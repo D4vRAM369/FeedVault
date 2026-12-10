@@ -30,6 +30,16 @@ data class ImportPreview(
 }
 
 /** Categoría que ya existe con ese nombre: meter ahí los posts, o crear «Nombre (2)». */
+/**
+ * Qué hacer con los posts del archivo que ya tienes (misma URL).
+ * SKIP: los tuyos se quedan (solo suman etiquetas, y entran en la categoría si no tenían ninguna).
+ * OVERWRITE: título, texto, autor, nota, favorito, etiquetas y categoría pasan a ser los del archivo; lo que el archivo
+ * deja vacío se conserva y los medios no se tocan.
+ * REPLACE: OVERWRITE y, además, los posts de tus categorías fusionadas que no vienen en el archivo salen de ellas
+ * (pasan a «Sin categoría»; no se borra nada).
+ */
+enum class DuplicateMode { SKIP, OVERWRITE, REPLACE }
+
 enum class CategoryConflict { MERGE, COPY }
 
 /**
@@ -87,15 +97,20 @@ class Transfer(
      * Importa los posts de las categorías [selected] (y los que no tienen, si [includeUncategorized]).
      * @return ids de los posts **nuevos**, para ofrecer «Recuperar medios».
      */
-    suspend fun import(preview: ImportPreview, selected: Set<String>, onConflict: CategoryConflict, includeUncategorized: Boolean): List<Long> =
+    suspend fun import(
+        preview: ImportPreview, selected: Set<String>, onConflict: CategoryConflict, includeUncategorized: Boolean,
+        duplicates: DuplicateMode = DuplicateMode.SKIP,
+    ): List<Long> =
         db.withTransaction {
             val wanted = selected.map { it.key() }.toSet()
             val declared = preview.file.categories.associateBy { it.name.key() }
             val resolved = HashMap<String, Long>() // nombre del archivo (key) → id aquí
+            val merged = HashSet<Long>() // categorías tuyas que reciben el archivo (las que REPLACE puede vaciar)
+            val touched = HashSet<Long>() // posts del archivo que se han importado o actualizado
             suspend fun categoryId(name: String): Long = resolved.getOrPut(name.key()) {
                 val all = dao.categories()
                 val same = all.firstOrNull { it.name.key() == name.key() }
-                if (same != null && onConflict == CategoryConflict.MERGE) return@getOrPut same.id
+                if (same != null && onConflict == CategoryConflict.MERGE) return@getOrPut same.id.also(merged::add)
                 val taken = all.map { it.name.key() }.toSet()
                 val finalName = if (same == null) name else generateSequence(2) { it + 1 }.map { "$name ($it)" }.first { it.key() !in taken }
                 val source = declared[name.key()]
@@ -115,7 +130,20 @@ class Transfer(
                 val existing = dao.findByUrl(url)
                 // La categoría se resuelve (y, con «Crear copia», se crea) solo si algún post va a entrar en ella:
                 // reimportar lo que ya tienes no deja «GTA VI (3)» vacías.
-                val id = if (existing != null) {
+                val overwrite = existing != null && duplicates != DuplicateMode.SKIP
+                val id = if (existing != null && overwrite) {
+                    dao.update(
+                        existing.copy(
+                            title = p.title ?: existing.title, text = p.text ?: existing.text,
+                            authorName = p.author ?: existing.authorName, authorHandle = p.handle ?: existing.authorHandle,
+                            publishedAt = p.publishedAt ?: existing.publishedAt, note = p.note ?: existing.note,
+                            favorite = p.favorite, flair = p.flair ?: existing.flair,
+                            categoryId = category?.let { categoryId(it) } ?: existing.categoryId,
+                        ),
+                    )
+                    if (p.tags.isNotEmpty()) dao.clearTags(existing.id)
+                    existing.id
+                } else if (existing != null) {
                     if (existing.categoryId == null && category != null) dao.setCategory(existing.id, categoryId(category))
                     existing.id
                 } else {
@@ -130,6 +158,10 @@ class Transfer(
                     ).also(created::add)
                 }
                 p.tags.mapNotNull(::cleanTagName).forEach { dao.addTag(PostTagCrossRef(id, dao.tagId(it))) }
+                touched += id
+            }
+            if (duplicates == DuplicateMode.REPLACE) {
+                for (catId in merged) dao.postIdsIn(catId).filter { it !in touched }.forEach { dao.setCategory(it, null) }
             }
             created
         }
