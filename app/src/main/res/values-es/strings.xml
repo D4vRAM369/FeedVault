@@ -183,7 +183,7 @@
     <string name="categories_title">Categorías y etiquetas</string>
     <string name="categories_tab_categories">Categorías</string>
     <string name="categories_tab_tags">Etiquetas</string>
-    <string name="categories_hint">Usa las flechas para reordenar. El orden se usa en los filtros y en Marea.</string>
+    <string name="categories_hint">Usa las flechas o mantén pulsada y arrastra para reordenar. El orden se usa en los filtros y en Marea.</string>
     <plurals name="categories_count">
         <item quantity="one">%d guardado</item>
         <item quantity="many">%d guardados</item>
@@ -605,4 +605,11 @@
     <string name="autobackup_now">Hacer copia ahora</string>
     <string name="autobackup_now_body">Guarda una copia en la carpeta ya mismo</string>
     <string name="transfer_share">Compartir</string>
+    <string name="categories_delete_title">¿Quieres eliminar esta categoría?</string>
+    <plurals name="categories_delete_body">
+        <item quantity="one">«%1$s» tiene %2$d guardado. Pasa a Sin categoría; no se borra ningún post.</item>
+        <item quantity="many">«%1$s» tiene %2$d guardados. Pasan a Sin categoría; no se borra ningún post.</item>
+        <item quantity="other">«%1$s» tiene %2$d guardados. Pasan a Sin categoría; no se borra ningún post.</item>
+    </plurals>
+    <string name="categories_delete">Eliminar %1$s</string>
 </resources>

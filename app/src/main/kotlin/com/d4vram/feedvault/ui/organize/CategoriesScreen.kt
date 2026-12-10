@@ -61,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -100,8 +101,15 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
     /** Categoría en edición: null cerrada, id null = nueva. */
     var editing by remember { mutableStateOf<EditTarget?>(null) }
     var sharing by remember { mutableStateOf<Long?>(null) }
+    var deleting by remember { mutableStateOf<Long?>(null) }
     var renaming by remember { mutableStateOf<Tag?>(null) }
-    val drag = remember { DragState { id, steps -> scope.launch { repo.moveCategory(id, steps) } } }
+    val drag = remember {
+        DragState(
+            commit = { id, steps -> scope.launch { repo.moveCategory(id, steps) } },
+            // Mantener pulsada y soltar sin mover: preguntar si se elimina (moviendo, la misma pulsación reordena).
+            onHold = { id -> deleting = id },
+        )
+    }
     val categories by dao.observeCategories().collectAsStateWithLifecycle(null)
     val catCounts by dao.observeCategoryCounts().collectAsStateWithLifecycle(emptyList())
     val tags by dao.observeTags().collectAsStateWithLifecycle(emptyList())
@@ -139,6 +147,7 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
                                 cat, n, first = i == 0, last = i == list.lastIndex,
                                 onMove = { delta -> scope.launch { repo.moveCategory(cat.id, delta) } },
                                 onEdit = { editing = EditTarget(cat) },
+                                onDelete = { deleting = cat.id },
                                 // El asa (⠿) arrastra al instante; mantener pulsada la fila sigue funcionando como atajo.
                                 handleModifier = Modifier.pointerInput(cat.id) {
                                     detectVerticalDragGestures(
@@ -155,7 +164,7 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
                                     .onSizeChanged { drag.rowHeight = it.height }
                                     .pointerInput(cat.id) {
                                         detectDragGesturesAfterLongPress(
-                                            onDragStart = { drag.start(cat.id) },
+                                            onDragStart = { drag.start(cat.id, byHold = true) },
                                             onDrag = { change, amount -> change.consume(); drag.move(amount.y) },
                                             onDragEnd = { drag.end() },
                                             onDragCancel = { drag.cancel() },
@@ -189,13 +198,27 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
                 editing = null
             },
             onDelete = {
-                target.category?.let { scope.launch { repo.deleteCategory(it.id); notify(deleted) } }
+                deleting = target.category?.id
                 editing = null
             },
             onShare = {
                 sharing = target.category?.id
                 editing = null
             },
+        )
+    }
+    categories?.firstOrNull { it.id == deleting }?.let { cat ->
+        val n = catCounts.firstOrNull { it.categoryId == cat.id }?.n ?: 0
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(stringResource(R.string.categories_delete_title)) },
+            text = { Text(pluralStringResource(R.plurals.categories_delete_body, n, cat.name, n)) },
+            confirmButton = {
+                TextButton(onClick = { scope.launch { repo.deleteCategory(cat.id); notify(deleted) }; deleting = null }) {
+                    Text(stringResource(R.string.action_delete), color = cs.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     sharing?.let { id -> com.d4vram.feedvault.ui.settings.ExportCategoriesSheet(container, preselected = id, onDismiss = { sharing = null }) }
@@ -212,25 +235,29 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
 private class EditTarget(val category: Category?)
 
 /** Arrastre de una fila: lo comparten el asa (inmediato) y la pulsación larga en la fila. */
-private class DragState(private val commit: (id: Long, steps: Int) -> Unit) {
+private class DragState(private val commit: (id: Long, steps: Int) -> Unit, private val onHold: (id: Long) -> Unit = {}) {
     var id by mutableStateOf<Long?>(null)
     var offset by mutableFloatStateOf(0f)
+    /** Recorrido total del dedo en px: distingue «mantener y soltar» de «arrastrar y volver al sitio». */
+    private var travelled = 0f
+    private var byHold = false
     /** Altura medida de la fila en px (todas miden igual: nombre a una línea). */
     var rowHeight = 1
-    fun start(catId: Long) { id = catId; offset = 0f }
-    fun move(dy: Float) { offset += dy }
+    fun start(catId: Long, byHold: Boolean = false) { id = catId; offset = 0f; travelled = 0f; this.byHold = byHold }
+    fun move(dy: Float) { offset += dy; travelled += abs(dy) }
     fun end() {
         val catId = id ?: return
         // Un solo movimiento: `reordered` acepta saltos de n puestos y los recorta a los bordes.
         val steps = (offset / rowHeight).roundToInt()
         if (steps != 0) commit(catId, steps)
+        else if (byHold && travelled < rowHeight / 4f) onHold(catId) // pulsación larga de la fila sin mover; el asa nunca
         cancel()
     }
     fun cancel() { id = null; offset = 0f }
 }
 
 @Composable
-private fun CategoryRow(cat: Category, count: Int, first: Boolean, last: Boolean, onMove: (Int) -> Unit, onEdit: () -> Unit, handleModifier: Modifier, modifier: Modifier) {
+private fun CategoryRow(cat: Category, count: Int, first: Boolean, last: Boolean, onMove: (Int) -> Unit, onEdit: () -> Unit, onDelete: () -> Unit, handleModifier: Modifier, modifier: Modifier) {
     val cs = MaterialTheme.colorScheme
     val colors = categoryColors(CategoryHue.fromArgb(cat.colorArgb))
     Row(modifier.fillMaxWidth().heightIn(min = 72.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -249,6 +276,7 @@ private fun CategoryRow(cat: Category, count: Int, first: Boolean, last: Boolean
             Text(cat.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(pluralStringResource(R.plurals.categories_count, count, count), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
         }
+        FvIconButton(R.drawable.ic_delete, stringResource(R.string.categories_delete, cat.name), onDelete, tint = cs.onSurfaceVariant)
         FvIconButton(R.drawable.ic_edit, stringResource(R.string.categories_edit, cat.name), onEdit)
     }
 }

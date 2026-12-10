@@ -178,7 +178,7 @@
     <string name="categories_title">Categories &amp; tags</string>
     <string name="categories_tab_categories">Categories</string>
     <string name="categories_tab_tags">Tags</string>
-    <string name="categories_hint">Use the arrows to reorder. Order is used in filters and Marea.</string>
+    <string name="categories_hint">Use the arrows, or hold and drag, to reorder. Order is used in filters and Marea.</string>
     <plurals name="categories_count">
         <item quantity="one">%d save</item>
         <item quantity="other">%d saves</item>
@@ -582,4 +582,11 @@
     <string name="autobackup_now">Back up now</string>
     <string name="autobackup_now_body">Make a copy in the folder right away</string>
     <string name="transfer_share">Share</string>
+    <string name="categories_delete_title">Delete this category?</string>
+    <plurals name="categories_delete_body">
+        <item quantity="one">«%1$s» has %2$d saved post. It moves to No category; nothing is deleted.</item>
+        <item quantity="many">«%1$s» has %2$d saved posts. They move to No category; nothing is deleted.</item>
+        <item quantity="other">«%1$s» has %2$d saved posts. They move to No category; nothing is deleted.</item>
+    </plurals>
+    <string name="categories_delete">Delete %1$s</string>
 </resources>
