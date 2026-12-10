@@ -32,6 +32,9 @@ object StoreCapabilities {
         "Bouncy Castle · MIT",
     )
 
+    /** Actualizador propio (D-047): en la build de GitHub; la receta de F-Droid lo apaga con -PselfUpdate=false. */
+    val SELF_UPDATE: Boolean = BuildConfig.SELF_UPDATE
+
     /** Consejo «historias de Instagram con LSPatch + Eclipse 2» (D-024). */
     const val SHOW_STORY_TIP: Boolean = true
 }
