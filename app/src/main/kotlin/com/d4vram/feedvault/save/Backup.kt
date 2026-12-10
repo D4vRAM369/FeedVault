@@ -16,7 +16,7 @@ import org.json.JSONObject
 /** Copia lista para importar: ya descomprimida y comprobada, a falta de que el usuario confirme. */
 data class PreparedBackup(val dir: File, val posts: Int, val createdAt: Long)
 
-class BackupException(message: String) : Exception(message)
+open class BackupException(message: String) : Exception(message)
 
 /**
  * Copia de seguridad en un ZIP: `manifest.json`, la base de datos (`feedvault.db`) y los medios (`media/…`).

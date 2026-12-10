@@ -137,6 +137,8 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.work.runtime.ktx)
+    // Argon2id para la copia cifrada (.fvault). Solo bcprov: Java puro, libre, apto para F-Droid y Play.
+    implementation(libs.bouncycastle.bcprov)
     debugImplementation(libs.androidx.compose.ui.tooling)
     // yt-dlp solo en F-Droid y solo para vídeo (D-021). Sin el módulo ffmpeg: vídeo y audio separados los une AndroidAudioMuxer.
     "fdroidImplementation"(libs.youtubedl.android)
