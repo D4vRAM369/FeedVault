@@ -57,6 +57,15 @@ class VaultCryptoTest {
     }
 
     @Test
+    fun hugeArgonMemoryInHeader_rejectedNotOom() {
+        val enc = encrypt(plain)
+        // Cabecera manipulada: pide 1 GiB de memoria (bytes 6..9). Debe fallar limpio, sin OutOfMemoryError.
+        java.nio.ByteBuffer.wrap(enc).putInt(6, 1_048_576)
+        val e = assertThrows(BackupException::class.java) { decrypt(enc) }
+        assertFalse(e is WrongPasswordException)
+    }
+
+    @Test
     fun isEncrypted_detectsMagic() {
         assertTrue(VaultCrypto.isEncrypted(encrypt(plain).copyOf(8)))
         assertFalse(VaultCrypto.isEncrypted(byteArrayOf(0x50, 0x4B, 3, 4))) // «PK»: un ZIP normal

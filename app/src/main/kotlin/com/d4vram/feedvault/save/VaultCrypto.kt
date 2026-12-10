@@ -67,8 +67,9 @@ object VaultCrypto {
         val b = ByteBuffer.wrap(header, MAGIC.size, HEADER_BYTES - MAGIC.size)
         if (b.get() != VERSION) throw BackupException("Backup from a newer version")
         val memory = b.int; val iterations = b.int; val parallelism = b.int
-        // Una cabecera manipulada no puede pedir 100 GB de RAM ni horas de CPU.
-        if (memory !in 8..1_048_576 || iterations !in 1..10 || parallelism !in 1..4) throw BackupException("Damaged file")
+        // Una cabecera manipulada (un archivo que te manda otro) no puede pedir 1 GB de RAM ni minutos de CPU:
+        // Argon2 reserva esa memoria en el heap y un OutOfMemoryError tiraría la app. Hoy usamos 64 MiB; hay margen ×4.
+        if (memory !in 8..262_144 || iterations !in 1..6 || parallelism !in 1..4) throw BackupException("Damaged file")
         val salt = ByteArray(SALT_BYTES).also(b::get)
         val nonce = ByteArray(NONCE_BYTES).also(b::get)
         val key = deriveKey(password, salt, memory, iterations, parallelism)
@@ -78,10 +79,15 @@ object VaultCrypto {
     private fun deriveKey(password: CharArray, salt: ByteArray, memory: Int, iterations: Int, parallelism: Int): ByteArray {
         val params = Argon2Parameters.Builder(Argon2Parameters.ARGON2_id).withVersion(Argon2Parameters.ARGON2_VERSION_13)
             .withSalt(salt).withMemoryAsKB(memory).withIterations(iterations).withParallelism(parallelism).build()
-        return ByteArray(32).also { Argon2BytesGenerator().apply { init(params) }.generateBytes(password, it) }
+        return try {
+            ByteArray(32).also { Argon2BytesGenerator().apply { init(params) }.generateBytes(password, it) }
+        } catch (_: OutOfMemoryError) {
+            throw BackupException("Not enough memory to open this backup") // móvil con poco heap: aviso, no cierre
+        }
     }
 
     private class ChunkCipher(key: ByteArray, private val nonce: ByteArray, private val header: ByteArray) {
+        // ponytail: SecretKeySpec guarda su propia copia de la clave y no se puede borrar; en la JVM es lo normal.
         private val spec = SecretKeySpec(key, "AES").also { key.fill(0) }
         private var index = 0L
 
