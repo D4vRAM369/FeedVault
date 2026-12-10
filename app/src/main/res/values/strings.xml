@@ -50,7 +50,7 @@
     </plurals>
 
     <!-- Tarjeta de post -->
-    <string name="category_unsorted">Unsorted</string>
+    <string name="category_unsorted">No category</string>
     <string name="favorite">Favorite</string>
     <string name="favorite_add">Add to favorites</string>
     <string name="favorite_remove">Remove from favorites</string>
@@ -228,7 +228,7 @@
     <string name="icon_agenda">Agenda</string><string name="icon_hidden">Hidden</string><string name="icon_search">Discover</string><string name="icon_dice">Dice</string>
     <string name="icon_people">People</string><string name="icon_external">External</string><string name="icon_alert">Important</string>
     <string name="icon_camera">Photography</string><string name="icon_movie">Video</string><string name="icon_headphones">Audio</string><string name="icon_coffee">Coffee</string><string name="icon_suitcase">Travel</string><string name="icon_globe">World</string>
-    <string name="categories_deleted">Category deleted. Its saves are now Unsorted.</string>
+    <string name="categories_deleted">Category deleted. Its saves are now in No category.</string>
     <string name="categories_empty_title">No categories yet</string>
     <string name="categories_empty_body">Categories give each save a color. Start with a few broad ones: Reading, Recipes, Travel.</string>
     <string name="tags_hint">Tags are free-form and color-less. Tap to rename or merge.</string>
@@ -333,7 +333,7 @@
     <!-- Share sheet -->
     <string name="share_saved">Saved to FeedVault</string>
     <string name="share_failed">Couldn’t save this link</string>
-    <string name="share_failed_body">This link doesn’t point to a post FeedVault can read. The link itself was kept in “Unsorted” so you don’t lose it.</string>
+    <string name="share_failed_body">This link doesn’t point to a post FeedVault can read. The link itself was kept in “No category” so you don’t lose it.</string>
     <string name="share_failed_no_link_body">What you shared has no web link. Share the post’s link instead.</string>
     <string name="share_category">Add to a category · optional</string>
     <plurals name="share_closes_in">
