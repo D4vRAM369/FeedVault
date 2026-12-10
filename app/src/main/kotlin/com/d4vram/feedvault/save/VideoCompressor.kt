@@ -39,8 +39,8 @@ class VideoCompressor(private val context: Context) {
         info.isEncoder && info.supportedTypes.any { it.equals(MimeTypes.VIDEO_H265, ignoreCase = true) }
     }
 
-    /** Tiene vídeo y no es HEVC. Un archivo ilegible no se toca. */
-    fun isCompressible(file: File): Boolean = tracks(file)?.video?.let { it != MimeTypes.VIDEO_H265 } ?: false
+    /** Vídeo H.264 ([CompressionMath.compressibleMime]). Un archivo ilegible no se toca. */
+    fun isCompressible(file: File): Boolean = CompressionMath.compressibleMime(tracks(file)?.video)
 
     /**
      * Bytes liberados; 0 si se descartó el resultado o falló (el original queda como estaba).
@@ -48,8 +48,9 @@ class VideoCompressor(private val context: Context) {
      */
     suspend fun compress(file: File, onProgress: suspend (Float) -> Unit = {}): Long {
         val original = tracks(file) ?: return 0
-        if (original.video == null || original.video == MimeTypes.VIDEO_H265) return 0
+        if (!CompressionMath.compressibleMime(original.video)) return 0
         val before = file.length()
+        val modified = file.lastModified()
         val part = File(file.parentFile, "${file.name}.hevc.part")
         try {
             val ok = export(file, part, CompressionMath.targetBitrate(original.videoBitrate, before, original.durationUs), onProgress)
@@ -58,6 +59,7 @@ class VideoCompressor(private val context: Context) {
             val accepted = out != null && CompressionMath.accept(
                 before, part.length(), outHasHevc = out.video == MimeTypes.VIDEO_H265,
                 originalHadAudio = original.hasAudio, outHasAudio = out.hasAudio,
+                originalUnchanged = file.length() == before && file.lastModified() == modified,
             )
             if (!accepted || !part.renameTo(file)) return 0
             return before - file.length()

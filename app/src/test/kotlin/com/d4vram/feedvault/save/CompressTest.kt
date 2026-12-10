@@ -49,4 +49,28 @@ class CompressTest {
             .build().doWork()
         assertTrue(result is ListenableWorker.Result.Success)
     }
+
+    @Test fun first_link_of_a_batch_starts_freed_from_zero() = runTest {
+        val result = TestListenableWorkerBuilder<CompressWorker>(app)
+            .setInputData(workDataOf(Compress.KEY_POST_ID to 999L, Compress.KEY_FREED to 500L, Compress.KEY_FIRST to true))
+            .build().doWork()
+        assertEquals(0L, (result as ListenableWorker.Result.Success).outputData.getLong(Compress.KEY_FREED, -1))
+    }
+
+    @Test fun later_links_keep_the_inherited_total() = runTest {
+        val result = TestListenableWorkerBuilder<CompressWorker>(app)
+            .setInputData(workDataOf(Compress.KEY_POST_ID to 999L, Compress.KEY_FREED to 500L))
+            .build().doWork()
+        assertEquals(500L, (result as ListenableWorker.Result.Success).outputData.getLong(Compress.KEY_FREED, -1))
+    }
+
+    @Test fun foreground_failure_is_swallowed_so_work_continues() = runTest {
+        assertFalse(Compress.tryForeground { throw IllegalStateException("background start not allowed") })
+        assertTrue(Compress.tryForeground { })
+    }
+
+    @Test fun service_type_is_media_processing_from_android_15() {
+        assertEquals(android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING, Compress.serviceType(35))
+        assertEquals(android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC, Compress.serviceType(34))
+    }
 }

@@ -33,7 +33,8 @@ class CompressWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val container = (applicationContext as FeedVaultApp).container
         val post = container.postDao.getById(inputData.getLong(Compress.KEY_POST_ID, -1))
         // Lo liberado por los eslabones anteriores llega como entrada (WorkManager pasa la salida al siguiente).
-        var freed = inputData.getLong(Compress.KEY_FREED, 0)
+        // El primer eslabón de cada tanda empieza de 0: con APPEND hereda la salida de la tanda anterior ya terminada.
+        var freed = if (inputData.getBoolean(Compress.KEY_FIRST, false)) 0 else inputData.getLong(Compress.KEY_FREED, 0)
         val index = inputData.getInt(Compress.KEY_INDEX, 1)
         val total = inputData.getInt(Compress.KEY_TOTAL, 1)
         if (post != null && post.status != SaveStatus.PENDING) {
@@ -43,7 +44,14 @@ class CompressWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 .mapNotNull { m -> m.localPath?.let(container.mediaDownloader::file) }
                 .filter(container.videoCompressor::isCompressible)
             videos.forEachIndexed { i, file ->
-                freed += container.videoCompressor.compress(file) { f -> report(post.id, index, total, CompressionMath.postFraction(i, videos.size, f)) }
+                // Un archivo raro (o un fallo síncrono de Transformer) no tumba el resto de la cadena.
+                freed += try {
+                    container.videoCompressor.compress(file) { f -> report(post.id, index, total, CompressionMath.postFraction(i, videos.size, f)) }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    0L
+                }
             }
         }
         if (index >= total) Compress.showDone(applicationContext, freed)
@@ -61,7 +69,7 @@ class CompressWorker(context: Context, params: WorkerParameters) : CoroutineWork
         if (percent == lastPercent) return
         lastPercent = percent
         setProgress(workDataOf(Compress.KEY_POST_ID to postId, Compress.KEY_INDEX to index, Compress.KEY_TOTAL to total, Compress.KEY_PERCENT to percent))
-        setForeground(foregroundInfo(index, total, percent))
+        Compress.tryForeground { setForeground(foregroundInfo(index, total, percent)) }
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo =
@@ -70,7 +78,7 @@ class CompressWorker(context: Context, params: WorkerParameters) : CoroutineWork
     private fun foregroundInfo(index: Int, total: Int, percent: Int): ForegroundInfo {
         val notification = Compress.progress(applicationContext, index, total, percent, id)
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ForegroundInfo(Compress.NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            ForegroundInfo(Compress.NOTIFICATION_ID, notification, Compress.serviceType(Build.VERSION.SDK_INT))
         } else {
             ForegroundInfo(Compress.NOTIFICATION_ID, notification)
         }
@@ -85,6 +93,7 @@ object Compress {
     const val KEY_TOTAL = "total"
     const val KEY_FREED = "freed"
     const val KEY_PERCENT = "percent"
+    const val KEY_FIRST = "first"
     const val NOTIFICATION_ID = 3
     private const val DONE_ID = 4
     private const val CHANNEL = "compress"
@@ -98,13 +107,28 @@ object Compress {
         if (postIds.isEmpty()) return
         val requests = postIds.mapIndexed { i, id ->
             OneTimeWorkRequestBuilder<CompressWorker>()
-                .setInputData(workDataOf(KEY_POST_ID to id, KEY_INDEX to i + 1, KEY_TOTAL to postIds.size))
+                .setInputData(workDataOf(KEY_POST_ID to id, KEY_INDEX to i + 1, KEY_TOTAL to postIds.size, KEY_FIRST to (i == 0)))
                 .build()
         }
         var chain = workManager.beginUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, requests.first())
         requests.drop(1).forEach { chain = chain.then(it) }
         chain.enqueue()
     }
+
+    /**
+     * Android 12+ no deja arrancar un servicio en primer plano desde segundo plano (comprimir al guardar con la hoja
+     * ya cerrada). Entonces sigue como trabajo normal: casi todos los vídeos de redes tardan menos de 10 min.
+     */
+    suspend fun tryForeground(block: suspend () -> Unit): Boolean = try {
+        block()
+        true
+    } catch (e: IllegalStateException) {
+        false
+    }
+
+    /** Android 15+ tiene un tipo propio para recodificar medios; antes, dataSync. */
+    fun serviceType(sdk: Int): Int =
+        if (sdk >= 35) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
 
     fun cancel(workManager: WorkManager, context: Context) {
         workManager.cancelUniqueWork(WORK_NAME)

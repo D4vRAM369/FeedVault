@@ -23,9 +23,18 @@ object CompressionMath {
         return (source * KEEP_PERCENT / 100).toInt().coerceAtLeast(MIN_BPS)
     }
 
-    /** Solo sustituye al original si el resultado es HEVC, no pierde el audio y ahorra al menos un 20 %. */
-    fun accept(originalBytes: Long, outBytes: Long, outHasHevc: Boolean, originalHadAudio: Boolean, outHasAudio: Boolean): Boolean =
-        outHasHevc && outBytes > 0 && (outHasAudio || !originalHadAudio) && outBytes * 100 <= originalBytes * ACCEPT_MAX_PERCENT
+    /**
+     * Solo sustituye al original si el resultado es HEVC, no pierde el audio, ahorra al menos un 20 % y el original
+     * sigue siendo el mismo ([originalUnchanged]: «Regenerar medios» pudo bajar otro mientras se comprimía).
+     */
+    fun accept(originalBytes: Long, outBytes: Long, outHasHevc: Boolean, originalHadAudio: Boolean, outHasAudio: Boolean, originalUnchanged: Boolean): Boolean =
+        originalUnchanged && outHasHevc && outBytes > 0 && (outHasAudio || !originalHadAudio) && outBytes * 100 <= originalBytes * ACCEPT_MAX_PERCENT
+
+    /**
+     * Solo H.264: es lo que baja FeedVault y donde HEVC ahorra sin perder. VP9 y AV1 ya son eficientes: al 55 % de su
+     * bitrate perderían calidad sin avisar. HEVC ya está comprimido.
+     */
+    fun compressibleMime(mime: String?): Boolean = mime == "video/avc"
 
     /** Progreso del post (0..1) cuando tiene varios vídeos: cada uno pesa lo mismo. */
     fun postFraction(videoIndex: Int, videoCount: Int, videoFraction: Float): Float =

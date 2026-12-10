@@ -7,6 +7,7 @@
     <!-- Compresión de vídeo en primer plano: un vídeo largo pasa de los 10 min de un trabajo normal. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
 
     <application
         android:name=".FeedVaultApp"
@@ -55,7 +56,7 @@
             android:exported="false" />
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
-            android:foregroundServiceType="dataSync"
+            android:foregroundServiceType="dataSync|mediaProcessing"
             tools:node="merge" />
     </application>
 </manifest>
