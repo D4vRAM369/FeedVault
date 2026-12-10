@@ -312,6 +312,7 @@ private fun StatusLine(item: PostUi) {
 fun failureText(reason: String?): String = when (FailureKind.of(reason)) {
     FailureKind.PAUSED -> stringResource(R.string.card_paused_reason)
     FailureKind.INTERRUPTED -> stringResource(R.string.card_interrupted_reason)
+    FailureKind.IMPORTED -> stringResource(R.string.card_imported_reason)
     FailureKind.EMPTY_PAGE -> stringResource(R.string.card_empty_page_reason)
     FailureKind.GONE -> stringResource(R.string.failure_gone)
     FailureKind.PRIVATE -> stringResource(R.string.failure_private)

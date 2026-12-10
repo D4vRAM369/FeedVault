@@ -85,6 +85,7 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     val backup by lazy {
         com.d4vram.feedvault.save.Backup(db, appContext.getDatabasePath("feedvault.db"), mediaRoot, appContext.cacheDir, BuildConfig.VERSION_NAME)
     }
+    val transfer by lazy { com.d4vram.feedvault.save.Transfer(db, postDao) }
     val settings by lazy { AppSettings(appContext.getSharedPreferences("settings", Context.MODE_PRIVATE)) }
     val recentSearches by lazy { RecentSearches(appContext.getSharedPreferences("search", Context.MODE_PRIVATE)) }
 }

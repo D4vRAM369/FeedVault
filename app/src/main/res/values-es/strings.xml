@@ -485,4 +485,5 @@
     <string name="compress_max_quality_body">Para YouTube y otros vídeos que baja yt-dlp. Instagram y X mandan su propio archivo.</string>
     <string name="compress_on_save">Comprimir al guardar</string>
     <string name="compress_on_save_body">Recodifica a HEVC cada vídeo nuevo tras guardarlo. Gasta batería un rato.</string>
+    <string name="card_imported_reason">Importado de un archivo: aún sin fotos ni vídeos.</string>
 </resources>
