@@ -576,4 +576,6 @@
     <string name="tip_formats_csv">.csv: lo mismo en tabla, para abrirlo en Excel, Sheets u otra app.</string>
     <string name="tip_password_title">La contraseña de la copia cifrada</string>
     <string name="tip_password_body">No se guarda en ningún sitio y nadie puede recuperarla: si la olvidas, la copia .fvault no se puede abrir. Guárdala en tu gestor de contraseñas. Mejor una frase larga que una palabra corta y rara.</string>
+    <string name="categories_share">Compartir %1$s</string>
+    <string name="transfer_interrupted">La exportación se interrumpió y no se guardó nada. Vuelve a intentarlo.</string>
 </resources>

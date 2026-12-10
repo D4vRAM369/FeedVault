@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +77,7 @@ import com.d4vram.feedvault.ui.theme.FeedVaultText
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -109,17 +111,20 @@ internal fun TransferRows(container: AppContainer) {
     var categoriesSheet by remember { mutableStateOf(false) }
     var askNewPassword by remember { mutableStateOf(false) }
     var exportPassword by remember { mutableStateOf<CharArray?>(null) }
-    var encryptedUri by remember { mutableStateOf<Uri?>(null) }
-    var passwordWrong by remember { mutableStateOf(false) }
+    // rememberSaveable: el selector de archivos es otra Activity; si Android recrea la nuestra (modo oscuro, idioma,
+    // poca RAM) mientras está abierto, sin esto se olvidaría qué se estaba importando.
+    var encryptedUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var passwordWrong by rememberSaveable { mutableStateOf(false) }
     var prepared by remember { mutableStateOf<PreparedBackup?>(null) }
     var pending by remember { mutableStateOf<PendingImport?>(null) }
     var recoverIds by remember { mutableStateOf<List<Long>>(emptyList()) }
-    var importKind by remember { mutableStateOf(FileKind.ZIP) }
-    var importingCategories by remember { mutableStateOf(false) }
+    var importKind by rememberSaveable { mutableStateOf(FileKind.ZIP) }
+    var importingCategories by rememberSaveable { mutableStateOf(false) }
 
     val failedText = stringResource(R.string.transfer_failed, "%s")
     val doneText = stringResource(R.string.transfer_exported)
     val nothingText = stringResource(R.string.import_nothing)
+    val interruptedText = stringResource(R.string.transfer_interrupted)
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
 
     /** Corre [block] con la fila en «Trabajando…»; un fallo sale como aviso, nunca tira la app. */
@@ -141,7 +146,13 @@ internal fun TransferRows(container: AppContainer) {
     val fvaultOut = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(FileKind.FVAULT.mime)) { uri ->
         val password = exportPassword
         exportPassword = null
-        if (uri == null || password == null) { password?.fill(' '); return@rememberLauncherForActivityResult }
+        if (uri == null) { password?.fill(' '); return@rememberLauncherForActivityResult }
+        if (password == null) {
+            // La contraseña no se guarda nunca (ni para sobrevivir a una recreación): se borra el archivo vacío y se avisa.
+            runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) }
+            toast(interruptedText)
+            return@rememberLauncherForActivityResult
+        }
         output(uri) { try { container.backup.exportEncrypted(it, password) } finally { password.fill(' ') } }
     }
     val jsonOut = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(FileKind.JSON.mime)) { uri ->
@@ -174,7 +185,7 @@ internal fun TransferRows(container: AppContainer) {
     NavRow(R.drawable.ic_upload, stringResource(R.string.settings_export), if (busy) working else stringResource(R.string.settings_export_body), enabled = !busy) { exportSheet = true }
     NavRow(R.drawable.ic_download, stringResource(R.string.settings_import), if (busy) working else stringResource(R.string.settings_import_body), enabled = !busy) { importSheet = true }
     NavRow(R.drawable.ic_share, stringResource(R.string.settings_export_categories), stringResource(R.string.settings_export_categories_body), enabled = !busy) { categoriesSheet = true }
-    NavRow(R.drawable.ic_folder_open, stringResource(R.string.settings_import_categories), if (busy) working else stringResource(R.string.settings_import_categories_body), enabled = !busy) {
+    NavRow(R.drawable.ic_call_merge, stringResource(R.string.settings_import_categories), if (busy) working else stringResource(R.string.settings_import_categories_body), enabled = !busy) {
         importingCategories = true
         opener.launch(TRANSFER_MIMES)
     }
@@ -224,7 +235,29 @@ internal fun TransferRows(container: AppContainer) {
         }
     }
 
-    prepared?.let { backup -> ReplaceDialog(container, backup, onDismiss = { prepared = null; backup.dir.deleteRecursively() }, onStarted = { prepared = null; busy = true }) }
+    val backupFailed = stringResource(R.string.backup_failed, "%s")
+    prepared?.let { backup ->
+        ReplaceDialog(backup, onDismiss = { prepared = null; backup.dir.deleteRecursively() }) {
+            prepared = null
+            busy = true
+            // Desde el scope de esta pantalla (no el del diálogo, que muere al cerrarse) y NonCancellable: a mitad del
+            // cambio de base de datos, cancelar dejaría Room cerrado sin reiniciar (revisión final, paso 80).
+            scope.launch {
+                withContext(NonCancellable) {
+                    try {
+                        container.workManager.cancelAllWork() // trabajos con ids del archivo viejo
+                        container.backup.apply(backup)
+                    } catch (e: Exception) {
+                        toast(backupFailed.replace("%s", e.message ?: e.javaClass.simpleName))
+                        kotlinx.coroutines.delay(3_000) // que se lea el aviso: Room ya está cerrado, hay que reiniciar igual
+                    }
+                    // Se reinicia el proceso y la app abre con la copia (o con el archivo de antes si falló).
+                    context.startActivity(Intent.makeRestartActivityTask(ComponentName(context, MainActivity::class.java)))
+                    Runtime.getRuntime().exit(0)
+                }
+            }
+        }
+    }
 
     val doneNone = stringResource(R.string.import_done_none)
     val res = context.resources
@@ -328,7 +361,7 @@ fun ExportCategoriesSheet(container: AppContainer, preselected: Long?, onDismiss
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
-            Text(stringResource(R.string.settings_export_categories), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
+            Text(stringResource(R.string.settings_export_categories), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
             if (categories.isEmpty()) {
                 Text(stringResource(R.string.export_categories_empty), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(24.dp))
                 return@Column
@@ -516,33 +549,12 @@ private fun RecoverMediaDialog(count: Int, onDismiss: () -> Unit, onRecover: () 
     dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_not_now)) } },
 )
 
-/** Confirmación de una copia .zip/.fvault: reemplaza todo y reinicia la app (igual que antes del paso 79). */
+/** Confirmación de una copia .zip/.fvault: reemplaza todo y reinicia la app. El trabajo lo lanza quien llama ([onConfirm]). */
 @Composable
-private fun ReplaceDialog(container: AppContainer, backup: PreparedBackup, onDismiss: () -> Unit, onStarted: () -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val failedText = stringResource(R.string.backup_failed, "%s")
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.backup_import_title)) },
-        text = { Text(pluralStringResource(R.plurals.backup_import_body, backup.posts, backup.posts, formatDate(backup.createdAt))) },
-        confirmButton = {
-            TextButton(onClick = {
-                onStarted()
-                scope.launch {
-                    try {
-                        container.workManager.cancelAllWork() // trabajos con ids del archivo viejo
-                        container.backup.apply(backup)
-                    } catch (e: Exception) {
-                        Toast.makeText(context, failedText.replace("%s", e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
-                        kotlinx.coroutines.delay(3_000) // que se lea el aviso: Room ya está cerrado, hay que reiniciar igual
-                    }
-                    // Se reinicia el proceso y la app abre con la copia (o con el archivo de antes si falló).
-                    context.startActivity(Intent.makeRestartActivityTask(ComponentName(context, MainActivity::class.java)))
-                    Runtime.getRuntime().exit(0)
-                }
-            }) { Text(stringResource(R.string.action_replace), color = MaterialTheme.colorScheme.error) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
-}
+private fun ReplaceDialog(backup: PreparedBackup, onDismiss: () -> Unit, onConfirm: () -> Unit) = AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.backup_import_title)) },
+    text = { Text(pluralStringResource(R.plurals.backup_import_body, backup.posts, backup.posts, formatDate(backup.createdAt))) },
+    confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_replace), color = MaterialTheme.colorScheme.error) } },
+    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+)

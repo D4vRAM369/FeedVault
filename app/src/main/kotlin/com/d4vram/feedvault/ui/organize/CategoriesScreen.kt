@@ -403,10 +403,8 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
                 if (category != null) {
                     TextButton(onClick = onDelete) { Text(stringResource(R.string.action_delete), color = cs.error) }
                     // Compartir esta lista con amigos (.json/.csv): abre Exportar categorías con ella marcada.
-                    TextButton(onClick = onShare) {
-                        FvIcon(R.drawable.ic_share, null, size = 18.dp)
-                        Text(stringResource(R.string.action_share), Modifier.padding(start = 6.dp))
-                    }
+                    // Solo icono: con texto, «Eliminar · Compartir · Guardar» no cabe con letra grande (meta-debug, paso 79).
+                    FvIconButton(R.drawable.ic_share, stringResource(R.string.categories_share, category.name), onShare)
                 }
                 Box(Modifier.weight(1f))
                 Button(onClick = { onSave(name, colorArgb, icon) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.action_save)) }
