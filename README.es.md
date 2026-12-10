@@ -197,13 +197,14 @@ Es **solo de lectura**: nunca modifica la copia. Funciona **sin conexión** y no
 **Cómo usarlo**
 
 1. En la app, entra en **Ajustes → Exportar copia** y pasa el `.zip` al ordenador.
-2. Consigue la carpeta `web/`: clona este repositorio o, en GitHub, usa **Code → Download ZIP** y descomprímelo.
-3. Abre `web/index.html` en un Chrome, Edge, Firefox o Safari recientes (vale con doble clic, no hace falta servidor).
-4. Arrastra la copia a la página o elígela con el botón de archivo.
+2. Abre **[d4vram369.github.io/FeedVault/](https://d4vram369.github.io/FeedVault/)** en un Chrome, Edge, Firefox o Safari recientes. La página es estática: la copia se sigue leyendo en tu ordenador y nunca se sube.
+3. Arrastra la copia a la página o elígela con el botón de archivo.
+
+**Sin conexión:** clona este repositorio (o usa **Code → Download ZIP**) y abre `web/index.html` con doble clic. No hace falta servidor.
 
 **Hoja de ruta**
 
-- Copia en línea en GitHub Pages, para usarlo sin descargar nada (seguiría leyendo tu archivo en local).
+- ~~Copia en línea en GitHub Pages~~ ✅
 - Marea en el navegador: redescubrir guardados al azar de tu archivo.
 
 ## Cómo funciona

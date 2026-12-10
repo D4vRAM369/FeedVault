@@ -207,13 +207,14 @@ It is **read-only**: it never changes the backup. It works **offline** and makes
 **How to use it**
 
 1. In the app, go to **Settings → Export backup** and copy the `.zip` to your computer.
-2. Get the `web/` folder: clone this repository, or on GitHub use **Code → Download ZIP** and unzip it.
-3. Open `web/index.html` in a recent Chrome, Edge, Firefox or Safari (double-click works, no server needed).
-4. Drag the backup onto the page, or pick it with the file button.
+2. Open **[d4vram369.github.io/FeedVault/](https://d4vram369.github.io/FeedVault/)** in a recent Chrome, Edge, Firefox or Safari. The page is static: your backup is still read on your computer and never uploaded.
+3. Drag the backup onto the page, or pick it with the file button.
+
+**Offline:** clone this repository (or use **Code → Download ZIP**) and double-click `web/index.html`. No server needed.
 
 **Roadmap**
 
-- Online copy on GitHub Pages, so you can use it without downloading anything (it would still read your file locally).
+- ~~Online copy on GitHub Pages~~ ✅
 - Marea in the browser: rediscover random saves from your archive.
 
 ## How it works
