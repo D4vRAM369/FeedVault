@@ -50,7 +50,8 @@ object CompressionMath {
      * Marca «se intentó y no compensaba» junto al vídeo: sin ella, un resultado rechazado por [accept] deja el vídeo en
      * H.264 y vuelve a la lista de pendientes en cada tanda, para siempre. Un archivo vacío evita una migración de Room.
      */
-    fun skipMarker(video: File) = File(video.parentFile, "${video.name}.nohevc")
+    // «-cbr»: las marcas que dejó el modo VBR (que nunca comprimía) no cuentan; esos vídeos merecen otro intento.
+    fun skipMarker(video: File) = File(video.parentFile, "${video.name}.nohevc-cbr")
 
     /** La marca caduca si el vídeo es posterior a ella («Regenerar medios» bajó otro): ese merece otro intento. */
     fun notWorthIt(video: File): Boolean = skipMarker(video).let { it.isFile && it.lastModified() >= video.lastModified() }

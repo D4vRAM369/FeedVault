@@ -1,6 +1,7 @@
 package com.d4vram.feedvault.save
 
 import android.content.Context
+import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -53,7 +54,8 @@ class VideoCompressor(private val context: Context) {
         val modified = file.lastModified()
         val part = File(file.parentFile, "${file.name}.hevc.part")
         try {
-            val ok = export(file, part, CompressionMath.targetBitrate(original.videoBitrate, before, original.durationUs), onProgress)
+            val bitrate = CompressionMath.targetBitrate(original.videoBitrate, before, original.durationUs)
+            val ok = export(file, part, bitrate, onProgress)
             if (!ok) return 0
             val out = tracks(part)
             val unchanged = file.length() == before && file.lastModified() == modified
@@ -63,10 +65,11 @@ class VideoCompressor(private val context: Context) {
             )
             if (!accepted) {
                 // Rechazado (ahorra poco, sin audio…): no volver a intentarlo. Si el original cambió, sí merece otro intento.
-                android.util.Log.i("FeedVault", "compress rejected ${file.name}: $before -> ${part.length()} B, out=${out?.video} audio=${original.hasAudio}->${out?.hasAudio} unchanged=$unchanged")
+                android.util.Log.i("FeedVault", "compress rejected ${file.name} @${bitrate}bps: $before -> ${part.length()} B, out=${out?.video} audio=${original.hasAudio}->${out?.hasAudio} unchanged=$unchanged")
                 if (unchanged) CompressionMath.skipMarker(file).writeBytes(ByteArray(0))
                 return 0
             }
+            android.util.Log.i("FeedVault", "compress accepted ${file.name} @${bitrate}bps: $before -> ${part.length()} B")
             if (!part.renameTo(file)) return 0
             return before - file.length()
         } finally {
@@ -81,7 +84,11 @@ class VideoCompressor(private val context: Context) {
             .setVideoMimeType(MimeTypes.VIDEO_H265)
             .setEncoderFactory(
                 DefaultEncoderFactory.Builder(context)
-                    .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(bitrate).build())
+                    // CBR: en VBR, el «suelo de calidad» de Android 12+ (vq-minimum-quality) sube el bitrate pedido y el
+                    // HEVC salía casi tan grande como el H.264 (91 % en un Pixel 9a, error #46). Sin CBR, Media3 usa el por defecto.
+                    .setRequestedVideoEncoderSettings(
+                        VideoEncoderSettings.Builder().setBitrate(bitrate).setBitrateMode(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR).build(),
+                    )
                     .build(),
             )
             .addListener(object : Transformer.Listener {
