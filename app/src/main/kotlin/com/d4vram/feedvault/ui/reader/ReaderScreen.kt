@@ -145,6 +145,12 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     action = stringResource(R.string.action_try_again),
                     onAction = vm::retry,
                 )
+            } else if (com.d4vram.feedvault.save.FailureKind.of(post.failureReason) == com.d4vram.feedvault.save.FailureKind.IMPORTED) {
+                // Llegó en una lista importada: tiene el texto, faltan fotos y vídeos. Un toque los recupera.
+                Banner(
+                    R.drawable.ic_image_not_supported, stringResource(R.string.reader_imported_title),
+                    com.d4vram.feedvault.ui.components.failureText(post.failureReason), stringResource(R.string.recover_action), vm::retry,
+                )
             } else if (com.d4vram.feedvault.save.FailureKind.of(post.failureReason)?.let { it.dead || it.fixable } == true) {
                 // Parcial sin salida (página vacía, la red dijo que no): se explica por qué, aunque no falte ningún archivo.
                 Banner(

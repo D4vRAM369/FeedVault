@@ -173,6 +173,10 @@ abstract class PostDao {
     @Query("UPDATE Post SET categoryId = :categoryId WHERE id = :id")
     abstract suspend fun setCategory(id: Long, categoryId: Long?)
 
+    /** Posts sin categoría (para borrarlos todos desde Categorías). */
+    @Query("SELECT id FROM Post WHERE categoryId IS NULL")
+    abstract suspend fun uncategorizedIds(): List<Long>
+
     @Query("SELECT categoryId, COUNT(*) AS n FROM Post GROUP BY categoryId")
     abstract fun observeCategoryCounts(): Flow<List<CategoryCount>>
 
@@ -226,10 +230,18 @@ abstract class PostDao {
         deleteTag(from) // sus enlaces caen en cascada
     }
 
+    /** Lo exportable: todo menos los posts de archivo ([Network.LOCAL]), que no tienen URL de la que recuperar nada. */
+    @Query("SELECT * FROM Post WHERE network != 'LOCAL' ORDER BY savedAt")
+    abstract suspend fun postsForExport(): List<Post>
+
+    @Query("SELECT PostTagCrossRef.postId AS postId, Tag.name AS name FROM PostTagCrossRef JOIN Tag ON Tag.id = PostTagCrossRef.tagId ORDER BY Tag.name")
+    abstract suspend fun tagNames(): List<PostTagName>
+
     @Query("SELECT type, localPath FROM Media WHERE localPath IS NOT NULL")
     abstract suspend fun storedMedia(): List<StoredMedia>
 }
 
 data class CategoryCount(val categoryId: Long?, val n: Int)
 data class TagCount(val tagId: Long, val n: Int)
+data class PostTagName(val postId: Long, val name: String)
 data class StoredMedia(val type: MediaType, val localPath: String)

@@ -171,7 +171,11 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
         } else if (shown != null) {
             BackHandler(onBack = pop)
             when (shown) {
-                Overlay.CATEGORIES -> CategoriesScreen(container, onBack = pop, notify = { notify(it, null) })
+                Overlay.CATEGORIES -> CategoriesScreen(
+                    container, onBack = pop, notify = { notify(it, null) },
+                    // Abrir una categoría: Inicio filtrado por ella, cerrando Categorías (y Ajustes si se llegó por ahí).
+                    onOpen = { id -> library.showCategory(id); overlays = emptyList() },
+                )
                 Overlay.SETTINGS -> SettingsScreen(
                     container, onBack = pop,
                     onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) }, onTips = { push(Overlay.TIPS) }, onCompression = { push(Overlay.COMPRESSION) },

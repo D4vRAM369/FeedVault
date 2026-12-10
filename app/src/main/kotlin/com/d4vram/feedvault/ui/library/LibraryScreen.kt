@@ -236,6 +236,12 @@ private fun FilterRow(
                 leading = { Dot(colors.dot) },
             )
         }
+        if (state.uncategorizedCount > 0 || f.categoryId == LibraryFilters.UNCATEGORIZED) item(key = "cat-none") {
+            FvChip(
+                stringResource(R.string.filter_uncategorized), selected = f.categoryId == LibraryFilters.UNCATEGORIZED,
+                onClick = { onCategory(LibraryFilters.UNCATEGORIZED) },
+            )
+        }
     }
 }
 

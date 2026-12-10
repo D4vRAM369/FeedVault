@@ -65,6 +65,28 @@ class BackupTest {
         assertEquals(1, prepared.posts)
     }
 
+    @Test fun encrypted_roundTrip() = runTest {
+        VaultCrypto.argonMemoryKiB = 1024; VaultCrypto.argonIterations = 1
+        val kept = save("https://example.com/kept")
+        File(media, "$kept/0.jpg").apply { parentFile!!.mkdirs(); writeText("foto") }
+        val enc = ByteArrayOutputStream().also { app.container.backup.exportEncrypted(it, "secreta".toCharArray()) }.toByteArray()
+        assertTrue(VaultCrypto.isEncrypted(enc))
+        val prepared = app.container.backup.prepareEncrypted(ByteArrayInputStream(enc), "secreta".toCharArray())
+        assertEquals(1, prepared.posts)
+        assertEquals("foto", File(prepared.dir, "media/$kept/0.jpg").readText())
+        prepared.dir.deleteRecursively()
+    }
+
+    @Test fun encrypted_wrongPassword_leavesNoTempFiles() = runTest {
+        VaultCrypto.argonMemoryKiB = 1024; VaultCrypto.argonIterations = 1
+        save("https://example.com/a")
+        val enc = ByteArrayOutputStream().also { app.container.backup.exportEncrypted(it, "secreta".toCharArray()) }.toByteArray()
+        assertThrows(WrongPasswordException::class.java) {
+            kotlinx.coroutines.runBlocking { app.container.backup.prepareEncrypted(ByteArrayInputStream(enc), "otra".toCharArray()) }
+        }
+        assertFalse(File(app.cacheDir, "import").exists())
+    }
+
     private fun zipOf(vararg entries: Pair<String, String>) = ByteArrayOutputStream().also { out ->
         ZipOutputStream(out).use { zip -> entries.forEach { (name, text) -> zip.putNextEntry(ZipEntry(name)); zip.write(text.toByteArray()); zip.closeEntry() } }
     }.toByteArray()

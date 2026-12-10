@@ -45,6 +45,9 @@ private val STORY_STEPS = listOf(
     R.string.tip_stories_step1, R.string.tip_stories_step2, R.string.tip_stories_step3, R.string.tip_stories_step4,
     R.string.tip_stories_step5, R.string.tip_stories_step6, R.string.tip_stories_step7,
 )
+private val COLLAB_STEPS = listOf(R.string.tip_collab_step1, R.string.tip_collab_step2, R.string.tip_collab_step3, R.string.tip_collab_step4)
+private val FORMAT_LINES = listOf(R.string.tip_formats_zip, R.string.tip_formats_fvault, R.string.tip_formats_json, R.string.tip_formats_csv)
+
 private val STORY_WARNINGS = listOf(R.string.tip_stories_warn_terms, R.string.tip_stories_warn_reinstall, R.string.tip_stories_warn_updates)
 
 /** ¿Es una historia de Instagram? Para el enlace «¿Cómo guardar historias completas?» del lector. */
@@ -72,6 +75,13 @@ fun TipsScreen(onBack: () -> Unit) {
             if (StoreCapabilities.SHOW_STORY_TIP) StoriesTip()
             TipCard(R.drawable.ic_share, R.string.tip_files_title) {
                 Text(stringResource(R.string.tip_files_body), style = MaterialTheme.typography.bodyMedium)
+            }
+            CollabTip()
+            TipCard(R.drawable.ic_folder_open, R.string.tip_formats_title) {
+                FORMAT_LINES.forEach { Text("· " + stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+            }
+            TipCard(R.drawable.ic_shield_lock, R.string.tip_password_title) {
+                Text(stringResource(R.string.tip_password_body), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -102,6 +112,15 @@ private fun StoriesTip() = TipCard(R.drawable.ic_lightbulb, R.string.tip_stories
         Link(R.string.tip_stories_link_lspatch, LSPATCH_URL)
     }
     Text(stringResource(R.string.tip_stories_alt), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
+}
+
+/** Listas colaborativas: exportar una categoría, que un amigo la amplíe y reimportarla (solo entra lo nuevo). */
+@Composable
+private fun CollabTip() = TipCard(R.drawable.ic_call_merge, R.string.tip_collab_title) {
+    val cs = MaterialTheme.colorScheme
+    Text(stringResource(R.string.tip_collab_intro), style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(R.string.tip_steps).uppercase(), style = MaterialTheme.typography.labelMedium, color = cs.primary, modifier = Modifier.semantics { heading() })
+    COLLAB_STEPS.forEachIndexed { i, step -> Step(i + 1, stringResource(step)) }
 }
 
 /** Tarjeta de un consejo: disco con icono, título y contenido. */

@@ -133,6 +133,8 @@ private fun sha256(file: File): String {
 /** Motivos de fallo que pone la app (no un extractor); la UI los traduce. */
 const val REASON_PAUSED = "feedvault:paused"
 const val REASON_INTERRUPTED = "feedvault:interrupted"
+/** Post que llegó en un .json/.csv: tiene texto y datos, pero aún no sus fotos ni vídeos. */
+const val REASON_IMPORTED = "feedvault:imported"
 /** Sin texto ni medios (muro de login, página vacía): pedirlo otra vez da lo mismo. */
 const val REASON_EMPTY_PAGE = "feedvault:empty-page"
 /** Red caída, sin DNS, timeout: el detalle técnico no le dice nada a quien lo lee. */
@@ -144,7 +146,7 @@ const val REASON_NETWORK = "feedvault:network"
  * no tiene arreglo; que la red rechace la forma de pedir de FeedVault (un 400) o un fallo raro, sí.
  */
 enum class FailureKind(val dead: Boolean, val fixable: Boolean) {
-    PAUSED(false, false), INTERRUPTED(false, false), TEMPORARY(false, false),
+    PAUSED(false, false), INTERRUPTED(false, false), IMPORTED(false, false), TEMPORARY(false, false),
     GONE(true, false), PRIVATE(true, false), EMPTY_PAGE(true, false),
     REJECTED(true, true), UNKNOWN(false, true);
 
@@ -162,6 +164,7 @@ enum class FailureKind(val dead: Boolean, val fixable: Boolean) {
             reason.isNullOrBlank() -> null
             reason == REASON_PAUSED -> PAUSED
             reason == REASON_INTERRUPTED -> INTERRUPTED
+            reason == REASON_IMPORTED -> IMPORTED
             reason == REASON_EMPTY_PAGE -> EMPTY_PAGE
             reason == REASON_NETWORK -> TEMPORARY
             GONE_RE.containsMatchIn(reason) -> GONE

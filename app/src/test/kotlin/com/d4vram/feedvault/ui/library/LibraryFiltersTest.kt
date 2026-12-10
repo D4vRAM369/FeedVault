@@ -26,6 +26,7 @@ class LibraryFiltersTest {
     @Test fun favorites() = assertEquals(listOf(1L), ids(LibraryFilters(favoritesOnly = true)))
     @Test fun network() = assertEquals(listOf(1L, 3L), ids(LibraryFilters(network = Network.X)))
     @Test fun category() = assertEquals(listOf(2L), ids(LibraryFilters(categoryId = 7)))
+    @Test fun uncategorized() = assertEquals(listOf(1L, 3L), ids(LibraryFilters(categoryId = LibraryFilters.UNCATEGORIZED)))
     @Test fun tag() = assertEquals(listOf(3L), ids(LibraryFilters(tagId = 9)))
     @Test fun archived_hidden_by_default_and_shown_with_its_filter() {
         assertEquals(listOf(4L), ids(LibraryFilters(archivedOnly = true)))

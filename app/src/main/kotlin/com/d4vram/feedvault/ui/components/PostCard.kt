@@ -291,7 +291,7 @@ private fun StatusLine(item: PostUi) {
         SaveStatus.PENDING -> Triple(R.drawable.ic_downloading, stringResource(R.string.card_saving), MaterialTheme.colorScheme.primary)
         SaveStatus.PARTIAL -> Triple(
             R.drawable.ic_image_not_supported,
-            stringResource(R.string.status_with_retry, stringResource(R.string.card_partial_short)),
+            stringResource(R.string.status_with_retry, stringResource(if (FailureKind.of(item.post.failureReason) == FailureKind.IMPORTED) R.string.card_imported_short else R.string.card_partial_short)),
             MaterialTheme.colorScheme.onSurfaceVariant,
         )
         SaveStatus.FAILED -> Triple(
@@ -312,6 +312,7 @@ private fun StatusLine(item: PostUi) {
 fun failureText(reason: String?): String = when (FailureKind.of(reason)) {
     FailureKind.PAUSED -> stringResource(R.string.card_paused_reason)
     FailureKind.INTERRUPTED -> stringResource(R.string.card_interrupted_reason)
+    FailureKind.IMPORTED -> stringResource(R.string.card_imported_reason)
     FailureKind.EMPTY_PAGE -> stringResource(R.string.card_empty_page_reason)
     FailureKind.GONE -> stringResource(R.string.failure_gone)
     FailureKind.PRIVATE -> stringResource(R.string.failure_private)

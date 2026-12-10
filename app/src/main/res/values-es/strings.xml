@@ -183,7 +183,7 @@
     <string name="categories_title">Categorías y etiquetas</string>
     <string name="categories_tab_categories">Categorías</string>
     <string name="categories_tab_tags">Etiquetas</string>
-    <string name="categories_hint">Usa las flechas para reordenar. El orden se usa en los filtros y en Marea.</string>
+    <string name="categories_hint">Usa las flechas o mantén pulsada y arrastra para reordenar. El orden se usa en los filtros y en Marea.</string>
     <plurals name="categories_count">
         <item quantity="one">%d guardado</item>
         <item quantity="many">%d guardados</item>
@@ -367,8 +367,8 @@
     <string name="capture_not_found">No encuentro el post en esta página. Espera a que cargue y vuelve a probar.</string>
     <string name="capture_hint_auto">Guardando desde %1$s en cuanto aparezca el post…</string>
     <string name="capture_timeout">%1$s no mostró el post a tiempo. Queda guardado como parcial: ábrelo y pulsa Completar desde %1$s.</string>
-    <string name="settings_export_body">Un .zip con todos tus posts y sus medios</string>
-    <string name="settings_import_body">Reemplaza todo lo que hay en FeedVault</string>
+    <string name="settings_export_body">Copia completa, cifrada, JSON o CSV</string>
+    <string name="settings_import_body">Desde .zip, .fvault, .json o .csv</string>
     <string name="backup_working">Trabajando…</string>
     <string name="backup_exported">Copia guardada</string>
     <string name="backup_failed">La copia falló: %1$s</string>
@@ -485,4 +485,141 @@
     <string name="compress_max_quality_body">Para YouTube y otros vídeos que baja yt-dlp. Instagram y X mandan su propio archivo.</string>
     <string name="compress_on_save">Comprimir al guardar</string>
     <string name="compress_on_save_body">Recodifica a HEVC cada vídeo nuevo tras guardarlo. Gasta batería un rato.</string>
+    <string name="card_imported_reason">Importado de un archivo: aún sin fotos ni vídeos.</string>
+
+    <!-- Exportar/importar copias y categorías (paso 79) -->
+    <string name="fmt_zip_title">Copia completa (.zip)</string>
+    <string name="fmt_zip_body">Posts, fotos y vídeos. Al importarla reemplaza todo.</string>
+    <string name="fmt_fvault_title">Copia cifrada (.fvault)</string>
+    <string name="fmt_fvault_body">Igual que el .zip, cerrada con contraseña (AES-256).</string>
+    <string name="fmt_json_title">JSON</string>
+    <string name="fmt_json_body">Todos los datos de tus posts, sin medios. Al importarlo se mezcla.</string>
+    <string name="fmt_csv_title">CSV (hoja de cálculo)</string>
+    <string name="fmt_csv_body">Se abre en Excel o Sheets. Sin medios. Al importarlo se mezcla.</string>
+    <string name="transfer_replaces_all">Reemplaza todo</string>
+    <string name="transfer_import_title">Importar desde…</string>
+    <string name="settings_export_categories">Exportar categorías</string>
+    <string name="settings_export_categories_body">Comparte una lista con amigos (.json o .csv)</string>
+    <string name="settings_import_categories">Importar categorías</string>
+    <string name="settings_import_categories_body">Añade la lista de un amigo: solo entra lo nuevo</string>
+    <string name="export_categories_all">Todas</string>
+    <string name="export_categories_empty">Aún no has creado ninguna categoría.</string>
+    <string name="transfer_share_chooser">Compartir lista</string>
+    <string name="transfer_exported">Archivo guardado</string>
+    <string name="transfer_failed">No se pudo: %1$s</string>
+    <string name="password_title_set">Contraseña de la copia</string>
+    <string name="password_title_enter">Escribe la contraseña de la copia</string>
+    <string name="password_field">Contraseña</string>
+    <string name="password_repeat">Repite la contraseña</string>
+    <string name="password_show">Mostrar contraseña</string>
+    <string name="password_hide">Ocultar contraseña</string>
+    <string name="password_mismatch">Las contraseñas no coinciden</string>
+    <string name="password_short">Una contraseña corta es fácil de adivinar: mejor 8 caracteres o más.</string>
+    <string name="password_warning">Si la olvidas, la copia no se puede abrir. Nadie puede recuperarla.</string>
+    <string name="password_wrong">Contraseña incorrecta</string>
+    <string name="action_continue">Continuar</string>
+    <string name="action_import">Importar</string>
+    <string name="action_not_now">Ahora no</string>
+    <string name="import_preview_title">Qué se va a importar</string>
+    <string name="import_exists_chip">Ya existe</string>
+    <string name="import_conflict_label">Categorías con el mismo nombre</string>
+    <string name="import_merge">Fusionar</string>
+    <string name="import_copy">Crear copia</string>
+    <string name="import_nothing">Nada que importar: el archivo no tiene posts.</string>
+    <string name="import_done_none">Nada nuevo: ya los tenías todos.</string>
+    <string name="recover_title">¿Recuperar medios?</string>
+    <string name="recover_action">Recuperar medios</string>
+    <string name="card_imported_short">Importado</string>
+    <string name="reader_imported_title">Importado sin medios</string>
+    <plurals name="import_new">
+        <item quantity="one">%d nuevo</item>
+        <item quantity="many">%d nuevos</item>
+        <item quantity="other">%d nuevos</item>
+    </plurals>
+    <plurals name="import_existing">
+        <item quantity="one">%d ya lo tienes</item>
+        <item quantity="many">%d ya los tienes</item>
+        <item quantity="other">%d ya los tienes</item>
+    </plurals>
+    <plurals name="import_uncategorized">
+        <item quantity="one">%d sin categoría</item>
+        <item quantity="many">%d sin categoría</item>
+        <item quantity="other">%d sin categoría</item>
+    </plurals>
+    <plurals name="import_discarded">
+        <item quantity="one">Se ignora %d fila sin enlace válido.</item>
+        <item quantity="many">Se ignoran %d filas sin enlace válido.</item>
+        <item quantity="other">Se ignoran %d filas sin enlace válido.</item>
+    </plurals>
+    <plurals name="import_done">
+        <item quantity="one">%d post importado</item>
+        <item quantity="many">%d posts importados</item>
+        <item quantity="other">%d posts importados</item>
+    </plurals>
+    <plurals name="recover_body">
+        <item quantity="one">¿Quieres pulsar Recuperar medios (fotos/vídeos) para el %d post importado? Se descarga en segundo plano; también puedes hacerlo luego desde el post o con Regenerar.</item>
+        <item quantity="many">¿Quieres pulsar Recuperar medios (fotos/vídeos) para los %d posts importados? Se descargan de uno en uno en segundo plano; también puedes hacerlo luego desde cada post o con Regenerar.</item>
+        <item quantity="other">¿Quieres pulsar Recuperar medios (fotos/vídeos) para los %d posts importados? Se descargan de uno en uno en segundo plano; también puedes hacerlo luego desde cada post o con Regenerar.</item>
+    </plurals>
+
+    <!-- Consejos: listas colaborativas, formatos y contraseña (paso 79) -->
+    <string name="tip_collab_title">Listas colaborativas con amigos</string>
+    <string name="tip_collab_intro">Una categoría es una lista que puedes compartir: todos sus posts, vengan de la red que vengan. Tu amigo añade los suyos y te la devuelve.</string>
+    <string name="tip_collab_step1">Ajustes → Exportar categorías (o Categorías → edita una → Compartir). Elige JSON y envíala.</string>
+    <string name="tip_collab_step2">Tu amigo abre FeedVault → Ajustes → Importar categorías y elige el archivo.</string>
+    <string name="tip_collab_step3">Pulsa Recuperar medios para bajar fotos y vídeos, añade posts a la categoría y la vuelve a exportar.</string>
+    <string name="tip_collab_step4">Importas su archivo: solo entran los posts nuevos. Tus notas y etiquetas se quedan como estaban.</string>
+    <string name="tip_formats_title">Qué formato elegir</string>
+    <string name="tip_formats_zip">.zip: la copia completa, con fotos y vídeos. Para pasarte a otro móvil. Al importarla reemplaza todo.</string>
+    <string name="tip_formats_fvault">.fvault: el mismo .zip, cifrado con contraseña. Para guardarlo en la nube o en un USB.</string>
+    <string name="tip_formats_json">.json: todos los datos, sin medios. Al importarlo se mezcla con lo que tienes. El mejor para compartir listas.</string>
+    <string name="tip_formats_csv">.csv: lo mismo en tabla, para abrirlo en Excel, Sheets u otra app.</string>
+    <string name="tip_password_title">La contraseña de la copia cifrada</string>
+    <string name="tip_password_body">No se guarda en ningún sitio y nadie puede recuperarla: si la olvidas, la copia .fvault no se puede abrir. Guárdala en tu gestor de contraseñas. Mejor una frase larga que una palabra corta y rara.</string>
+    <string name="categories_share">Compartir %1$s</string>
+    <string name="transfer_interrupted">La exportación se interrumpió y no se guardó nada. Vuelve a intentarlo.</string>
+    <!-- Copia automática -->
+    <string name="autobackup_title">Copia automática</string>
+    <string name="autobackup_off">Apagada. Al encenderla, FeedVault guarda una copia .zip de todo tu archivo en la carpeta que elijas y conserva las más recientes.</string>
+    <string name="autobackup_never">Encendida. La primera copia está en camino.</string>
+    <string name="autobackup_last">Última copia: %1$s</string>
+    <string name="autobackup_failed">La última copia falló: %1$s</string>
+    <string name="autobackup_folder">Carpeta</string>
+    <string name="autobackup_folder_none">Elige una carpeta</string>
+    <string name="autobackup_interval">Frecuencia</string>
+    <string name="autobackup_interval_body">Cada cuánto se hace una copia nueva</string>
+    <string name="autobackup_every_24h">Cada 24 h</string>
+    <string name="autobackup_every_week">Cada semana</string>
+    <plurals name="autobackup_every_days">
+        <item quantity="one">Cada día</item>
+        <item quantity="many">Cada %1$d días</item>
+        <item quantity="other">Cada %1$d días</item>
+    </plurals>
+    <string name="autobackup_custom">Personalizado</string>
+    <string name="autobackup_custom_title">Frecuencia personalizada</string>
+    <string name="autobackup_custom_label">Días entre copias</string>
+    <string name="autobackup_keep">Copias a conservar</string>
+    <string name="autobackup_keep_body">Las copias automáticas más viejas se sustituyen; tus otros archivos no se tocan nunca</string>
+    <string name="autobackup_keep_label">Copias</string>
+    <string name="autobackup_range">De %1$d a %2$d</string>
+    <string name="autobackup_now">Hacer copia ahora</string>
+    <string name="autobackup_now_body">Guarda una copia en la carpeta ya mismo</string>
+    <string name="transfer_share">Compartir</string>
+    <string name="categories_delete_title">¿Quieres eliminar esta categoría?</string>
+    <plurals name="categories_delete_body">
+        <item quantity="one">«%1$s» tiene %2$d guardado. Pasa a Sin categoría; no se borra ningún post.</item>
+        <item quantity="many">«%1$s» tiene %2$d guardados. Pasan a Sin categoría; no se borra ningún post.</item>
+        <item quantity="other">«%1$s» tiene %2$d guardados. Pasan a Sin categoría; no se borra ningún post.</item>
+    </plurals>
+    <string name="categories_delete">Eliminar %1$s</string>
+    <string name="filter_uncategorized">Sin categoría</string>
+    <plurals name="uncategorized_delete_title">
+        <item quantity="one">¿Borrar el %1$d post sin categoría?</item>
+        <item quantity="many">¿Borrar los %1$d posts sin categoría?</item>
+        <item quantity="other">¿Borrar los %1$d posts sin categoría?</item>
+    </plurals>
+    <string name="uncategorized_delete_body">También se borran sus fotos y vídeos del móvil. No se puede deshacer.</string>
+    <string name="uncategorized_deleted">%1$s posts borrados</string>
+    <string name="uncategorized_delete">Borrar los posts sin categoría</string>
+    <string name="uncategorized_open">Ver los posts sin categoría</string>
 </resources>

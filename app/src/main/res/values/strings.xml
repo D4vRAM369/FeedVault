@@ -178,7 +178,7 @@
     <string name="categories_title">Categories &amp; tags</string>
     <string name="categories_tab_categories">Categories</string>
     <string name="categories_tab_tags">Tags</string>
-    <string name="categories_hint">Use the arrows to reorder. Order is used in filters and Marea.</string>
+    <string name="categories_hint">Use the arrows, or hold and drag, to reorder. Order is used in filters and Marea.</string>
     <plurals name="categories_count">
         <item quantity="one">%d save</item>
         <item quantity="other">%d saves</item>
@@ -357,8 +357,8 @@
     <string name="capture_not_found">Couldn’t find the post on this page. Wait for it to load and try again.</string>
     <string name="capture_hint_auto">Saving from %1$s as soon as the post appears…</string>
     <string name="capture_timeout">%1$s didn’t show the post in time. It’s saved as partial: open it and tap Complete from %1$s.</string>
-    <string name="settings_export_body">A .zip with all your posts and their media</string>
-    <string name="settings_import_body">Replaces everything in FeedVault</string>
+    <string name="settings_export_body">Full, encrypted, JSON or CSV</string>
+    <string name="settings_import_body">From .zip, .fvault, .json or .csv</string>
     <string name="backup_working">Working…</string>
     <string name="backup_exported">Backup saved</string>
     <string name="backup_failed">Backup failed: %1$s</string>
@@ -469,4 +469,133 @@
     <string name="compress_max_quality_body">Applies to YouTube and other videos downloaded with yt-dlp. Instagram and X send their own file.</string>
     <string name="compress_on_save">Compress when saving</string>
     <string name="compress_on_save_body">Re-encode each new video to HEVC after saving it. Uses battery for a while.</string>
+    <string name="card_imported_reason">Imported from a file: photos and videos not downloaded yet.</string>
+
+    <!-- Exportar/importar copias y categorías (paso 79) -->
+    <string name="fmt_zip_title">Full backup (.zip)</string>
+    <string name="fmt_zip_body">Posts, photos and videos. Importing it replaces everything.</string>
+    <string name="fmt_fvault_title">Encrypted backup (.fvault)</string>
+    <string name="fmt_fvault_body">Same as the .zip, locked with a password (AES-256).</string>
+    <string name="fmt_json_title">JSON</string>
+    <string name="fmt_json_body">All your posts\' data, without media. Importing it merges.</string>
+    <string name="fmt_csv_title">CSV (spreadsheet)</string>
+    <string name="fmt_csv_body">Opens in Excel or Sheets. Without media. Importing it merges.</string>
+    <string name="transfer_replaces_all">Replaces everything</string>
+    <string name="transfer_import_title">Import from…</string>
+    <string name="settings_export_categories">Export categories</string>
+    <string name="settings_export_categories_body">Share a list with friends (.json or .csv)</string>
+    <string name="settings_import_categories">Import categories</string>
+    <string name="settings_import_categories_body">Add a friend\'s list: only new posts come in</string>
+    <string name="export_categories_all">All</string>
+    <string name="export_categories_empty">You haven\'t created any category yet.</string>
+    <string name="transfer_share_chooser">Share list</string>
+    <string name="transfer_exported">File saved</string>
+    <string name="transfer_failed">It didn\'t work: %1$s</string>
+    <string name="password_title_set">Password for the backup</string>
+    <string name="password_title_enter">Enter the backup password</string>
+    <string name="password_field">Password</string>
+    <string name="password_repeat">Repeat password</string>
+    <string name="password_show">Show password</string>
+    <string name="password_hide">Hide password</string>
+    <string name="password_mismatch">Passwords don\'t match</string>
+    <string name="password_short">Short passwords are easy to guess: better 8 characters or more.</string>
+    <string name="password_warning">If you forget it, the backup can\'t be opened. Nobody can recover it.</string>
+    <string name="password_wrong">Wrong password</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_import">Import</string>
+    <string name="action_not_now">Not now</string>
+    <string name="import_preview_title">What will be imported</string>
+    <string name="import_exists_chip">Already exists</string>
+    <string name="import_conflict_label">Categories with the same name</string>
+    <string name="import_merge">Merge</string>
+    <string name="import_copy">Create copy</string>
+    <string name="import_nothing">Nothing to import: the file has no posts.</string>
+    <string name="import_done_none">Nothing new: you already had them all.</string>
+    <string name="recover_title">Recover media?</string>
+    <string name="recover_action">Recover media</string>
+    <string name="card_imported_short">Imported</string>
+    <string name="reader_imported_title">Imported without media</string>
+    <plurals name="import_new">
+        <item quantity="one">%d new</item>
+        <item quantity="other">%d new</item>
+    </plurals>
+    <plurals name="import_existing">
+        <item quantity="one">%d already saved</item>
+        <item quantity="other">%d already saved</item>
+    </plurals>
+    <plurals name="import_uncategorized">
+        <item quantity="one">%d without category</item>
+        <item quantity="other">%d without category</item>
+    </plurals>
+    <plurals name="import_discarded">
+        <item quantity="one">%d row without a valid link is skipped.</item>
+        <item quantity="other">%d rows without a valid link are skipped.</item>
+    </plurals>
+    <plurals name="import_done">
+        <item quantity="one">%d post imported</item>
+        <item quantity="other">%d posts imported</item>
+    </plurals>
+    <plurals name="recover_body">
+        <item quantity="one">Download the photos and videos of the %d imported post? It downloads in the background; you can also do it later from the post or with Regenerate.</item>
+        <item quantity="other">Download the photos and videos of the %d imported posts? They download one by one in the background; you can also do it later from each post or with Regenerate.</item>
+    </plurals>
+
+    <!-- Consejos: listas colaborativas, formatos y contraseña (paso 79) -->
+    <string name="tip_collab_title">Collaborative lists with friends</string>
+    <string name="tip_collab_intro">A category is a list you can share: all its posts, whatever network they come from. Your friend adds theirs and sends it back.</string>
+    <string name="tip_collab_step1">Settings → Export categories (or Categories → edit one → Share). Pick JSON and send it.</string>
+    <string name="tip_collab_step2">Your friend opens FeedVault → Settings → Import categories and picks the file.</string>
+    <string name="tip_collab_step3">They tap Recover media to download the photos and videos, add posts to the category and export it again.</string>
+    <string name="tip_collab_step4">You import their file: only the new posts come in. Your notes and tags stay as they were.</string>
+    <string name="tip_formats_title">Which format to choose</string>
+    <string name="tip_formats_zip">.zip: the full copy, with photos and videos. To move to another phone. Importing it replaces everything.</string>
+    <string name="tip_formats_fvault">.fvault: the same .zip, encrypted with a password. For keeping it in the cloud or on a USB stick.</string>
+    <string name="tip_formats_json">.json: all the data, no media. Importing it merges with what you have. The best one for sharing lists.</string>
+    <string name="tip_formats_csv">.csv: the same in a table, to open in Excel, Sheets or another app.</string>
+    <string name="tip_password_title">The encrypted backup password</string>
+    <string name="tip_password_body">It is never saved anywhere and nobody can recover it: if you forget it, the .fvault backup can\'t be opened. Keep it in your password manager. A long phrase is better than a short complicated word.</string>
+    <string name="categories_share">Share %1$s</string>
+    <string name="transfer_interrupted">The export was interrupted and nothing was saved. Try again.</string>
+    <!-- Copia automática -->
+    <string name="autobackup_title">Automatic backup</string>
+    <string name="autobackup_off">Off. When on, FeedVault saves a .zip copy of your whole vault to a folder you choose and keeps the newest ones.</string>
+    <string name="autobackup_never">On. The first copy is on its way.</string>
+    <string name="autobackup_last">Last copy: %1$s</string>
+    <string name="autobackup_failed">The last copy failed: %1$s</string>
+    <string name="autobackup_folder">Folder</string>
+    <string name="autobackup_folder_none">Choose a folder</string>
+    <string name="autobackup_interval">Frequency</string>
+    <string name="autobackup_interval_body">How often a new copy is made</string>
+    <string name="autobackup_every_24h">Every 24 h</string>
+    <string name="autobackup_every_week">Every week</string>
+    <plurals name="autobackup_every_days">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %1$d days</item>
+    </plurals>
+    <string name="autobackup_custom">Custom</string>
+    <string name="autobackup_custom_title">Custom frequency</string>
+    <string name="autobackup_custom_label">Days between copies</string>
+    <string name="autobackup_keep">Copies to keep</string>
+    <string name="autobackup_keep_body">Older automatic copies are replaced; your other files are never touched</string>
+    <string name="autobackup_keep_label">Copies</string>
+    <string name="autobackup_range">From %1$d to %2$d</string>
+    <string name="autobackup_now">Back up now</string>
+    <string name="autobackup_now_body">Make a copy in the folder right away</string>
+    <string name="transfer_share">Share</string>
+    <string name="categories_delete_title">Delete this category?</string>
+    <plurals name="categories_delete_body">
+        <item quantity="one">«%1$s» has %2$d saved post. It moves to No category; nothing is deleted.</item>
+        <item quantity="many">«%1$s» has %2$d saved posts. They move to No category; nothing is deleted.</item>
+        <item quantity="other">«%1$s» has %2$d saved posts. They move to No category; nothing is deleted.</item>
+    </plurals>
+    <string name="categories_delete">Delete %1$s</string>
+    <string name="filter_uncategorized">No category</string>
+    <plurals name="uncategorized_delete_title">
+        <item quantity="one">Delete the %1$d post with no category?</item>
+        <item quantity="other">Delete the %1$d posts with no category?</item>
+    </plurals>
+    <string name="uncategorized_delete_body">Their photos and videos are deleted from the phone too. This can’t be undone.</string>
+    <string name="uncategorized_deleted">%1$s posts deleted</string>
+    <string name="uncategorized_delete">Delete posts with no category</string>
+    <string name="uncategorized_open">Show posts with no category</string>
 </resources>

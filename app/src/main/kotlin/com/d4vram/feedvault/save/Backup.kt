@@ -16,7 +16,7 @@ import org.json.JSONObject
 /** Copia lista para importar: ya descomprimida y comprobada, a falta de que el usuario confirme. */
 data class PreparedBackup(val dir: File, val posts: Int, val createdAt: Long)
 
-class BackupException(message: String) : Exception(message)
+open class BackupException(message: String) : Exception(message)
 
 /**
  * Copia de seguridad en un ZIP: `manifest.json`, la base de datos (`feedvault.db`) y los medios (`media/…`).
@@ -60,6 +60,19 @@ class Backup(
                 zip.entry("$MEDIA/${file.relativeTo(mediaRoot).invariantSeparatorsPath}") { file.inputStream().use { input -> input.copyTo(it) } }
             }
         }
+    }
+
+    /**
+     * Igual que [export], pero cifrado con contraseña (.fvault, [VaultCrypto]). En streaming: no hace falta
+     * espacio libre para una segunda copia sin cifrar. Cerrar el ZIP cierra el cifrado, que escribe el último bloque.
+     */
+    suspend fun exportEncrypted(out: OutputStream, password: CharArray) = withContext(Dispatchers.IO) {
+        export(VaultCrypto.encrypting(out, password))
+    }
+
+    /** Descifra al vuelo y sigue como [prepare]. Contraseña mala → [WrongPasswordException], sin dejar temporales. */
+    suspend fun prepareEncrypted(input: InputStream, password: CharArray): PreparedBackup = withContext(Dispatchers.IO) {
+        prepare(VaultCrypto.decrypting(input.buffered(), password))
     }
 
     /** Descomprime en una carpeta temporal y comprueba manifest y base de datos, sin tocar nada del archivo actual. */
