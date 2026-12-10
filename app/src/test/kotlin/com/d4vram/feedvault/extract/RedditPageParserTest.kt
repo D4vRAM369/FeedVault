@@ -16,7 +16,8 @@ class RedditPageParserTest {
     @Test fun text_post_keeps_paragraphs_author_and_date() {
         val post = RedditPageParser.parse(fixture("page_text.html"))
         assertEquals("Programación con IA: lo que aprendí", post.title)
-        assertEquals("Primer párrafo del post.\n\n• uno\n\n• dos\n\nÚltimo párrafo.", post.text)
+        // Formato en Markdown (D-041): negrita, enlace relativo hecho absoluto, lista y cita.
+        assertEquals("Primer párrafo del **post**, con [la wiki](https://www.reddit.com/r/test/wiki).\n\n- uno\n- dos\n\n> Una cita.\n\nÚltimo párrafo.", post.text)
         assertEquals("u/usuario_ejemplo", post.authorHandle)
         assertEquals("Discusión", post.flair)
         assertEquals(1796061845000L, post.publishedAt)

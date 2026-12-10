@@ -56,7 +56,7 @@ class RedditExtractor(
         ExtractedPost(
             network = Network.REDDIT,
             title = data.optString("title").ifBlank { null },
-            text = data.optString("selftext").ifBlank { null },
+            text = data.optString("selftext").let(::unescapeSelftext).ifBlank { null },
             authorName = null,
             authorHandle = data.optString("author").ifBlank { null }?.let { "u/$it" },
             publishedAt = data.optDouble("created_utc").takeIf { !it.isNaN() }?.let { (it * 1000).toLong() },
@@ -168,6 +168,13 @@ class RedditExtractor(
         }
 
         /** «:emoji: Pregunta» → «Pregunta»: los emojis propios del subreddit llegan como `:nombre:` y sin imagen no dicen nada. */
+        /**
+         * `selftext` ya es Markdown (D-041), pero Reddit lo entrega con `&`, `<` y `>` escapados como en HTML,
+         * y el espacio invisible que usa para separar párrafos como `&#x200B;`.
+         */
+        internal fun unescapeSelftext(raw: String): String =
+            raw.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&").replace("&#x200B;", "").replace(Regex("\n{3,}"), "\n\n").trim()
+
         internal fun flair(raw: String?): String? = raw?.replace(Regex(""":[A-Za-z0-9_+-]+:"""), "")?.replace(Regex("""\s+"""), " ")?.trim()?.ifBlank { null }
 
         private val ID = Regex("[a-z0-9]+")

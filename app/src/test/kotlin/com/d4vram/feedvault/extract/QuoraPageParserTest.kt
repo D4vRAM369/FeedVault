@@ -21,7 +21,7 @@ class QuoraPageParserTest {
         val post = QuoraPageParser.parse(page("answer.html"), "$q/answer/Ana-Example")
         assertEquals(Network.QUORA, post.network)
         assertEquals("How do bees make honey?", post.title)
-        assertEquals("They collect nectar.\n\nThen they evaporate it.", post.text)
+        assertEquals("They collect nectar.\n\nThen they **evaporate** it.", post.text) // la negrita se conserva (D-041)
         assertEquals("Ana Example", post.authorName)
         assertEquals(Instant.parse("2022-03-04T05:06:07Z").toEpochMilli(), post.publishedAt)
         assertEquals(listOf("https://qph.cf2.quoracdn.net/main-qimg-1111bbbb"), post.media.map { it.url })

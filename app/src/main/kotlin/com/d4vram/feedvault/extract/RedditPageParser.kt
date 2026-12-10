@@ -15,7 +15,7 @@ import org.jsoup.nodes.Element
  */
 object RedditPageParser {
     fun parse(html: String): ExtractedPost {
-        val doc = Jsoup.parse(html)
+        val doc = Jsoup.parse(html, "https://www.reddit.com/") // base para los enlaces relativos del texto (/r/…, /u/…)
         val post = doc.selectFirst("shreddit-post")
         val title = post?.attr("post-title")?.ifBlank { null } ?: doc.meta("og:title")
             ?: throw ExtractionException("No Reddit post on the page")
@@ -37,15 +37,8 @@ object RedditPageParser {
         )
     }
 
-    /** Párrafos separados por una línea en blanco, como en el original. */
-    private fun text(body: Element): String? {
-        val blocks = body.select("p, li, blockquote, pre, h1, h2, h3")
-        // Solo los de fuera: un <p> dentro de un <li> ya va en el texto del <li>.
-        return blocks.filter { block -> block.parents().none { it in blocks } }
-            .map { (if (it.tagName() == "li") "• " else "") + it.wholeText().trim() }.filter { it.isNotBlank() && it != "• " }
-            .ifEmpty { listOf(body.wholeText().trim()) }
-            .joinToString("\n\n").ifBlank { null }
-    }
+    /** El texto con su formato (negritas, enlaces, listas, citas…) en Markdown (D-041). */
+    private fun text(body: Element): String? = HtmlMarkdown.convert(body).ifBlank { null }
 
     private fun media(post: Element): List<ExtractedMedia> {
         post.selectFirst("shreddit-player-2, shreddit-player")?.let { player -> video(player, post)?.let { return listOf(it) } }

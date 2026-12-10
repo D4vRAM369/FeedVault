@@ -12,7 +12,7 @@
       "id": "abc",
       "permalink": "/r/prueba/comments/abc/titulo/",
       "is_self": true,
-      "selftext": "Cuerpo con **markdown** & acentos.",
+      "selftext": "Cuerpo con **markdown** &amp; acentos.\n\n&amp;#x200B;\n\n&gt; cita",
       "link_flair_text": ":pregunta: Pregunta",
       "title": "Título del post",
       "post_hint": "self",

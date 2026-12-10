@@ -90,7 +90,7 @@ class RedditExtractorTest {
         val post = extractor.extract(postUrl)
         assertEquals(Network.REDDIT, post.network)
         assertEquals("Título del post", post.title)
-        assertEquals("Cuerpo con **markdown** & acentos.", post.text)
+        assertEquals("Cuerpo con **markdown** & acentos.\n\n> cita", post.text) // Markdown tal cual, sin el escapado HTML de Reddit
         assertEquals("u/autora", post.authorHandle)
         assertEquals(1764761095000L, post.publishedAt)
         assertTrue(post.media.isEmpty())

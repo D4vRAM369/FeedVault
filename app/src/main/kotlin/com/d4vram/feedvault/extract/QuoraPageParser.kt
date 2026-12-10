@@ -1,6 +1,7 @@
 package com.d4vram.feedvault.extract
 
 import com.d4vram.feedvault.data.MediaType
+import com.d4vram.feedvault.model.Markdown
 import com.d4vram.feedvault.model.Network
 import java.time.OffsetDateTime
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -30,9 +31,10 @@ object QuoraPageParser {
         }
         // Enlace a una respuesta que no está en la página: se guarda la pregunta y el post queda PARCIAL.
         val author = (answer ?: question).optJSONObject("author")
-        val ldBody = (answer ?: question).optString("text").let(::plainText)
-        // Si la página muestra esa misma respuesta más larga (desplegada), manda la página.
-        val body = answer?.let { mainBlock(doc) }?.text?.takeIf { ldBody != null && ldBody.take(40) in it && it.length > ldBody.length } ?: ldBody
+        val ldBody = (answer ?: question).optString("text").let(::markdown)
+        val ldPlain = ldBody?.let(Markdown::plain)
+        // Si la página muestra esa misma respuesta más larga (desplegada), manda la página. Se coteja el texto sin marcas.
+        val body = answer?.let { mainBlock(doc) }?.takeIf { ldPlain != null && ldPlain.take(40) in it.plain && it.plain.length > ldPlain.length }?.text ?: ldBody
         return ExtractedPost(
             network = Network.QUORA,
             title = questionText,
@@ -62,14 +64,14 @@ object QuoraPageParser {
         val block = when {
             article != null -> null
             // Con vista previa: el bloque de párrafos más largo, solo si empieza como ella (que viene recortada).
-            start != null -> mainBlock(doc)?.takeIf { start in it.text && it.text.length > preview.length }
+            start != null -> mainBlock(doc)?.takeIf { start in it.plain && it.plain.length > preview.length }
             // Sin ninguna og: (página ya hidratada por el WebView): el bloque más largo, sin nada con qué cotejarlo.
             // ponytail: en una publicación solo de imagen sin og: podría coger un comentario; cotejar con el <title> si pasa.
             doc.selectFirst("meta[property^=og:]") == null -> mainBlock(doc)
             // Con og: pero sin descripción: la publicación no tiene texto (solo imagen); el bloque más largo sería un comentario.
             else -> null
         }
-        val text = article?.optString("articleBody")?.let(::plainText) ?: block?.text ?: preview
+        val text = article?.optString("articleBody")?.let(::markdown) ?: block?.text ?: preview
         val ogImage = listOfNotNull(doc.selectFirst("meta[property=og:image]")?.absUrl("content")?.takeIf { "main-qimg" in it }).map(::fullSize)
         val images = block?.images.orEmpty().ifEmpty { ogImage }
         if (title == null && text == null && images.isEmpty()) throw ExtractionException("No Quora question on the page")
@@ -115,13 +117,14 @@ object QuoraPageParser {
      */
     private fun images(answerText: String, doc: Document, body: String?): List<ExtractedMedia> {
         val inText = Jsoup.parse(answerText, doc.location()).select("img[src]").map { it.absUrl("src") }
-        val start = body?.take(40)
-        val inPage = mainBlock(doc)?.takeIf { start != null && start in it.text }?.images.orEmpty()
+        val start = body?.let(Markdown::plain)?.take(40)
+        val inPage = mainBlock(doc)?.takeIf { start != null && start in it.plain }?.images.orEmpty()
         val urls = inText.ifEmpty { inPage }.ifEmpty { listOfNotNull(doc.selectFirst("meta[property=og:image]")?.absUrl("content")?.takeIf { "main-qimg" in it }) }
         return urls.filter { it.toHttpUrlOrNull() != null }.map(::fullSize).distinct().map { ExtractedMedia(MediaType.IMAGE, it) }
     }
 
-    private class Block(val text: String, val images: List<String>)
+    /** `text` en Markdown para guardar; `plain` sin marcas, para cotejar con la vista previa o el JSON-LD. */
+    private class Block(val text: String, val plain: String, val images: List<String>)
 
     /**
      * El contenido que se ve: los párrafos agrupados por su contenedor, y gana el que más texto suma.
@@ -129,22 +132,21 @@ object QuoraPageParser {
      */
     private fun mainBlock(doc: Document): Block? {
         val best = doc.select("p").groupBy { it.parent() }.maxByOrNull { (_, ps) -> ps.sumOf { it.text().length } } ?: return null
-        val text = best.value.map { it.text().trim() }.filter { it.isNotEmpty() }.joinToString("\n\n").ifBlank { return null }
+        val plain = best.value.map { it.text().trim() }.filter { it.isNotEmpty() }.joinToString("\n\n").ifBlank { return null }
+        val text = HtmlMarkdown.convert(best.value).ifBlank { plain }
         val area = best.key?.parent() ?: best.key
         val images = area?.select("img")?.mapNotNull { img -> (img.absUrl("src").takeIf { "main-qimg" in it } ?: img.absUrl("data-src").takeIf { "main-qimg" in it }) }
             .orEmpty().map(::fullSize).distinct()
-        return Block(text, images)
+        return Block(text, plain, images)
     }
 
     /** `main-qimg-<id>-lq` (versión borrosa de carga) → `main-qimg-<id>`, la de tamaño completo. */
     private fun fullSize(url: String) = url.replace(Regex("""-(lq|pjlq)(?=$|[?.])"""), "")
 
-    /** El texto puede venir en HTML: párrafos separados por línea en blanco, sin etiquetas. */
-    private fun plainText(text: String): String? {
+    /** El texto puede venir en HTML: se pasa a Markdown con su formato (D-041). Si ya es texto plano, tal cual. */
+    private fun markdown(text: String): String? {
         if ('<' !in text) return text.trim().ifBlank { null }
-        val body = Jsoup.parse(text).body()
-        val blocks = body.select("p, li").map { it.text().trim() }.filter { it.isNotEmpty() }
-        return (if (blocks.isEmpty()) body.text() else blocks.joinToString("\n\n")).trim().ifBlank { null }
+        return HtmlMarkdown.convert(Jsoup.parse(text, "https://www.quora.com/").body()).ifBlank { null }
     }
 
     /** `quora.com/<pregunta>/answer/<autor>` → `<autor>`. */
