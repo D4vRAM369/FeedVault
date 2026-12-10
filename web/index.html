@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FeedVault · visor</title>
+<!-- ponytail: sql.js desde CDN; el CDN solo sirve la librería, el ZIP nunca sale del navegador. Copiarlo a web/vendor/ si se quiere 100 % offline. -->
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist/sql-wasm.js"></script>
+<style>
+  :root { --primary:#0A6A5B; --bg:#F7F5F0; --on:#121D23; --muted:#445259; --card:#fff; --line:#E5E3DC; }
+  @media (prefers-color-scheme: dark) { :root { --primary:#7FD6C3; --bg:#0F1416; --on:#E1E3E0; --muted:#A9B4B8; --card:#1A2124; --line:#2C3538; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--on); }
+  header { position:sticky; top:0; z-index:1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0 8px 0 0; color:var(--primary); }
+  input[type=search], select { padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--on); font:inherit; }
+  input[type=search] { flex:1; min-width:160px; }
+  label { display:flex; gap:4px; align-items:center; color:var(--muted); }
+  #drop { margin:15vh auto; max-width:460px; padding:40px; text-align:center; border:2px dashed var(--line); border-radius:16px; color:var(--muted); }
+  #drop.over { border-color:var(--primary); }
+  #count { color:var(--muted); padding:8px 16px 0; }
+  #grid { columns:250px; column-gap:12px; padding:12px 16px 40px; }   /* masonry: cada tarjeta mide lo que su contenido, sin huecos */
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; break-inside:avoid; margin-bottom:12px; }
+  .card:focus-visible { outline:2px solid var(--primary); }
+  .cover { position:relative; }
+  .thumb { max-height:360px; min-height:120px; background:var(--line); object-fit:cover; width:100%; display:block; }
+  .play { position:absolute; inset:auto 8px 8px auto; background:#000a; color:#fff; border-radius:99px; padding:2px 10px; font-size:13px; }
+  .net { font-weight:600; }
+  .rich p { margin:0 0 .7em; white-space:pre-line; }
+  .rich ul { margin:0 0 .7em; padding-left:1.3em; }
+  .rich li { margin-bottom:.3em; }
+  .hash { color:var(--primary); }
+  .rich a { word-break:break-all; }
+  .body { padding:10px 12px; display:flex; flex-direction:column; gap:4px; }
+  .meta { font-size:13px; color:var(--muted); display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .dot { width:10px; height:10px; border-radius:50%; flex:none; }
+  .snippet { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; white-space:pre-line; }
+  .tag { font-size:12px; padding:1px 8px; border-radius:99px; background:var(--line); }
+  .bad { color:#BA1A1A; }
+  dialog { max-width:min(760px, 94vw); width:100%; border:none; border-radius:16px; background:var(--card); color:var(--on); padding:20px; }
+  dialog::backdrop { background:#0008; }
+  dialog img, dialog video { max-width:100%; border-radius:8px; display:block; margin:8px 0; }
+  dialog .nav { display:flex; gap:8px; align-items:center; }
+  dialog .note { border-left:3px solid var(--primary); padding-left:10px; color:var(--muted); white-space:pre-wrap; }
+  a { color:var(--primary); }
+  button { font:inherit; padding:6px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--on); cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FeedVault</h1>
+  <input type="search" id="q" placeholder="Buscar…" disabled>
+  <select id="cat" disabled><option value="">Todas las categorías</option></select>
+  <select id="net" disabled><option value="">Todas las redes</option></select>
+  <label><input type="checkbox" id="fav" disabled> Favoritos</label>
+  <label><input type="checkbox" id="arch" disabled> Archivados</label>
+</header>
+<div id="drop">
+  <p><strong>Abre una copia de FeedVault</strong> (el <code>.zip</code> de «Exportar copia»).</p>
+  <p>Arrástrala aquí o <input type="file" id="file" accept=".zip"></p>
+  <p style="font-size:13px">Solo lectura. Nada se sube a ningún sitio: todo se lee dentro de este navegador.</p>
+</div>
+<div id="count"></div>
+<div id="grid"></div>
+<dialog id="detail"></dialog>
+
+<script>
+"use strict";
+let zip, db;                      // índice del ZIP y base de datos abierta
+const urls = new Map();           // ruta → object URL ya creado (no se descomprime dos veces)
+const $ = id => document.getElementById(id);
+
+/* ---------- Lector de ZIP perezoso: lee el índice central y descomprime cada entrada al pedirla.
+   Así un backup de varios GB no se carga entero en memoria. Soporta ZIP64 (Java lo usa pasado 4 GB). */
+async function readZip(file) {
+  const buf = async (start, end) => new DataView(await file.slice(start, end).arrayBuffer());
+  const tailStart = Math.max(0, file.size - 65557);
+  const tail = await buf(tailStart, file.size);
+  let eocd = -1;
+  for (let i = tail.byteLength - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("No es un ZIP");
+  let count = tail.getUint16(eocd + 10, true), cdSize = tail.getUint32(eocd + 12, true), cdOff = tail.getUint32(eocd + 16, true);
+  if (count === 0xFFFF || cdOff === 0xFFFFFFFF) {           // ZIP64: el localizador va justo antes del EOCD
+    const loc = eocd - 20;
+    if (loc < 0 || tail.getUint32(loc, true) !== 0x07064b50) throw new Error("ZIP64 sin localizador");
+    const z64 = await buf(Number(tail.getBigUint64(loc + 8, true)), Number(tail.getBigUint64(loc + 8, true)) + 56);
+    count = Number(z64.getBigUint64(32, true)); cdSize = Number(z64.getBigUint64(40, true)); cdOff = Number(z64.getBigUint64(48, true));
+  }
+  const cd = await buf(cdOff, cdOff + cdSize), dec = new TextDecoder();
+  const entries = new Map();
+  for (let p = 0, n = 0; n < count; n++) {
+    if (cd.getUint32(p, true) !== 0x02014b50) throw new Error("Índice del ZIP dañado");
+    const method = cd.getUint16(p + 10, true), nameLen = cd.getUint16(p + 28, true), extraLen = cd.getUint16(p + 30, true), commLen = cd.getUint16(p + 32, true);
+    let comp = cd.getUint32(p + 20, true), size = cd.getUint32(p + 24, true), off = cd.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nameLen));
+    for (let e = p + 46 + nameLen; e < p + 46 + nameLen + extraLen; ) {   // campo extra 0x0001 = tamaños/offset de 64 bits
+      const id = cd.getUint16(e, true), len = cd.getUint16(e + 2, true);
+      if (id === 1) {
+        let q = e + 4;
+        if (size === 0xFFFFFFFF) { size = Number(cd.getBigUint64(q, true)); q += 8; }
+        if (comp === 0xFFFFFFFF) { comp = Number(cd.getBigUint64(q, true)); q += 8; }
+        if (off === 0xFFFFFFFF) { off = Number(cd.getBigUint64(q, true)); }
+      }
+      e += 4 + len;
+    }
+    entries.set(name, { method, comp, off });
+    p += 46 + nameLen + extraLen + commLen;
+  }
+  return {
+    has: name => entries.has(name),
+    async blob(name, type = "") {
+      const e = entries.get(name);
+      if (!e) return null;
+      const lh = await buf(e.off, e.off + 30);              // cabecera local: su "extra" puede medir distinto que en el índice
+      const start = e.off + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+      const raw = file.slice(start, start + e.comp);
+      if (e.method === 0) return raw.slice(0, raw.size, type);
+      if (e.method !== 8) throw new Error("Compresión no soportada: " + e.method);
+      return new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw")), { headers: { "Content-Type": type } }).blob();
+    },
+  };
+}
+
+/* ---------- Abrir la copia */
+async function openBackup(file) {
+  $("drop").innerHTML = "<p>Abriendo…</p>";
+  try {
+    zip = await readZip(file);
+    const manifest = JSON.parse(await (await zip.blob("manifest.json")).text());
+    if (manifest.app !== "FeedVault") throw new Error("No es una copia de FeedVault");
+    const bytes = new Uint8Array(await (await zip.blob("feedvault.db")).arrayBuffer());
+    bytes[18] = bytes[19] = 1;     // Room usa WAL; en memoria no hay archivo -wal, así que se abre como diario clásico (solo lectura)
+    const SQL = await initSqlJs({ locateFile: f => "https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist/" + f });
+    db = new SQL.Database(bytes);
+    if (manifest.schemaVersion > 5) console.warn("Copia de una versión más nueva del esquema:", manifest.schemaVersion);
+    $("drop").remove();
+    fillFilters();
+    render();
+  } catch (err) {
+    $("drop").innerHTML = `<p class="bad"></p><p><input type="file" accept=".zip" onchange="openBackup(this.files[0])"></p>`;
+    $("drop").querySelector(".bad").textContent = "No se pudo abrir: " + err.message;
+  }
+}
+
+const rows = (sql, params = []) => {
+  const st = db.prepare(sql); st.bind(params);
+  const out = []; while (st.step()) out.push(st.getAsObject()); st.free(); return out;
+};
+const hex = argb => "#" + ((argb >>> 0) & 0xFFFFFF).toString(16).padStart(6, "0");   // colorArgb es Int con signo en Kotlin
+let cats = new Map();
+
+function fillFilters() {
+  cats = new Map(rows("SELECT * FROM Category ORDER BY position").map(c => [c.id, c]));
+  for (const c of cats.values()) $("cat").add(new Option(c.name, c.id));
+  for (const { network } of rows("SELECT DISTINCT network FROM Post ORDER BY network")) $("net").add(new Option(network, network));
+  for (const id of ["q", "cat", "net", "fav", "arch"]) { $(id).disabled = false; $(id).addEventListener("input", render); }
+}
+
+/* ---------- Biblioteca */
+function query() {
+  const where = [$("arch").checked ? "p.archived = 1" : "p.archived = 0"], params = [];
+  if ($("cat").value) { where.push("p.categoryId = ?"); params.push(+$("cat").value); }
+  if ($("net").value) { where.push("p.network = ?"); params.push($("net").value); }
+  if ($("fav").checked) where.push("p.favorite = 1");
+  const run = (extra, extraParams) => rows(`SELECT p.*,
+      (SELECT localPath FROM Media m WHERE m.postId = p.id AND m.type != 'VIDEO' AND m.localPath IS NOT NULL ORDER BY position LIMIT 1) AS cover,
+      (SELECT localPath FROM Media m WHERE m.postId = p.id AND m.type = 'VIDEO' AND m.localPath IS NOT NULL ORDER BY position LIMIT 1) AS coverVideo,
+      (SELECT group_concat(t.name, char(1)) FROM PostTagCrossRef x JOIN Tag t ON t.id = x.tagId WHERE x.postId = p.id) AS tags
+    FROM Post p WHERE ${[...where, ...extra].join(" AND ")} ORDER BY p.savedAt DESC`, [...params, ...extraParams]);
+  const q = $("q").value.trim();
+  if (!q) return run([], []);
+  // FTS4 con prefijo: solo letras y números (FTS4 no admite "palabra"*) y en minúscula (OR/AND/NEAR en mayúscula son operadores)
+  const words = q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  if (!words.length) return run([], []);
+  try { return run(["p.id IN (SELECT rowid FROM PostFts WHERE PostFts MATCH ?)"], [words.map(w => w + "*").join(" ")]); }
+  catch { // ponytail: si el MATCH falla (sql.js sin FTS4), búsqueda simple con LIKE
+    const like = "%" + q + "%";
+    return run(["(p.title LIKE ? OR p.text LIKE ? OR p.authorName LIKE ? OR p.authorHandle LIKE ? OR p.note LIKE ?)"], Array(5).fill(like));
+  }
+}
+
+const seen = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  seen.unobserve(e.target);
+  const video = e.target.tagName === "VIDEO";
+  // ponytail: la portada de vídeo descomprime el vídeo entero (el ZIP no deja leer solo el principio de una entrada deflate). Miniaturas propias si pesa.
+  mediaUrl(e.target.dataset.src, video ? "video/mp4" : "").then(u => { if (u) e.target.src = video ? u + "#t=1" : u; });
+}), { rootMargin: "300px" });
+
+async function mediaUrl(path, type = "") {
+  if (!path) return null;
+  if (!urls.has(path)) urls.set(path, zip.blob("media/" + path, type).then(b => b && URL.createObjectURL(b)));
+  return urls.get(path);
+}
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const date = ms => ms ? new Date(ms).toLocaleDateString() : "";
+const NETS = { X: "X", YOUTUBE: "YouTube", TIKTOK: "TikTok", BLUESKY: "Bluesky", WEB: "Web" };
+const netName = n => NETS[n] || n.charAt(0) + n.slice(1).toLowerCase();   // INSTAGRAM → Instagram
+
+function meta(p) {
+  const m = el("div", "meta");
+  const c = cats.get(p.categoryId);
+  if (c) { const d = el("span", "dot"); d.style.background = hex(c.colorArgb); d.title = c.name; m.append(d); }
+  m.append(el("span", "net", netName(p.network)));
+  m.append(el("span", null, [p.authorName || p.authorHandle, date(p.savedAt)].filter(Boolean).join(" · ")));
+  if (p.favorite) m.append(el("span", null, "★"));
+  if (p.status !== "OK") m.append(el("span", "bad", p.status));
+  return m;
+}
+
+/* Texto con formato a partir de texto plano: párrafos, listas (•, -, *), enlaces y #hashtags/@menciones.
+   Todo con nodos DOM y textContent: nada del post se interpreta como HTML. */
+const LINK = /(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)\]'»])|((?<![\p{L}\p{N}_])[#@][\p{L}\p{N}_]+)/gu;
+function inline(node, s) {
+  let last = 0;
+  for (const m of s.matchAll(LINK)) {
+    node.append(s.slice(last, m.index));
+    if (m[1]) { const a = el("a", null, m[1]); a.href = m[1]; a.target = "_blank"; a.rel = "noopener noreferrer"; node.append(a); }
+    else node.append(el("span", "hash", m[2]));
+    last = m.index + m[0].length;
+  }
+  node.append(s.slice(last));
+}
+const BULLET = /^\s*[•\-*·▪►]\s+/;
+function rich(text) {
+  const box = el("div", "rich");
+  let ul = null;                                         // una lista sigue aunque haya líneas en blanco entre puntos
+  for (const block of text.split(/\n\s*\n/)) {
+    let p = null;
+    for (const line of block.split("\n")) {
+      if (BULLET.test(line)) {
+        p = null;
+        if (!ul) box.append(ul = el("ul"));
+        const li = el("li"); inline(li, line.replace(BULLET, "")); ul.append(li);
+      } else {
+        ul = null;
+        if (p) p.append("\n"); else box.append(p = el("p"));
+        inline(p, line);
+      }
+    }
+  }
+  return box;
+}
+
+let shown = [];                                           // lista visible, para pasar de post con ← →
+function render() {
+  shown = query();
+  $("count").textContent = `${shown.length} post${shown.length === 1 ? "" : "s"}`;
+  const grid = $("grid"); grid.replaceChildren();
+  for (const p of shown) {
+    const card = el("div", "card"); card.tabIndex = 0;
+    const src = p.cover || p.coverVideo;
+    if (src) {
+      const box = el("div", "cover");
+      const media = el(p.cover ? "img" : "video", "thumb");
+      if (p.cover) media.alt = ""; else { media.muted = true; media.preload = "metadata"; box.append(el("span", "play", "▶")); }
+      media.dataset.src = src; seen.observe(media);
+      box.prepend(media); card.append(box);
+    }
+    const body = el("div", "body");
+    body.append(meta(p));
+    if (p.title) body.append(el("strong", null, p.title));
+    body.append(el("div", "snippet", p.text || p.originalUrl));
+    if (p.tags) { const t = el("div", "meta"); p.tags.split("\u0001").forEach(n => t.append(el("span", "tag", n))); body.append(t); }
+    card.append(body);
+    card.onclick = card.onkeydown = ev => { if (ev.type === "click" || ev.key === "Enter") showPost(p); };
+    grid.append(card);
+  }
+}
+
+/* ---------- Detalle */
+let current = null;
+function showPost(p) {
+  current = p;
+  const d = $("detail"); d.replaceChildren();          // quitar los nodos también para los vídeos que sonaban
+  d.append(meta(p));
+  if (p.flair) d.append(el("div", "meta", p.flair));
+  if (p.title) d.append(el("h2", null, p.title));
+  if (p.text) d.append(rich(p.text));
+  if (p.status === "FAILED" && p.failureReason) d.append(el("p", "bad", p.failureReason));
+  for (const m of rows("SELECT * FROM Media WHERE postId = ? ORDER BY position", [p.id])) {
+    if (!m.localPath) { d.append(el("p", "meta", `${m.type} no guardado`)); continue; }
+    const isVideo = m.type === "VIDEO";
+    const node = el(isVideo ? "video" : "img");
+    if (isVideo) { node.controls = true; node.playsInline = true; } else node.alt = "";
+    d.append(node);
+    mediaUrl(m.localPath, isVideo ? "video/mp4" : "").then(u => { if (u) node.src = u; });
+  }
+  if (p.note) d.append(el("p", "note", p.note));
+  const i = shown.indexOf(p);
+  const btn = (label, fn, off) => { const b = el("button", null, label); b.onclick = fn; b.disabled = off; return b; };
+  const link = el("a", null, "Abrir original"); link.href = p.originalUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
+  const nav = el("span", "nav");
+  nav.append(btn("←", () => step(-1), i <= 0), el("span", null, `${i + 1} / ${shown.length}`), btn("→", () => step(1), i >= shown.length - 1), btn("Cerrar", () => d.close()));
+  const foot = el("p", "meta"); foot.append(link, nav); foot.style.justifyContent = "space-between";
+  d.append(foot);
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+function step(delta) { const n = shown[shown.indexOf(current) + delta]; if (n) showPost(n); }
+$("detail").addEventListener("click", e => { if (e.target === $("detail")) $("detail").close(); });
+$("detail").addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+$("detail").addEventListener("close", () => $("detail").querySelectorAll("video").forEach(v => v.pause()));
+
+/* ---------- Entrada: selector o arrastrar y soltar */
+$("file").onchange = e => e.target.files[0] && openBackup(e.target.files[0]);
+document.addEventListener("dragover", e => { e.preventDefault(); $("drop")?.classList.add("over"); });
+document.addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && $("drop")) openBackup(f); });
+</script>
+</body>
+</html>
