@@ -125,6 +125,14 @@ class TransferTest {
         assertEquals("GTA VI (2)", dao.categories().single { it.id == dao.getById(ids.single())!!.categoryId }.name)
     }
 
+    @Test fun import_copy_twice_noEmptyDuplicateCategories() = runTest {
+        category("GTA VI")
+        val file = incoming(tp("https://a.com/1"))
+        importAll(file, CategoryConflict.COPY)
+        importAll(file, CategoryConflict.COPY) // ya lo tiene: no debe crear «GTA VI (3)» vacía
+        assertEquals(listOf("GTA VI", "GTA VI (2)"), dao.categories().map { it.name })
+    }
+
     @Test fun import_onlySelectedCategories() = runTest {
         val file = incoming(tp("https://a.com/1"), tp("https://a.com/2", category = "Recetas"), tp("https://a.com/3", category = null),
             categories = listOf(TransferCategory("GTA VI", 7, null), TransferCategory("Recetas", 8, null)))

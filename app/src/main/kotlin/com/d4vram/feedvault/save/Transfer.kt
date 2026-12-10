@@ -112,12 +112,14 @@ class Transfer(
                 val category = p.category
                 if (category == null && !includeUncategorized) continue
                 if (category != null && category.key() !in wanted) continue
-                val catId = category?.let { categoryId(it) }
                 val existing = dao.findByUrl(url)
+                // La categoría se resuelve (y, con «Crear copia», se crea) solo si algún post va a entrar en ella:
+                // reimportar lo que ya tienes no deja «GTA VI (3)» vacías.
                 val id = if (existing != null) {
-                    if (existing.categoryId == null && catId != null) dao.setCategory(existing.id, catId)
+                    if (existing.categoryId == null && category != null) dao.setCategory(existing.id, categoryId(category))
                     existing.id
                 } else {
+                    val catId = category?.let { categoryId(it) }
                     dao.insertOrGetId(
                         Post(
                             canonicalUrl = url, originalUrl = p.url, network = Network.fromCanonicalUrl(url), title = p.title, text = p.text,
