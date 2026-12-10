@@ -92,6 +92,7 @@ Most saved posts are never opened again. **Marea** (Spanish for "tide") fixes th
 - [Quick start](#quick-start)
 - [Build](#build)
 - [Backup and restore](#backup-and-restore)
+- [Web viewer (read-only)](#web-viewer-read-only)
 - [How it works](#how-it-works)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
@@ -191,6 +192,29 @@ The APK is in `app/build/outputs/apk/fdroid/debug/`.
 ## Backup and restore
 
 **Settings → Export backup** writes a `.zip` with the database and all media. **Settings → Import backup** checks the file (format, version, integrity) before replacing anything, then restarts the app with the restored archive.
+
+## Web viewer (read-only)
+
+Browse your archive on a computer. [`web/index.html`](web/index.html) is a single page that opens a FeedVault backup `.zip` in the browser:
+
+- Library with image and video covers, category colours, favourites and tags.
+- Filters by category, network, favourites and archived.
+- Search through the same full-text index as the app.
+- Post detail with text, lists and links, all photos and videos, your note and a link to the original. Use ← → to move between posts.
+
+It is **read-only**: it never changes the backup. It works **offline** and makes no network requests: the file is read inside your browser and nothing is uploaded. SQLite runs in the page through [sql.js](https://github.com/sql-js/sql.js) (MIT), bundled in `web/vendor/`. Large backups are fine, because each photo or video is only unpacked when it is shown.
+
+**How to use it**
+
+1. In the app, go to **Settings → Export backup** and copy the `.zip` to your computer.
+2. Get the `web/` folder: clone this repository, or on GitHub use **Code → Download ZIP** and unzip it.
+3. Open `web/index.html` in a recent Chrome, Edge, Firefox or Safari (double-click works, no server needed).
+4. Drag the backup onto the page, or pick it with the file button.
+
+**Roadmap**
+
+- Online copy on GitHub Pages, so you can use it without downloading anything (it would still read your file locally).
+- Marea in the browser: rediscover random saves from your archive.
 
 ## How it works
 

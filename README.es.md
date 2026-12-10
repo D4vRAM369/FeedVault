@@ -82,6 +82,7 @@
 - [Uso rápido](#uso-rápido)
 - [Compilar](#compilar)
 - [Copia de seguridad](#copia-de-seguridad)
+- [Visor web (solo lectura)](#visor-web-solo-lectura)
 - [Cómo funciona](#cómo-funciona)
 - [Hoja de ruta](#hoja-de-ruta)
 - [Contribuir](#contribuir)
@@ -181,6 +182,29 @@ El APK queda en `app/build/outputs/apk/fdroid/debug/`.
 ## Copia de seguridad
 
 **Ajustes → Exportar copia** crea un `.zip` con la base de datos y todos los medios. **Ajustes → Importar copia** comprueba el archivo (formato, versión, integridad) antes de reemplazar nada y reinicia la app con el archivo restaurado.
+
+## Visor web (solo lectura)
+
+Para ver tu archivo en el ordenador. [`web/index.html`](web/index.html) es una sola página que abre en el navegador el `.zip` de una copia de FeedVault:
+
+- Biblioteca con portadas de fotos y vídeos, colores de categoría, favoritos y etiquetas.
+- Filtros por categoría, red, favoritos y archivados.
+- Búsqueda con el mismo índice de texto completo que la app.
+- Detalle de cada post con el texto, listas y enlaces, todas las fotos y vídeos, tu nota y el enlace al original. Con ← → pasas de un post a otro.
+
+Es **solo de lectura**: nunca modifica la copia. Funciona **sin conexión** y no hace ninguna petición de red: el archivo se lee dentro del navegador y no se sube a ningún sitio. SQLite funciona en la página gracias a [sql.js](https://github.com/sql-js/sql.js) (MIT), incluido en `web/vendor/`. Las copias grandes no son problema, porque cada foto o vídeo solo se descomprime cuando se muestra.
+
+**Cómo usarlo**
+
+1. En la app, entra en **Ajustes → Exportar copia** y pasa el `.zip` al ordenador.
+2. Consigue la carpeta `web/`: clona este repositorio o, en GitHub, usa **Code → Download ZIP** y descomprímelo.
+3. Abre `web/index.html` en un Chrome, Edge, Firefox o Safari recientes (vale con doble clic, no hace falta servidor).
+4. Arrastra la copia a la página o elígela con el botón de archivo.
+
+**Hoja de ruta**
+
+- Copia en línea en GitHub Pages, para usarlo sin descargar nada (seguiría leyendo tu archivo en local).
+- Marea en el navegador: redescubrir guardados al azar de tu archivo.
 
 ## Cómo funciona
 
