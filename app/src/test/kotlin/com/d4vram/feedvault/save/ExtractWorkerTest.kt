@@ -259,6 +259,47 @@ class ExtractWorkerTest {
         assertEquals(SaveStatus.OK, app.container.postDao.getById(id)!!.status)
     }
 
+    private suspend fun regen(id: Long) = TestListenableWorkerBuilder<ExtractWorker>(app)
+        .setInputData(workDataOf(ExtractWorker.KEY_POST_ID to id, ExtractWorker.KEY_REGENERATE to true))
+        .build()
+        .doWork()
+
+    @Test fun regenerate_updates_text_keeps_saved_media_and_reports_it() = runTest {
+        server.enqueue(MockResponse().setHeader("Content-Type", "image/jpeg").setBody(Buffer().write(ByteArray(10))))
+        val media = listOf(ExtractedMedia(MediaType.IMAGE, server.url("/i").toString()))
+        val (id, _) = run(specificFails = false, media = media)
+        val path = app.container.postDao.mediaFor(id).single().localPath!!
+        app.container.postDao.setText(id, "sin formato")
+        val result = regen(id) as ListenableWorker.Result.Success
+        assertEquals("Texto del post", app.container.postDao.getById(id)!!.text)
+        assertEquals(path, app.container.postDao.mediaFor(id).single().localPath)
+        assertEquals(1, server.requestCount) // la imagen no se volvió a bajar
+        assertEquals(RegenReport(textChanged = true, kept = 1), RegenReport.from(result.outputData))
+    }
+
+    @Test fun regenerate_keeps_the_full_x_text_and_heals_the_cut() = runTest {
+        // Tuit largo ya completado por la captura; el CDN vuelve a dar el recorte (incompleto).
+        app = testApp(ExtractorRegistry(listOf(FakeExtractor(Network.X, false, text = "Hola\n\n~ Uno", complete = false)), FakeExtractor(Network.WEB, false)))
+        val id = (app.container.saveRepository.save("https://x.com/a/status/1") as SaveOutcome.Enqueued).postId
+        work(id)
+        app.container.postDao.setText(id, "Hola\n\n~ Uno\n~ Dos")
+        val report = RegenReport.from((regen(id) as ListenableWorker.Result.Success).outputData)!!
+        val post = app.container.postDao.getById(id)!!
+        assertEquals("Hola\n\n~ Uno\n~ Dos", post.text)
+        assertEquals(SaveStatus.OK, post.status)
+        assertTrue(report.keptLongerText)
+    }
+
+    @Test fun regenerate_that_fails_reports_why_and_keeps_the_post() = runTest {
+        val (id, _) = run(specificFails = false)
+        swap(ExtractorRegistry(listOf(FakeExtractor(Network.X, fails = true)), FakeExtractor(Network.WEB, fails = true)))
+        val result = TestListenableWorkerBuilder<ExtractWorker>(app)
+            .setInputData(workDataOf(ExtractWorker.KEY_POST_ID to id, ExtractWorker.KEY_REGENERATE to true))
+            .setRunAttemptCount(2).build().doWork() as ListenableWorker.Result.Success
+        assertTrue(RegenReport.from(result.outputData)!!.error != null)
+        assertEquals(SaveStatus.OK, app.container.postDao.getById(id)!!.status)
+    }
+
     @Test fun missing_post_succeeds_so_a_bulk_chain_goes_on() = runTest {
         app = testApp(ExtractorRegistry(emptyList(), FakeExtractor(Network.WEB, fails = false)))
         assertEquals(ListenableWorker.Result.success(), forced(999))

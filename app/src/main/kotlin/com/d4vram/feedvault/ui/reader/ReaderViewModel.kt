@@ -6,7 +6,12 @@ import com.d4vram.feedvault.data.Category
 import com.d4vram.feedvault.data.PostDao
 import com.d4vram.feedvault.data.Tag
 import com.d4vram.feedvault.data.VaultRepository
+import com.d4vram.feedvault.save.ExtractWorker
+import com.d4vram.feedvault.save.RegenReport
 import com.d4vram.feedvault.save.SaveRepository
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.d4vram.feedvault.ui.components.PostUi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,6 +31,11 @@ data class ReaderState(
     val mediaBytes: Long,
 )
 
+sealed interface RegenUi {
+    data object Running : RegenUi
+    data class Done(val report: RegenReport) : RegenUi
+}
+
 /** Estado del lector: null = cargando; [Gone] = el post ya no existe (se borró). */
 sealed interface ReaderUi {
     data object Loading : ReaderUi
@@ -39,6 +49,7 @@ class ReaderViewModel(
     postDao: PostDao,
     private val vault: VaultRepository,
     private val saver: SaveRepository,
+    private val workManager: WorkManager,
 ) : ViewModel() {
     init {
         viewModelScope.launch { vault.markOpened(postId) }
@@ -65,6 +76,27 @@ class ReaderViewModel(
     fun setNote(note: String) = viewModelScope.launch { vault.setNote(postId, note) }
     fun setText(text: String) = viewModelScope.launch { vault.setText(postId, text) }
     fun retry() = viewModelScope.launch { saver.retry(postId) }
+
+    /** Tras pulsar «Regenerar medios»: el trabajo en marcha y luego su informe, para el chip. null = no hay chip. */
+    private val regenAsked = MutableStateFlow(false)
+    val regen: StateFlow<RegenUi?> = regenAsked.flatMapLatest { asked ->
+        if (!asked) flowOf(null) else workManager.getWorkInfosForUniqueWorkFlow(ExtractWorker.workName(postId)).map { infos ->
+            val work = infos.lastOrNull() ?: return@map null
+            when {
+                !work.state.isFinished -> RegenUi.Running
+                work.state == WorkInfo.State.SUCCEEDED -> RegenReport.from(work.outputData)?.let { RegenUi.Done(it) }
+                else -> null // cancelado (otro Regenerar o Pausa)
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun regenerate() = viewModelScope.launch {
+        regenAsked.value = false
+        saver.regenerate(postId)
+        regenAsked.value = true
+    }
+
+    fun dismissRegen() { regenAsked.value = false }
     fun pause() = viewModelScope.launch { saver.pause(postId) }
 
     /** Borra y avisa al acabar (para cerrar el lector solo cuando ya no está). */

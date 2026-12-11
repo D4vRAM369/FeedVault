@@ -2,6 +2,7 @@ package com.d4vram.feedvault.save
 
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import androidx.work.ExistingWorkPolicy
+import androidx.work.await
 import androidx.work.WorkManager
 import com.d4vram.feedvault.data.MediaType
 import com.d4vram.feedvault.data.Post
@@ -61,6 +62,15 @@ class SaveRepository(
     suspend fun retry(postId: Long) {
         postDao.setStatus(postId, SaveStatus.PENDING, null)
         ExtractWorker.enqueue(workManager, postId, ExistingWorkPolicy.REPLACE)
+    }
+
+    /**
+     * «Regenerar medios» desde el lector: vuelve a extraer sin pasar por PENDIENTE (el post se sigue viendo) y sin
+     * estropear lo guardado si falla. Solo baja los medios que falten; el texto se pone al día. El resultado
+     * (RegenReport) sale del trabajo `extract-<id>`, que el lector observa. Espera a que el trabajo quede encolado.
+     */
+    suspend fun regenerate(postId: Long) {
+        ExtractWorker.enqueue(workManager, postId, ExistingWorkPolicy.REPLACE, regenerate = true).await()
     }
 
     /** Detiene un guardado en curso. Queda FALLIDO «en pausa», con el enlace, listo para Reintentar. */

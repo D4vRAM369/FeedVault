@@ -51,6 +51,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -247,14 +249,14 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     }
                     HorizontalDivider(color = cs.outlineVariant)
                 }
-                // Volver a extraer y bajar lo que falte o esté roto, en cualquier estado (también OK). Lo ya guardado no se
-                // pierde: el texto va con COALESCE y los archivos que no se puedan bajar de nuevo se conservan.
+                // Volver a extraer en cualquier estado (también OK): el texto y su formato se ponen al día y solo se bajan
+                // los medios que falten; los que ya están no se tocan. Al acabar, un chip dice qué pasó (RegenReport).
                 // Reddit, Threads y Quora: sin la página visible el worker solo saca la vista previa, así que se abre la
                 // captura (lo que antes era «Completar desde…»), también con el post OK.
                 if (post.status != SaveStatus.PENDING && post.network != com.d4vram.feedvault.model.Network.LOCAL) {
                     ActionRow(R.drawable.ic_refresh, stringResource(R.string.reader_regenerate_media), cs.onSurface) {
                         if (com.d4vram.feedvault.save.PageCapture.supports(post.network)) actions.completeFromPage(post.id, post.network, post.canonicalUrl)
-                        else vm.retry()
+                        else vm.regenerate()
                     }
                     HorizontalDivider(color = cs.outlineVariant)
                 }
@@ -262,6 +264,9 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                 HorizontalDivider(color = cs.outlineVariant)
                 ActionRow(R.drawable.ic_delete, stringResource(R.string.action_delete_from_vault), cs.error) { confirmDelete = true }
             }
+
+            val regen by vm.regen.collectAsStateWithLifecycle()
+            regen?.let { RegenChip(it, vm::dismissRegen) }
 
             Text(
                 stringResource(
@@ -485,4 +490,46 @@ private fun SaveProgressBar(postId: Long) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/** Qué hizo «Regenerar medios»: mientras corre, «Regenerando…»; al acabar, el resumen. Se quita al tocarlo. */
+@Composable
+private fun RegenChip(regen: RegenUi, onDismiss: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val res = androidx.compose.ui.platform.LocalContext.current.resources
+    val text = when (regen) {
+        RegenUi.Running -> stringResource(R.string.regen_running)
+        is RegenUi.Done -> regenSummary(regen.report, res)
+    }
+    val error = (regen as? RegenUi.Done)?.report?.error != null
+    androidx.compose.material3.Surface(
+        onClick = onDismiss,
+        shape = MaterialTheme.shapes.small,
+        color = if (error) cs.errorContainer else cs.secondaryContainer,
+        contentColor = if (error) cs.onErrorContainer else cs.onSecondaryContainer,
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (regen == RegenUi.Running) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            else com.d4vram.feedvault.ui.components.FvIcon(R.drawable.ic_refresh, null, size = 18.dp)
+            Spacer(Modifier.width(10.dp))
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/** «Texto actualizado · 2 medios recuperados · 3 ya estaban (sin tocar)», o «Todo estaba al día». */
+internal fun regenSummary(r: com.d4vram.feedvault.save.RegenReport, res: android.content.res.Resources): String {
+    r.error?.let { return res.getString(R.string.regen_failed, it) }
+    val parts = buildList {
+        when {
+            r.keptLongerText -> add(res.getString(R.string.regen_text_kept_longer))
+            r.textChanged -> add(res.getString(R.string.regen_text_updated))
+        }
+        if (r.recovered > 0) add(res.getQuantityString(R.plurals.regen_recovered, r.recovered, r.recovered))
+        if (r.kept > 0) add(res.getQuantityString(R.plurals.regen_kept, r.kept, r.kept))
+        if (r.missing > 0) add(res.getQuantityString(R.plurals.regen_missing, r.missing, r.missing))
+    }
+    val changed = r.textChanged || r.keptLongerText || r.recovered > 0 || r.missing > 0
+    return if (!changed) listOf(res.getString(R.string.regen_up_to_date)).plus(parts).joinToString(" · ") else parts.joinToString(" · ")
 }

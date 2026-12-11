@@ -158,7 +158,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
         if (id != null) {
             BackHandler { readerId = null }
             val vm: ReaderViewModel = viewModel(key = "reader-$id", factory = viewModelFactory {
-                initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository) }
+                initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository, container.workManager) }
             })
             val ui by vm.ui.collectAsStateWithLifecycle()
             ReaderScreen(
