@@ -1,0 +1,270 @@
+{
+ "data": [
+  {
+   "name": "model.azen.intgemm.alphas.bin",
+   "version": "3.1",
+   "fileType": "model",
+   "sourceLanguage": "az",
+   "targetLanguage": "en",
+   "decompressedHash": "21d16602a6b21738d2f750e918bc369b01d83e3d11d4ad1f9ce0a9c99599f50c",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "6a05bff1756ec62293abf382e0c3ed379208cd30c7f955dd7f62ec85016be040",
+    "size": 22591895,
+    "location": "main-workspace/translations-models-v2/20261006203213--fdcb464b-0a96-4fee-8c77-cc3bb2e3cb5b--821895df-2a5f-4927-b247-fcd49a206e81.zst"
+   }
+  },
+  {
+   "name": "lex.50.50.azen.s2t.bin",
+   "version": "3.1",
+   "fileType": "lex",
+   "sourceLanguage": "az",
+   "targetLanguage": "en",
+   "decompressedHash": "d534a8a29537e2539cac09d23360f27291765a030d424e108b9b0cabaa593672",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "fad58bcdb71a8383bcb4d110ec1f612c4b4315e5ad7850f7906762f8de1bc7ee",
+    "size": 1617609,
+    "location": "main-workspace/translations-models-v2/20261006203209--9f4e15fa-3959-4ec6-baa8-d7624e954147--9029e1c6-e035-44a2-82be-de7ceebb0a1d.zst"
+   }
+  },
+  {
+   "name": "vocab.azen.spm",
+   "version": "3.1",
+   "fileType": "vocab",
+   "sourceLanguage": "az",
+   "targetLanguage": "en",
+   "decompressedHash": "9ae0beed517ad39a95b4e1ae95be4ddfdeba8b004139886d40a3a50874e16aa6",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "dc3f8a572ae43906b0e33287a3f586913048d667caea4839ec5f6ba571e616f4",
+    "size": 355866,
+    "location": "main-workspace/translations-models-v2/20261006203208--e2a0231f-d893-4cb9-94ee-fd1206fcc023--8163f109-9fb0-4f82-96f0-a4b6950d12e9.zst"
+   }
+  },
+  {
+   "name": "model.enes.intgemm.alphas.bin",
+   "version": "3.0",
+   "fileType": "model",
+   "sourceLanguage": "en",
+   "targetLanguage": "es",
+   "decompressedHash": "3b1c399511c01c84c36fae5c0524df44096288efdc8236e182b5c97d7ad2244c",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "ce7ba731d3352d7e595d96ed4fac513744568eaf9a271daf90b5fa8fa33b195d",
+    "size": 22085725,
+    "location": "main-workspace/translations-models-v2/1d705201-9be0-40c4-a0b4-18d1e3973777.zst"
+   }
+  },
+  {
+   "name": "vocab.enes.spm",
+   "version": "3.0",
+   "fileType": "vocab",
+   "sourceLanguage": "en",
+   "targetLanguage": "es",
+   "decompressedHash": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "76b9ef220b22cec379f097852ca6312cabf065d5ddfb05149d5af31aa050ec22",
+    "size": 348996,
+    "location": "main-workspace/translations-models-v2/b2b5907b-8759-4cc8-a721-89c283e6e45b.zst"
+   }
+  },
+  {
+   "name": "lex.50.50.enes.s2t.bin",
+   "version": "3.0",
+   "fileType": "lex",
+   "sourceLanguage": "en",
+   "targetLanguage": "es",
+   "decompressedHash": "7d51237c0a07027dcd61643cfbbb0f8c48597d19907ef53d2cae9d6bec2cf25c",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "0dd2945dc8a5bbccad6fb1e1dfce137d363de839f4492cab717f60f1f38c09e6",
+    "size": 1687731,
+    "location": "main-workspace/translations-models-v2/51318160-1249-451f-80fb-12e61f8c1def.zst"
+   }
+  },
+  {
+   "name": "lex.50.50.azen.s2t.bin",
+   "version": "3.0a1",
+   "fileType": "lex",
+   "sourceLanguage": "az",
+   "targetLanguage": "en",
+   "decompressedHash": "d534a8a29537e2539cac09d23360f27291765a030d424e108b9b0cabaa593672",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly'",
+   "attachment": {
+    "hash": "fad58bcdb71a8383bcb4d110ec1f612c4b4315e5ad7850f7906762f8de1bc7ee",
+    "size": 1617609,
+    "location": "main-workspace/translations-models-v2/36d15fab-47cb-40de-851d-a01d699eec5c.zst"
+   }
+  },
+  {
+   "name": "vocab.azen.spm",
+   "version": "3.0a1",
+   "fileType": "vocab",
+   "sourceLanguage": "az",
+   "targetLanguage": "en",
+   "decompressedHash": "9ae0beed517ad39a95b4e1ae95be4ddfdeba8b004139886d40a3a50874e16aa6",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly'",
+   "attachment": {
+    "hash": "dc3f8a572ae43906b0e33287a3f586913048d667caea4839ec5f6ba571e616f4",
+    "size": 355866,
+    "location": "main-workspace/translations-models-v2/96a30661-365e-4624-abe7-8922cd1b9ae3.zst"
+   }
+  },
+  {
+   "name": "model.azen.intgemm.alphas.bin",
+   "version": "3.0a1",
+   "fileType": "model",
+   "sourceLanguage": "az",
+   "targetLanguage": "en",
+   "decompressedHash": "fff0b00229e42e3df56be33ec903013aea80dbdd8fc0c3673f6249ab6102490f",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly'",
+   "attachment": {
+    "hash": "e5d6b2ccd3c62cb979b490cad7393ab44e12ae23c3cf0318f5652da477078f60",
+    "size": 12548876,
+    "location": "main-workspace/translations-models-v2/c74723ee-8509-4dac-8296-caf7c34a4c13.zst"
+   }
+  },
+  {
+   "name": "model.koen.intgemm.alphas.bin",
+   "version": "3.1",
+   "fileType": "model",
+   "sourceLanguage": "ko",
+   "targetLanguage": "en",
+   "decompressedHash": "7cb30cbc0a86e242084756445268a2346136771c92b884d9b4ebb077f67d5507",
+   "filter_expression": "env.appinfo.OS == 'Android'",
+   "attachment": {
+    "hash": "439031098a88a1975b0d3bfaccf99ea5a6c8448345a54e64ac9e1f032af07e7f",
+    "size": 31458175,
+    "location": "main-workspace/translations-models-v2/f4de8251-2ac0-4a4d-b0d4-d229ef050314.zst"
+   }
+  },
+  {
+   "name": "lex.50.50.koen.s2t.bin",
+   "version": "3.1",
+   "fileType": "lex",
+   "sourceLanguage": "ko",
+   "targetLanguage": "en",
+   "decompressedHash": "b26291f063ce216a74239275f0485534a38111203e59d42a2a56ba62d6eeb196",
+   "filter_expression": "env.appinfo.OS == 'Android'",
+   "attachment": {
+    "hash": "e09289af785ede03003a4ba0671095711211e203a0c10b966be0bb61d7c62010",
+    "size": 3119058,
+    "location": "main-workspace/translations-models-v2/fbd16dc3-f550-4754-9b0b-ba88120ff8cc.zst"
+   }
+  },
+  {
+   "name": "model.koen.intgemm.alphas.bin",
+   "version": "3.0",
+   "fileType": "model",
+   "sourceLanguage": "ko",
+   "targetLanguage": "en",
+   "decompressedHash": "1c902d6f7a8d7e3efe6ff4f7d4960a369957bca4ce2ce4a6e8572c231d525090",
+   "filter_expression": "env.appinfo.OS != 'Android'",
+   "attachment": {
+    "hash": "a2c67f552fb6fdb7a673f2745edd875c484d58c006912708b183c145f0f6c970",
+    "size": 42015393,
+    "location": "main-workspace/translations-models-v2/1c6279db-79f9-40cc-a5b8-419e1a3ff9d8.zst"
+   }
+  },
+  {
+   "name": "lex.50.50.koen.s2t.bin",
+   "version": "3.0",
+   "fileType": "lex",
+   "sourceLanguage": "ko",
+   "targetLanguage": "en",
+   "decompressedHash": "471cd980c4ba08c240246f9361f64eb5d627848a135b5731d665f9efaa1e26ae",
+   "filter_expression": "env.appinfo.OS != 'Android'",
+   "attachment": {
+    "hash": "1f9b85b576dc8c18aecda1a9fade332d198176e503f14767d8fc03c8868586f0",
+    "size": 3118173,
+    "location": "main-workspace/translations-models-v2/074637f4-565e-4d6a-a0e7-e771851e0a80.zst"
+   }
+  },
+  {
+   "name": "vocab.koen.spm",
+   "version": "3.0",
+   "fileType": "vocab",
+   "sourceLanguage": "ko",
+   "targetLanguage": "en",
+   "decompressedHash": "1c72b740ab793cdc3a8f16913dd6b4e806c77421077dd2d85edeb7be38418598",
+   "filter_expression": "env.appinfo.OS != 'Android'",
+   "attachment": {
+    "hash": "0ada2b1c9fde85c727ee88d702d1444f9ae427fa85a5bc269035b936ba4a6673",
+    "size": 595536,
+    "location": "main-workspace/translations-models-v2/eb596ffb-63d3-4519-870e-6d5bb5328be9.zst"
+   }
+  },
+  {
+   "name": "vocab.koen.spm",
+   "version": "3.1",
+   "fileType": "vocab",
+   "sourceLanguage": "ko",
+   "targetLanguage": "en",
+   "decompressedHash": "1c72b740ab793cdc3a8f16913dd6b4e806c77421077dd2d85edeb7be38418598",
+   "filter_expression": "env.appinfo.OS == 'Android'",
+   "attachment": {
+    "hash": "0ada2b1c9fde85c727ee88d702d1444f9ae427fa85a5bc269035b936ba4a6673",
+    "size": 595536,
+    "location": "main-workspace/translations-models-v2/38107fa5-ef4b-4eb8-b6a7-8ef468b61121.zst"
+   }
+  },
+  {
+   "name": "lex.50.50.enja.s2t.bin",
+   "version": "3.0",
+   "fileType": "lex",
+   "sourceLanguage": "en",
+   "targetLanguage": "ja",
+   "decompressedHash": "edfb7eb47b98a2689b804ab3614c31b24f1257aa54b1154da3d85e1ae8152d9f",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "8954d5b63432366992b22ad2aaa11895e2643014835049fe677655540a705915",
+    "size": 1751977,
+    "location": "main-workspace/translations-models-v2/83e22dc9-40c4-4ac1-8c25-5d3877b5f628.zst"
+   }
+  },
+  {
+   "name": "trgvocab.enja.spm",
+   "version": "3.0",
+   "fileType": "trgvocab",
+   "sourceLanguage": "en",
+   "targetLanguage": "ja",
+   "decompressedHash": "3b3d9f8f3a034d98d0a476f1794fa79c01e4e98a967ceb6777a66ba2d03ec1e1",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "5384abf34f0e1298f795bd14909a577272059041e60f91a5eb10500e35d0ee98",
+    "size": 361180,
+    "location": "main-workspace/translations-models-v2/e54d177c-1131-4fbf-90ea-6741a98d6675.zst"
+   }
+  },
+  {
+   "name": "srcvocab.enja.spm",
+   "version": "3.0",
+   "fileType": "srcvocab",
+   "sourceLanguage": "en",
+   "targetLanguage": "ja",
+   "decompressedHash": "970c98d174fc01e0339fbabbf45af36a4be3f26f819ec1a5ea1189f71e091889",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "dd1e93d625d9a8d8a42f75255343f302ea37527933eda1a490652b66a7408a64",
+    "size": 345747,
+    "location": "main-workspace/translations-models-v2/d10e4482-b9ba-4565-ab44-5ba3cebcf94b.zst"
+   }
+  },
+  {
+   "name": "model.enja.intgemm.alphas.bin",
+   "version": "3.0",
+   "fileType": "model",
+   "sourceLanguage": "en",
+   "targetLanguage": "ja",
+   "decompressedHash": "59ae659f9bb63e4f81f474fe3c03d3f4499434b5f9e779fab7c12a45f31fd562",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "f92259b9904812350b71f440c3328f3e2e856f31c1a3ab6002756380dd908e00",
+    "size": 32431590,
+    "location": "main-workspace/translations-models-v2/a01a5318-41c7-4266-8fe1-66c105d6d711.zst"
+   }
+  }
+ ]
+}
