@@ -676,4 +676,22 @@
     <string name="onboarding_translate_translated">Translated on this phone</string>
     <string name="onboarding_translate_sample_translated">The tide brings back what you saved.</string>
     <string name="onboarding_translate_badge">On this phone · no internet</string>
+    <!-- Regenerar medios: chip del lector (paso 82) -->
+    <string name="regen_running">Regenerating…</string>
+    <string name="regen_text_updated">Text and format updated</string>
+    <string name="regen_text_kept_longer">Kept the full text</string>
+    <string name="regen_up_to_date">Everything was up to date</string>
+    <string name="regen_failed">Couldn\'t regenerate: %1$s</string>
+    <plurals name="regen_recovered">
+        <item quantity="one">%1$d file recovered</item>
+        <item quantity="other">%1$d files recovered</item>
+    </plurals>
+    <plurals name="regen_kept">
+        <item quantity="one">%1$d already saved, untouched</item>
+        <item quantity="other">%1$d already saved, untouched</item>
+    </plurals>
+    <plurals name="regen_missing">
+        <item quantity="one">%1$d still missing</item>
+        <item quantity="other">%1$d still missing</item>
+    </plurals>
 </resources>

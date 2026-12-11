@@ -162,7 +162,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
         if (id != null) {
             BackHandler { readerId = null }
             val vm: ReaderViewModel = viewModel(key = "reader-$id", factory = viewModelFactory {
-                initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository, container.translation) }
+                initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository, container.workManager, container.translation) }
             })
             val ui by vm.ui.collectAsStateWithLifecycle()
             ReaderScreen(
@@ -170,7 +170,11 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                 ReaderActions(
                     back = { readerId = null }, openOriginal = { context.openUrl(it) }, share = { context.shareUrl(it) },
                     organize = { mode -> organizing = id to mode },
-                    completeFromPage = { postId, network, url -> context.startActivity(com.d4vram.feedvault.share.CaptureActivity.intent(context, postId, network, url)) },
+                    completeFromPage = { postId, network, url ->
+                        // X: se guarda sola en cuanto sale el tuit (solo hay que leer su texto); el resto, con el botón Guardar.
+                        val auto = com.d4vram.feedvault.save.PageCapture.completesText(network)
+                        context.startActivity(com.d4vram.feedvault.share.CaptureActivity.intent(context, postId, network, url, auto = auto))
+                    },
                     // ponytail: el lector tapa los overlays, así que se cierra; volver de Consejos lleva a la lista.
                     openTips = { readerId = null; push(Overlay.TIPS) },
                 ),

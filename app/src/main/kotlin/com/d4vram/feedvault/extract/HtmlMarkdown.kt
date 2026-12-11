@@ -76,3 +76,13 @@ object HtmlMarkdown {
 
     private fun escape(text: String) = text.replace(Regex("""([\\`*_\[\]])"""), """\\$1""")
 }
+
+/**
+ * Como `text()` de Jsoup (espacios del HTML colapsados), pero cada `<br>` sigue siendo un salto de línea.
+ * Trabaja sobre una copia: el documento no cambia. U+2028 no es espacio para Jsoup, así que sobrevive al colapso.
+ */
+internal fun Element.textWithBreaks(): String {
+    val copy = clone()
+    copy.select("br").forEach { it.after(TextNode(" ")); it.remove() }
+    return copy.text().replace(Regex(" ?  ?"), "\n").trim()
+}

@@ -700,4 +700,25 @@
     <string name="onboarding_translate_translated">Traducido en el móvil</string>
     <string name="onboarding_translate_sample_translated">La marea te devuelve lo que guardaste.</string>
     <string name="onboarding_translate_badge">En este móvil · sin internet</string>
+    <!-- Regenerar medios: chip del lector (paso 82) -->
+    <string name="regen_running">Regenerando…</string>
+    <string name="regen_text_updated">Texto y formato actualizados</string>
+    <string name="regen_text_kept_longer">Se conserva el texto completo</string>
+    <string name="regen_up_to_date">Todo estaba al día</string>
+    <string name="regen_failed">No se pudo regenerar: %1$s</string>
+    <plurals name="regen_recovered">
+        <item quantity="one">%1$d medio recuperado</item>
+        <item quantity="many">%1$d medios recuperados</item>
+        <item quantity="other">%1$d medios recuperados</item>
+    </plurals>
+    <plurals name="regen_kept">
+        <item quantity="one">%1$d ya estaba, sin tocar</item>
+        <item quantity="many">%1$d ya estaban, sin tocar</item>
+        <item quantity="other">%1$d ya estaban, sin tocar</item>
+    </plurals>
+    <plurals name="regen_missing">
+        <item quantity="one">%1$d sigue faltando</item>
+        <item quantity="many">%1$d siguen faltando</item>
+        <item quantity="other">%1$d siguen faltando</item>
+    </plurals>
 </resources>

@@ -63,6 +63,22 @@ class InstagramExtractorTest {
         assertNull(post.text)
     }
 
+    @Test fun single_photo_without_context_json_comes_from_the_html() {
+        // Desde 2026-12 una foto suelta llega con contextJSON null: foto y pie siguen en el HTML (error #50).
+        val post = parseInstagramEmbed(fixture("embed_photo_html.html"))!!
+        assertEquals("Primera línea & emoji 😂\n\nSegundo párrafo con #gta6", post.text)
+        assertEquals("@instagram", post.authorHandle)
+        val photo = post.media.single()
+        assertEquals(MediaType.IMAGE, photo.type)
+        assertEquals("https://scontent.cdninstagram.com/v/photo_1080.jpg?stp=s1080&oh=1", photo.url)
+        assertTrue(post.complete)
+    }
+
+    @Test fun carousel_from_the_html_is_incomplete_so_yt_dlp_tries() {
+        val html = fixture("embed_photo_html.html").replace("\"isSidecar\":false", "\"isSidecar\":true")
+        assertFalse(parseInstagramEmbed(html)!!.complete)
+    }
+
     @Test fun reel_without_video_url_keeps_the_cover_but_is_incomplete() {
         // Instagram a veces da el reel en la página de incrustar sin el vídeo: queda la portada y yt-dlp debe intentarlo.
         val html = fixture("embed_reel.html").replace(""" \"video_url\": \"https://scontent.cdninstagram.com/o1/v/reel.mp4\",""", "")

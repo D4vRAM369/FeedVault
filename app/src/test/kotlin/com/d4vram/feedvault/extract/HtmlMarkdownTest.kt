@@ -46,4 +46,9 @@ class HtmlMarkdownTest {
     )
 
     @Test fun `bare text without blocks`() = assertEquals("solo **texto**", md("solo <b>texto</b>"))
+
+    @Test fun text_with_breaks_keeps_br_and_collapses_html_spaces() {
+        val p = org.jsoup.Jsoup.parse("<p>Uno\n   dos<br>tres <br/> cuatro</p>").selectFirst("p")!!
+        org.junit.Assert.assertEquals("Uno dos\ntres\ncuatro", p.textWithBreaks())
+    }
 }

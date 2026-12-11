@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.d4vram.feedvault.model.Markdown
 import com.d4vram.feedvault.model.Markdown.Block
@@ -47,12 +48,16 @@ fun MarkdownText(text: String, style: TextStyle) {
     val links = TextLinkStyles(SpanStyle(color = cs.primary, textDecoration = TextDecoration.Underline))
     val code = SpanStyle(fontFamily = FontFamily.Monospace, background = cs.surfaceVariant)
     fun rich(source: String) = annotated(Markdown.inline(source), links, code)
+    // Entre párrafos, una línea en blanco de verdad, como en el post original. Con 16 dp y la letra grande del lector
+    // el hueco era menor que una línea y los párrafos parecían simples saltos de línea.
+    val density = LocalDensity.current
+    val blankLine = with(density) { (if (style.lineHeight.isSp) style.lineHeight else style.fontSize * 1.5f).toDp() }
     Column {
         blocks.forEachIndexed { i, block ->
             // Puntos de una misma lista, juntos; el resto de bloques, separados como párrafos.
             val list = block is Block.Bullet || block is Block.Numbered
             val prevList = blocks.getOrNull(i - 1).let { it is Block.Bullet || it is Block.Numbered }
-            if (i > 0) Spacer(Modifier.height(if (list && prevList) 6.dp else 16.dp))
+            if (i > 0) Spacer(Modifier.height(if (list && prevList) 6.dp else blankLine))
             when (block) {
                 is Block.Heading -> Text(
                     rich(block.text),

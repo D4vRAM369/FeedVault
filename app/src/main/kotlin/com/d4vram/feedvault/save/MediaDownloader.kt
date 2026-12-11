@@ -18,7 +18,8 @@ import okio.Buffer
 import okio.buffer
 import okio.sink
 
-data class DownloadResult(val media: List<Media>, val failedCount: Int)
+/** [keptCount]: medios que ya estaban en disco y no se bajaron otra vez. */
+data class DownloadResult(val media: List<Media>, val failedCount: Int, val keptCount: Int = 0)
 
 /** Une un vídeo sin sonido y su pista de audio en un mp4. false si no se pudo (el vídeo se queda mudo). */
 fun interface AudioMuxer {
@@ -53,15 +54,20 @@ class MediaDownloader(
      *   ya no se puede bajar (el original se borró), se conserva la copia que ya teníamos.
      *   ponytail: si el orden del carrusel cambia, una descarga nueva puede pisar el archivo de una
      *   posición antigua; nombrar por hash de la URL si eso llega a pasar.
+     * @param kept posición → (tipo, ruta relativa) de lo ya guardado. Si en esa posición hay un archivo del mismo tipo,
+     *   se queda tal cual y no se baja (Regenerar medios solo recupera lo que falta). Las URL de los CDN caducan y
+     *   cambian, por eso va por posición y no por URL.
      */
     suspend fun download(
         postId: Long,
         network: Network,
         items: List<ExtractedMedia>,
         existing: Map<String, String> = emptyMap(),
+        kept: Map<Int, Pair<MediaType, String>> = emptyMap(),
     ): DownloadResult = withContext(Dispatchers.IO) {
         val folder = File(mediaRoot, postId.toString())
         var failed = 0
+        var reused = 0
         val policy = if (items.any { it.type == MediaType.VIDEO }) videoPolicy() else VideoPolicy.DOWNLOAD
         val media = items.mapIndexed { position, item ->
             val video = item.type == MediaType.VIDEO
@@ -70,7 +76,8 @@ class MediaDownloader(
             // Solo Wi-Fi y con datos móviles: queda pendiente (PARCIAL) para «Regenerar medios» con Wi-Fi.
             // Un archivo que ya bajó yt-dlp (`file:`) se acepta igual: esos datos ya se gastaron.
             val deferred = video && policy == VideoPolicy.DEFER && !item.url.startsWith("file:")
-            val path = if (skip) null else if (deferred) existing[item.url] ?: null.also { failed++ } else {
+            val keep = kept[position]?.takeIf { (type, path) -> type == item.type && file(path).exists() }?.second
+            val path = if (keep != null) keep.also { reused++ } else if (skip) null else if (deferred) existing[item.url] ?: null.also { failed++ } else {
                 fetch(item.url, folder, "$position") { SaveProgress.set(postId, (position + it) / items.size) }?.let { name -> withAudio(item, folder, name, position); "$postId/$name" }
                     ?: existing[item.url]
                     ?: null.also { failed++ }
@@ -80,7 +87,7 @@ class MediaDownloader(
                 width = item.width, height = item.height, durationMs = null, position = position,
             )
         }
-        DownloadResult(media, failed)
+        DownloadResult(media, failed, reused)
     }
 
     /** Baja la primera pista de audio que exista y la une al vídeo, que se reemplaza. Si algo falla, queda mudo. */

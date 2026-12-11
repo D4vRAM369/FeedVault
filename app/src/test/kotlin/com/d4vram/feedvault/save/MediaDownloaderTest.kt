@@ -89,6 +89,19 @@ class MediaDownloaderTest {
         assertTrue(File(tmp.root, "5").listFiles().orEmpty().isEmpty())
     }
 
+    @Test fun regenerate_keeps_saved_files_and_only_downloads_the_missing_one() = runTest {
+        image(); notFound()
+        val first = downloader.download(7, Network.WEB, items(2)).media
+        assertNull(first[1].localPath)
+        image() // solo se pide la segunda: la primera ya está en disco (aunque su URL del CDN haya cambiado)
+        val kept = first.mapNotNull { m -> m.localPath?.let { m.position to (m.type to it) } }.toMap()
+        val again = downloader.download(7, Network.WEB, items(2).map { it.copy(url = it.url + "?sig=new") }, kept = kept)
+        assertEquals(first[0].localPath, again.media[0].localPath)
+        assertEquals(1, again.keptCount)
+        assertEquals(0, again.failedCount)
+        assertEquals(3, server.requestCount)
+    }
+
     @Test fun failed_redownload_keeps_previous_file() = runTest {
         image()
         val first = downloader.download(9, Network.WEB, items(1)).media.single().localPath!!

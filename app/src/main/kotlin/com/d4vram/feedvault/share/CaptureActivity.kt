@@ -108,12 +108,18 @@ class CaptureActivity : ComponentActivity() {
             override fun onPageFinished(view: WebView, finishedUrl: String) {
                 if (BuildConfig.DEBUG) Log.d("FeedVaultCapture", "page $finishedUrl")
                 loaded = true
+                // «Abrir X» de la web lleva a Google Play por una redirección del servidor, que shouldOverrideUrlLoading
+                // no siempre ve: si la página acabó fuera de X, se vuelve al tuit.
+                if (network == Network.X && !isXHost(android.net.Uri.parse(finishedUrl).host)) view.loadUrl(url)
+                // X: se rechazan solas las cookies no necesarias (Brian, 2026-12-11), lo más privado.
+                PageCapture.consentScript(network)?.let { view.evaluateJavascript(it, null) }
             }
 
             // La web de Threads intenta abrir su app (`barcelona://…`, `intent://…`): en un WebView eso es una página de
             // error que tapa el post. Solo se navega por http(s); lo demás se ignora y la página sigue donde estaba.
+            // x.com, además, manda el WebView a su ficha de Google Play: X no sale de sus dominios.
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
-                request.url.scheme !in setOf("http", "https")
+                request.url.scheme !in setOf("http", "https") || (network == Network.X && !isXHost(request.url.host))
         }
         loadUrl(url)
         webView = this
@@ -129,6 +135,8 @@ class CaptureActivity : ComponentActivity() {
         while (System.currentTimeMillis() < end) {
             delay(500)
             if (saving) return // el usuario pulsó Guardar
+            // El banner de cookies de X puede salir tarde: se rechaza en cada vuelta.
+            PageCapture.consentScript(network)?.let { js(it) }
             if (loaded && hasPost()) {
                 expandAndSettle()
                 if (!hasPost()) continue // el banner de cookies apareció mientras se desplegaba: a esperar al usuario
@@ -234,6 +242,9 @@ class CaptureActivity : ComponentActivity() {
                 .putExtra(EXTRA_URL, url).putExtra(EXTRA_AUTO, auto)
     }
 }
+
+internal fun isXHost(host: String?): Boolean =
+    host != null && listOf("x.com", "twitter.com").any { host == it || host.endsWith(".$it") }
 
 /** Orígenes cuyo almacenamiento web sobrevive a la captura: Quora y su gestor de consentimiento (OneTrust). */
 internal fun keepsStorage(origin: String): Boolean {

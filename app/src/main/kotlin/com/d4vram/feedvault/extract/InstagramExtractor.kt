@@ -10,6 +10,10 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import org.json.JSONTokener
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
+import org.jsoup.nodes.Node
+import org.jsoup.nodes.TextNode
 
 /**
  * Posts y Reels de Instagram por su página de incrustar (`/p/<code>/embed/captioned/`), la que usan los blogs.
@@ -53,7 +57,7 @@ class InstagramExtractor(
 
 /** El post del `contextJSON` de la página de incrustar, o null si Instagram no lo da (privado, borrado, login). */
 internal fun parseInstagramEmbed(html: String): ExtractedPost? {
-    val quoted = CONTEXT.find(html)?.groupValues?.get(1) ?: return null
+    val quoted = CONTEXT.find(html)?.groupValues?.get(1) ?: return parseEmbedHtml(html)
     // contextJSON es un texto JSON metido como cadena dentro de otro JSON: se desescapa y luego se lee.
     val context = JSONObject(JSONTokener(quoted).nextValue() as String)
     val post = context.optJSONObject("gql_data")?.optJSONObject("shortcode_media") ?: return null
@@ -76,6 +80,38 @@ internal fun parseInstagramEmbed(html: String): ExtractedPost? {
         // Un vídeo sin video_url (a veces pasa con reels) deja solo la portada: incompleto, para que pruebe yt-dlp.
         complete = media.size == nodes.size && media.zip(nodes).all { (m, n) -> m.type == MediaType.VIDEO || !n.optBoolean("is_video") },
     )
+}
+
+/**
+ * Foto suelta: desde 2026-12 la página de incrustar trae `contextJSON` null, pero pinta la foto (`img.EmbeddedMediaImage`,
+ * la mayor de su srcset) y el pie (`div.Caption`, sin el @usuario de delante ni «View all comments»). Un carrusel o
+ * un vídeo solo enseñan aquí la primera foto o la portada: incompleto, para que pruebe yt-dlp.
+ */
+private fun parseEmbedHtml(html: String): ExtractedPost? {
+    val doc = Jsoup.parse(html)
+    val img = doc.selectFirst("img.EmbeddedMediaImage") ?: return null
+    val src = img.attr("srcset").split(',').map { it.trim().split(' ') }
+        .maxByOrNull { it.getOrNull(1)?.removeSuffix("w")?.toIntOrNull() ?: 0 }?.firstOrNull()
+        ?.takeIf { it.startsWith("https://") } ?: img.attr("src").takeIf { it.startsWith("https://") } ?: return null
+    val caption = doc.selectFirst("div.Caption")?.apply { select("a.CaptionUsername, div.CaptionComments").remove() }
+    val handle = doc.selectFirst(".UsernameText, a.CaptionUsername")?.text()?.trim()?.ifEmpty { null }
+    return ExtractedPost(
+        network = Network.INSTAGRAM,
+        title = null,
+        text = caption?.let(::plainText)?.trim()?.ifEmpty { null },
+        authorName = null,
+        authorHandle = handle?.let { "@$it" },
+        publishedAt = null,
+        media = listOf(ExtractedMedia(MediaType.IMAGE, src)),
+        complete = "\"isSidecar\":true" !in html && doc.selectFirst("[class*=Video]") == null,
+    )
+}
+
+/** Texto de un nodo con los `<br>` como saltos de línea (Jsoup `text()` los aplana). */
+private fun plainText(node: Node): String = when (node) {
+    is TextNode -> node.wholeText
+    is Element -> if (node.tagName() == "br") "\n" else node.childNodes().joinToString("") { plainText(it) }
+    else -> ""
 }
 
 private fun embedMedia(node: JSONObject): ExtractedMedia? {
