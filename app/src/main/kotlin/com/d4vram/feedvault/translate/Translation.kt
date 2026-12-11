@@ -78,6 +78,9 @@ class Translation(val store: ModelStore, private val workManager: WorkManager) {
         if (pair !in store.installed.value) download(listOf(pair), automatic = true)
     }
 
+    /** Para la descarga de esos pares; lo bajado a medias se borra (el worker ve la cancelación). */
+    fun cancel(pairs: List<LangPair>) = pairs.forEach { workManager.cancelUniqueWork("$WORK_NAME-${it.key}") }
+
     /** Descargas de modelos: la que está en marcha con su progreso, y su estado (para avisar al terminar). */
     val downloads: Flow<List<WorkInfo>> = workManager.getWorkInfosByTagFlow(WORK_TAG)
 

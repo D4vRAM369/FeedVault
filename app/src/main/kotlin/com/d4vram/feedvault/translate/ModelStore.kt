@@ -18,8 +18,10 @@ import java.security.MessageDigest
 class ModelStore(private val root: File, private val http: OkHttpClient, private val userAgent: String) {
     private val catalogFile get() = File(root, "catalog.json")
 
-    private val _installed = MutableStateFlow(scanInstalled())
-    /** Pares listos para usar; cambia al terminar una descarga o al borrar. */
+    // Vacío al crearse (se crea en el hilo principal): la primera llamada a [catalog], ya en IO, lee el disco.
+    private val _installed = MutableStateFlow(emptySet<LangPair>())
+    @Volatile private var scanned = false
+    /** Pares listos para usar; cambia al terminar una descarga o al borrar. Se lee tras el primer [catalog]. */
     val installed: StateFlow<Set<LangPair>> = _installed
 
     @Volatile private var catalogCache: Map<LangPair, ModelEntry>? = null
@@ -29,6 +31,7 @@ class ModelStore(private val root: File, private val http: OkHttpClient, private
      * Sin red se usa el guardado. null si nunca se ha podido bajar.
      */
     suspend fun catalog(): Map<LangPair, ModelEntry>? = withContext(Dispatchers.IO) {
+        if (!scanned) { _installed.value = scanInstalled(); scanned = true }
         catalogCache?.takeIf { fresh() }?.let { return@withContext it }
         val json = runCatching { if (fresh()) null else fetch(ModelCatalog.RECORDS_URL) }.getOrNull()
             ?.also { root.mkdirs(); File(root, "catalog.json.part").apply { writeText(it); renameTo(catalogFile) } }

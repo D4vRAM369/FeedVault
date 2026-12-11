@@ -48,6 +48,7 @@ fun TranslateBar(text: String, state: TranslateState, tr: ReaderTranslation) {
                 Text(stringResource(R.string.translate_downloading), style = MaterialTheme.typography.labelLarge, color = cs.primary)
                 if (progress == null || progress.total == 0L) LinearProgressIndicator(Modifier.fillMaxWidth())
                 else LinearProgressIndicator(progress = { progress.fraction }, modifier = Modifier.fillMaxWidth())
+                TextButton(onClick = tr::cancelDownload) { Text(stringResource(R.string.action_cancel)) }
             }
             state.busy -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)

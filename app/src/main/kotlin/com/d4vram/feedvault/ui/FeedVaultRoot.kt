@@ -254,7 +254,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
     // Traducción (D-050): aviso con barra mientras se baja un idioma (fuera del lector, que tiene la suya).
     val translating by container.translation.running.collectAsStateWithLifecycle(null)
     translating?.takeIf { readerId == null }?.let { p ->
-        com.d4vram.feedvault.ui.components.TranslationDownloadBanner(p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 88.dp))
+        com.d4vram.feedvault.ui.components.TranslationDownloadBanner(p, onCancel = { container.translation.cancel(p.pairs) }, modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 88.dp))
     }
     SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
     }

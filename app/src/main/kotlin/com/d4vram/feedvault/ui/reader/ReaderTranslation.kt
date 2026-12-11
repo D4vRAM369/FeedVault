@@ -26,6 +26,8 @@ data class TranslateState(
     val showing: Boolean = false,
     val busy: Boolean = false,
     val downloading: Boolean = false,
+    /** Los que se están bajando por este post (para «Cancelar»). */
+    val downloadingPairs: List<LangPair> = emptyList(),
     /** Diálogo «Descargar N MB»: faltan [offer] para traducir. */
     val offer: List<LangPair>? = null,
     val offerBytes: Long = 0,
@@ -41,6 +43,7 @@ class ReaderTranslation(private val translation: Translation, private val scope:
     val progress = translation.running
     private var text: String = ""
     private var translatedKey: Triple<String, String, String>? = null
+    private var cancelled = false
 
     /** «Traducir»: al idioma del móvil, desde el idioma detectado (los dos se pueden cambiar). */
     fun translate(markdown: String) = scope.launch {
@@ -77,7 +80,8 @@ class ReaderTranslation(private val translation: Translation, private val scope:
     /** «Descargar» en el diálogo: baja lo que falta y traduce al terminar. */
     fun acceptDownload() = scope.launch {
         val missing = _state.value.offer ?: return@launch
-        _state.update { it.copy(offer = null, downloading = true) }
+        cancelled = false
+        _state.update { it.copy(offer = null, downloading = true, downloadingPairs = missing) }
         translation.download(missing)
         // Espera a que estén todos o a que la cola de descargas acabe sin ellos (falló). La primera lista
         // de WorkManager puede ser de antes del encolado: solo cuenta «acabó» tras ver algo pendiente.
@@ -90,8 +94,26 @@ class ReaderTranslation(private val translation: Translation, private val scope:
                 else -> null
             }
         }.first { it != null }!!
-        _state.update { it.copy(downloading = false, problem = if (ok) null else TranslateProblem.DOWNLOAD_FAILED) }
+        _state.update { it.copy(downloading = false, downloadingPairs = emptyList(), problem = if (ok || cancelled) null else TranslateProblem.DOWNLOAD_FAILED) }
         if (ok) translate(text)
+    }
+
+    /**
+     * El texto del post cambió (Regenerar): si se estaba viendo traducido, se traduce el nuevo; si no, la
+     * traducción vieja se tira para que «Ver traducción» no enseñe la del texto anterior.
+     */
+    fun textChanged(markdown: String) {
+        if (text.isEmpty() || markdown == text) return
+        translatedKey = null
+        val wasShowing = _state.value.showing
+        _state.update { it.copy(translated = null, showing = false) }
+        if (wasShowing) translate(markdown) else text = markdown
+    }
+
+    /** «Cancelar» mientras baja lo que faltaba: sin aviso de error (lo pidió el usuario). */
+    fun cancelDownload() {
+        cancelled = true
+        translation.cancel(_state.value.downloadingPairs)
     }
 
     fun dismissOffer() = _state.update { it.copy(offer = null) }

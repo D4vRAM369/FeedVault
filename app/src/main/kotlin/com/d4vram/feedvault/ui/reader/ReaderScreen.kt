@@ -203,7 +203,11 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
             post.text?.takeIf { it.isNotBlank() }?.let { text ->
                 // «Traducir»: en el móvil, al idioma del sistema; la traducción solo vive con el lector abierto.
                 val translation = vm.translator?.let { tr -> tr to tr.state.collectAsStateWithLifecycle().value }
-                translation?.let { (tr, ts) -> TranslateBar(text, ts, tr) }
+                translation?.let { (tr, ts) ->
+                    // Regenerar cambió el texto: la traducción en pantalla era del viejo.
+                    androidx.compose.runtime.LaunchedEffect(text) { tr.textChanged(text) }
+                    TranslateBar(text, ts, tr)
+                }
                 val shown = translation?.second?.takeIf { it.showing }?.translated ?: text
                 MarkdownText(shown, style = MaterialTheme.typography.bodyLarge)
             }

@@ -110,7 +110,10 @@ class TranslateLogicTest {
         install("en-es", "3.0")
         install("en-fr", null)                        // bajado antes de guardar versiones: no se ofrece actualizar
         java.io.File(root, "en-de.new").apply { mkdirs(); java.io.File(this, "ready").writeText("") } // a medias
+        java.io.File(root, "catalog.json").writeText("""{"data":[]}""") // reciente: no sale a la red
         val store = ModelStore(root, okhttp3.OkHttpClient(), "test")
+        assertEquals(emptySet<LangPair>(), store.installed.value)  // al crearse no toca el disco (hilo principal)
+        kotlinx.coroutines.runBlocking { store.catalog() }          // la primera lectura, ya en IO
         fun entry(key: String, version: String) = ModelEntry(LangPair.parse(key)!!, version, emptyList())
         assertEquals(setOf(LangPair("en", "es"), LangPair("en", "fr")), store.installed.value) // ignora la carpeta .new
         assertTrue(store.needsDownload(entry("en-es", "3.1")))   // versión nueva

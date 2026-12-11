@@ -19,9 +19,9 @@ import com.d4vram.feedvault.translate.DownloadProgress
 import com.d4vram.feedvault.ui.format.formatBytes
 import com.d4vram.feedvault.translate.Languages
 
-/** Aviso flotante «Descargando inglés → español · 12 MB de 24 MB» con su barra, mientras se baja un idioma. */
+/** Aviso flotante «Descargando inglés → español · 12 MB de 24 MB» con su barra y «Cancelar», mientras se baja un idioma. */
 @Composable
-fun TranslationDownloadBanner(progress: DownloadProgress, modifier: Modifier = Modifier) {
+fun TranslationDownloadBanner(progress: DownloadProgress, onCancel: () -> Unit, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = cs.surfaceContainerHigh, tonalElevation = 3.dp, shadowElevation = 3.dp) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -36,6 +36,7 @@ fun TranslationDownloadBanner(progress: DownloadProgress, modifier: Modifier = M
                         style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
                     )
                 }
+                androidx.compose.material3.TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
             }
             LinearProgressIndicator(progress = { progress.fraction }, modifier = Modifier.fillMaxWidth())
         }

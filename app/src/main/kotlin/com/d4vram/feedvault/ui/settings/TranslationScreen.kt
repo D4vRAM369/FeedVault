@@ -78,6 +78,7 @@ fun TranslationScreen(container: AppContainer, onBack: () -> Unit) {
             running?.let { p ->
                 Text(stringResource(R.string.translate_downloading), style = MaterialTheme.typography.labelLarge, color = cs.primary)
                 LinearProgressIndicator(progress = { p.fraction }, modifier = Modifier.fillMaxWidth())
+                TextButton(onClick = { translation.cancel(p.pairs) }) { Text(stringResource(R.string.action_cancel)) }
             }
 
             if (updates.isNotEmpty() && running == null) {
