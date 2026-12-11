@@ -721,4 +721,26 @@
         <item quantity="many">%1$d siguen faltando</item>
         <item quantity="other">%1$d siguen faltando</item>
     </plurals>
+    <!-- Novedades (diálogo tras actualizar). Reescribir en cada versión. -->
+    <string name="whats_new_title">Novedades de FeedVault %1$s</string>
+    <string name="whats_new_new">Nuevo</string>
+    <string name="whats_new_improved">Mejorado</string>
+    <string name="whats_new_fixed">Corregido</string>
+    <string name="whats_new_ok">Entendido</string>
+    <string name="whats_new_notice_label">AVISO:</string>
+    <string name="whats_new_notice">Si encuentras algún problema, o algo que mejorar o arreglar, contacta con el desarrollador por %1$s o abre un issue en %2$s.</string>
+    <string-array name="whats_new_new">
+        <item>Traduce posts en el lector: 57 idiomas, traducidos en tu móvil a su idioma con los modelos libres de Mozilla. Tu texto nunca sale del móvil.</item>
+        <item>Tu idioma se descarga solo con wifi (unos 25 MB); los demás, cuando los necesites. Ajustes → Traducción.</item>
+        <item>Esta ventana: qué ha cambiado, cada vez que FeedVault se actualiza.</item>
+    </string-array>
+    <string-array name="whats_new_improved">
+        <item>Los posts largos de X se guardan enteros. «Completar desde X» los termina solo.</item>
+        <item>Regenerar medios actualiza el texto y su formato y solo baja lo que falta.</item>
+        <item>Botones como «View all 62 comments» ya no se guardan como texto.</item>
+    </string-array>
+    <string-array name="whats_new_fixed">
+        <item>Los párrafos tienen una línea en blanco real entre ellos.</item>
+        <item>Las fotos sueltas de Instagram se guardan con su pie.</item>
+    </string-array>
 </resources>

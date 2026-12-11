@@ -694,4 +694,28 @@
         <item quantity="one">%1$d still missing</item>
         <item quantity="other">%1$d still missing</item>
     </plurals>
+    <!-- Novedades (diálogo tras actualizar). Reescribir en cada versión. -->
+    <string name="whats_new_title">What\'s new in FeedVault %1$s</string>
+    <string name="whats_new_new">New</string>
+    <string name="whats_new_improved">Improved</string>
+    <string name="whats_new_fixed">Fixed</string>
+    <string name="whats_new_ok">Got it</string>
+    <string name="whats_new_notice">If you find a problem, or something to improve or fix, contact the developer on %1$s or open an issue on %2$s.</string>
+    <string name="whats_new_notice_label">NOTICE:</string>
+    <string name="whats_new_notice_telegram" translatable="false">Telegram</string>
+    <string name="whats_new_notice_github" translatable="false">GitHub</string>
+    <string-array name="whats_new_new">
+        <item>Translate posts in the reader: 57 languages, translated on your phone into its language with Mozilla\'s free models. Your text never leaves the phone.</item>
+        <item>Your language downloads on its own on Wi-Fi (about 25 MB); others when you need them. Settings → Translation.</item>
+        <item>This window: what changed, every time FeedVault updates.</item>
+    </string-array>
+    <string-array name="whats_new_improved">
+        <item>Long X posts are saved in full. “Complete from X” fills them in on its own.</item>
+        <item>Regenerate media updates the text and its format and only fetches what is missing.</item>
+        <item>Buttons like “View all 62 comments” are no longer saved as text.</item>
+    </string-array>
+    <string-array name="whats_new_fixed">
+        <item>Paragraphs show a real blank line between them.</item>
+        <item>Single Instagram photos are saved with their caption.</item>
+    </string-array>
 </resources>

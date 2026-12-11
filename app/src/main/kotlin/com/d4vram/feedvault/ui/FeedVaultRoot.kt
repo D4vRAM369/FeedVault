@@ -92,8 +92,11 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
     /** Pila de pantallas encima de las pestañas (Ajustes → Categorías vuelve a Ajustes). */
     var overlays by rememberSaveable(stateSaver = OverlaySaver) { mutableStateOf(emptyList<Overlay>()) }
     val overlay = overlays.lastOrNull()
+    // Novedades de la versión: tras actualizar, no en una instalación nueva (ahí ya está la introducción).
+    var whatsNew by rememberSaveable { mutableStateOf(container.settings.onboardingDone && container.settings.notesSeenVersion < BuildConfig.VERSION_CODE) }
     // Primera vez: la introducción tapa la Biblioteca hasta que se acaba o se salta.
     androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (!container.settings.onboardingDone) container.settings.notesSeenVersion = BuildConfig.VERSION_CODE
         if (!container.settings.onboardingDone && Overlay.ONBOARDING !in overlays) overlays = overlays + Overlay.ONBOARDING
         // Quien ya usaba FeedVault y actualiza a mano a la 1.5.0 ve una vez la página del actualizador (solo build de GitHub).
         else {
@@ -257,6 +260,11 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
     }
 
     // Al abrir: baja el modelo del idioma del móvil si falta (espera a una red sin límite de datos).
+    // Después de las páginas de introducción pendientes (p. ej. la de traducir), no encima.
+    if (whatsNew && overlay == null) com.d4vram.feedvault.ui.components.WhatsNewDialog(BuildConfig.VERSION_NAME) {
+        container.settings.notesSeenVersion = BuildConfig.VERSION_CODE
+        whatsNew = false
+    }
     androidx.compose.runtime.LaunchedEffect(Unit) { container.translation.ensureDeviceModel() }
     // Al terminar una descarga, aviso: lista para usar o fallida. Solo cambios vistos con la app abierta.
     val translationReady = stringResource(R.string.translate_ready, "%s")

@@ -138,6 +138,11 @@ class AppSettings(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(TRANSLATION_INTRO, false)
         set(value) = prefs.edit().putBoolean(TRANSLATION_INTRO, value).apply()
 
+    /** versionCode cuyas novedades ya vio: al actualizar a una mayor, sale el diálogo «Novedades». */
+    var notesSeenVersion: Int
+        get() = prefs.getInt(NOTES_SEEN, 0)
+        set(value) = prefs.edit().putInt(NOTES_SEEN, value).apply()
+
     /** La marea del día se fija al abrirla la primera vez: abrir un post no la reordena. */
     fun mareaFor(day: LocalDate): List<Long>? {
         if (prefs.getString(MAREA_DAY, null) != day.toString()) return null
@@ -154,6 +159,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val ONBOARDING = "onboarding_done"
         const val UPDATER_INTRO = "updater_intro_seen"
         const val TRANSLATION_INTRO = "translation_intro_seen"
+        const val NOTES_SEEN = "notes_seen_version"
         const val MAREA_DAY = "marea_day"
         const val MAREA_IDS = "marea_ids"
         const val REMINDER = "marea_reminder"
