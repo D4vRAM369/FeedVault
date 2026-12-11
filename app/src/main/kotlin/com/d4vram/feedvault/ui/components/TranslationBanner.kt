@@ -29,7 +29,7 @@ fun TranslationDownloadBanner(progress: DownloadProgress, modifier: Modifier = M
                 FvIcon(R.drawable.ic_translate, null, tint = cs.primary, size = 20.dp)
                 Column(Modifier.weight(1f)) {
                     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-                    val pairs = progress.pairs.joinToString(", ") { "${Languages.displayName(it.from, locale)} → ${Languages.displayName(it.to, locale)}" }
+                    val pairs = Languages.describe(progress.pairs, locale)
                     Text(stringResource(R.string.translate_banner_title, pairs), style = MaterialTheme.typography.titleSmall)
                     if (progress.total > 0) Text(
                         stringResource(R.string.translate_banner_bytes, formatBytes(progress.done), formatBytes(progress.total)),

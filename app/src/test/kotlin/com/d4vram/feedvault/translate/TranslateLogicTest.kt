@@ -90,4 +90,14 @@ class TranslateLogicTest {
             MarkdownSegments.rebuild(md, listOf("Title", "A paragraph with a link.", "one", "two", "first", "quote")),
         )
     }
+
+    @Test
+    fun download_is_described_from_post_language_to_device_language() {
+        fun ends(keys: String, device: String) = Languages.endpoints(keys.split(",").map { LangPair.parse(it)!! }, device)
+        assertEquals("zh-Hans" to "es", ends("zh-Hans-en", "es"))          // falta solo chino → inglés: se obtiene chino → español
+        assertEquals("zh-Hans" to "es", ends("zh-Hans-en,en-es", "es"))
+        assertEquals("en" to "es", ends("en-es", "es"))                   // la descarga automática
+        assertEquals("fr" to "en", ends("fr-en", "en"))                   // móvil en inglés
+        assertEquals(null, Languages.endpoints(emptyList(), "es"))
+    }
 }

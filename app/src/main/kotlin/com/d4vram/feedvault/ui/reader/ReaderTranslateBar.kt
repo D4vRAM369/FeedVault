@@ -91,7 +91,7 @@ fun TranslateBar(text: String, state: TranslateState, tr: ReaderTranslation) {
         AlertDialog(
             onDismissRequest = tr::dismissOffer,
             title = { Text(stringResource(R.string.translate_download_title)) },
-            text = { Text(stringResource(R.string.translate_download_body, pairs.joinToString(" · ") { "${Languages.displayName(it.from, locale)} → ${Languages.displayName(it.to, locale)}" }, size)) },
+            text = { Text(stringResource(R.string.translate_download_body, Languages.describe(pairs, locale), size)) },
             confirmButton = { TextButton(onClick = tr::acceptDownload) { Text(stringResource(R.string.translate_download_action)) } },
             dismissButton = { TextButton(onClick = tr::dismissOffer) { Text(stringResource(R.string.action_cancel)) } },
         )

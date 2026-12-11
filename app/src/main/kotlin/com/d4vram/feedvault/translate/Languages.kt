@@ -65,6 +65,23 @@ object Languages {
         deviceLocales.map(::code).firstOrNull { it in supported }
 
     /** Nombre del idioma en el idioma de la interfaz («francés», «chino (simplificado)»). */
+    /**
+     * Lo que se descarga, dicho como lo que se obtiene: del idioma del post al del móvil. «zh-Hans-en» con el
+     * móvil en español → («zh-Hans», «es»), aunque por dentro pase por el inglés. Null si no hay pares.
+     */
+    fun endpoints(pairs: List<LangPair>, device: String): Pair<String, String>? {
+        val first = pairs.firstOrNull() ?: return null
+        val last = pairs.last().to
+        return first.from to if (last == PIVOT && first.from != device) device else last
+    }
+
+    /** Idioma principal del sistema (al que traduce «Traducir»), en código de Mozilla. */
+    fun device(): String = code(android.content.res.Resources.getSystem().configuration.locales[0])
+
+    /** «Chino → Español» para avisos y diálogos de descarga. */
+    fun describe(pairs: List<LangPair>, inLocale: Locale, device: String = device()): String =
+        endpoints(pairs, device)?.let { (from, to) -> "${displayName(from, inLocale)} → ${displayName(to, inLocale)}" }.orEmpty()
+
     fun displayName(code: String, inLocale: Locale): String =
         Locale.forLanguageTag(code).getDisplayName(inLocale).replaceFirstChar { it.titlecase(inLocale) }
 }

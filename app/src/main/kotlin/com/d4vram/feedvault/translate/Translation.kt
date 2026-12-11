@@ -83,7 +83,7 @@ class Translation(val store: ModelStore, private val workManager: WorkManager) {
 
     fun progressOf(info: WorkInfo): DownloadProgress = DownloadProgress(
         // Durante la descarga, en el progreso; al terminar, en la salida del worker.
-        pairs = (info.progress.getStringArray(ModelDownloadWorker.KEY_PAIRS) ?: info.outputData.getStringArray(ModelDownloadWorker.KEY_PAIRS))
+        pairs = (info.progress.getStringArray(ModelDownloadWorker.KEY_PAIRS) ?: info.outputData.getStringArray(ModelDownloadWorker.KEY_RESULT_PAIRS))
             .orEmpty().mapNotNull(LangPair::parse),
         done = info.progress.getLong(ModelDownloadWorker.KEY_DONE, 0),
         total = info.progress.getLong(ModelDownloadWorker.KEY_TOTAL, 0),

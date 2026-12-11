@@ -264,9 +264,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
             infos.forEach { info ->
                 val before = seen.put(info.id, info.state)
                 if (before == null || before.isFinished || !info.state.isFinished) return@forEach
-                val pairs = container.translation.progressOf(info).pairs.joinToString(", ") {
-                    com.d4vram.feedvault.translate.Languages.displayName(it.from, languageLocale) + " → " + com.d4vram.feedvault.translate.Languages.displayName(it.to, languageLocale)
-                }
+                val pairs = com.d4vram.feedvault.translate.Languages.describe(container.translation.progressOf(info).pairs, languageLocale)
                 when (info.state) {
                     androidx.work.WorkInfo.State.SUCCEEDED -> notify(translationReady.replace("%s", pairs), null)
                     androidx.work.WorkInfo.State.FAILED -> notify(translationFailed, null)
