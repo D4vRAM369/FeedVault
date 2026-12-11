@@ -59,7 +59,8 @@ class ModelStore(private val root: File, private val http: OkHttpClient, private
      * Cualquier fallo (red, hash que no cuadra) borra lo a medias y lanza la excepción.
      */
     suspend fun download(entry: ModelEntry, onProgress: suspend (Long) -> Unit) = withContext(Dispatchers.IO) {
-        val dir = dir(entry.pair)
+        // En una carpeta aparte: al actualizar, la versión instalada sigue funcionando hasta que la nueva está lista.
+        val dir = File(root, entry.pair.key + STAGING)
         dir.deleteRecursively()
         dir.mkdirs()
         try {
@@ -74,13 +75,24 @@ class ModelStore(private val root: File, private val http: OkHttpClient, private
                 if (!part.renameTo(File(dir, file.name))) throw IOException("${file.name}: rename failed")
             }
             // La marca, lo último: lista tipo → archivo.
+            File(dir, VERSION).writeText(entry.version)
             File(dir, READY).writeText(entry.files.joinToString("\n") { "${it.type}\t${it.name}" })
+            // Cambio de carpeta: un modelo ya cargado (mmap) sigue leyendo el archivo viejo hasta que se suelta.
+            dir(entry.pair).deleteRecursively()
+            if (!dir.renameTo(dir(entry.pair))) throw IOException("${entry.pair}: rename failed")
             _installed.value = scanInstalled()
         } catch (e: Throwable) {
             dir.deleteRecursively()
             throw e
         }
     }
+
+    /** Versión del modelo instalado («3.1»); null si no está o se bajó antes de guardar versiones (≤ 1.6.0 Dev). */
+    fun version(pair: LangPair): String? = File(dir(pair), VERSION).takeIf { it.exists() }?.readText()?.trim()
+
+    /** Falta, o Mozilla publicó una versión más nueva que la instalada. */
+    fun needsDownload(entry: ModelEntry): Boolean = entry.pair !in installed.value ||
+        version(entry.pair)?.let { ModelCatalog.compareVersions(entry.version, it) > 0 } == true
 
     fun delete(pair: LangPair) {
         dir(pair).deleteRecursively()
@@ -117,10 +129,12 @@ class ModelStore(private val root: File, private val http: OkHttpClient, private
     private fun request(url: String) = Request.Builder().url(url).header("User-Agent", userAgent).build()
 
     private fun scanInstalled(): Set<LangPair> =
-        root.listFiles().orEmpty().filter { File(it, READY).exists() }.mapNotNull { LangPair.parse(it.name) }.toSet()
+        root.listFiles().orEmpty().filter { !it.name.endsWith(STAGING) && File(it, READY).exists() }.mapNotNull { LangPair.parse(it.name) }.toSet()
 
     companion object {
         private const val READY = "ready"
+        private const val VERSION = "version"
+        private const val STAGING = ".new"
         private const val CATALOG_MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
 
         fun sha256(file: File): String {

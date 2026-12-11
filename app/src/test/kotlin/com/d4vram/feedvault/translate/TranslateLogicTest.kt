@@ -100,4 +100,23 @@ class TranslateLogicTest {
         assertEquals("fr" to "en", ends("fr-en", "en"))                   // móvil en inglés
         assertEquals(null, Languages.endpoints(emptyList(), "es"))
     }
+
+    @Test
+    fun downloads_missing_or_newer_models_only() {
+        val root = kotlin.io.path.createTempDirectory("models").toFile()
+        fun install(key: String, version: String?) = java.io.File(root, key).apply {
+            mkdirs(); java.io.File(this, "ready").writeText("model\tm.bin"); version?.let { java.io.File(this, "version").writeText(it) }
+        }
+        install("en-es", "3.0")
+        install("en-fr", null)                        // bajado antes de guardar versiones: no se ofrece actualizar
+        java.io.File(root, "en-de.new").apply { mkdirs(); java.io.File(this, "ready").writeText("") } // a medias
+        val store = ModelStore(root, okhttp3.OkHttpClient(), "test")
+        fun entry(key: String, version: String) = ModelEntry(LangPair.parse(key)!!, version, emptyList())
+        assertEquals(setOf(LangPair("en", "es"), LangPair("en", "fr")), store.installed.value) // ignora la carpeta .new
+        assertTrue(store.needsDownload(entry("en-es", "3.1")))   // versión nueva
+        assertTrue(!store.needsDownload(entry("en-es", "3.0")))  // al día
+        assertTrue(!store.needsDownload(entry("en-fr", "9.0")))  // versión desconocida
+        assertTrue(store.needsDownload(entry("en-it", "1.0")))   // no instalado
+        root.deleteRecursively()
+    }
 }

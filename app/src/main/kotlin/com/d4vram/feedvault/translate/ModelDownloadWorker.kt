@@ -18,12 +18,13 @@ class ModelDownloadWorker(context: Context, params: WorkerParameters) : Coroutin
         val translation = (applicationContext as FeedVaultApp).container.translation
         val store = translation.store
         val keys = inputData.getStringArray(KEY_PAIRS).orEmpty()
-        // Con otra clave: WorkManager mete la salida de un trabajo en la entrada del siguiente de la cadena
-        // (APPEND_OR_REPLACE), y con «pairs» la salida vieja pisaba los pares pedidos.
+        // Con otra clave que la entrada: si alguna vez se encadenan trabajos, WorkManager mete la salida de uno
+        // en la entrada del siguiente y la pisaría (error #58).
         val output = workDataOf(KEY_RESULT_PAIRS to keys)
         val catalog = store.catalog() ?: return if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure(output)
-        val pending = keys.mapNotNull(LangPair::parse).filter { it !in store.installed.value }
-        val entries = pending.map { catalog[it] ?: return Result.failure(output) }
+        val entries = keys.mapNotNull(LangPair::parse)
+            .map { catalog[it] ?: return Result.failure(output) }
+            .filter(store::needsDownload) // instalado y al día: nada que hacer
         val total = entries.sumOf { it.downloadBytes }
         var before = 0L
         var lastPercent = -1

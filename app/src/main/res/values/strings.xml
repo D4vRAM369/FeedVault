@@ -694,6 +694,11 @@
         <item quantity="one">%1$d still missing</item>
         <item quantity="other">%1$d still missing</item>
     </plurals>
+    <string name="translate_updates_notice">Mozilla published new versions of your languages (%1$s). Translations get better when you update.</string>
+    <string name="translate_update_all">Update all</string>
+    <string name="translate_update_available">Version %1$s available</string>
+    <string name="translate_update">Update</string>
+    <string name="translate_settings_new_languages">New languages download when you translate a post written in them: FeedVault shows the size and asks first.</string>
     <!-- Novedades (diálogo tras actualizar). Reescribir en cada versión. -->
     <string name="whats_new_title">What\'s new in FeedVault %1$s</string>
     <string name="whats_new_new">New</string>

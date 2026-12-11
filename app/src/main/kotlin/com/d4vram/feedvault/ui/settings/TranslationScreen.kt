@@ -16,7 +16,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -47,6 +49,9 @@ fun TranslationScreen(container: AppContainer, onBack: () -> Unit) {
     val installed by translation.store.installed.collectAsStateWithLifecycle()
     val running by translation.running.collectAsStateWithLifecycle(null)
     val target by produceState<String?>(null) { value = translation.deviceTarget() }
+    // Versiones nuevas en Mozilla de lo instalado (el catálogo se refresca cada 7 días). Se recalcula al
+    // cambiar lo instalado: al terminar de actualizar, el aviso desaparece.
+    val updates by produceState(emptyMap<LangPair, com.d4vram.feedvault.translate.ModelEntry>(), installed) { value = translation.updates() }
     val sizes by produceState(emptyMap<LangPair, Long>(), installed) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { installed.associateWith(translation.store::sizeOnDisk) }
     }
@@ -75,6 +80,20 @@ fun TranslationScreen(container: AppContainer, onBack: () -> Unit) {
                 LinearProgressIndicator(progress = { p.fraction }, modifier = Modifier.fillMaxWidth())
             }
 
+            if (updates.isNotEmpty() && running == null) {
+                Surface(color = cs.primaryContainer, shape = MaterialTheme.shapes.medium) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            stringResource(R.string.translate_updates_notice, formatBytes(updates.values.sumOf { it.downloadBytes })),
+                            Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = cs.onPrimaryContainer,
+                        )
+                        TextButton(onClick = { translation.download(updates.keys.toList()) }) { Text(stringResource(R.string.translate_update_all)) }
+                    }
+                }
+            }
+
+            Text(stringResource(R.string.translate_settings_new_languages), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+
             SectionLabel(R.string.translate_settings_installed)
             if (installed.isEmpty()) Text(stringResource(R.string.translate_settings_none), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
             installed.sortedBy { it.key }.forEach { pair ->
@@ -82,7 +101,9 @@ fun TranslationScreen(container: AppContainer, onBack: () -> Unit) {
                     Column(Modifier.weight(1f)) {
                         Text("${languageName(pair.from)} → ${languageName(pair.to)}", style = MaterialTheme.typography.titleSmall)
                         sizes[pair]?.let { Text(formatBytes(it), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant) }
+                        updates[pair]?.let { Text(stringResource(R.string.translate_update_available, it.version), style = MaterialTheme.typography.bodySmall, color = cs.primary) }
                     }
+                    updates[pair]?.takeIf { running == null }?.let { TextButton(onClick = { translation.download(listOf(pair)) }) { Text(stringResource(R.string.translate_update)) } }
                     FvIconButton(R.drawable.ic_delete, stringResource(R.string.action_delete), { scope.launch { translation.delete(pair) } }, tint = cs.onSurfaceVariant)
                 }
             }

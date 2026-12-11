@@ -721,6 +721,11 @@
         <item quantity="many">%1$d siguen faltando</item>
         <item quantity="other">%1$d siguen faltando</item>
     </plurals>
+    <string name="translate_updates_notice">Mozilla ha publicado versiones nuevas de tus idiomas (%1$s). Las traducciones mejoran al actualizar.</string>
+    <string name="translate_update_all">Actualizar todo</string>
+    <string name="translate_update_available">Versión %1$s disponible</string>
+    <string name="translate_update">Actualizar</string>
+    <string name="translate_settings_new_languages">Los idiomas nuevos se descargan al traducir un post escrito en ellos: FeedVault te enseña antes el tamaño y te pregunta.</string>
     <!-- Novedades (diálogo tras actualizar). Reescribir en cada versión. -->
     <string name="whats_new_title">Novedades de FeedVault %1$s</string>
     <string name="whats_new_new">Nuevo</string>

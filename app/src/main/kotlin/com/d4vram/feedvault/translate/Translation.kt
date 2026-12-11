@@ -10,7 +10,6 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -55,14 +54,16 @@ class Translation(val store: ModelStore, private val workManager: WorkManager) {
      * Encola la descarga. [automatic] (la del idioma del móvil al abrir la app): solo con Wi-Fi u otra red
      * sin límite de datos, para no gastar ~24 MB de datos móviles sin que el usuario lo pida.
      */
-    fun download(pairs: List<LangPair>, automatic: Boolean = false) {
+    fun download(pairs: List<LangPair>, automatic: Boolean = false) = pairs.forEach { pair ->
         val request = OneTimeWorkRequestBuilder<ModelDownloadWorker>()
-            .setInputData(workDataOf(ModelDownloadWorker.KEY_PAIRS to pairs.map { it.key }.toTypedArray()))
+            .setInputData(workDataOf(ModelDownloadWorker.KEY_PAIRS to arrayOf(pair.key)))
             .setConstraints(Constraints.Builder().setRequiredNetworkType(if (automatic) NetworkType.UNMETERED else NetworkType.CONNECTED).build())
             .addTag(WORK_TAG)
             .build()
-        // APPEND_OR_REPLACE: de una en una (cada par se baja una sola vez: el worker salta los instalados).
-        workManager.enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        // Un trabajo por par, con su nombre: dos pares se bajan a la vez y ninguno espera al otro, y el mismo par
+        // nunca se baja dos veces a la vez. La automática no repite una pedida (KEEP); la manual sustituye a la
+        // que espera al Wi-Fi (REPLACE). ponytail: si la automática ya estaba bajando, la manual la reinicia.
+        workManager.enqueueUniqueWork("$WORK_NAME-${pair.key}", if (automatic) ExistingWorkPolicy.KEEP else ExistingWorkPolicy.REPLACE, request)
     }
 
     /**
@@ -73,13 +74,18 @@ class Translation(val store: ModelStore, private val workManager: WorkManager) {
         val target = deviceTarget() ?: return
         if (target == PIVOT) return // al inglés: cada idioma de origen necesita el suyo; se baja al traducir
         val pair = LangPair(PIVOT, target)
-        // Ya pedida (esperando al Wi-Fi o en marcha): no se encola otra en cada arranque.
-        if (pair in store.installed.value || downloads.first().any { !it.state.isFinished }) return
-        download(listOf(pair), automatic = true)
+        // Ya pedida (esperando al Wi-Fi o en marcha): KEEP no encola otra en cada arranque.
+        if (pair !in store.installed.value) download(listOf(pair), automatic = true)
     }
 
     /** Descargas de modelos: la que está en marcha con su progreso, y su estado (para avisar al terminar). */
-    val downloads: Flow<List<WorkInfo>> = workManager.getWorkInfosForUniqueWorkFlow(WORK_NAME)
+    val downloads: Flow<List<WorkInfo>> = workManager.getWorkInfosByTagFlow(WORK_TAG)
+
+    /** Idiomas instalados con versión nueva en Mozilla (Ajustes → Traducción los ofrece). */
+    suspend fun updates(): Map<LangPair, ModelEntry> {
+        val catalog = store.catalog() ?: return emptyMap()
+        return store.installed.value.mapNotNull { pair -> catalog[pair]?.takeIf(store::needsDownload)?.let { pair to it } }.toMap()
+    }
 
     fun progressOf(info: WorkInfo): DownloadProgress = DownloadProgress(
         // Durante la descarga, en el progreso; al terminar, en la salida del worker.
@@ -96,8 +102,8 @@ class Translation(val store: ModelStore, private val workManager: WorkManager) {
     // ---- Motor ----
 
     private val engine = Mutex()
-    /** Modelos cargados (mmap, ~30 MB de memoria virtual cada uno). Como mucho [MAX_LOADED]. */
-    private val loaded = LinkedHashMap<LangPair, Long>()
+    /** Modelos cargados (mmap, ~30 MB de memoria virtual cada uno) con su versión. Como mucho [MAX_LOADED]. */
+    private val loaded = LinkedHashMap<LangPair, Pair<Long, String?>>()
 
     /**
      * Traduce el Markdown de un post por [route] (uno o dos pares, ya instalados) y devuelve Markdown con la
@@ -114,12 +120,16 @@ class Translation(val store: ModelStore, private val workManager: WorkManager) {
 
     /** Borra un par del móvil (soltándolo antes del motor si estaba cargado). */
     suspend fun delete(pair: LangPair) {
-        engine.withLock { loaded.remove(pair)?.let(BergamotNative::freeModel) }
+        engine.withLock { loaded.remove(pair)?.let { BergamotNative.freeModel(it.first) } }
         withContext(Dispatchers.IO) { store.delete(pair) }
     }
 
     private fun model(pair: LangPair): Long {
-        loaded.remove(pair)?.let { loaded[pair] = it; return it } // al final: el más reciente
+        val version = store.version(pair)
+        loaded.remove(pair)?.let { (handle, loadedVersion) ->
+            if (loadedVersion == version) { loaded[pair] = handle to version; return handle } // al final: el más reciente
+            BergamotNative.freeModel(handle) // se actualizó: fuera el viejo
+        }
         val files = store.files(pair)
         val model = files["model"] ?: error("Model $pair is not installed")
         val handle = BergamotNative.loadModel(
@@ -128,8 +138,8 @@ class Translation(val store: ModelStore, private val workManager: WorkManager) {
             targetVocabulary = files["trgvocab"]?.path,
             shortlist = files.getValue("lex").path,
         )
-        loaded[pair] = handle
-        while (loaded.size > MAX_LOADED) loaded.remove(loaded.keys.first())?.let(BergamotNative::freeModel)
+        loaded[pair] = handle to version
+        while (loaded.size > MAX_LOADED) loaded.remove(loaded.keys.first())?.let { BergamotNative.freeModel(it.first) }
         return handle
     }
 
