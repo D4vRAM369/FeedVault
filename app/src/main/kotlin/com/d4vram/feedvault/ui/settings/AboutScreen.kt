@@ -49,6 +49,9 @@ private val LIBRARIES = listOf(
     "OkHttp · Apache 2.0",
     "Jsoup · MIT",
     "Coil · Apache 2.0",
+    "slimt (Bergamot engine) · GPL 2.0 or later",
+    "ruy, SentencePiece · Apache 2.0",
+    "Zstandard · BSD",
 )
 
 /** Acerca de: versión, licencia GPL y licencias de terceros (las OFL de las fuentes, desde assets). */
@@ -56,9 +59,13 @@ private val LIBRARIES = listOf(
 fun AboutScreen(onBack: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
-    val fonts = remember {
+    /** Textos de assets/licenses: las fuentes (…-OFL.txt) y, el resto, con su título en la primera línea. */
+    val licenses = remember {
         context.assets.list("licenses").orEmpty().sorted().map { name ->
-            name.removeSuffix(".txt") to context.assets.open("licenses/$name").bufferedReader().use { it.readText() }
+            val text = context.assets.open("licenses/$name").bufferedReader().use { it.readText() }
+            val base = name.removeSuffix(".txt")
+            if (base.endsWith("-OFL")) base.replace('-', ' ') + " · SIL OFL 1.1" to text
+            else text.substringBefore('\n') to text.substringAfter('\n').trimStart()
         }
     }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
@@ -78,11 +85,13 @@ fun AboutScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.about_developer).uppercase(), style = MaterialTheme.typography.labelMedium, color = cs.primary, modifier = Modifier.padding(top = 12.dp))
             AuthorLink()
             Text(stringResource(R.string.about_credits), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
+            // Traducción (D-050): motor y modelos de Mozilla (proyecto Bergamot); motor ligero de Offline Translator.
+            Text(stringResource(R.string.about_translation_credits), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
             ExternalLink(R.drawable.ic_code, stringResource(R.string.about_source), SOURCE_URL)
             if (StoreCapabilities.SHOW_DONATE) ExternalLink(R.drawable.ic_favorite, stringResource(R.string.about_donate), DONATE_URL)
             Text(stringResource(R.string.about_third_party).uppercase(), style = MaterialTheme.typography.labelMedium, color = cs.primary, modifier = Modifier.padding(top = 12.dp))
             val libraries = (LIBRARIES + StoreCapabilities.EXTRA_LIBRARIES).joinToString("\n") { "· $it" }
-            val sections = listOf(stringResource(R.string.about_libraries) to libraries) + fonts.map { (name, text) -> name.replace('-', ' ') + " · SIL OFL 1.1" to text }
+            val sections = listOf(stringResource(R.string.about_libraries) to libraries) + licenses
             sections.forEach { (title, text) ->
                 val expanded = open == title
                 Row(
