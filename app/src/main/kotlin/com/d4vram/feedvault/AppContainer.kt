@@ -89,5 +89,11 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     }
     val transfer by lazy { com.d4vram.feedvault.save.Transfer(db, postDao) }
     val settings by lazy { AppSettings(appContext.getSharedPreferences("settings", Context.MODE_PRIVATE)) }
+    /** Traducción en el dispositivo (D-050): modelos de Mozilla en noBackupFilesDir, fuera de copias y del .fvault. */
+    val translation by lazy {
+        com.d4vram.feedvault.translate.Translation(
+            com.d4vram.feedvault.translate.ModelStore(File(appContext.noBackupFilesDir, "translation"), Http.client()), workManager,
+        )
+    }
     val recentSearches by lazy { RecentSearches(appContext.getSharedPreferences("search", Context.MODE_PRIVATE)) }
 }
