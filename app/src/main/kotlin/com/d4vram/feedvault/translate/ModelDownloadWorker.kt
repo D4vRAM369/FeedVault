@@ -41,6 +41,7 @@ class ModelDownloadWorker(context: Context, params: WorkerParameters) : Coroutin
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
+            android.util.Log.w("FeedVaultTranslate", "Model download failed (attempt $runAttemptCount): $e", e)
             if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure(output)
         }
     }

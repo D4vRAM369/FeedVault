@@ -92,7 +92,7 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     /** Traducción en el dispositivo (D-050): modelos de Mozilla en noBackupFilesDir, fuera de copias y del .fvault. */
     val translation by lazy {
         com.d4vram.feedvault.translate.Translation(
-            com.d4vram.feedvault.translate.ModelStore(File(appContext.noBackupFilesDir, "translation"), Http.client()), workManager,
+            com.d4vram.feedvault.translate.ModelStore(File(appContext.noBackupFilesDir, "translation"), Http.client(), "FeedVault/${BuildConfig.VERSION_NAME} (Android)"), workManager,
         )
     }
     val recentSearches by lazy { RecentSearches(appContext.getSharedPreferences("search", Context.MODE_PRIVATE)) }

@@ -15,7 +15,7 @@ import java.security.MessageDigest
  * de las copias de Android y del .fvault). Un par está instalado cuando existe su marca [READY], que solo se
  * escribe tras comprobar los SHA-256 de todos sus archivos: una descarga cortada nunca se usa.
  */
-class ModelStore(private val root: File, private val http: OkHttpClient) {
+class ModelStore(private val root: File, private val http: OkHttpClient, private val userAgent: String) {
     private val catalogFile get() = File(root, "catalog.json")
 
     private val _installed = MutableStateFlow(scanInstalled())
@@ -38,7 +38,7 @@ class ModelStore(private val root: File, private val http: OkHttpClient) {
 
     private fun fresh() = catalogFile.exists() && System.currentTimeMillis() - catalogFile.lastModified() < CATALOG_MAX_AGE_MS
 
-    private fun fetch(url: String): String = http.newCall(Request.Builder().url(url).build()).execute().use { r ->
+    private fun fetch(url: String): String = http.newCall(request(url)).execute().use { r ->
         if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
         r.body.string()
     }
@@ -89,7 +89,7 @@ class ModelStore(private val root: File, private val http: OkHttpClient) {
 
     private suspend fun downloadVerified(url: String, target: File, hash: String, onBytes: suspend (Long) -> Unit) {
         val digest = MessageDigest.getInstance("SHA-256")
-        http.newCall(Request.Builder().url(url).build()).execute().use { r ->
+        http.newCall(request(url)).execute().use { r ->
             if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
             r.body.byteStream().use { input ->
                 target.outputStream().use { out ->
@@ -109,6 +109,12 @@ class ModelStore(private val root: File, private val http: OkHttpClient) {
         }
         if (digest.digest().hex() != hash) throw IOException("${target.name}: hash mismatch")
     }
+
+    /**
+     * Con User-Agent propio: la CDN de Mozilla responde 406 al de Chrome móvil que el cliente compartido pone
+     * para las redes sociales. Y a Mozilla no hace falta hacerse pasar por un navegador.
+     */
+    private fun request(url: String) = Request.Builder().url(url).header("User-Agent", userAgent).build()
 
     private fun scanInstalled(): Set<LangPair> =
         root.listFiles().orEmpty().filter { File(it, READY).exists() }.mapNotNull { LangPair.parse(it.name) }.toSet()
