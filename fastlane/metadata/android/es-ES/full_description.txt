@@ -10,6 +10,7 @@ FeedVault guarda tu propia copia de los posts que te importan, de todas las rede
 • <b>Organiza:</b> categorías con color e icono, etiquetas, favoritos y notas.
 • <b>Busca:</b> búsqueda de texto completo en todo lo guardado, en el propio móvil.
 • <b>Marea:</b> cada día vuelven unos cuantos guardados antiguos, y también los aniversarios. Los más viejos y los que nunca reabriste vuelven más a menudo.
+• <b>Traduce sin conexión:</b> lee posts en 57 idiomas en el idioma de tu móvil. La traducción se hace en el móvil con los modelos libres de Mozilla (Firefox Translations); tu texto no se envía a ningún sitio.
 • <b>Regenerar medios</b> de toda la biblioteca, de uno en uno y solo con wifi si quieres.
 • <b>Comparte también archivos:</b> un vídeo o una imagen que bajó otra app (por ejemplo, una historia) se guarda como post.
 • <b>Copia de seguridad:</b> exporta e importa todo el archivo en un único .zip.
@@ -22,5 +23,5 @@ FeedVault no se salta inicios de sesión, muros de pago ni protecciones anti-bot
 
 <b>Privacidad</b>
 • Sin analíticas, sin anuncios y sin informes de fallos.
-• Solo se conecta a la web desde la que compartes y a sus propios servidores. La única excepción es GitHub, para actualizar yt-dlp, y solo si activas «Actualizar yt-dlp automáticamente» o pulsas «Actualizar yt-dlp ahora». Tus enlaces nunca se envían a servicios de terceros.
+• Solo se conecta a la web desde la que compartes y a sus propios servidores. Hay dos excepciones: Mozilla, para descargar un idioma de traducción (una vez por idioma, nunca tu texto), y GitHub, para actualizar yt-dlp, solo si activas «Actualizar yt-dlp automáticamente» o pulsas «Actualizar yt-dlp ahora». Tus enlaces nunca se envían a servicios de terceros.
 • Todo se queda en el móvil. Las copias de seguridad son archivos que guardas tú.

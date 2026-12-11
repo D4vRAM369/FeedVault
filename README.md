@@ -112,13 +112,14 @@ Interesting posts get lost in the endless scroll or buried in the Like and Saved
 - **Organise.** Categories with colour and icon, tags, favourites, notes.
 - **Search.** Full-text search over everything you saved, on the device.
 - **Marea** ("tide" in Spanish). Each day a few older saves come back, plus anniversaries. Older and never-reopened posts come back more often.
+- **Translate, offline.** Read posts in 57 languages in your phone's language. It runs on the phone with Mozilla's free models ([Firefox Translations](https://github.com/mozilla/translations), Bergamot engine); each language downloads once.
 - **Backup.** Export and import the whole archive as one `.zip`.
 - **Look and accessibility.** Light and dark themes, dynamic colour on Android 12+, English and Spanish (per-app language on Android 13+), TalkBack labels.
 
 ## Privacy
 
 - No account, no analytics, no ads, no crash reporting.
-- FeedVault only connects to the site you shared from and its media servers. Your links are never sent to third-party services, proxies or "reader" APIs.
+- FeedVault only connects to the site you shared from and its media servers. Your links are never sent to third-party services, proxies or "reader" APIs. Translation models are downloaded from Mozilla, once per language; the text you translate never leaves the phone.
 - Everything stays on the phone. Backups are files you export and keep yourself.
 - No proprietary libraries: no Firebase, no Google Play Services.
 
@@ -171,7 +172,7 @@ Expected SHA-256: `f4a2e5aed4e1a14740262273437111102b1fafee257343baa2ad863a6df2b
 
 ## Build
 
-Requirements: JDK 17 (the Kotlin toolchain the build uses) and the Android SDK (compileSdk 37).
+Requirements: JDK 17 (the Kotlin toolchain the build uses), the Android SDK (compileSdk 37), NDK 27.0.12077973 and CMake 3.22.1 (the translation engine is C++). The engine source comes as git submodules; the build fetches them if you cloned without `--recursive`.
 
 ```bash
 git clone https://github.com/D4vRAM369/FeedVault.git
@@ -250,6 +251,7 @@ Issues and ideas are welcome. For code, please open an issue first so we can agr
 - **D4vRAM369**: author and maintainer.
 - Design created with Claude Design (Anthropic).
 - Built together with [Claude Code](https://claude.com/claude-code).
+- Translation by [Mozilla](https://www.mozilla.org/) and the [Bergamot project](https://browser.mt/) (models from Firefox Translations), running on [slimt](https://github.com/jerinphilip/slimt).
 - Screenshots show public posts from the Kotlin, Android Developers and F-Droid blogs.
 
 ## Support

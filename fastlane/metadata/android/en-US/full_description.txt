@@ -10,6 +10,7 @@ FeedVault keeps your own copy of the posts you care about, from every platform, 
 • <b>Organise:</b> categories with colour and icon, tags, favourites and notes.
 • <b>Search:</b> full-text search over everything you saved, on the device.
 • <b>Marea</b> ("tide" in Spanish): each day a few older saves come back, plus anniversaries. Older and never-reopened posts come back more often.
+• <b>Translate, offline:</b> read posts in 57 languages in your phone's language. Translation runs on the phone with Mozilla's free models (Firefox Translations); your text is never sent anywhere.
 • <b>Regenerate media</b> for the whole library, one post at a time, Wi-Fi only if you want.
 • <b>Share files too:</b> a video or image another app downloaded (for example a story) is saved as a post.
 • <b>Backup:</b> export and import the whole archive as one .zip.
@@ -22,5 +23,5 @@ FeedVault does not bypass logins, paywalls or bot protection.
 
 <b>Privacy</b>
 • No analytics, no ads, no crash reporting.
-• It only connects to the site you shared from and its own servers. The one exception is GitHub, to update yt-dlp, and only if you turn on "Update yt-dlp automatically" or tap "Update yt-dlp now". Your links are never sent to third-party services.
+• It only connects to the site you shared from and its own servers. Two exceptions: Mozilla, to download a translation language (once per language, never your text), and GitHub, to update yt-dlp, only if you turn on "Update yt-dlp automatically" or tap "Update yt-dlp now". Your links are never sent to third-party services.
 • Everything stays on the phone. Backups are files you keep yourself.

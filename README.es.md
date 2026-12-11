@@ -102,13 +102,14 @@ Lo interesante de las redes se pierde en el scroll infinito o se queda en las li
 - **Ordenar.** Categorías con color e icono, etiquetas, favoritos, notas.
 - **Buscar.** Búsqueda de texto completo en todo lo guardado, dentro del móvil.
 - **Marea.** Cada día vuelven unos pocos guardados antiguos y los aniversarios. Los más viejos y los que no has vuelto a abrir vuelven más a menudo.
+- **Traduce sin conexión.** Lee posts en 57 idiomas en el idioma de tu móvil. Funciona en el móvil con los modelos libres de Mozilla ([Firefox Translations](https://github.com/mozilla/translations), motor Bergamot); cada idioma se descarga una vez.
 - **Copia de seguridad.** Exporta e importa todo el archivo en un único `.zip`.
 - **Aspecto y accesibilidad.** Tema claro y oscuro, color dinámico en Android 12+, inglés y español (idioma por app en Android 13+), etiquetas para TalkBack.
 
 ## Privacidad
 
 - Sin cuenta, sin analíticas, sin anuncios, sin informes de errores.
-- FeedVault solo se conecta a la web desde la que compartiste y a sus servidores de medios. Tus enlaces nunca se envían a servicios de terceros, proxies ni APIs de «lectura».
+- FeedVault solo se conecta a la web desde la que compartiste y a sus servidores de medios. Tus enlaces nunca se envían a servicios de terceros, proxies ni APIs de «lectura». Los modelos de traducción se descargan de Mozilla, una vez por idioma; el texto que traduces nunca sale del móvil.
 - Todo se queda en el móvil. Las copias de seguridad son archivos que exportas y guardas tú.
 - Sin bibliotecas propietarias: ni Firebase ni Google Play Services.
 
@@ -161,7 +162,7 @@ SHA-256 esperado: `f4a2e5aed4e1a14740262273437111102b1fafee257343baa2ad863a6df2b
 
 ## Compilar
 
-Requisitos: JDK 17 (el toolchain de Kotlin que usa la build) y el SDK de Android (compileSdk 37).
+Requisitos: JDK 17 (el toolchain de Kotlin que usa la build), el SDK de Android (compileSdk 37), el NDK 27.0.12077973 y CMake 3.22.1 (el motor de traducción es C++). El código del motor va en submódulos de git; la build los descarga si clonaste sin `--recursive`.
 
 ```bash
 git clone https://github.com/D4vRAM369/FeedVault.git
@@ -240,6 +241,7 @@ Se agradecen issues e ideas. Para código, abre antes un issue para acordar el e
 - **D4vRAM369**: autor y mantenedor.
 - Diseño creado con Claude Design (Anthropic).
 - Desarrollado junto a [Claude Code](https://claude.com/claude-code).
+- Traducción de [Mozilla](https://www.mozilla.org/) y el [proyecto Bergamot](https://browser.mt/) (modelos de Firefox Translations), con [slimt](https://github.com/jerinphilip/slimt).
 - Las capturas muestran posts públicos de los blogs de Kotlin, Android Developers y F-Droid.
 
 ## Apoyo
