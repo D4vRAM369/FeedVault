@@ -39,7 +39,11 @@ class ReaderViewModel(
     postDao: PostDao,
     private val vault: VaultRepository,
     private val saver: SaveRepository,
+    translation: com.d4vram.feedvault.translate.Translation? = null,
 ) : ViewModel() {
+    /** «Traducir» del lector (null en tests que no lo usan). */
+    val translator = translation?.let { ReaderTranslation(it, viewModelScope) }
+
     init {
         viewModelScope.launch { vault.markOpened(postId) }
     }

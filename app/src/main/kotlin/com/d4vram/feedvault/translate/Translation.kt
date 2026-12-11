@@ -10,6 +10,7 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -72,7 +73,9 @@ class Translation(val store: ModelStore, private val workManager: WorkManager) {
         val target = deviceTarget() ?: return
         if (target == PIVOT) return // al inglés: cada idioma de origen necesita el suyo; se baja al traducir
         val pair = LangPair(PIVOT, target)
-        if (pair !in store.installed.value) download(listOf(pair), automatic = true)
+        // Ya pedida (esperando al Wi-Fi o en marcha): no se encola otra en cada arranque.
+        if (pair in store.installed.value || downloads.first().any { !it.state.isFinished }) return
+        download(listOf(pair), automatic = true)
     }
 
     /** Descargas de modelos: la que está en marcha con su progreso, y su estado (para avisar al terminar). */

@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.data.MediaType
@@ -197,7 +198,13 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             val title = post.title?.takeIf { it.isNotBlank() && post.text?.let(Markdown::plain)?.startsWith(it.take(40)) != true }
             title?.let { Text(it, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() }) }
-            post.text?.takeIf { it.isNotBlank() }?.let { MarkdownText(it, style = MaterialTheme.typography.bodyLarge) }
+            post.text?.takeIf { it.isNotBlank() }?.let { text ->
+                // «Traducir»: en el móvil, al idioma del sistema; la traducción solo vive con el lector abierto.
+                val translation = vm.translator?.let { tr -> tr to tr.state.collectAsStateWithLifecycle().value }
+                translation?.let { (tr, ts) -> TranslateBar(text, ts, tr) }
+                val shown = translation?.second?.takeIf { it.showing }?.translated ?: text
+                MarkdownText(shown, style = MaterialTheme.typography.bodyLarge)
+            }
             if (title == null && post.text.isNullOrBlank()) {
                 Text(post.canonicalUrl, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
             }

@@ -638,4 +638,42 @@
     <string name="onboarding_update_found">New version: installing</string>
     <string name="tip_update_title">Updates inside the app</string>
     <string name="tip_update_link">GitHub: more info and the author</string>
+
+    <!-- Traducción en el dispositivo (D-050) -->
+    <string name="translate_action">Translate</string>
+    <string name="translate_show_translation">Show translation</string>
+    <string name="translate_show_original">Show original</string>
+    <string name="translate_from">Translated from</string>
+    <string name="translate_to">to</string>
+    <string name="translate_working">Translating on this phone…</string>
+    <string name="translate_downloading">Downloading the language…</string>
+    <string name="translate_offline">The first time, you need internet to download the language. After that, it works offline.</string>
+    <string name="translate_no_model">There is no model to translate from %1$s to %2$s.</string>
+    <string name="translate_same_language">This post is already in %1$s.</string>
+    <string name="translate_download_failed">Couldn’t download the language. Try again later.</string>
+    <string name="translate_failed">Couldn’t translate this post.</string>
+    <string name="translate_change_source">Change the original language</string>
+    <string name="translate_download_title">Download language?</string>
+    <string name="translate_download_body">To translate on this phone, FeedVault needs %1$s (%2$s, downloaded once from Mozilla). The text never leaves your phone.</string>
+    <string name="translate_download_action">Download</string>
+    <string name="translate_pick_source">Original language</string>
+    <string name="translate_pick_target">Translate to</string>
+    <string name="translate_ready">Ready to translate: %1$s</string>
+    <string name="translate_banner_title">Downloading %1$s</string>
+    <string name="translate_banner_bytes">%1$s of %2$s</string>
+    <string name="translate_settings_title">Translation</string>
+    <string name="translate_settings_row">Languages on this phone, offline</string>
+    <string name="translate_settings_body">Posts are translated on this phone with Mozilla’s open models (Firefox Translations, Bergamot project). Your text is never sent anywhere. Each language is downloaded once from Mozilla.</string>
+    <string name="translate_settings_device">Your phone’s language: %1$s</string>
+    <string name="translate_settings_download">Download %1$s now</string>
+    <string name="translate_settings_installed">Downloaded languages</string>
+    <string name="translate_settings_none">None yet. Your phone’s language downloads by itself on Wi-Fi; others when you translate.</string>
+    <string name="translate_settings_privacy">Languages without a direct model go through English (for example French → English → Spanish), so they need both.</string>
+    <string name="about_translation_credits">Offline translation thanks to Mozilla’s Firefox Translations (Bergamot project) and the slimt engine, as used by Offline Translator by David Ventura.</string>
+    <string name="onboarding_translate_title">Translate on your phone</string>
+    <string name="onboarding_translate_body">Tap Translate in any post to read it in your phone’s language. It runs on this phone with Mozilla’s open models: the text never leaves it, even without internet. Your language downloads by itself on Wi-Fi (about 25 MB); others, when you need them. Manage them in Settings → Translation.</string>
+    <string name="onboarding_translate_original">Original · %1$s</string>
+    <string name="onboarding_translate_translated">Translated on this phone</string>
+    <string name="onboarding_translate_sample_translated">The tide brings back what you saved.</string>
+    <string name="onboarding_translate_badge">On this phone · no internet</string>
 </resources>

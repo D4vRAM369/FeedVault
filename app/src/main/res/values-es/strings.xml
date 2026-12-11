@@ -662,4 +662,42 @@
     <string name="onboarding_update_found">Versión nueva: instalando</string>
     <string name="tip_update_title">Actualizaciones dentro de la app</string>
     <string name="tip_update_link">GitHub: más información y el autor</string>
+
+    <!-- Traducción en el dispositivo (D-050) -->
+    <string name="translate_action">Traducir</string>
+    <string name="translate_show_translation">Ver traducción</string>
+    <string name="translate_show_original">Mostrar original</string>
+    <string name="translate_from">Traducido de</string>
+    <string name="translate_to">a</string>
+    <string name="translate_working">Traduciendo en el móvil…</string>
+    <string name="translate_downloading">Descargando el idioma…</string>
+    <string name="translate_offline">La primera vez hace falta internet para descargar el idioma. Después funciona sin conexión.</string>
+    <string name="translate_no_model">No hay modelo para traducir de %1$s a %2$s.</string>
+    <string name="translate_same_language">Este post ya está en %1$s.</string>
+    <string name="translate_download_failed">No se pudo descargar el idioma. Prueba más tarde.</string>
+    <string name="translate_failed">No se pudo traducir este post.</string>
+    <string name="translate_change_source">Cambiar el idioma original</string>
+    <string name="translate_download_title">¿Descargar el idioma?</string>
+    <string name="translate_download_body">Para traducir en el móvil, FeedVault necesita %1$s (%2$s; se descarga una vez de Mozilla). El texto nunca sale de tu móvil.</string>
+    <string name="translate_download_action">Descargar</string>
+    <string name="translate_pick_source">Idioma original</string>
+    <string name="translate_pick_target">Traducir a</string>
+    <string name="translate_ready">Listo para traducir: %1$s</string>
+    <string name="translate_banner_title">Descargando %1$s</string>
+    <string name="translate_banner_bytes">%1$s de %2$s</string>
+    <string name="translate_settings_title">Traducción</string>
+    <string name="translate_settings_row">Idiomas en el móvil, sin conexión</string>
+    <string name="translate_settings_body">Los posts se traducen en el móvil con los modelos libres de Mozilla (Firefox Translations, proyecto Bergamot). Tu texto no se envía a ningún sitio. Cada idioma se descarga una vez de Mozilla.</string>
+    <string name="translate_settings_device">Idioma del móvil: %1$s</string>
+    <string name="translate_settings_download">Descargar %1$s ahora</string>
+    <string name="translate_settings_installed">Idiomas descargados</string>
+    <string name="translate_settings_none">Ninguno todavía. El idioma del móvil se descarga solo con Wi-Fi; los demás, al traducir.</string>
+    <string name="translate_settings_privacy">Los idiomas sin modelo directo pasan por el inglés (por ejemplo francés → inglés → español), así que necesitan los dos.</string>
+    <string name="about_translation_credits">Traducción sin conexión gracias a Firefox Translations de Mozilla (proyecto Bergamot) y al motor slimt, como lo usa Offline Translator de David Ventura.</string>
+    <string name="onboarding_translate_title">Traduce en el móvil</string>
+    <string name="onboarding_translate_body">Toca Traducir en cualquier post para leerlo en el idioma de tu móvil. Funciona dentro del móvil con los modelos libres de Mozilla: el texto nunca sale de él, ni hace falta internet. Tu idioma se descarga solo con Wi-Fi (unos 25 MB); los demás, cuando los necesites. Los gestionas en Ajustes → Traducción.</string>
+    <string name="onboarding_translate_original">Original · %1$s</string>
+    <string name="onboarding_translate_translated">Traducido en el móvil</string>
+    <string name="onboarding_translate_sample_translated">La marea te devuelve lo que guardaste.</string>
+    <string name="onboarding_translate_badge">En este móvil · sin internet</string>
 </resources>

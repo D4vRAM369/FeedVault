@@ -84,32 +84,37 @@ private val STEPS = listOf(
 /** Página del actualizador propio (v1.5.0, D-047): solo en la build de GitHub, que es la que lo trae. */
 private val UPDATE_STEP = R.string.onboarding_update_title to R.string.onboarding_update_body
 
+/** Traducir en el móvil (D-050): la última página, en todas las builds. */
+private val TRANSLATE_STEP = R.string.onboarding_translate_title to R.string.onboarding_translate_body
+
 /**
  * Introducción de cuatro pasos: compartir, Marea, privacidad y ordenar/copia (+ el actualizador en la build de GitHub).
- * Con [updaterOnly], solo la página del actualizador: la ve una vez quien ya hizo la introducción y actualiza a mano.
+ * Con [updaterOnly] o [translationOnly], solo esa página: la ve una vez quien ya hizo la introducción y actualiza.
  * [onDone] tanto al acabar como al saltar.
  */
 @Composable
-fun OnboardingScreen(onDone: () -> Unit, updaterOnly: Boolean = false) {
+fun OnboardingScreen(onDone: () -> Unit, updaterOnly: Boolean = false, translationOnly: Boolean = false) {
     val cs = MaterialTheme.colorScheme
+    val single = updaterOnly || translationOnly
     val steps = when {
         updaterOnly -> listOf(UPDATE_STEP)
-        BuildConfig.SELF_UPDATE -> STEPS + UPDATE_STEP
-        else -> STEPS
+        translationOnly -> listOf(TRANSLATE_STEP)
+        BuildConfig.SELF_UPDATE -> STEPS + UPDATE_STEP + TRANSLATE_STEP
+        else -> STEPS + TRANSLATE_STEP
     }
     val pager = rememberPagerState { steps.size }
     val scope = rememberCoroutineScope()
     val last = pager.currentPage == steps.lastIndex
     Column(Modifier.fillMaxSize().background(cs.surface).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            if (!updaterOnly) TextButton(onClick = onDone) { Text(stringResource(R.string.onboarding_skip)) }
+            if (!single) TextButton(onClick = onDone) { Text(stringResource(R.string.onboarding_skip)) }
         }
         HorizontalPager(pager, Modifier.weight(1f)) { page ->
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
                     // Solo se anima la página visible: las de al lado se quedan quietas (batería).
                     val active = pager.currentPage == page
-                    if (steps[page] == UPDATE_STEP) UpdateIllustration(active) else when (page) {
+                    if (steps[page] == UPDATE_STEP) UpdateIllustration(active) else if (steps[page] == TRANSLATE_STEP) TranslateIllustration(active) else when (page) {
                         0 -> ShareIllustration(active)
                         1 -> TideIllustration(active)
                         2 -> PrivacyIllustration(active)
@@ -131,7 +136,7 @@ fun OnboardingScreen(onDone: () -> Unit, updaterOnly: Boolean = false) {
                 }
             }
             Button(onClick = { if (last) onDone() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }, modifier = Modifier.height(48.dp)) {
-                Text(stringResource(if (updaterOnly) R.string.onboarding_update_done else if (last) R.string.onboarding_start else R.string.onboarding_next))
+                Text(stringResource(if (single) R.string.onboarding_update_done else if (last) R.string.onboarding_start else R.string.onboarding_next))
                 FvIcon(R.drawable.ic_arrow_forward, null, size = 20.dp, modifier = Modifier.padding(start = 8.dp))
             }
         }
@@ -343,6 +348,62 @@ private fun UpdateIllustration(active: Boolean) {
                 Text(stringResource(R.string.onboarding_update_found), style = MaterialTheme.typography.titleSmall, color = cs.onPrimaryContainer)
                 LinearProgressIndicator(progress = { download }, modifier = Modifier.fillMaxWidth())
             }
+        }
+    }
+}
+
+/** La misma frase en varios idiomas: la ilustración de traducir va saltando de uno a otro. */
+private val TRANSLATE_SAMPLES = listOf(
+    "fr" to "La marée te ramène ce que tu as gardé.",
+    "en" to "The tide brings back what you saved.",
+    "de" to "Die Flut bringt zurück, was du gespeichert hast.",
+    "it" to "La marea ti riporta ciò che hai salvato.",
+    "pt" to "A maré traz de volta o que você guardou.",
+    "ja" to "潮が、保存したものを運んでくる。",
+    "es" to "La marea te devuelve lo que guardaste.",
+)
+
+/**
+ * Un post en otro idioma que se traduce dentro del móvil: cada 2 s pasa de original a traducido y, después,
+ * al siguiente idioma (francés, inglés, alemán…; nunca el de la interfaz). Con la insignia «En este móvil».
+ */
+@Composable
+private fun TranslateIllustration(active: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val samples = remember(locale) { TRANSLATE_SAMPLES.filter { it.first != locale.language } }
+    var step by remember { mutableIntStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(active) {
+        while (active) { kotlinx.coroutines.delay(2000); step++ }
+    }
+    val translated = step % 2 == 1
+    val (code, original) = samples[(step / 2) % samples.size]
+    Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(
+            Modifier.fillMaxWidth().background(cs.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FvIcon(R.drawable.ic_translate, null, tint = cs.primary, size = 18.dp)
+                Text(
+                    if (translated) stringResource(R.string.onboarding_translate_translated)
+                    else stringResource(R.string.onboarding_translate_original, com.d4vram.feedvault.translate.Languages.displayName(code, locale)),
+                    style = MaterialTheme.typography.labelLarge, color = cs.primary,
+                )
+            }
+            androidx.compose.animation.Crossfade(if (translated) null else original, label = "translate") { text ->
+                Text(
+                    text ?: stringResource(R.string.onboarding_translate_sample_translated),
+                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
+        }
+        Row(
+            Modifier.background(cs.primaryContainer, RoundedCornerShape(20.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            FvIcon(R.drawable.ic_shield_lock, null, tint = cs.onPrimaryContainer, size = 20.dp)
+            Text(stringResource(R.string.onboarding_translate_badge), style = MaterialTheme.typography.labelLarge, color = cs.onPrimaryContainer)
         }
     }
 }

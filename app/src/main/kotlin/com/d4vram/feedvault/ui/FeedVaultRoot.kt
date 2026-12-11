@@ -73,7 +73,7 @@ import com.d4vram.feedvault.ui.marea.MareaViewModel
 private enum class Tab { LIBRARY, MAREA, SEARCH }
 
 /** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
-private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, COMPRESSION, UPDATER_INTRO }
+private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO }
 
 private val OverlaySaver = Saver<List<Overlay>, String>(
     save = { list -> list.joinToString(",") { it.name } },
@@ -96,7 +96,11 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
     androidx.compose.runtime.LaunchedEffect(Unit) {
         if (!container.settings.onboardingDone && Overlay.ONBOARDING !in overlays) overlays = overlays + Overlay.ONBOARDING
         // Quien ya usaba FeedVault y actualiza a mano a la 1.5.0 ve una vez la página del actualizador (solo build de GitHub).
-        else if (BuildConfig.SELF_UPDATE && !container.settings.updaterIntroSeen && Overlay.UPDATER_INTRO !in overlays) overlays = overlays + Overlay.UPDATER_INTRO
+        else {
+            if (BuildConfig.SELF_UPDATE && !container.settings.updaterIntroSeen && Overlay.UPDATER_INTRO !in overlays) overlays = overlays + Overlay.UPDATER_INTRO
+            // Y la de traducir (1.6.0): debajo de la del actualizador, se ve al cerrarla.
+            if (!container.settings.translationIntroSeen && Overlay.TRANSLATION_INTRO !in overlays) overlays = listOf(Overlay.TRANSLATION_INTRO) + overlays
+        }
     }
     val push: (Overlay) -> Unit = { overlays = overlays + it }
     val pop: () -> Unit = { overlays = overlays.dropLast(1) }
@@ -158,7 +162,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
         if (id != null) {
             BackHandler { readerId = null }
             val vm: ReaderViewModel = viewModel(key = "reader-$id", factory = viewModelFactory {
-                initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository) }
+                initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository, container.translation) }
             })
             val ui by vm.ui.collectAsStateWithLifecycle()
             ReaderScreen(
@@ -181,12 +185,14 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                 )
                 Overlay.SETTINGS -> SettingsScreen(
                     container, onBack = pop,
-                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) }, onTips = { push(Overlay.TIPS) }, onCompression = { push(Overlay.COMPRESSION) },
+                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) }, onTips = { push(Overlay.TIPS) }, onCompression = { push(Overlay.COMPRESSION) }, onTranslation = { push(Overlay.TRANSLATION) },
                 )
                 Overlay.ABOUT -> AboutScreen(onBack = pop)
                 Overlay.TIPS -> com.d4vram.feedvault.ui.settings.TipsScreen(onBack = pop)
                 Overlay.COMPRESSION -> com.d4vram.feedvault.ui.settings.CompressionScreen(container, onBack = pop)
-                Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; container.settings.updaterIntroSeen = true; pop() })
+                Overlay.TRANSLATION -> com.d4vram.feedvault.ui.settings.TranslationScreen(container, onBack = pop)
+                Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; container.settings.updaterIntroSeen = true; container.settings.translationIntroSeen = true; pop() })
+                Overlay.TRANSLATION_INTRO -> OnboardingScreen(onDone = { container.settings.translationIntroSeen = true; pop() }, translationOnly = true)
                 Overlay.UPDATER_INTRO -> OnboardingScreen(onDone = { container.settings.updaterIntroSeen = true; pop() }, updaterOnly = true)
             }
         } else {
@@ -238,7 +244,36 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
             }
         }
     }
+    // Traducción (D-050): aviso con barra mientras se baja un idioma (fuera del lector, que tiene la suya).
+    val translating by container.translation.running.collectAsStateWithLifecycle(null)
+    translating?.takeIf { readerId == null }?.let { p ->
+        com.d4vram.feedvault.ui.components.TranslationDownloadBanner(p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 88.dp))
+    }
     SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
+    }
+
+    // Al abrir: baja el modelo del idioma del móvil si falta (espera a una red sin límite de datos).
+    androidx.compose.runtime.LaunchedEffect(Unit) { container.translation.ensureDeviceModel() }
+    // Al terminar una descarga, aviso: lista para usar o fallida. Solo cambios vistos con la app abierta.
+    val translationReady = stringResource(R.string.translate_ready, "%s")
+    val translationFailed = stringResource(R.string.translate_download_failed)
+    val languageLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val seen = mutableMapOf<java.util.UUID, androidx.work.WorkInfo.State>()
+        container.translation.downloads.collect { infos ->
+            infos.forEach { info ->
+                val before = seen.put(info.id, info.state)
+                if (before == null || before.isFinished || !info.state.isFinished) return@forEach
+                val pairs = container.translation.progressOf(info).pairs.joinToString(", ") {
+                    com.d4vram.feedvault.translate.Languages.displayName(it.from, languageLocale) + " → " + com.d4vram.feedvault.translate.Languages.displayName(it.to, languageLocale)
+                }
+                when (info.state) {
+                    androidx.work.WorkInfo.State.SUCCEEDED -> notify(translationReady.replace("%s", pairs), null)
+                    androidx.work.WorkInfo.State.FAILED -> notify(translationFailed, null)
+                    else -> Unit
+                }
+            }
+        }
     }
 
     container.updater?.let { updater ->
