@@ -108,7 +108,7 @@ class Translation(val store: ModelStore, private val workManager: WorkManager) {
         if (texts.isEmpty() || route.isEmpty()) return@withContext markdown
         engine.withLock {
             val handles = route.map(::model).toLongArray()
-            MarkdownSegments.rebuild(markdown, BergamotNative.translate(handles, texts.toTypedArray()).toList())
+            MarkdownSegments.rebuild(markdown, BergamotNative.translate(handles, texts))
         }
     }
 

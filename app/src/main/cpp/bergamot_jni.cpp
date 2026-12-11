@@ -27,6 +27,22 @@ std::string str(JNIEnv* env, jstring s) {
   return out;
 }
 
+// El texto viaja como byte[] en UTF-8 de verdad. GetStringUTFChars/NewStringUTF usan el «UTF-8 modificado»
+// de Java: un emoji iría como dos trozos de 3 bytes (SentencePiece lo leería como basura) y un emoji de 4 bytes
+// en la salida haría abortar a CheckJNI en las builds depurables.
+std::string bytes(JNIEnv* env, jbyteArray array) {
+  const jsize len = env->GetArrayLength(array);
+  std::string out(static_cast<size_t>(len), '\0');
+  env->GetByteArrayRegion(array, 0, len, reinterpret_cast<jbyte*>(out.data()));
+  return out;
+}
+
+jbyteArray to_bytes(JNIEnv* env, const std::string& s) {
+  jbyteArray out = env->NewByteArray(static_cast<jsize>(s.size()));
+  env->SetByteArrayRegion(out, 0, static_cast<jsize>(s.size()), reinterpret_cast<const jbyte*>(s.data()));
+  return out;
+}
+
 void fail(JNIEnv* env, const std::string& message) {
   env->ThrowNew(env->FindClass("java/lang/IllegalStateException"), message.c_str());
 }
@@ -91,7 +107,7 @@ JNIEXPORT void JNICALL Java_com_d4vram_feedvault_translate_BergamotNative_freeMo
 }
 
 // models: uno (directo) o dos (pivote por inglés: origen→en y en→destino).
-JNIEXPORT jobjectArray JNICALL Java_com_d4vram_feedvault_translate_BergamotNative_translate(
+JNIEXPORT jobjectArray JNICALL Java_com_d4vram_feedvault_translate_BergamotNative_translateUtf8(
     JNIEnv* env, jobject, jlongArray models, jobjectArray texts) {
   try {
     const jsize count = env->GetArrayLength(models);
@@ -105,8 +121,8 @@ JNIEXPORT jobjectArray JNICALL Java_com_d4vram_feedvault_translate_BergamotNativ
     std::vector<std::string> sources;
     const jsize n = env->GetArrayLength(texts);
     for (jsize i = 0; i < n; ++i) {
-      auto text = static_cast<jstring>(env->GetObjectArrayElement(texts, i));
-      sources.push_back(str(env, text));
+      auto text = static_cast<jbyteArray>(env->GetObjectArrayElement(texts, i));
+      sources.push_back(bytes(env, text));
       env->DeleteLocalRef(text);
     }
 
@@ -119,9 +135,9 @@ JNIEXPORT jobjectArray JNICALL Java_com_d4vram_feedvault_translate_BergamotNativ
                                                slimt::Options{});
     }
 
-    jobjectArray out = env->NewObjectArray(static_cast<jsize>(responses.size()), env->FindClass("java/lang/String"), nullptr);
+    jobjectArray out = env->NewObjectArray(static_cast<jsize>(responses.size()), env->FindClass("[B"), nullptr);
     for (size_t i = 0; i < responses.size(); ++i) {
-      jstring s = env->NewStringUTF(responses[i].target.text.c_str());
+      jbyteArray s = to_bytes(env, responses[i].target.text);
       env->SetObjectArrayElement(out, static_cast<jsize>(i), s);
       env->DeleteLocalRef(s);
     }
