@@ -726,6 +726,7 @@
     <string name="translate_update_available">Versión %1$s disponible</string>
     <string name="translate_update">Actualizar</string>
     <string name="translate_settings_new_languages">Los idiomas nuevos se descargan al traducir un post escrito en ellos: FeedVault te enseña antes el tamaño y te pregunta.</string>
+    <string name="regen_text_still_cut">El texto sigue cortado. Toca aquí para completarlo desde %1$s.</string>
     <!-- Novedades (diálogo tras actualizar). Reescribir en cada versión. -->
     <string name="whats_new_title">Novedades de FeedVault %1$s</string>
     <string name="whats_new_new">Nuevo</string>

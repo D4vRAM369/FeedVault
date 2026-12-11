@@ -277,7 +277,14 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
             }
 
             val regen by vm.regen.collectAsStateWithLifecycle()
-            regen?.let { RegenChip(it, vm::dismissRegen) }
+            // X sigue a medias tras Regenerar: el CDN solo da el recorte; el texto entero sale de «Completar desde X».
+            val cutText = post.status == SaveStatus.PARTIAL && com.d4vram.feedvault.save.PageCapture.completesText(post.network)
+            regen?.let {
+                RegenChip(it, cutText.takeIf { _ -> it is RegenUi.Done }?.let { post.network.displayName() }) {
+                    vm.dismissRegen()
+                    if (cutText && it is RegenUi.Done) actions.completeFromPage(post.id, post.network, post.canonicalUrl)
+                }
+            }
 
             Text(
                 stringResource(
@@ -503,14 +510,15 @@ private fun SaveProgressBar(postId: Long) {
     }
 }
 
-/** Qué hizo «Regenerar medios»: mientras corre, «Regenerando…»; al acabar, el resumen. Se quita al tocarlo. */
+/** Qué hizo «Regenerar medios»: mientras corre, «Regenerando…»; al acabar, el resumen. Se quita al tocarlo (y, si el texto de X sigue cortado, abre «Completar desde X»). */
 @Composable
-private fun RegenChip(regen: RegenUi, onDismiss: () -> Unit) {
+private fun RegenChip(regen: RegenUi, cutOn: String?, onDismiss: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val res = androidx.compose.ui.platform.LocalContext.current.resources
     val text = when (regen) {
         RegenUi.Running -> stringResource(R.string.regen_running)
-        is RegenUi.Done -> regenSummary(regen.report, res)
+        // [cutOn]: el texto sigue cortado (X); tocar el chip abre «Completar desde X».
+        is RegenUi.Done -> regenSummary(regen.report, res) + (cutOn?.let { "\n" + res.getString(R.string.regen_text_still_cut, it) } ?: "")
     }
     val error = (regen as? RegenUi.Done)?.report?.error != null
     androidx.compose.material3.Surface(
