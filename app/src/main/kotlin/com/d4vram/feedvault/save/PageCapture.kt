@@ -7,6 +7,7 @@ import com.d4vram.feedvault.extract.ExtractionException
 import com.d4vram.feedvault.extract.QuoraPageParser
 import com.d4vram.feedvault.extract.RedditPageParser
 import com.d4vram.feedvault.extract.ThreadsPageParser
+import com.d4vram.feedvault.extract.XPageParser
 import com.d4vram.feedvault.model.Network
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -19,6 +20,7 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
     /** [pageUrl]: dónde acabó el WebView (un enlace corto qr.ae solo dice qué respuesta es tras redirigir). */
     suspend fun save(postId: Long, html: String, pageUrl: String? = null): SaveStatus {
         val post = dao.getById(postId) ?: throw ExtractionException("Post deleted")
+        if (post.network == Network.X) return saveXText(postId, html)
         adoptThreadsPostUrl(post, pageUrl)
         val p = parse(post.network, pageUrl?.takeIf { post.network == Network.QUORA || post.network == Network.THREADS } ?: post.canonicalUrl, html)
         val previous = dao.mediaFor(postId).mapNotNull { m -> m.localPath?.let { m.sourceUrl to it } }.toMap()
@@ -28,6 +30,20 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
         dao.applyExtraction(postId, p.title, p.text, p.authorName, p.authorHandle, p.publishedAt, status, p.flair)
         // La página entera dice que el post no tiene texto (solo imagen): se quita el que hubiera, que era de otro (error #25).
         if (p.complete && p.text == null) dao.clearText(postId)
+        return status
+    }
+
+    /**
+     * X: solo el texto (el CDN de embeds lo corta en los tuits largos); los medios del CDN se quedan. Queda OK si no
+     * falta ningún medio ni es un artículo de X (la página solo trae su enlace).
+     * ponytail: un vídeo solo HLS que el CDN no dio no cuenta como medio que falta; con contador de medios en Room si molesta.
+     */
+    private suspend fun saveXText(postId: Long, html: String): SaveStatus {
+        val text = XPageParser.text(html) ?: throw ExtractionException("Post not on page")
+        dao.setText(postId, text)
+        val missing = dao.mediaFor(postId).any { it.localPath == null }
+        val status = if (missing || "x.com/i/article/" in text) SaveStatus.PARTIAL else SaveStatus.OK
+        dao.setStatus(postId, status, null)
         return status
     }
 
@@ -45,6 +61,9 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
     companion object {
         fun supports(network: Network) = network == Network.REDDIT || network == Network.THREADS || network == Network.QUORA
 
+        /** Redes que guardan por su API y solo usan la captura para completar el texto recortado (tuits largos de X). */
+        fun completesText(network: Network) = network == Network.X
+
         /** JavaScript que solo lee el DOM y devuelve true cuando el post ya está pintado. */
         fun readyScript(network: Network): String = when (network) {
             // El código sale de donde está la página ahora: un enlace `threads.com/share/…` acaba en `/@usuario/post/<código>`.
@@ -59,6 +78,9 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
                 "return c.display !== 'none' && c.visibility !== 'hidden' && c.opacity !== '0' && e.getClientRects().length > 0 }) && " +
                 "([...document.querySelectorAll('script[type=\"application/ld+json\"]')].some(s => s.textContent.includes('QAPage')) || " +
                 "document.querySelector('meta[property=\"og:title\"]') !== null)"
+            // Web de escritorio (data-testid) o la móvil, que pone el tuit entero en un h1 «Nombre en X: "texto"».
+            Network.X -> "document.querySelector('article [data-testid=\"tweetText\"]') !== null || " +
+                "[...document.querySelectorAll('h1')].some(h => h.textContent.includes('X: \"'))"
             else -> "document.querySelector('shreddit-post') !== null"
         }
 

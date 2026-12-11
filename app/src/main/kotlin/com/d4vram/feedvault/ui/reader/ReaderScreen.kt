@@ -240,6 +240,13 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     ActionRow(R.drawable.ic_notes, stringResource(R.string.reader_paste_text), cs.onSurface) { pastingText = true }
                     HorizontalDivider(color = cs.outlineVariant)
                 }
+                // Tuit largo que el CDN de X cortó: la captura visible lee el texto entero de x.com.
+                if (post.status == SaveStatus.PARTIAL && com.d4vram.feedvault.save.PageCapture.completesText(post.network)) {
+                    ActionRow(R.drawable.ic_notes, stringResource(R.string.reader_complete_from, post.network.displayName()), cs.onSurface) {
+                        actions.completeFromPage(post.id, post.network, post.canonicalUrl)
+                    }
+                    HorizontalDivider(color = cs.outlineVariant)
+                }
                 // Volver a extraer y bajar lo que falte o esté roto, en cualquier estado (también OK). Lo ya guardado no se
                 // pierde: el texto va con COALESCE y los archivos que no se puedan bajar de nuevo se conservan.
                 // Reddit, Threads y Quora: sin la página visible el worker solo saca la vista previa, así que se abre la

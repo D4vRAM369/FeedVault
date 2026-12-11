@@ -154,6 +154,17 @@ private fun ShareSheet(container: AppContainer, outcome: SaveOutcome, onClose: (
     val done = !failed && (outcome is SaveOutcome.AlreadySaved || status == SaveStatus.OK || status == SaveStatus.PARTIAL)
     val categoryId = post?.post?.categoryId
 
+    // Tuit de X recién guardado como PARCIAL (casi siempre un tuit largo que el CDN corta): se abre la captura
+    // visible para leer el texto entero de x.com. Los medios del CDN se quedan.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(status) {
+        val p = post?.post ?: return@LaunchedEffect
+        if (outcome is SaveOutcome.Enqueued && status == SaveStatus.PARTIAL && PageCapture.completesText(p.network)) {
+            context.startActivity(CaptureActivity.intent(context, p.id, p.network, p.canonicalUrl, auto = true))
+            onClose()
+        }
+    }
+
     // Cuenta atrás al terminar; elegir categoría la reinicia (clave) para no cerrarse en mitad del gesto.
     var left by androidx.compose.runtime.remember { mutableIntStateOf(3) }
     LaunchedEffect(done, categoryId) {

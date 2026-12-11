@@ -112,8 +112,9 @@ class CaptureActivity : ComponentActivity() {
 
             // La web de Threads intenta abrir su app (`barcelona://…`, `intent://…`): en un WebView eso es una página de
             // error que tapa el post. Solo se navega por http(s); lo demás se ignora y la página sigue donde estaba.
+            // x.com, además, manda el WebView a su ficha de Google Play: X no sale de sus dominios.
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
-                request.url.scheme !in setOf("http", "https")
+                request.url.scheme !in setOf("http", "https") || (network == Network.X && !isXHost(request.url.host))
         }
         loadUrl(url)
         webView = this
@@ -234,6 +235,9 @@ class CaptureActivity : ComponentActivity() {
                 .putExtra(EXTRA_URL, url).putExtra(EXTRA_AUTO, auto)
     }
 }
+
+internal fun isXHost(host: String?): Boolean =
+    host != null && listOf("x.com", "twitter.com").any { host == it || host.endsWith(".$it") }
 
 /** Orígenes cuyo almacenamiento web sobrevive a la captura: Quora y su gestor de consentimiento (OneTrust). */
 internal fun keepsStorage(origin: String): Boolean {
