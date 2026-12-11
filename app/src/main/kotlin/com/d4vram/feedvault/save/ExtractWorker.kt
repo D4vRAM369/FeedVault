@@ -79,7 +79,7 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             // Sin texto ni medios (muro de login, página vacía) no es una copia: PARTIAL para poder reintentar.
             // El título solo cuenta si viene del extractor de la red (un enlace de Reddit); del genérico suele ser «Instagram».
             // Texto nuevo (formato y saltos al día), salvo que sea un recorte del guardado (tuit largo ya completado).
-            val text = regeneratedText(post.text, p.text)
+            val text = regeneratedText(post.text, com.d4vram.feedvault.extract.UiChrome.strip(p.text))
             val keptLonger = text != null && text == post.text && p.text != null && p.text != post.text
             val empty = text.isNullOrBlank() && downloaded.media.isEmpty() &&
                 (!extracted.bySpecific || p.title.isNullOrBlank())

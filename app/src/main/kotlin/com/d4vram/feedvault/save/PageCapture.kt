@@ -27,7 +27,7 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
         val downloaded = downloader.download(postId, post.network, p.media, previous)
         dao.replaceMedia(postId, downloaded.media)
         val status = if (downloaded.failedCount > 0 || !p.complete) SaveStatus.PARTIAL else SaveStatus.OK
-        dao.applyExtraction(postId, p.title, p.text, p.authorName, p.authorHandle, p.publishedAt, status, p.flair)
+        dao.applyExtraction(postId, p.title, com.d4vram.feedvault.extract.UiChrome.strip(p.text), p.authorName, p.authorHandle, p.publishedAt, status, p.flair)
         // La página entera dice que el post no tiene texto (solo imagen): se quita el que hubiera, que era de otro (error #25).
         if (p.complete && p.text == null) dao.clearText(postId)
         return status
@@ -39,7 +39,7 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
      * ponytail: un vídeo solo HLS que el CDN no dio no cuenta como medio que falta; con contador de medios en Room si molesta.
      */
     private suspend fun saveXText(postId: Long, html: String): SaveStatus {
-        val text = XPageParser.text(html) ?: throw ExtractionException("Post not on page")
+        val text = com.d4vram.feedvault.extract.UiChrome.strip(XPageParser.text(html)) ?: throw ExtractionException("Post not on page")
         dao.setText(postId, text)
         val missing = dao.mediaFor(postId).any { it.localPath == null }
         val status = if (missing || "x.com/i/article/" in text) SaveStatus.PARTIAL else SaveStatus.OK
