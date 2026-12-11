@@ -12,6 +12,10 @@ val selfUpdate = providers.gradleProperty("selfUpdate").orNull?.toBoolean() ?: t
 android {
     namespace = "com.d4vram.feedvault"
     compileSdk = 37
+    // Traducción en el dispositivo (D-050): libfeedvault_translate.so se compila aquí desde src/main/cpp
+    // (submódulos slimt y zstd). La receta de F-Droid fija el mismo NDK (`ndk: r27`).
+    ndkVersion = "27.0.12077973"
+    externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
 
     defaultConfig {
         applicationId = "io.github.d4vram369.feedvault"
@@ -25,6 +29,14 @@ android {
         // -Pabi=arm64-v8a: solo esa arquitectura. Con Python de yt-dlp (fdroid) el APK universal pasa de 60 MB.
         // ponytail: APK por ABI con versionCode propio cuando toque el release (D-021, scripts/release.sh).
         providers.gradleProperty("abi").orNull?.let { ndk { abiFilters += it.split(",") } }
+        externalNativeBuild {
+            cmake {
+                // Solo nuestra .so: sin esto AGP compila también las herramientas de sentencepiece (spm_train…).
+                targets += "feedvault_translate"
+                // Optimizada también en debug: a -O0 una traducción tarda segundos en vez de décimas.
+                arguments += "-DCMAKE_BUILD_TYPE=Release"
+            }
+        }
 
         // API de Reddit: client_id de una «installed app» (sin secreto) desde local.properties, fuera de git.
         // Sin él, Reddit va por la vía anónima (.json → oEmbed).

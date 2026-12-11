@@ -1,0 +1,6 @@
+[submodule "app/src/main/cpp/slimt"]
+	path = app/src/main/cpp/slimt
+	url = https://github.com/DavidVentura/slimt.git
+[submodule "app/src/main/cpp/zstd"]
+	path = app/src/main/cpp/zstd
+	url = https://github.com/facebook/zstd.git

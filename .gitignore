@@ -29,3 +29,6 @@ GEMINI.md
 .cursor/
 .codex/
 .omx/
+
+# Compilación nativa (CMake) de la traducción
+.cxx/
