@@ -11,6 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0--or--later-blue" alt="Licencia: GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white" alt="Android 8.0+ (API 26)">
+  <a href="https://github.com/D4vRAM369/FeedVault/releases"><img src="https://img.shields.io/github/downloads/D4vRAM369/FeedVault/total?label=Descargas%20GitHub&logo=github&logoColor=white&labelColor=000000&color=ffffff" alt="Descargas GitHub">
 </p>
 
 <p align="center">
