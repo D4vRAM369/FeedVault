@@ -1,0 +1,6 @@
+Translate posts, offline:
+- New Translate button in the reader: posts in 57 languages, translated on your phone into its language with Mozilla's free models. Your text never leaves the phone.
+- Your language downloads on Wi-Fi (25 MB), others when needed. Settings > Translation: updates and cancel.
+- Long X posts are saved in full.
+- Regenerate media updates the text and fetches only what is missing.
+- Real paragraphs, single Instagram photos and other fixes.

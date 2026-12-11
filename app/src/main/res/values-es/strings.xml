@@ -738,6 +738,7 @@
     <string-array name="whats_new_new">
         <item>Traduce posts en el lector: 57 idiomas, traducidos en tu móvil a su idioma con los modelos libres de Mozilla. Tu texto nunca sale del móvil.</item>
         <item>Tu idioma se descarga solo con wifi (unos 25 MB); los demás, cuando los necesites. Ajustes → Traducción.</item>
+        <item>Ajustes → Traducción te avisa cuando Mozilla mejora un idioma que tienes, y lo actualizas con un toque. Las descargas se pueden cancelar.</item>
         <item>Esta ventana: qué ha cambiado, cada vez que FeedVault se actualiza.</item>
     </string-array>
     <string-array name="whats_new_improved">

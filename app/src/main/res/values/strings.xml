@@ -713,6 +713,7 @@
     <string-array name="whats_new_new">
         <item>Translate posts in the reader: 57 languages, translated on your phone into its language with Mozilla\'s free models. Your text never leaves the phone.</item>
         <item>Your language downloads on its own on Wi-Fi (about 25 MB); others when you need them. Settings → Translation.</item>
+        <item>Settings → Translation tells you when Mozilla improves a language you have, with one tap to update. Downloads can be cancelled.</item>
         <item>This window: what changed, every time FeedVault updates.</item>
     </string-array>
     <string-array name="whats_new_improved">

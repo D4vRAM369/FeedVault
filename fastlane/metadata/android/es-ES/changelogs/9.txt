@@ -1,0 +1,6 @@
+Traduce posts sin conexión:
+- Nuevo botón Traducir en el lector: posts en 57 idiomas, traducidos en tu móvil a su idioma con los modelos libres de Mozilla. Tu texto nunca sale del móvil.
+- Tu idioma se baja con wifi (25 MB); otros, cuando hagan falta. Ajustes > Traducción: actualizar y cancelar.
+- Los posts largos de X se guardan enteros.
+- Regenerar medios actualiza el texto y solo baja lo que falta.
+- Párrafos reales, fotos sueltas de Instagram y otros arreglos.
