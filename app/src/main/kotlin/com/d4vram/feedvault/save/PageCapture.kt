@@ -61,6 +61,15 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
     companion object {
         fun supports(network: Network) = network == Network.REDDIT || network == Network.THREADS || network == Network.QUORA
 
+        /**
+         * Pulsa «Rechazar cookies no necesarias» si está a la vista. Solo X: Brian lo pide siempre ahí y es la opción
+         * más privada. Quora no: allí la elección se le deja al usuario y se recuerda (errores #23–#25).
+         */
+        fun consentScript(network: Network): String? = if (network != Network.X) null else
+            "(() => { const b = [...document.querySelectorAll('button, [role=\"button\"]')].find(e => " +
+                "/^(rechazar cookies no necesarias|refuse non-essential cookies|reject non-essential cookies)$/i.test(e.textContent.trim())); " +
+                "if (b) b.click(); return b !== undefined })()"
+
         /** Redes que guardan por su API y solo usan la captura para completar el texto recortado (tuits largos de X). */
         fun completesText(network: Network) = network == Network.X
 

@@ -108,6 +108,11 @@ class CaptureActivity : ComponentActivity() {
             override fun onPageFinished(view: WebView, finishedUrl: String) {
                 if (BuildConfig.DEBUG) Log.d("FeedVaultCapture", "page $finishedUrl")
                 loaded = true
+                // «Abrir X» de la web lleva a Google Play por una redirección del servidor, que shouldOverrideUrlLoading
+                // no siempre ve: si la página acabó fuera de X, se vuelve al tuit.
+                if (network == Network.X && !isXHost(android.net.Uri.parse(finishedUrl).host)) view.loadUrl(url)
+                // X: se rechazan solas las cookies no necesarias (Brian, 2026-12-11), lo más privado.
+                PageCapture.consentScript(network)?.let { view.evaluateJavascript(it, null) }
             }
 
             // La web de Threads intenta abrir su app (`barcelona://…`, `intent://…`): en un WebView eso es una página de
@@ -130,6 +135,8 @@ class CaptureActivity : ComponentActivity() {
         while (System.currentTimeMillis() < end) {
             delay(500)
             if (saving) return // el usuario pulsó Guardar
+            // El banner de cookies de X puede salir tarde: se rechaza en cada vuelta.
+            PageCapture.consentScript(network)?.let { js(it) }
             if (loaded && hasPost()) {
                 expandAndSettle()
                 if (!hasPost()) continue // el banner de cookies apareció mientras se desplegaba: a esperar al usuario
