@@ -125,6 +125,16 @@ android {
 
 kotlin { jvmToolchain(17) }
 
+// Clon sin submódulos (`git clone` sin --recursive): baja el código del motor (slimt, zstd) antes de
+// compilar, en vez de fallar en CMake. Con los submódulos ya presentes (o en F-Droid) no hace nada.
+val engineSource = file("src/main/cpp/slimt/CMakeLists.txt")
+val initSubmodules by tasks.registering(Exec::class) {
+    onlyIf { !engineSource.exists() }
+    workingDir = rootDir
+    commandLine("git", "submodule", "update", "--init", "--recursive")
+}
+tasks.named("preBuild") { dependsOn(initSubmodules) }
+
 // Robolectric con Android SDK 36 exige Java 21 para ejecutar los tests; el código sigue compilando a Java 17.
 tasks.withType<Test>().configureEach {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
