@@ -132,7 +132,7 @@ object QuoraPageParser {
      */
     private fun mainBlock(doc: Document): Block? {
         val best = doc.select("p").groupBy { it.parent() }.maxByOrNull { (_, ps) -> ps.sumOf { it.text().length } } ?: return null
-        val plain = best.value.map { it.text().trim() }.filter { it.isNotEmpty() }.joinToString("\n\n").ifBlank { return null }
+        val plain = best.value.map { it.textWithBreaks() }.filter { it.isNotEmpty() }.joinToString("\n\n").ifBlank { return null }
         val text = HtmlMarkdown.convert(best.value).ifBlank { plain }
         val area = best.key?.parent() ?: best.key
         val images = area?.select("img")?.mapNotNull { img -> (img.absUrl("src").takeIf { "main-qimg" in it } ?: img.absUrl("data-src").takeIf { "main-qimg" in it }) }

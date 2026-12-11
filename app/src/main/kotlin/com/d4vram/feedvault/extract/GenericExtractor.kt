@@ -55,7 +55,7 @@ class GenericExtractor(private val client: OkHttpClient) : Extractor {
         val description = doc.meta("og:description")
         val text = if (description != null && description.length >= 200) description else {
             val paragraphs = (doc.selectFirst("article") ?: doc.body()).select("p")
-                .map { it.text().trim() }.filter { it.isNotEmpty() }.joinToString("\n\n")
+                .map { it.textWithBreaks() }.filter { it.isNotEmpty() }.joinToString("\n\n")
             // ponytail: el más largo gana; una heurística de «contenido principal» (Readability) si se queda corto.
             if (paragraphs.length > (description?.length ?: 0)) paragraphs else description
         }?.takeUnless(::isPlaceholder)
