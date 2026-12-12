@@ -230,8 +230,8 @@ It is **read-only**: it never changes the backup. It works **offline** and makes
 
 ## Roadmap
 
-- Show posts in their original language, with a Translate button.
-- Better support for X.
+- Better support for every network. On X: quoted posts, threads and X articles.
+- Support more networks (tell us which in [Issues](https://github.com/D4vRAM369/FeedVault/issues)).
 - F-Droid, then Google Play.
 
 ## Contributing

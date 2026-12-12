@@ -220,8 +220,8 @@ Es **solo de lectura**: nunca modifica la copia. Funciona **sin conexión** y no
 
 ## Hoja de ruta
 
-- Ver los posts en su idioma original, con un botón Traducir.
-- Mejorar el soporte de X.
+- Mejor soporte en todas las redes. En X: posts citados, hilos y artículos.
+- Soportar más redes (dinos cuáles en [Issues](https://github.com/D4vRAM369/FeedVault/issues)).
 - F-Droid y después Google Play.
 
 ## Contribuir
