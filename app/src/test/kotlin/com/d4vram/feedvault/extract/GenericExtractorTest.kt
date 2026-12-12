@@ -86,6 +86,34 @@ class GenericExtractorTest {
         assertTrue(post.media.all { it.type == MediaType.IMAGE })
     }
 
+    @Test fun blog_post_keeps_main_content_as_markdown_without_menus_cookies_sidebar_or_comments() = runTest {
+        serve(fixture("blog_post.html"))
+        val post = extractor.extract(url())
+        assertEquals(
+            "Montar un huerto en el balcón es más fácil de lo que parece, incluso con **poca luz**.\n\n" +
+                "## Qué plantar\n\n" +
+                "Las aromáticas y las hojas verdes son las que mejor aguantan la sombra parcial del balcón.\n\n" +
+                "- Albahaca\n- Lechuga\n\n" +
+                "> Riega poco y a menudo, mejor por la mañana temprano.\n\n" +
+                "Con estas tres reglas el primer año sale bien casi siempre, y el segundo ya sabrás qué ajustar.",
+            post.text,
+        )
+        // og:image primero, luego las del cuerpo; el píxel de seguimiento (1×1) fuera.
+        assertEquals(listOf("https://cdn.example.com/portada.jpg", server.url("/img/albahaca.jpg").toString()), post.media.map { it.url })
+    }
+
+    @Test fun longest_of_several_articles_wins_and_lazy_images_use_data_src() = runTest {
+        val para = "<p>" + "Texto del artículo principal con frases de verdad. ".repeat(6) + "</p>"
+        serve("""<html><body>
+            <article><p>Una tarjeta de otro artículo con un resumen corto.</p></article>
+            <article>$para$para<img data-src="/lazy.jpg" src="data:image/gif;base64,R0lGOD"></article>
+            </body></html>""")
+        val post = extractor.extract(url())
+        assertTrue(post.text!!.startsWith("Texto del artículo principal"))
+        assertFalse(post.text!!.contains("tarjeta"))
+        assertEquals(listOf(server.url("/lazy.jpg").toString()), post.media.map { it.url })
+    }
+
     @Test fun no_og_falls_back_to_title_tag_and_paragraph_text() = runTest {
         serve(fixture("no_og.html"))
         val post = extractor.extract(url())
