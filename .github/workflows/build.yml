@@ -23,3 +23,5 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Unit tests and debug builds (fdroid + play)
         run: ./gradlew :app:testFdroidDebugUnitTest :app:testPlayDebugUnitTest :app:assembleFdroidDebug :app:assemblePlayDebug
+      - name: Lint (fdroid)
+        run: ./gradlew :app:lintFdroidDebug
