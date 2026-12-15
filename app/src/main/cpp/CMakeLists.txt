@@ -43,3 +43,5 @@ target_include_directories(zstd_decompress PUBLIC zstd/lib)
 
 add_library(feedvault_translate SHARED bergamot_jni.cpp)
 target_link_libraries(feedvault_translate PRIVATE slimt-static zstd_decompress log)
+# NDK r27 needs explicit ELF LOAD alignment for devices using 16 KB memory pages.
+target_link_options(feedvault_translate PRIVATE "-Wl,-z,max-page-size=16384" "-Wl,-z,common-page-size=16384")

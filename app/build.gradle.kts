@@ -146,6 +146,10 @@ ksp {
 }
 
 dependencies {
+    constraints {
+        // Compose brings graphics-path transitively; 1.0.1 bundles a native library that triggers the 16 KB warning.
+        implementation("androidx.graphics:graphics-path:1.1.0")
+    }
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
