@@ -31,14 +31,16 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-android-all-16-robolectric-13921718-i7
       - name: Download Robolectric Android jar
+        timeout-minutes: 30
         if: steps.robolectric-cache.outputs.cache-hit != 'true'
         run: |
           v=16-robolectric-13921718-i7
           dir=~/.m2/repository/org/robolectric/android-all-instrumented/$v
           url=https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$v/android-all-instrumented-$v.jar
           mkdir -p "$dir"
-          curl -fsSL --retry 5 --retry-all-errors -o "$dir/android-all-instrumented-$v.jar" "$url"
-          echo "$(curl -fsSL --retry 5 "$url.sha1")  $dir/android-all-instrumented-$v.jar" | sha1sum -c -
+          # Sin --max-time, una conexión que se queda muda cuelga el job hasta 6 h (pasó en a98541b).
+          curl -fsSL --connect-timeout 20 --max-time 600 --retry 5 --retry-all-errors -o "$dir/android-all-instrumented-$v.jar" "$url"
+          echo "$(curl -fsSL --connect-timeout 20 --max-time 60 --retry 5 "$url.sha1")  $dir/android-all-instrumented-$v.jar" | sha1sum -c -
       - name: Unit tests and debug builds (fdroid + play)
         run: ./gradlew :app:testFdroidDebugUnitTest :app:testPlayDebugUnitTest :app:assembleFdroidDebug :app:assemblePlayDebug
       - name: Lint (fdroid)
