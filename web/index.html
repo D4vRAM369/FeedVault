@@ -7,6 +7,9 @@
 <!-- sql.js 1.12.0 (MIT, web/vendor/sql.js-LICENSE), versión asm.js: un solo archivo, sin red y sin .wasm,
      que el navegador no deja cargar desde file:// al abrir la página con doble clic. -->
 <script src="vendor/sql-asm.js"></script>
+<!-- Argon2id de @noble/hashes (MIT, web/vendor/noble-hashes-LICENSE): deriva la clave de las copias cifradas .fvault;
+     el AES-GCM lo hace el navegador (Web Crypto). -->
+<script src="vendor/argon2-noble.js"></script>
 <style>
   :root { --primary:#0A6A5B; --bg:#F7F5F0; --on:#121D23; --muted:#445259; --card:#fff; --line:#E5E3DC; }
   @media (prefers-color-scheme: dark) { :root { --primary:#7FD6C3; --bg:#0F1416; --on:#E1E3E0; --muted:#A9B4B8; --card:#1A2124; --line:#2C3538; } }
@@ -14,7 +17,7 @@
   body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--on); }
   header { position:sticky; top:0; z-index:1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--line); }
   header h1 { font-size:18px; margin:0 8px 0 0; color:var(--primary); }
-  input[type=search], select { padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--on); font:inherit; }
+  input[type=search], input[type=password], select { padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--on); font:inherit; }
   input[type=search] { flex:1; min-width:160px; }
   label { display:flex; gap:4px; align-items:center; color:var(--muted); }
   #drop { margin:15vh auto; max-width:460px; padding:40px; text-align:center; border:2px dashed var(--line); border-radius:16px; color:var(--muted); }
@@ -66,7 +69,7 @@
 </header>
 <div id="drop">
   <p data-i18n-html="dropTitle"></p>
-  <p><span data-i18n="dropOr"></span> <input type="file" id="file" accept=".zip"></p>
+  <p><span data-i18n="dropOr"></span> <input type="file" id="file" accept=".zip,.fvault"></p>
   <p style="font-size:13px" data-i18n="dropPrivacy"></p>
 </div>
 <div id="count"></div>
@@ -80,24 +83,30 @@ const I18N = {
   en: {
     title: "FeedVault · viewer", search: "Search…", allCats: "All categories", allNets: "All networks", favs: "Favourites", archived: "Archived",
     mareaTip: "Up to 7 forgotten saves a day, like in the app",
-    dropTitle: "<strong>Open a FeedVault backup</strong> (the <code>.zip</code> from “Export backup”).", dropOr: "Drop it here or",
+    dropTitle: "<strong>Open a FeedVault backup</strong> (the <code>.zip</code> or <code>.fvault</code> file).", dropOr: "Drop it here or",
     dropPrivacy: "Read-only. Nothing is uploaded anywhere: everything is read inside this browser.",
     opening: "Opening…", openFailed: m => "Could not open it: " + m, notZip: "Not a ZIP file", zipDamaged: "Damaged ZIP index",
     zipMethod: m => "Unsupported compression: " + m, notBackup: "Not a FeedVault backup",
     count: n => `${n} post${n === 1 ? "" : "s"}`, tideEmpty: "The tide is empty: nothing saved before today that isn't archived.",
     saved: ago => "Saved " + ago, anniversary: n => `Saved ${n} year${n === 1 ? "" : "s"} ago today`,
     notSaved: type => `${type} not saved`, openOriginal: "Open original", close: "Close",
+    enterPassword: "This backup is encrypted. Enter password:", decrypting: "Decrypting…",
+    openEncrypted: "Decrypt & Open", wrongPassword: "Wrong password", damagedFile: "Damaged file",
+    notEncrypted: "Not an encrypted backup", unsupportedVersion: "Unsupported encryption version"
   },
   es: {
     title: "FeedVault · visor", search: "Buscar…", allCats: "Todas las categorías", allNets: "Todas las redes", favs: "Favoritos", archived: "Archivados",
     mareaTip: "Hasta 7 posts olvidados al día, como en la app",
-    dropTitle: "<strong>Abre una copia de FeedVault</strong> (el <code>.zip</code> de «Exportar copia»).", dropOr: "Arrástrala aquí o",
+    dropTitle: "<strong>Abre una copia de FeedVault</strong> (el archivo <code>.zip</code> o <code>.fvault</code>).", dropOr: "Arrástrala aquí o",
     dropPrivacy: "Solo lectura. Nada se sube a ningún sitio: todo se lee dentro de este navegador.",
     opening: "Abriendo…", openFailed: m => "No se pudo abrir: " + m, notZip: "No es un ZIP", zipDamaged: "Índice del ZIP dañado",
     zipMethod: m => "Compresión no soportada: " + m, notBackup: "No es una copia de FeedVault",
     count: n => `${n} post${n === 1 ? "" : "s"}`, tideEmpty: "La marea está vacía: nada guardado antes de hoy sin archivar.",
     saved: ago => "Guardado " + ago, anniversary: n => `Guardado hace ${n} año${n === 1 ? "" : "s"} hoy`,
     notSaved: type => `${type} no guardado`, openOriginal: "Abrir original", close: "Cerrar",
+    enterPassword: "Esta copia está cifrada. Introduce la contraseña:", decrypting: "Descifrando…",
+    openEncrypted: "Descifrar y abrir", wrongPassword: "Contraseña incorrecta", damagedFile: "Archivo dañado",
+    notEncrypted: "No es una copia cifrada", unsupportedVersion: "Versión de cifrado no soportada"
   },
 };
 let lang = localStorage.getItem("lang") || (navigator.language.toLowerCase().startsWith("es") ? "es" : "en");
@@ -167,10 +176,99 @@ async function readZip(file) {
 }
 
 /* ---------- Abrir la copia */
-async function openBackup(file) {
-  $("drop").replaceChildren(el("p", null, tr("opening")));
+async function isFvault(file) {
+  if (file.size < 5) return false;
+  const buf = await file.slice(0, 5).arrayBuffer();
+  const magic = new TextDecoder().decode(buf);
+  return magic === "FVENC";
+}
+
+async function decryptVault(file, password) {
+  if (file.size < 46) throw new Error(tr("damagedFile"));
+  const headerBuf = await file.slice(0, 46).arrayBuffer();
+  const header = new Uint8Array(headerBuf);
+  const magic = new TextDecoder().decode(header.subarray(0, 5));
+  if (magic !== "FVENC") throw new Error(tr("notEncrypted"));
+  const view = new DataView(headerBuf);
+  const version = view.getUint8(5);
+  if (version !== 1) throw new Error(tr("unsupportedVersion"));
+  const memory = view.getInt32(6, false);
+  const iterations = view.getInt32(10, false);
+  const parallelism = view.getInt32(14, false);
+  const salt = header.subarray(18, 34);
+  const nonce = header.subarray(34, 46);
+
+  if (memory < 8 || memory > 262144 || iterations < 1 || iterations > 6 || parallelism < 1 || parallelism > 4) {
+    throw new Error(tr("damagedFile"));
+  }
+
+  // Async: Argon2 (64 MiB) tarda unos segundos; así la página sigue pintando «Descifrando…».
+  const keyBytes = await nobleHashes.argon2idAsync(password, salt, { m: memory, t: iterations, p: parallelism, dkLen: 32 });
+  const cryptoKey = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["decrypt"]);
+
+  const CHUNK = 1024 * 1024;
+  const TAG_BYTES = 16;
+  const chunkSize = CHUNK + TAG_BYTES;
+  const chunks = [];
+  let offset = 46;
+  let index = 0n;
+
+  while (offset < file.size) {
+    const end = Math.min(file.size, offset + chunkSize);
+    const chunkBuf = await file.slice(offset, end).arrayBuffer();
+    const isLast = end >= file.size;
+
+    const iv = new Uint8Array(nonce);
+    let tempIndex = index;
+    for (let i = 0; i < 8; i++) {
+      iv[11 - i] ^= Number(tempIndex & 0xFFn);
+      tempIndex >>= 8n;
+    }
+
+    const aad = new Uint8Array(46 + 9);
+    aad.set(header, 0);
+    const aadView = new DataView(aad.buffer);
+    aadView.setBigUint64(46, index, false);
+    aad[54] = isLast ? 1 : 0;
+
+    try {
+      const decrypted = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: iv, additionalData: aad, tagLength: 128 },
+        cryptoKey,
+        chunkBuf
+      );
+      chunks.push(new Uint8Array(decrypted));
+    } catch (err) {
+      if (index === 0n) throw new Error(tr("wrongPassword"));
+      throw new Error(tr("damagedFile"));
+    }
+
+    offset = end;
+    index++;
+  }
+
+  return new Blob(chunks, { type: "application/zip" });
+}
+
+let pendingEncryptedFile = null;
+
+async function openBackup(file, password = null) {
+  if (!file) return;
   try {
-    zip = await readZip(file);
+    let targetFile = file;
+    if (await isFvault(file)) {
+      if (!password) {
+        pendingEncryptedFile = file;
+        showPasswordPrompt();
+        return;
+      }
+      $("drop").replaceChildren(el("p", null, tr("decrypting")));
+      targetFile = await decryptVault(file, password);
+    } else {
+      $("drop").replaceChildren(el("p", null, tr("opening")));
+    }
+
+    zip = await readZip(targetFile);
     const manifest = JSON.parse(await (await zip.blob("manifest.json")).text());
     if (manifest.app !== "FeedVault") throw new Error(tr("notBackup"));
     const bytes = new Uint8Array(await (await zip.blob("feedvault.db")).arrayBuffer());
@@ -182,9 +280,50 @@ async function openBackup(file) {
     fillFilters();
     render();
   } catch (err) {
-    $("drop").innerHTML = `<p class="bad"></p><p><input type="file" accept=".zip" onchange="openBackup(this.files[0])"></p>`;
-    $("drop").querySelector(".bad").textContent = tr("openFailed", err.message);
+    if (pendingEncryptedFile && (err.message === tr("wrongPassword") || err.message === tr("damagedFile"))) {
+      showPasswordPrompt(err.message);
+    } else {
+      showError(err.message);
+    }
   }
+}
+
+function showPasswordPrompt(errorMsg = null) {
+  const container = el("div", null);
+  if (errorMsg) {
+    const errP = el("p", "bad", errorMsg);
+    container.append(errP);
+  }
+  const labelP = el("p", null, tr("enterPassword"));
+  const form = el("form", null);
+  form.style.cssText = "display:flex; flex-direction:column; gap:8px; max-width:300px; margin:10px auto";
+
+  const passInput = el("input", null);
+  passInput.type = "password";
+  passInput.required = true;
+  passInput.autocomplete = "current-password";
+
+  const btn = el("button", null, tr("openEncrypted"));
+  btn.type = "submit";
+
+  form.append(passInput, btn);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const pwd = passInput.value;
+    if (pwd && pendingEncryptedFile) {
+      openBackup(pendingEncryptedFile, pwd);
+    }
+  };
+
+  container.append(labelP, form);
+  $("drop").replaceChildren(container);
+  setTimeout(() => passInput.focus(), 50);
+}
+
+function showError(msg) {
+  pendingEncryptedFile = null;
+  $("drop").innerHTML = `<p class="bad"></p><p><input type="file" accept=".zip,.fvault" onchange="openBackup(this.files[0])"></p>`;
+  $("drop").querySelector(".bad").textContent = tr("openFailed", msg);
 }
 
 const rows = (sql, params = []) => {

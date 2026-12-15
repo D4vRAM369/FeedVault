@@ -199,7 +199,7 @@ The APK is in `app/build/outputs/apk/fdroid/debug/`.
 
 ## Web viewer (read-only)
 
-Browse your archive on a computer. [`web/index.html`](web/index.html) is a single page that opens a FeedVault backup `.zip` in the browser:
+Browse your archive on a computer. [`web/index.html`](web/index.html) is a single page that opens a FeedVault backup (`.zip`, or the password-protected `.fvault`) in the browser:
 
 - Library with image and video covers, category colours, favourites and tags.
 - Filters by category, network, favourites and archived.
@@ -207,11 +207,11 @@ Browse your archive on a computer. [`web/index.html`](web/index.html) is a singl
 - Post detail with text, lists and links, all photos and videos, your note and a link to the original. Use ← → to move between posts.
 - 🌊 **Marea**: up to 7 forgotten saves a day, picked like in the app (anniversaries first, then what you have not opened in longest). Respects the category filter.
 
-It is **read-only**: it never changes the backup. It works **offline** and makes no network requests: the file is read inside your browser and nothing is uploaded. SQLite runs in the page through [sql.js](https://github.com/sql-js/sql.js) (MIT), bundled in `web/vendor/`. Large backups are fine, because each photo or video is only unpacked when it is shown.
+It is **read-only**: it never changes the backup. It works **offline** and makes no network requests: the file is read inside your browser and nothing is uploaded. SQLite runs in the page through [sql.js](https://github.com/sql-js/sql.js) (MIT), bundled in `web/vendor/`. Large backups are fine, because each photo or video is only unpacked when it is shown. An encrypted `.fvault` asks for its password and is decrypted in memory (Argon2id from [@noble/hashes](https://github.com/paulmillr/noble-hashes), MIT, plus the browser's own AES-GCM), so a very large one needs as much free RAM as its size.
 
 **How to use it**
 
-1. In the app, go to **Settings → Export backup** and copy the `.zip` to your computer.
+1. In the app, go to **Settings → Export backup** and copy the `.zip` or `.fvault` to your computer.
 2. Open **[d4vram369.github.io/FeedVault/](https://d4vram369.github.io/FeedVault/)** in a recent Chrome, Edge, Firefox or Safari. The page is static: your backup is still read on your computer and never uploaded.
 3. Drag the backup onto the page, or pick it with the file button.
 

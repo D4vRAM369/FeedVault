@@ -189,7 +189,7 @@ El APK queda en `app/build/outputs/apk/fdroid/debug/`.
 
 ## Visor web (solo lectura)
 
-Para ver tu archivo en el ordenador. [`web/index.html`](web/index.html) es una sola página que abre en el navegador el `.zip` de una copia de FeedVault:
+Para ver tu archivo en el ordenador. [`web/index.html`](web/index.html) es una sola página que abre en el navegador una copia de FeedVault (el `.zip`, o el `.fvault` protegido con contraseña):
 
 - Biblioteca con portadas de fotos y vídeos, colores de categoría, favoritos y etiquetas.
 - Filtros por categoría, red, favoritos y archivados.
@@ -197,11 +197,11 @@ Para ver tu archivo en el ordenador. [`web/index.html`](web/index.html) es una s
 - Detalle de cada post con el texto, listas y enlaces, todas las fotos y vídeos, tu nota y el enlace al original. Con ← → pasas de un post a otro.
 - 🌊 **Marea**: hasta 7 guardados olvidados al día, elegidos como en la app (primero los aniversarios, después lo que lleva más tiempo sin abrirse). Respeta el filtro de categoría.
 
-Es **solo de lectura**: nunca modifica la copia. Funciona **sin conexión** y no hace ninguna petición de red: el archivo se lee dentro del navegador y no se sube a ningún sitio. SQLite funciona en la página gracias a [sql.js](https://github.com/sql-js/sql.js) (MIT), incluido en `web/vendor/`. Las copias grandes no son problema, porque cada foto o vídeo solo se descomprime cuando se muestra.
+Es **solo de lectura**: nunca modifica la copia. Funciona **sin conexión** y no hace ninguna petición de red: el archivo se lee dentro del navegador y no se sube a ningún sitio. SQLite funciona en la página gracias a [sql.js](https://github.com/sql-js/sql.js) (MIT), incluido en `web/vendor/`. Las copias grandes no son problema, porque cada foto o vídeo solo se descomprime cuando se muestra. Un `.fvault` cifrado pide su contraseña y se descifra en memoria (Argon2id de [@noble/hashes](https://github.com/paulmillr/noble-hashes), MIT, y el AES-GCM del propio navegador), así que uno muy grande necesita tanta RAM libre como lo que ocupa.
 
 **Cómo usarlo**
 
-1. En la app, entra en **Ajustes → Exportar copia** y pasa el `.zip` al ordenador.
+1. En la app, entra en **Ajustes → Exportar copia** y pasa el `.zip` o el `.fvault` al ordenador.
 2. Abre **[d4vram369.github.io/FeedVault/](https://d4vram369.github.io/FeedVault/)** en un Chrome, Edge, Firefox o Safari recientes. La página es estática: la copia se sigue leyendo en tu ordenador y nunca se sube.
 3. Arrastra la copia a la página o elígela con el botón de archivo.
 
