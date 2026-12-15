@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -129,23 +130,12 @@ fun LibraryScreen(
             contentPadding = PaddingValues(
                 start = 16.dp, end = 16.dp,
                 top = contentPadding.calculateTopPadding(),
-                bottom = contentPadding.calculateBottomPadding() + 24.dp,
+                bottom = contentPadding.calculateBottomPadding() + 24.dp + if (selectedIds.isNotEmpty()) 72.dp else 0.dp,
             ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalItemSpacing = 12.dp,
         ) {
             item(key = "header", span = StaggeredGridItemSpan.FullLine) { header() }
-            if (selectedIds.isNotEmpty()) {
-                item(key = "selection", span = StaggeredGridItemSpan.FullLine) {
-                    SelectionBar(
-                        selected = selectedIds.size,
-                        onToggleSelectAll = { library.toggleSelectAll(state.posts.map { it.id }) },
-                        onClear = { library.clearSelection() },
-                        onMove = { openMove = true },
-                        onDelete = { confirmDelete = true },
-                    )
-                }
-            }
             items(
                 state.posts, key = { it.id },
             ) { item ->
@@ -160,17 +150,6 @@ fun LibraryScreen(
         }
         else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
             item(key = "header") { Box(Modifier.padding(horizontal = 16.dp)) { header() } }
-            if (selectedIds.isNotEmpty()) {
-                item {
-                    SelectionBar(
-                        selected = selectedIds.size,
-                        onToggleSelectAll = { library.toggleSelectAll(state.posts.map { it.id }) },
-                        onClear = { library.clearSelection() },
-                        onMove = { openMove = true },
-                        onDelete = { confirmDelete = true },
-                    )
-                }
-            }
             items(state.posts, key = { it.id }) { item ->
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 PostRow(
@@ -181,7 +160,20 @@ fun LibraryScreen(
                     selectionMode = selectionMode,
                 )
             }
+            // Hueco para que la píldora de selección no tape el último post.
+            if (selectedIds.isNotEmpty()) item { Spacer(Modifier.height(72.dp)) }
         }
+    }
+    if (selectedIds.isNotEmpty()) {
+        SelectionBar(
+            selected = selectedIds.size,
+            onToggleSelectAll = { library.toggleSelectAll((state?.posts ?: emptyList()).map { it.id }) },
+            onClear = { library.clearSelection() },
+            onMove = { openMove = true },
+            onDelete = { confirmDelete = true },
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = contentPadding.calculateBottomPadding() + 12.dp),
+        )
     }
     if (openMove) openMoveDialog(container, library) { openMove = false }
     if (confirmDelete) {
@@ -441,7 +433,7 @@ private fun LoadingLibrary(header: @Composable () -> Unit, contentPadding: Paddi
     }
 }
 
-/** Barra contextual de selección: fina y a todo ancho, con el contador y las acciones como iconos. */
+/** Píldora flotante de selección: fija abajo (sobre la navegación), siempre visible al hacer scroll. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SelectionBar(
@@ -450,23 +442,31 @@ private fun SelectionBar(
     onClear: () -> Unit,
     onMove: () -> Unit,
     onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    Row(
-        Modifier.fillMaxWidth().padding(top = 8.dp).background(cs.surfaceContainerHigh).padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Surface(
+        shape = CircleShape,
+        color = cs.surfaceContainerHigh,
+        shadowElevation = 6.dp,
+        modifier = modifier,
     ) {
-        FvIconButton(R.drawable.ic_close, stringResource(R.string.selection_select_none), onClear)
-        Text(
-            pluralStringResource(R.plurals.selection_count, selected, selected),
-            style = MaterialTheme.typography.titleMedium,
-            color = cs.onSurface,
-            maxLines = 1,
-            modifier = Modifier.weight(1f).padding(start = 4.dp),
-        )
-        FvIconButton(R.drawable.ic_check, stringResource(R.string.selection_select_all), onToggleSelectAll)
-        FvIconButton(R.drawable.ic_folder_open, stringResource(R.string.selection_move), onMove, tint = cs.primary)
-        FvIconButton(R.drawable.ic_delete, stringResource(R.string.selection_delete), onDelete, tint = cs.error)
+        Row(
+            Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FvIconButton(R.drawable.ic_close, stringResource(R.string.selection_select_none), onClear)
+            Text(
+                pluralStringResource(R.plurals.selection_count, selected, selected),
+                style = MaterialTheme.typography.titleMedium,
+                color = cs.onSurface,
+                maxLines = 1,
+                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            )
+            FvIconButton(R.drawable.ic_check, stringResource(R.string.selection_select_all), onToggleSelectAll)
+            FvIconButton(R.drawable.ic_folder_open, stringResource(R.string.selection_move), onMove, tint = cs.primary)
+            FvIconButton(R.drawable.ic_delete, stringResource(R.string.selection_delete), onDelete, tint = cs.error)
+        }
     }
 }
 
