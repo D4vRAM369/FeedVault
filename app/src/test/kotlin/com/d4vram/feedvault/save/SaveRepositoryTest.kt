@@ -102,6 +102,19 @@ class SaveRepositoryTest {
         assertEquals(SaveOutcome.AlreadySaved(first.postId), container.saveRepository.saveFiles("", listOf(sharedVideo("igual"))))
     }
 
+    @Test fun sharing_a_trashed_link_or_local_file_restores_the_original() = runTest {
+        val url = "https://example.com/1"
+        val link = (container.saveRepository.save(url) as SaveOutcome.Enqueued).postId
+        container.postDao.setStatus(link, SaveStatus.OK, null)
+        val local = (container.saveRepository.saveFiles("", listOf(sharedVideo())) as SaveOutcome.Enqueued).postId
+        container.vaultRepository.trash(link)
+        container.vaultRepository.trash(local)
+        assertEquals(SaveOutcome.AlreadySaved(link), container.saveRepository.save(url))
+        assertEquals(SaveOutcome.AlreadySaved(local), container.saveRepository.saveFiles("", listOf(sharedVideo())))
+        assertEquals(2, container.postDao.observeCount().first())
+        assertTrue(container.postDao.observeTrash().first().isEmpty())
+    }
+
     @Test fun shared_file_with_link_completes_a_partial_post() = runTest {
         val story = "https://www.instagram.com/stories/instagram/3456789012345678901/"
         val id = (container.saveRepository.save(story) as SaveOutcome.Enqueued).postId

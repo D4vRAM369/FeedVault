@@ -11,7 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  */
 @Database(
     entities = [Post::class, Media::class, Category::class, Tag::class, PostTagCrossRef::class, PostFts::class],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class FeedVaultDatabase : RoomDatabase() {
@@ -98,6 +98,12 @@ abstract class FeedVaultDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS = arrayOf(MIGRATION_1_3, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+        /** Los posts de v5 se conservan en su vista actual. NULL identifica un post fuera de la papelera. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) =
+                db.execSQL("ALTER TABLE `Post` ADD COLUMN `trashedAt` INTEGER")
+        }
+
+        val MIGRATIONS = arrayOf(MIGRATION_1_3, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
     }
 }

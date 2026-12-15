@@ -73,7 +73,7 @@ import com.d4vram.feedvault.ui.marea.MareaViewModel
 private enum class Tab { LIBRARY, MAREA, SEARCH }
 
 /** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
-private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO }
+private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, TRASH, STORAGE, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO }
 
 private val OverlaySaver = Saver<List<Overlay>, String>(
     save = { list -> list.joinToString(",") { it.name } },
@@ -193,10 +193,12 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                 )
                 Overlay.SETTINGS -> SettingsScreen(
                     container, onBack = pop,
-                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) }, onTips = { push(Overlay.TIPS) }, onCompression = { push(Overlay.COMPRESSION) }, onTranslation = { push(Overlay.TRANSLATION) },
+                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) }, onTips = { push(Overlay.TIPS) }, onStorage = { push(Overlay.STORAGE) }, onCompression = { push(Overlay.COMPRESSION) }, onTranslation = { push(Overlay.TRANSLATION) },
                 )
                 Overlay.ABOUT -> AboutScreen(onBack = pop)
                 Overlay.TIPS -> com.d4vram.feedvault.ui.settings.TipsScreen(onBack = pop)
+                Overlay.STORAGE -> com.d4vram.feedvault.ui.settings.StorageScreen(container, pop, { push(Overlay.COMPRESSION) }, { push(Overlay.TRASH) })
+                Overlay.TRASH -> com.d4vram.feedvault.ui.settings.TrashScreen(container, pop)
                 Overlay.COMPRESSION -> com.d4vram.feedvault.ui.settings.CompressionScreen(container, onBack = pop)
                 Overlay.TRANSLATION -> com.d4vram.feedvault.ui.settings.TranslationScreen(container, onBack = pop)
                 Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; container.settings.updaterIntroSeen = true; container.settings.translationIntroSeen = true; pop() })

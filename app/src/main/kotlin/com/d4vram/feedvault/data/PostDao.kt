@@ -20,9 +20,32 @@ abstract class PostDao {
     open suspend fun insertOrGetId(post: Post): Long =
         insertIgnoring(post).takeIf { it != -1L } ?: findByUrl(post.canonicalUrl)!!.id
 
-    @Query("SELECT * FROM Post WHERE id = :id")
+    @Query("SELECT * FROM Post WHERE id = :id AND trashedAt IS NULL")
     abstract suspend fun getById(id: Long): Post?
 
+    @Query("SELECT * FROM Post WHERE id = :id")
+    abstract suspend fun getIncludingTrash(id: Long): Post?
+
+    @Transaction
+    @Query("SELECT * FROM Post WHERE trashedAt IS NOT NULL ORDER BY trashedAt DESC, id DESC")
+    abstract fun observeTrash(): Flow<List<PostWithMedia>>
+
+    // Un worker en cola ignorará el post en papelera. Al recuperarlo debe poder reintentarse.
+    @Query(
+        """UPDATE Post SET trashedAt = :at,
+           failureReason = CASE WHEN status = 'PENDING' THEN 'feedvault:paused' ELSE failureReason END,
+           status = CASE WHEN status = 'PENDING' THEN 'FAILED' ELSE status END
+           WHERE id = :id AND trashedAt IS NULL""",
+    )
+    abstract suspend fun trash(id: Long, at: Long)
+
+    @Query("UPDATE Post SET trashedAt = NULL WHERE id = :id AND trashedAt IS NOT NULL")
+    abstract suspend fun restore(id: Long)
+
+    @Query("DELETE FROM Post WHERE id = :id AND trashedAt IS NOT NULL")
+    abstract suspend fun purge(id: Long): Int
+
+    // La URL sigue siendo única en la papelera. Al compartirla otra vez se restaura la misma fila.
     @Query("SELECT * FROM Post WHERE canonicalUrl = :canonicalUrl")
     abstract suspend fun findByUrl(canonicalUrl: String): Post?
 
@@ -81,20 +104,20 @@ abstract class PostDao {
     )
     abstract suspend fun clearErrorTexts()
 
-    @Query("SELECT id FROM Post WHERE status = 'PENDING' AND savedAt < :before")
+    @Query("SELECT id FROM Post WHERE trashedAt IS NULL AND status = 'PENDING' AND savedAt < :before")
     abstract suspend fun pendingIdsSavedBefore(before: Long): List<Long>
 
     @Delete
     abstract suspend fun delete(post: Post)
 
-    @Query("SELECT * FROM Post ORDER BY savedAt DESC")
+    @Query("SELECT * FROM Post WHERE trashedAt IS NULL ORDER BY savedAt DESC")
     abstract fun observeAll(): Flow<List<Post>>
 
     @Transaction
-    @Query("SELECT * FROM Post ORDER BY savedAt DESC")
+    @Query("SELECT * FROM Post WHERE trashedAt IS NULL ORDER BY savedAt DESC")
     abstract fun observeAllWithMedia(): Flow<List<PostWithMedia>>
 
-    @Query("SELECT Post.* FROM Post JOIN PostFts ON Post.id = PostFts.rowid WHERE PostFts MATCH :query ORDER BY Post.savedAt DESC")
+    @Query("SELECT Post.* FROM Post JOIN PostFts ON Post.id = PostFts.rowid WHERE Post.trashedAt IS NULL AND PostFts MATCH :query ORDER BY Post.savedAt DESC")
     abstract suspend fun search(query: String): List<Post>
 
     @Query("SELECT * FROM Media WHERE postId = :postId ORDER BY position")
@@ -116,11 +139,11 @@ abstract class PostDao {
 
     /** Biblioteca: lo archivado sale de Inicio (RF-14), lo más reciente primero. */
     @Transaction
-    @Query("SELECT * FROM Post WHERE archived = 0 ORDER BY savedAt DESC")
+    @Query("SELECT * FROM Post WHERE trashedAt IS NULL AND archived = 0 ORDER BY savedAt DESC")
     abstract fun observeLibrary(): Flow<List<PostWithMedia>>
 
     @Transaction
-    @Query("SELECT * FROM Post WHERE id = :id")
+    @Query("SELECT * FROM Post WHERE id = :id AND trashedAt IS NULL")
     abstract fun observeWithMedia(id: Long): Flow<PostWithMedia?>
 
     /**
@@ -130,14 +153,14 @@ abstract class PostDao {
     @Transaction
     @Query(
         """SELECT Post.* FROM Post JOIN PostFts ON Post.id = PostFts.rowid
-           WHERE PostFts MATCH :ftsQuery ORDER BY Post.savedAt DESC""",
+           WHERE Post.trashedAt IS NULL AND PostFts MATCH :ftsQuery ORDER BY Post.savedAt DESC""",
     )
     abstract fun observeSearch(ftsQuery: String): Flow<List<PostWithMedia>>
 
-    @Query("SELECT COUNT(*) FROM Post")
+    @Query("SELECT COUNT(*) FROM Post WHERE trashedAt IS NULL")
     abstract fun observeCount(): Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM Post WHERE archived = 1")
+    @Query("SELECT COUNT(*) FROM Post WHERE trashedAt IS NULL AND archived = 1")
     abstract fun observeArchivedCount(): Flow<Int>
 
     @Query("UPDATE Post SET favorite = :favorite WHERE id = :id")
@@ -159,7 +182,7 @@ abstract class PostDao {
     @Query("SELECT * FROM Tag ORDER BY name")
     abstract fun observeTags(): Flow<List<Tag>>
 
-    @Query("SELECT * FROM PostTagCrossRef")
+    @Query("SELECT PostTagCrossRef.* FROM PostTagCrossRef JOIN Post ON Post.id = postId WHERE Post.trashedAt IS NULL")
     abstract fun observeTagLinks(): Flow<List<PostTagCrossRef>>
 
     @Query("SELECT Tag.* FROM Tag JOIN PostTagCrossRef ON Tag.id = PostTagCrossRef.tagId WHERE PostTagCrossRef.postId = :postId ORDER BY Tag.name")
@@ -176,20 +199,20 @@ abstract class PostDao {
     @Query("UPDATE Post SET categoryId = :categoryId WHERE id = :id")
     abstract suspend fun setCategory(id: Long, categoryId: Long?)
 
-    @Query("SELECT id FROM Post WHERE categoryId = :categoryId")
+    @Query("SELECT id FROM Post WHERE trashedAt IS NULL AND categoryId = :categoryId")
     abstract suspend fun postIdsIn(categoryId: Long): List<Long>
 
     @Query("DELETE FROM PostTagCrossRef WHERE postId = :postId")
     abstract suspend fun clearTags(postId: Long)
 
     /** Posts sin categoría (para borrarlos todos desde Categorías). */
-    @Query("SELECT id FROM Post WHERE categoryId IS NULL")
+    @Query("SELECT id FROM Post WHERE trashedAt IS NULL AND categoryId IS NULL")
     abstract suspend fun uncategorizedIds(): List<Long>
 
-    @Query("SELECT categoryId, COUNT(*) AS n FROM Post GROUP BY categoryId")
+    @Query("SELECT categoryId, COUNT(*) AS n FROM Post WHERE trashedAt IS NULL GROUP BY categoryId")
     abstract fun observeCategoryCounts(): Flow<List<CategoryCount>>
 
-    @Query("SELECT tagId, COUNT(*) AS n FROM PostTagCrossRef GROUP BY tagId")
+    @Query("SELECT tagId, COUNT(*) AS n FROM PostTagCrossRef JOIN Post ON Post.id = postId WHERE Post.trashedAt IS NULL GROUP BY tagId")
     abstract fun observeTagCounts(): Flow<List<TagCount>>
 
     @Insert
@@ -240,11 +263,17 @@ abstract class PostDao {
     }
 
     /** Lo exportable: todo menos los posts de archivo ([Network.LOCAL]), que no tienen URL de la que recuperar nada. */
-    @Query("SELECT * FROM Post WHERE network != 'LOCAL' ORDER BY savedAt")
+    @Query("SELECT * FROM Post WHERE trashedAt IS NULL AND network != 'LOCAL' ORDER BY savedAt")
     abstract suspend fun postsForExport(): List<Post>
 
-    @Query("SELECT PostTagCrossRef.postId AS postId, Tag.name AS name FROM PostTagCrossRef JOIN Tag ON Tag.id = PostTagCrossRef.tagId ORDER BY Tag.name")
+    @Query("SELECT PostTagCrossRef.postId AS postId, Tag.name AS name FROM PostTagCrossRef JOIN Tag ON Tag.id = PostTagCrossRef.tagId JOIN Post ON Post.id = PostTagCrossRef.postId WHERE Post.trashedAt IS NULL ORDER BY Tag.name")
     abstract suspend fun tagNames(): List<PostTagName>
+
+    @Query("UPDATE Media SET localPath = NULL WHERE id = :id AND postId = :postId AND localPath = :path AND sourceUrl = :source AND (SELECT COUNT(*) FROM Media WHERE localPath = :path) = 1")
+    abstract suspend fun detachCopy(id: Long, postId: Long, path: String, source: String): Int
+
+    @Query("UPDATE Post SET status = 'PARTIAL' WHERE id = :id AND status = 'OK'")
+    abstract suspend fun markMissingCopy(id: Long)
 
     @Query("SELECT type, localPath FROM Media WHERE localPath IS NOT NULL")
     abstract suspend fun storedMedia(): List<StoredMedia>

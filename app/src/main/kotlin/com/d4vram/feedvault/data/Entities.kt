@@ -45,6 +45,8 @@ data class Post(
     @androidx.room.ColumnInfo(defaultValue = "0") val deadFails: Int = 0,
     /** Etiqueta que la comunidad pone al post (flair de Reddit: «Pregunta», «Meme»…). Room v5. */
     val flair: String? = null,
+    /** En la papelera se conservan la organización y las copias hasta que el usuario las retire. */
+    val trashedAt: Long? = null,
 )
 
 @Entity(

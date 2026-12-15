@@ -1,0 +1,26 @@
+<resources>
+    <string name="trash_title">Papelera</string>
+    <string name="trash_summary">Los posts y sus archivos ocupan espacio en la app hasta que los borres definitivamente. Selecciona un post para elegir qué descargas recuperar.</string>
+    <string name="trash_empty">La papelera está vacía</string>
+    <string name="trash_empty_action">Vaciar papelera</string>
+    <string name="trash_purge">Borrar definitivamente</string>
+    <string name="trash_loss">Se eliminarán los posts seleccionados, sus notas y sus archivos. Esta acción no se puede deshacer.</string>
+    <string name="trash_error">No se pudieron completar todos los cambios. Revisa los posts que quedan y vuelve a intentarlo.</string>
+    <string name="trash_choose">Elegir qué restaurar</string>
+    <string name="trash_kept">Siempre se conservan el texto, los enlaces, las notas y los archivos importados.</string>
+    <string name="trash_videos">Conservar vídeos</string>
+    <string name="trash_images">Conservar imágenes y GIF</string>
+    <string name="trash_media_loss">Se borrarán definitivamente las descargas que desmarques. Es posible que ya no estén disponibles en Internet.</string>
+    <string name="trash_restore_remove">Restaurar y borrar lo desmarcado</string>
+    <string name="trash_restore_full">Restaurar post completo</string>
+    <plurals name="trash_restore">
+        <item quantity="one">Restaurar %1$d post</item>
+        <item quantity="many">Restaurar %1$d posts</item>
+        <item quantity="other">Restaurar %1$d posts</item>
+    </plurals>
+    <plurals name="trash_confirm">
+        <item quantity="one">¿Borrar %1$d post definitivamente?</item>
+        <item quantity="many">¿Borrar %1$d posts definitivamente?</item>
+        <item quantity="other">¿Borrar %1$d posts definitivamente?</item>
+    </plurals>
+</resources>

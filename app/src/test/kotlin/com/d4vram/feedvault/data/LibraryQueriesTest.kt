@@ -120,6 +120,63 @@ class LibraryQueriesTest {
         assertNull(p.title)
     }
 
+    @Test fun trash_hides_posts_but_restores_media_tags_and_organization() = runTest {
+        val cat = dao.insertCategory(Category(name = "Libros", colorArgb = 0, icon = null, position = 0))
+        val original = post("https://example.com/1", text = "marea").copy(categoryId = cat, favorite = true, note = "guardar")
+        val id = dao.insertOrGetId(original)
+        val link = PostTagCrossRef(id, dao.tagId("lectura"))
+        dao.addTag(link)
+        val file = File(mediaRoot, "$id/0.jpg").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(10)) }
+        dao.replaceMedia(id, listOf(Media(postId = id, type = MediaType.IMAGE, localPath = "$id/0.jpg", sourceUrl = "s", width = 1, height = 1, durationMs = null, position = 0)))
+
+        vault.trash(id)
+        assertNull(dao.getById(id))
+        assertNull(dao.observeWithMedia(id).first())
+        assertTrue(dao.observeLibrary().first().isEmpty())
+        assertTrue(dao.observeAllWithMedia().first().isEmpty())
+        assertTrue(dao.search("marea").isEmpty())
+        assertTrue(dao.observeSearch("marea*").first().isEmpty())
+        assertTrue(dao.postsForExport().isEmpty())
+        assertTrue(dao.tagNames().isEmpty())
+        assertTrue(dao.observeTagCounts().first().isEmpty())
+        assertTrue(dao.observeCategoryCounts().first().isEmpty())
+        assertEquals(0, dao.observeCount().first())
+        val trashed = dao.observeTrash().first().single()
+        assertEquals(42L, trashed.post.trashedAt)
+        assertEquals("$id/0.jpg", trashed.media.single().localPath)
+        assertEquals(10L, vault.storage(tmp.newFile()).images)
+
+        vault.restore(id)
+        assertFalse(vault.purge(id))
+        assertTrue(file.exists())
+        assertTrue(dao.observeTrash().first().isEmpty())
+        assertEquals(original.copy(id = id), dao.search("marea").single())
+        assertEquals(link, dao.observeTagLinks().first().single())
+        assertEquals(cat, dao.observeCategoryCounts().first().single().categoryId)
+    }
+
+    @Test fun purging_only_removes_the_selected_trashed_post() = runTest {
+        val id = dao.insertOrGetId(post("https://example.com/1", archived = true))
+        val other = dao.insertOrGetId(post("https://example.com/2"))
+        val file = File(mediaRoot, "$id/0.jpg").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(10)) }
+        vault.trash(id)
+        vault.trash(other)
+        assertEquals(0, dao.observeArchivedCount().first())
+        assertTrue(dao.uncategorizedIds().isEmpty())
+        assertTrue(vault.purge(id))
+        assertFalse(file.exists())
+        assertNull(dao.getIncludingTrash(id))
+        assertEquals(other, dao.observeTrash().first().single().post.id)
+    }
+
+    @Test fun trashed_pending_post_can_be_retried_after_restore() = runTest {
+        val id = dao.insertOrGetId(post("https://example.com/1").copy(status = SaveStatus.PENDING))
+        vault.trash(id)
+        vault.restore(id)
+        assertEquals(SaveStatus.FAILED, dao.getById(id)!!.status)
+        assertEquals(com.d4vram.feedvault.save.REASON_PAUSED, dao.getById(id)!!.failureReason)
+    }
+
     @Test fun delete_removes_row_and_files() = runTest {
         val id = dao.insertOrGetId(post("https://a.com/1"))
         val folder = File(mediaRoot, id.toString()).apply { mkdirs() }

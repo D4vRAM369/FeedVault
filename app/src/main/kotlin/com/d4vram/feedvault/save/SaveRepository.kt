@@ -36,6 +36,7 @@ class SaveRepository(
         val shared = UrlNormalizer.firstUrl(sharedText) ?: return SaveOutcome.NoUrl
         val url = UrlNormalizer.canonicalize(shared) ?: return SaveOutcome.NoUrl
         postDao.findByUrl(url)?.let { existing ->
+            if (existing.trashedAt != null) postDao.restore(existing.id)
             // Compartirlo otra vez lo «despierta»: un PENDING huérfano (proceso muerto antes de encolar)
             // se encola (KEEP no duplica si ya estaba) y un FAILED se reintenta.
             when (existing.status) {
@@ -105,6 +106,7 @@ class SaveRepository(
         val shared = UrlNormalizer.firstUrl(sharedText)
         val url = shared?.let(UrlNormalizer::canonicalize) ?: "local:${sha256(files.first().file)}"
         val existing = postDao.findByUrl(url)
+        if (existing?.trashedAt != null) postDao.restore(existing.id)
         if (existing?.status == SaveStatus.OK) {
             files.forEach { it.file.delete() }
             return SaveOutcome.AlreadySaved(existing.id)

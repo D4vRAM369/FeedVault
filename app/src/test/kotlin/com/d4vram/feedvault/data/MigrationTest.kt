@@ -55,7 +55,7 @@ class MigrationTest {
             .addMigrations(*migrations).allowMainThreadQueries().build()
         try {
             val dao = db.postDao()
-            assertEquals(5, db.openHelper.readableDatabase.version)
+            assertEquals(6, db.openHelper.readableDatabase.version)
             assertEquals(2, dao.search("gatito").size) // el índice FTS sigue lleno
             assertEquals(1, dao.mediaFor(1).size) // los medios no se borran en cascada
             db.openHelper.writableDatabase.execSQL("PRAGMA foreign_keys = ON")
@@ -65,6 +65,7 @@ class MigrationTest {
                 assertFalse("isStory" in columns)
                 assertTrue("deadFails" in columns)
                 assertTrue("flair" in columns)
+                assertTrue("trashedAt" in columns)
             }
             dao.getById(2)?.let { dao.update(it.copy(title = "perrito")) } // los triggers FTS siguen funcionando
             assertEquals(1, dao.search("perrito").size)
@@ -76,6 +77,8 @@ class MigrationTest {
     @Test fun v1_reaches_v3_untouched() = migrateAndCheck(1)
 
     @Test fun v3_gets_dead_fails_starting_at_zero() = migrateAndCheck(3)
+
+    @Test fun v5_keeps_existing_posts_out_of_trash() = migrateAndCheck(5)
 
     @Test fun v4_gets_an_empty_flair() = migrateAndCheck(4)
 
@@ -90,6 +93,7 @@ class MigrationTest {
         },
         FeedVaultDatabase.MIGRATION_3_4,
         FeedVaultDatabase.MIGRATION_4_5,
+        FeedVaultDatabase.MIGRATION_5_6,
     )
 
     /** v4 → v5 limpia los enlaces de Quora ya guardados; si dos quedarían iguales, el segundo se deja como estaba. */

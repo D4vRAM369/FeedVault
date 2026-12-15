@@ -30,9 +30,19 @@ class VaultRepository(
 
     suspend fun markOpened(postId: Long) = postDao.markOpened(postId, now())
 
+    suspend fun trash(postId: Long) = postDao.trash(postId, now())
+
+    suspend fun restore(postId: Long) = postDao.restore(postId)
+
+    /** La condición se comprueba en el propio DELETE por si otra pantalla ya lo restauró. */
+    suspend fun purge(postId: Long): Boolean {
+        if (postDao.purge(postId) == 0) return false
+        return withContext(Dispatchers.IO) { File(mediaRoot, postId.toString()).deleteRecursively() }
+    }
+
     /** Borra el post (sus medios en Room caen en cascada) y después su carpeta de archivos. */
     suspend fun delete(postId: Long) {
-        val post = postDao.getById(postId) ?: return
+        val post = postDao.getIncludingTrash(postId) ?: return
         postDao.delete(post)
         withContext(Dispatchers.IO) { File(mediaRoot, postId.toString()).deleteRecursively() }
     }

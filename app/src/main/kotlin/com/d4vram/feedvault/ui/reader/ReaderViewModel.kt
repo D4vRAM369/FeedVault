@@ -105,7 +105,7 @@ class ReaderViewModel(
 
     /** Borra y avisa al acabar (para cerrar el lector solo cuando ya no está). */
     fun delete(onDone: () -> Unit) = viewModelScope.launch {
-        vault.delete(postId)
+        vault.trash(postId)
         onDone()
     }
 }

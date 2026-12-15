@@ -16,7 +16,7 @@
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_delete">Delete</string>
-    <string name="action_delete_from_vault">Delete from vault</string>
+    <string name="action_delete_from_vault">Move to Trash</string>
 
     <!-- Navegación -->
     <string name="nav_library">Library</string>
@@ -99,12 +99,12 @@
     <string name="selection_select_all">Select all</string>
     <string name="selection_select_none">Select none</string>
     <string name="selection_move">Move to category</string>
-    <string name="selection_delete">Delete selected</string>
+    <string name="selection_delete">Move selected to Trash</string>
     <plurals name="selection_delete_title">
-        <item quantity="one">Delete %d post?</item>
-        <item quantity="other">Delete %d posts?</item>
+        <item quantity="one">Move %d post to Trash?</item>
+        <item quantity="other">Move %d posts to Trash?</item>
     </plurals>
-    <string name="selection_delete_body">Their photos and videos will be removed from this phone too. This can’t be undone.</string>
+    <string name="selection_delete_body">Restore posts and files from Settings → Manage storage → Trash. They still take up space until permanently deleted.</string>
     <string name="filter_all">All</string>
     <string name="filter_favorites">Favorites</string>
     <string name="filter_network">Network</string>
@@ -140,8 +140,8 @@
     <string name="reader_saved_meta">Saved %1$s from %2$s · %3$s · %4$s</string>
     <string name="reader_everything_offline">everything offline</string>
     <string name="reader_text_only_partial">some media missing</string>
-    <string name="delete_title">Delete this save?</string>
-    <string name="delete_body">The text and media on this phone will be removed. The original post isn’t affected.</string>
+    <string name="delete_title">Move this post to Trash?</string>
+    <string name="delete_body">Restore posts and files from Settings → Manage storage → Trash. They still take up space until permanently deleted.</string>
 
     <!-- Búsqueda -->
     <string name="search_label">Search your vault</string>
@@ -316,7 +316,7 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_license">FeedVault is free software under the GNU General Public License, version 3 or later. You can use, study, share and change it.</string>
     <string name="about_developer">About the developer</string>
-    <string name="about_credits">Designed with Claude Design · Built with help from Claude Code</string>
+    <string name="about_credits">Designed with Claude Design · Developed with help from Claude Code and Codex</string>
     <string name="about_source">Source code on GitHub</string>
     <string name="about_donate">Buy me a coffee</string>
     <string name="about_opens_browser">Opens in your browser</string>
@@ -618,12 +618,12 @@
     <string name="categories_delete">Delete %1$s</string>
     <string name="filter_uncategorized">No category</string>
     <plurals name="uncategorized_delete_title">
-        <item quantity="one">Delete the %1$d post with no category?</item>
-        <item quantity="other">Delete the %1$d posts with no category?</item>
+        <item quantity="one">Move the %1$d post with no category to Trash?</item>
+        <item quantity="other">Move the %1$d posts with no category to Trash?</item>
     </plurals>
-    <string name="uncategorized_delete_body">Their photos and videos are deleted from the phone too. This can’t be undone.</string>
-    <string name="uncategorized_deleted">%1$s posts deleted</string>
-    <string name="uncategorized_delete">Delete posts with no category</string>
+    <string name="uncategorized_delete_body">Restore posts and files from Settings → Manage storage → Trash. They still take up space until permanently deleted.</string>
+    <string name="uncategorized_deleted">%1$s posts moved to Trash</string>
+    <string name="uncategorized_delete">Move posts with no category to Trash</string>
     <string name="uncategorized_open">Show posts with no category</string>
     <string name="archived_open">Show archived posts</string>
 
@@ -739,14 +739,15 @@
     <string name="whats_new_notice_telegram" translatable="false">Telegram</string>
     <string name="whats_new_notice_github" translatable="false">GitHub</string>
     <string-array name="whats_new_new">
-        <item>Save downloaded photos and videos to your device.</item>
-        <item>Copy post text, preserving Markdown formatting when available.</item>
-        <item>Share photos and videos with any compatible app.</item>
+        <item>Long-press a post to select several. Move them to a category, archive them or send them to Trash.</item>
+        <item>Open Settings → Manage storage to find large downloads, clear temporary files or remove videos and photos while keeping the text.</item>
+        <item>Restore complete posts from Trash or choose which media to keep for each post.</item>
     </string-array>
     <string-array name="whats_new_improved">
-        <item>Videos are saved inside FeedVault by default. Export creates an external copy only when you choose Save as file.</item>
+        <item>Sort by date, network or favourites. Your library remembers the sort order, layout and filters.</item>
+        <item>Open a category with its arrow and spot archived posts by their badge. Choose from 48 category icons and use the separate share button.</item>
     </string-array>
     <string-array name="whats_new_fixed">
-        <item>Native libraries now support Android devices with 16 KB memory pages.</item>
+        <item>The status bar no longer covers the library as you scroll. Selection boxes stay visible and the move sheet closes without flickering.</item>
     </string-array>
 </resources>

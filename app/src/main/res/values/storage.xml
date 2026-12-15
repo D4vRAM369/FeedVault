@@ -1,0 +1,19 @@
+<resources>
+    <string name="clean_title">Manage storage</string>
+    <string name="clean_summary">Trash, temporary files and offline photos and videos</string>
+    <string name="clean_refresh">Refresh sizes</string>
+    <string name="clean_temp">Clear temporary files · %1$s</string>
+    <string name="clean_temp_body">Remove unfinished downloads and temporary exports older than 24 hours. Saved posts and their media stay intact.</string>
+    <string name="clean_copies">Offline copies</string>
+    <string name="clean_help">Choose what to remove per post, largest first. Text, links and directly imported files stay on your device.</string>
+    <string name="clean_videos">Videos</string>
+    <string name="clean_images">Photos and GIFs</string>
+    <string name="clean_empty">No removable copies of this type.</string>
+    <string name="clean_free">Free up %1$s</string>
+    <string name="clean_confirm_videos">Selected videos will be permanently deleted without going to Trash. You can try downloading them again if the originals are still available.</string>
+    <string name="clean_confirm_images">Selected photos and GIFs will be permanently deleted without going to Trash. Recovery depends on the originals still being available.</string>
+    <string name="clean_busy">Downloads or compression are in progress. Try again when they finish.</string>
+    <string name="clean_done">Space freed · %1$s</string>
+    <string name="clean_partial">Freed %1$s. Some files changed or could not be removed.</string>
+    <string name="clean_error">Could not finish. Refresh sizes and try again.</string>
+</resources>

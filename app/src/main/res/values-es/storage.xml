@@ -1,0 +1,19 @@
+<resources>
+    <string name="clean_title">Gestionar espacio</string>
+    <string name="clean_summary">Papelera, temporales y copias de fotos y vídeos</string>
+    <string name="clean_refresh">Actualizar tamaños</string>
+    <string name="clean_temp">Limpiar temporales · %1$s</string>
+    <string name="clean_temp_body">Elimina descargas incompletas y copias para compartir de hace más de 24 horas. Conserva los posts y sus medios guardados.</string>
+    <string name="clean_copies">Copias sin conexión</string>
+    <string name="clean_help">Elige por post qué quitar, de mayor a menor tamaño. Conservas el texto, el enlace y los archivos importados directamente.</string>
+    <string name="clean_videos">Vídeos</string>
+    <string name="clean_images">Fotos y GIF</string>
+    <string name="clean_empty">No hay copias de este tipo que puedas quitar.</string>
+    <string name="clean_free">Liberar %1$s</string>
+    <string name="clean_confirm_videos">Se borrarán los vídeos seleccionados sin pasar por la papelera. Puedes intentar regenerarlos si siguen disponibles en origen.</string>
+    <string name="clean_confirm_images">Se borrarán las fotos y GIF seleccionados sin pasar por la papelera. Solo podrás recuperarlos si siguen disponibles en origen.</string>
+    <string name="clean_busy">Hay descargas o compresiones en curso. Vuelve a intentarlo cuando terminen.</string>
+    <string name="clean_done">Espacio liberado · %1$s</string>
+    <string name="clean_partial">Se liberaron %1$s. Algunos archivos cambiaron o no se pudieron eliminar.</string>
+    <string name="clean_error">No se pudo completar la operación. Actualiza los tamaños y vuelve a intentarlo.</string>
+</resources>

@@ -131,9 +131,9 @@ class LibraryViewModel(
 
     private val library = postDao.observeAllWithMedia()
 
-    // Recalcula lo que ocupa el archivo solo cuando cambia el número de posts o de medios.
+    // Recalcula lo que ocupa el archivo solo cuando cambia el número de posts o de copias locales.
     private val mediaBytes = library
-        .map { list -> list.size to list.sumOf { it.media.size } }
+        .map { list -> list.size to list.sumOf { post -> post.media.count { it.localPath != null } } }
         .distinctUntilChanged()
         .mapLatest { vault.totalMediaBytes() }
 
@@ -217,11 +217,11 @@ class LibraryViewModel(
         clearSelection()
     }
 
-    /** Borra todos los seleccionados (post + medios) y limpia la selección. */
+    /** Envía los seleccionados a la papelera y limpia la selección. */
     fun deleteSelected() = viewModelScope.launch {
         val ids = selectedIds.value
         if (ids.isEmpty()) return@launch
-        ids.forEach { vault.delete(it) }
+        ids.forEach { vault.trash(it) }
         clearSelection()
     }
 

@@ -70,7 +70,7 @@ import com.d4vram.feedvault.ui.theme.FeedVaultText
  * (vídeo, Wi‑Fi, calidad, recordatorio) se ve pero desactivado, con «Próximamente».
  */
 @Composable
-fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: () -> Unit, onIntro: () -> Unit, onAbout: () -> Unit, onTips: () -> Unit, onCompression: () -> Unit, onTranslation: () -> Unit = {}) {
+fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: () -> Unit, onIntro: () -> Unit, onAbout: () -> Unit, onTips: () -> Unit, onCompression: () -> Unit, onStorage: () -> Unit, onTranslation: () -> Unit = {}) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     val settings = container.settings
@@ -124,6 +124,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
 
             SectionLabel(R.string.settings_storage)
             StorageBlock(storage, saves)
+            NavRow(R.drawable.ic_shelves, stringResource(R.string.clean_title), stringResource(R.string.clean_summary), onClick = onStorage)
             NavRow(R.drawable.ic_movie, stringResource(R.string.compress_title), stringResource(R.string.settings_compress_body), onClick = onCompression)
             TransferRows(container)
             AutoBackupRows(container)
@@ -303,7 +304,7 @@ internal fun NavRow(@DrawableRes icon: Int?, title: String, body: String, enable
 
 /** Total, barra proporcional y leyenda. Con todo a 0, la barra queda en gris. */
 @Composable
-private fun StorageBlock(storage: com.d4vram.feedvault.data.StorageBreakdown?, saves: Int) {
+internal fun StorageBlock(storage: com.d4vram.feedvault.data.StorageBreakdown?, saves: Int) {
     val cs = MaterialTheme.colorScheme
     val s = storage ?: com.d4vram.feedvault.data.StorageBreakdown(0, 0, 0)
     val parts = listOf(
@@ -330,7 +331,7 @@ private fun StorageBlock(storage: com.d4vram.feedvault.data.StorageBreakdown?, s
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             parts.forEach { (label, bytes, color) ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Dot(color)

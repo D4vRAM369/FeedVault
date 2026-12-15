@@ -342,7 +342,7 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
             title = { Text(stringResource(R.string.delete_title)) },
             text = { Text(stringResource(R.string.delete_body)) },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = false; vm.delete(actions.back) }) { Text(stringResource(R.string.action_delete), color = cs.error) }
+                TextButton(onClick = { confirmDelete = false; vm.delete(actions.back) }) { Text(stringResource(R.string.action_delete_from_vault), color = cs.error) }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
         )

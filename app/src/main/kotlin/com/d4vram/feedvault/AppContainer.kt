@@ -82,6 +82,7 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     /** Vídeos y fotos compartidos como archivo: se copian aquí y MediaDownloader los mueve a [mediaRoot]. */
     val sharedFilesDir: File get() = File(videoToolDir, "shared")
     val vaultRepository by lazy { VaultRepository(postDao, mediaRoot) }
+    internal val storageCleanup by lazy { com.d4vram.feedvault.data.StorageCleanup(db, mediaRoot, appContext.cacheDir) }
     val organizeRepository by lazy { OrganizeRepository(postDao) }
     val backup by lazy {
         com.d4vram.feedvault.save.Backup(db, appContext.getDatabasePath("feedvault.db"), mediaRoot, appContext.cacheDir, BuildConfig.VERSION_NAME)

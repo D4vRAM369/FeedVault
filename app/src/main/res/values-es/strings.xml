@@ -14,7 +14,7 @@
     <string name="action_save">Guardar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_delete">Borrar</string>
-    <string name="action_delete_from_vault">Borrar del archivo</string>
+    <string name="action_delete_from_vault">Mover a la papelera</string>
 
     <string name="nav_library">Biblioteca</string>
     <string name="nav_search">Buscar</string>
@@ -95,20 +95,20 @@
     <string name="library_sort_network">Red</string>
     <string name="library_sort_favorites">Favoritos primero</string>
     <plurals name="selection_count">
-        <item quantity="one">%d seleccionados</item>
+        <item quantity="one">%d seleccionado</item>
         <item quantity="many">%d seleccionados</item>
         <item quantity="other">%d seleccionados</item>
     </plurals>
     <string name="selection_select_all">Seleccionar todo</string>
     <string name="selection_select_none">Seleccionar ninguno</string>
     <string name="selection_move">Mover a categoría</string>
-    <string name="selection_delete">Borrar seleccionados</string>
+    <string name="selection_delete">Mover selección a la papelera</string>
     <plurals name="selection_delete_title">
-        <item quantity="one">¿Borrar %d post?</item>
-        <item quantity="many">¿Borrar %d posts?</item>
-        <item quantity="other">¿Borrar %d posts?</item>
+        <item quantity="one">¿Mover %d post a la papelera?</item>
+        <item quantity="many">¿Mover %d posts a la papelera?</item>
+        <item quantity="other">¿Mover %d posts a la papelera?</item>
     </plurals>
-    <string name="selection_delete_body">Sus fotos y vídeos se borrarán del móvil también. No se puede deshacer.</string>
+    <string name="selection_delete_body">Podrás restaurar los posts y sus archivos en Ajustes → Gestionar espacio → Papelera. Seguirán ocupando espacio hasta que los elimines definitivamente.</string>
     <string name="filter_all">Todo</string>
     <string name="filter_favorites">Favoritos</string>
     <string name="filter_network">Red</string>
@@ -144,8 +144,8 @@
     <string name="reader_saved_meta">Guardado el %1$s desde %2$s · %3$s · %4$s</string>
     <string name="reader_everything_offline">todo sin conexión</string>
     <string name="reader_text_only_partial">faltan medios</string>
-    <string name="delete_title">¿Borrar este guardado?</string>
-    <string name="delete_body">Se borrarán el texto y los medios de este móvil. El post original no se toca.</string>
+    <string name="delete_title">¿Mover este post a la papelera?</string>
+    <string name="delete_body">Podrás restaurar los posts y sus archivos en Ajustes → Gestionar espacio → Papelera. Seguirán ocupando espacio hasta que los elimines definitivamente.</string>
 
     <string name="search_label">Busca en tu archivo</string>
     <plurals name="search_placeholder">
@@ -327,7 +327,7 @@
     <string name="about_version">Versión %1$s</string>
     <string name="about_license">FeedVault es software libre bajo la Licencia Pública General de GNU, versión 3 o posterior. Puedes usarlo, estudiarlo, compartirlo y modificarlo.</string>
     <string name="about_developer">Sobre el autor</string>
-    <string name="about_credits">Diseño creado con Claude Design · Desarrollado con ayuda de Claude Code</string>
+    <string name="about_credits">Diseño creado con Claude Design · Desarrollado con ayuda de Claude Code y Codex</string>
     <string name="about_source">Código fuente en GitHub</string>
     <string name="about_donate">Invítame a un café</string>
     <string name="about_opens_browser">Se abre en el navegador</string>
@@ -643,13 +643,13 @@
     <string name="categories_delete">Eliminar %1$s</string>
     <string name="filter_uncategorized">Sin categoría</string>
     <plurals name="uncategorized_delete_title">
-        <item quantity="one">¿Borrar el %1$d post sin categoría?</item>
-        <item quantity="many">¿Borrar los %1$d posts sin categoría?</item>
-        <item quantity="other">¿Borrar los %1$d posts sin categoría?</item>
+        <item quantity="one">¿Mover el %1$d post sin categoría a la papelera?</item>
+        <item quantity="many">¿Mover los %1$d posts sin categoría a la papelera?</item>
+        <item quantity="other">¿Mover los %1$d posts sin categoría a la papelera?</item>
     </plurals>
-    <string name="uncategorized_delete_body">También se borran sus fotos y vídeos del móvil. No se puede deshacer.</string>
-    <string name="uncategorized_deleted">%1$s posts borrados</string>
-    <string name="uncategorized_delete">Borrar los posts sin categoría</string>
+    <string name="uncategorized_delete_body">Podrás restaurar los posts y sus archivos en Ajustes → Gestionar espacio → Papelera. Seguirán ocupando espacio hasta que los elimines definitivamente.</string>
+    <string name="uncategorized_deleted">%1$s posts en la papelera</string>
+    <string name="uncategorized_delete">Mover a la papelera los posts sin categoría</string>
     <string name="uncategorized_open">Ver los posts sin categoría</string>
     <string name="archived_open">Ver los posts archivados</string>
 
@@ -766,14 +766,15 @@
     <string name="whats_new_notice_label">AVISO:</string>
     <string name="whats_new_notice">Si encuentras algún problema, o algo que mejorar o arreglar, contacta con el desarrollador por %1$s o abre un issue en %2$s.</string>
     <string-array name="whats_new_new">
-        <item>Guarda las fotos y los vídeos descargados en el dispositivo.</item>
-        <item>Copia el texto de los posts y conserva el formato Markdown cuando esté disponible.</item>
-        <item>Comparte fotos y vídeos con cualquier app compatible.</item>
+        <item>Mantén pulsado un post para seleccionar varios. Muévelos, archívalos o envíalos a la papelera.</item>
+        <item>En Ajustes → Gestionar espacio, revisa qué ocupa más, limpia temporales o quita vídeos y fotos sin borrar el texto.</item>
+        <item>Restaura posts completos desde la papelera o elige qué medios conservar en cada uno.</item>
     </string-array>
     <string-array name="whats_new_improved">
-        <item>Los vídeos se guardan dentro de FeedVault por defecto. Solo se crea una copia externa al elegir «Guardar como archivo».</item>
+        <item>Ordena por fecha, red o favoritos. La biblioteca recuerda el orden, la vista y los filtros.</item>
+        <item>Abre una categoría con su flecha y reconoce los archivados por su icono. Ahora hay 48 iconos de categoría y un botón separado para compartir.</item>
     </string-array>
     <string-array name="whats_new_fixed">
-        <item>Las bibliotecas nativas ya admiten dispositivos Android con páginas de memoria de 16 kB.</item>
+        <item>La barra de estado ya no tapa la biblioteca al desplazarte. Las casillas de selección quedan visibles y la hoja de mover se cierra sin parpadear.</item>
     </string-array>
 </resources>

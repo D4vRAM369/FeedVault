@@ -1,0 +1,24 @@
+<resources>
+    <string name="trash_title">Trash</string>
+    <string name="trash_summary">Posts and files stay here and use app storage until you permanently delete them. Select one post to choose which downloads to restore.</string>
+    <string name="trash_empty">Trash is empty</string>
+    <string name="trash_empty_action">Empty trash</string>
+    <string name="trash_purge">Delete permanently</string>
+    <string name="trash_loss">This permanently deletes the selected posts, notes and files. You cannot undo this.</string>
+    <string name="trash_error">Some changes could not be completed. Check the remaining posts and try again.</string>
+    <string name="trash_choose">Choose what to restore</string>
+    <string name="trash_kept">Text, links, notes and imported files are always kept.</string>
+    <string name="trash_videos">Keep videos</string>
+    <string name="trash_images">Keep images and GIFs</string>
+    <string name="trash_media_loss">Unchecked downloads will be permanently deleted. They may no longer be available online.</string>
+    <string name="trash_restore_remove">Restore and delete unchecked files</string>
+    <string name="trash_restore_full">Restore entire post</string>
+    <plurals name="trash_restore">
+        <item quantity="one">Restore %1$d post</item>
+        <item quantity="other">Restore %1$d posts</item>
+    </plurals>
+    <plurals name="trash_confirm">
+        <item quantity="one">Permanently delete %1$d post?</item>
+        <item quantity="other">Permanently delete %1$d posts?</item>
+    </plurals>
+</resources>

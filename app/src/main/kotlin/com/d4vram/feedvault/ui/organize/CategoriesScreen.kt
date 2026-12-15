@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
@@ -43,6 +42,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
@@ -249,10 +249,10 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
                     purging = false
                     scope.launch {
                         val ids = dao.uncategorizedIds()
-                        ids.forEach { container.vaultRepository.delete(it) }
+                        ids.forEach { container.vaultRepository.trash(it) }
                         notify(purgedText.replace("%d", ids.size.toString()))
                     }
-                }) { Text(stringResource(R.string.action_delete), color = cs.error) }
+                }) { Text(stringResource(R.string.action_delete_from_vault), color = cs.error) }
             },
             dismissButton = { TextButton(onClick = { purging = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
@@ -493,27 +493,36 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
                 }
             }
             Section(stringResource(R.string.categories_icon)) {
-                Grid(CATEGORY_ICONS) { (key, res, labelRes) ->
-                    val on = key == icon
-                    val iconLabel = stringResource(labelRes)
-                    Surface(
-                        onClick = { icon = key },
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (on) colors.tint else Color.Transparent,
-                        contentColor = if (on) colors.ink else cs.onSurfaceVariant,
-                        modifier = Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = iconLabel },
-                    ) { Box(contentAlignment = Alignment.Center) { FvIcon(res, null) } }
+                Surface(shape = MaterialTheme.shapes.large, color = cs.surfaceContainer) {
+                    Grid(CATEGORY_ICONS, Modifier.padding(8.dp)) { (key, res, labelRes) ->
+                        val on = key == icon
+                        val iconLabel = stringResource(labelRes)
+                        Surface(
+                            onClick = { icon = key },
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (on) colors.tint else Color.Transparent,
+                            contentColor = if (on) colors.ink else cs.onSurfaceVariant,
+                            modifier = Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = iconLabel },
+                        ) { Box(contentAlignment = Alignment.Center) { FvIcon(res, null) } }
+                    }
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (category != null) {
-                    TextButton(onClick = onDelete) { Text(stringResource(R.string.action_delete), color = cs.error) }
-                    // Compartir esta lista con amigos (.json/.csv): abre Exportar categorías con ella marcada.
-                    // Solo icono: con texto, «Eliminar · Compartir · Guardar» no cabe con letra grande (meta-debug, paso 79).
-                    FvIconButton(R.drawable.ic_share, stringResource(R.string.categories_share, category.name), onShare)
+            if (category != null) {
+                OutlinedButton(onClick = onShare, modifier = Modifier.fillMaxWidth()) {
+                    FvIcon(R.drawable.ic_share, null, size = 20.dp)
+                    Text(
+                        stringResource(R.string.categories_share, category.name),
+                        modifier = Modifier.padding(start = 8.dp),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                Box(Modifier.weight(1f))
-                Button(onClick = { onSave(name, colorArgb, icon) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.action_save)) }
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (category != null) {
+                    TextButton(onClick = onDelete, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_delete), color = cs.error) }
+                }
+                Button(onClick = { onSave(name, colorArgb, icon) }, enabled = name.isNotBlank(), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_save)) }
             }
         }
     }
@@ -526,7 +535,7 @@ private fun suggestedIcon(name: String): Triple<String, Int, Int>? {
         listOf("viaj", "travel", "ruta", "trip").any(text::contains) -> "sailing"
         listOf("recet", "cocin", "food", "comida").any(text::contains) -> "skillet"
         listOf("música", "musica", "music", "canción", "cancion").any(text::contains) -> "music_note"
-        listOf("juego", "gaming", "videojuego").any(text::contains) -> "dashboard"
+        listOf("juego", "gaming", "game").any(text::contains) -> "gamepad"
         listOf("trabajo", "work", "empleo").any(text::contains) -> "terminal"
         listOf("libro", "lectura", "read", "book").any(text::contains) -> "menu_book"
         listOf("idea", "ideas", "inspir").any(text::contains) -> "lightbulb"
@@ -592,14 +601,15 @@ private fun Section(label: String, content: @Composable () -> Unit) {
     }
 }
 
-/** Seis por fila, repartidos a lo ancho. */
+/** Las celdas mantienen su área táctil y saltan de fila cuando falta espacio. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> Grid(items: List<T>, cell: @Composable (T) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.chunked(6).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                row.forEach { Box(Modifier.width(48.dp)) { cell(it) } }
-            }
-        }
+private fun <T> Grid(items: List<T>, modifier: Modifier = Modifier, cell: @Composable (T) -> Unit) {
+    FlowRow(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        items.forEach { cell(it) }
     }
 }
