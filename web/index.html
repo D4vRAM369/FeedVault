@@ -194,17 +194,20 @@ const rows = (sql, params = []) => {
 const hex = argb => "#" + ((argb >>> 0) & 0xFFFFFF).toString(16).padStart(6, "0");   // colorArgb es Int con signo en Kotlin
 let cats = new Map();
 
+let visiblePosts = "1";
 function fillFilters() {
+  // Older backups predate Trash and have no trashedAt column.
+  visiblePosts = rows("PRAGMA table_info(Post)").some(c => c.name === "trashedAt") ? "trashedAt IS NULL" : "1";
   cats = new Map(rows("SELECT * FROM Category ORDER BY position").map(c => [c.id, c]));
   for (const c of cats.values()) $("cat").add(new Option(c.name, c.id));
-  for (const { network } of rows("SELECT DISTINCT network FROM Post ORDER BY network")) $("net").add(new Option(network, network));
+  for (const { network } of rows("SELECT DISTINCT network FROM Post WHERE " + visiblePosts + " ORDER BY network")) $("net").add(new Option(network, network));
   for (const id of ["q", "cat", "net", "fav", "arch"]) { $(id).disabled = false; $(id).addEventListener("input", render); }
   $("marea").disabled = false;
 }
 
 /* ---------- Biblioteca */
 function query() {
-  const where = [$("arch").checked ? "p.archived = 1" : "p.archived = 0"], params = [];
+  const where = [visiblePosts, $("arch").checked ? "p.archived = 1" : "p.archived = 0"], params = [];
   if ($("cat").value) { where.push("p.categoryId = ?"); params.push(+$("cat").value); }
   if ($("net").value) { where.push("p.network = ?"); params.push($("net").value); }
   if ($("fav").checked) where.push("p.favorite = 1");
@@ -394,7 +397,7 @@ if (location.hash === "#selftest") {                     // abrir index.html#sel
 }
 $("marea").onclick = () => {
   const cat = $("cat").value;                            // como en la app: la marea de una categoría o de todo
-  const list = mareaPick(cat ? rows("SELECT * FROM Post WHERE categoryId = ?", [+cat]) : rows("SELECT * FROM Post"));
+  const list = mareaPick(rows("SELECT * FROM Post WHERE " + visiblePosts + (cat ? " AND categoryId = ?" : ""), cat ? [+cat] : []));
   if (!list.length) { $("count").textContent = tr("tideEmpty"); return; }
   showPost(list[0], list, true);
 };
