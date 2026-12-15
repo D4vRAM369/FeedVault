@@ -740,7 +740,9 @@
     <string name="whats_new_notice_label">AVISO:</string>
     <string name="whats_new_notice">Si encuentras algún problema, o algo que mejorar o arreglar, contacta con el desarrollador por %1$s o abre un issue en %2$s.</string>
     <string-array name="whats_new_new">
-        <item>Guarda un vídeo en el archivo que elijas, comparte fotos y vídeos guardados con otras apps y copia artículos conservando Markdown.</item>
+        <item>Guarda las fotos y los vídeos descargados en el dispositivo.</item>
+        <item>Copia el texto de los posts y conserva el formato Markdown cuando esté disponible.</item>
+        <item>Comparte fotos y vídeos con cualquier app compatible.</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Los vídeos se guardan dentro de FeedVault por defecto. Solo se crea una copia externa al elegir «Guardar como archivo».</item>

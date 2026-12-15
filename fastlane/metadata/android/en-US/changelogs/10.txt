@@ -1,5 +1,5 @@
-Reader improvements:
-- Export saved videos to a file you choose; share saved photos and videos with other apps.
-- Select article text or copy all while preserving Markdown.
-- Videos stay in FeedVault unless you export them.
-- Native libraries support Android 16 KB memory pages.
+New:
+- Save downloaded photos and videos to your device.
+- Copy post text, preserving Markdown formatting when available.
+- Share photos and videos with any compatible app.
+- Videos stay in FeedVault unless you export them. Native libraries support Android 16 KB pages.

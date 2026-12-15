@@ -715,7 +715,9 @@
     <string name="whats_new_notice_telegram" translatable="false">Telegram</string>
     <string name="whats_new_notice_github" translatable="false">GitHub</string>
     <string-array name="whats_new_new">
-        <item>Save a video to a file you choose, share saved photos and videos with other apps, and copy article text with Markdown.</item>
+        <item>Save downloaded photos and videos to your device.</item>
+        <item>Copy post text, preserving Markdown formatting when available.</item>
+        <item>Share photos and videos with any compatible app.</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Videos are saved inside FeedVault by default. Export creates an external copy only when you choose Save as file.</item>
