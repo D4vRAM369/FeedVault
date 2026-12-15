@@ -41,6 +41,18 @@ val CATEGORY_ICONS: List<Triple<String, Int, Int>> = listOf(
     Triple("suitcase", R.drawable.ic_suitcase, R.string.icon_suitcase),
     Triple("globe", R.drawable.ic_globe, R.string.icon_globe),
     Triple("dice", R.drawable.ic_dice, R.string.icon_dice),
+    Triple("gamepad", R.drawable.ic_gamepad, R.string.icon_gamepad),
+    Triple("news", R.drawable.ic_news, R.string.icon_news),
+    Triple("mountain", R.drawable.ic_mountain, R.string.icon_mountain),
+    Triple("paw", R.drawable.ic_paw, R.string.icon_paw),
+    Triple("robot", R.drawable.ic_robot, R.string.icon_robot),
+    Triple("wallet", R.drawable.ic_wallet, R.string.icon_wallet),
+    Triple("car", R.drawable.ic_car, R.string.icon_car),
+    Triple("science", R.drawable.ic_science, R.string.icon_science),
+    Triple("palette", R.drawable.ic_palette, R.string.icon_palette),
+    Triple("star", R.drawable.ic_star, R.string.icon_star),
+    Triple("home", R.drawable.ic_home, R.string.icon_home),
+    Triple("planet", R.drawable.ic_planet, R.string.icon_planet),
 )
 
 /** Icono de una categoría; desconocido → marcador. «Sin ordenar» usa [R.drawable.ic_inbox]. */

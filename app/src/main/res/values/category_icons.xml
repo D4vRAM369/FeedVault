@@ -1,0 +1,14 @@
+<resources>
+    <string name="icon_gamepad">Gaming</string>
+    <string name="icon_news">News</string>
+    <string name="icon_mountain">Mountains</string>
+    <string name="icon_paw">Pets</string>
+    <string name="icon_robot">Robotics</string>
+    <string name="icon_wallet">Finances</string>
+    <string name="icon_car">Cars</string>
+    <string name="icon_science">Science</string>
+    <string name="icon_palette">Art</string>
+    <string name="icon_star">Star</string>
+    <string name="icon_home">Home</string>
+    <string name="icon_planet">Space</string>
+</resources>
