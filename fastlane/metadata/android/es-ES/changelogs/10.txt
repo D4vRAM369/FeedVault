@@ -1,0 +1,5 @@
+Mejoras del lector:
+- Exporta vídeos guardados al archivo que elijas y comparte fotos y vídeos con otras apps.
+- Selecciona texto o copia artículos completos conservando Markdown.
+- Los vídeos permanecen en FeedVault salvo que los exportes.
+- Bibliotecas nativas compatibles con páginas de memoria Android de 16 kB.

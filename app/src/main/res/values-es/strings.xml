@@ -740,18 +740,12 @@
     <string name="whats_new_notice_label">AVISO:</string>
     <string name="whats_new_notice">Si encuentras algún problema, o algo que mejorar o arreglar, contacta con el desarrollador por %1$s o abre un issue en %2$s.</string>
     <string-array name="whats_new_new">
-        <item>Traduce posts en el lector: 57 idiomas, traducidos en tu móvil a su idioma con los modelos libres de Mozilla. Tu texto nunca sale del móvil.</item>
-        <item>Tu idioma se descarga solo con wifi (unos 25 MB); los demás, cuando los necesites. Ajustes → Traducción.</item>
-        <item>Ajustes → Traducción te avisa cuando Mozilla mejora un idioma que tienes, y lo actualizas con un toque. Las descargas se pueden cancelar.</item>
-        <item>Esta ventana: qué ha cambiado, cada vez que FeedVault se actualiza.</item>
+        <item>Guarda un vídeo en el archivo que elijas, comparte fotos y vídeos guardados con otras apps y copia artículos conservando Markdown.</item>
     </string-array>
     <string-array name="whats_new_improved">
-        <item>Los posts largos de X se guardan enteros. «Completar desde X» los termina solo.</item>
-        <item>Regenerar medios actualiza el texto y su formato y solo baja lo que falta.</item>
-        <item>Botones como «View all 62 comments» ya no se guardan como texto.</item>
+        <item>Los vídeos se guardan dentro de FeedVault por defecto. Solo se crea una copia externa al elegir «Guardar como archivo».</item>
     </string-array>
     <string-array name="whats_new_fixed">
-        <item>Los párrafos tienen una línea en blanco real entre ellos.</item>
-        <item>Las fotos sueltas de Instagram se guardan con su pie.</item>
+        <item>Las bibliotecas nativas ya admiten dispositivos Android con páginas de memoria de 16 kB.</item>
     </string-array>
 </resources>

@@ -715,18 +715,12 @@
     <string name="whats_new_notice_telegram" translatable="false">Telegram</string>
     <string name="whats_new_notice_github" translatable="false">GitHub</string>
     <string-array name="whats_new_new">
-        <item>Translate posts in the reader: 57 languages, translated on your phone into its language with Mozilla\'s free models. Your text never leaves the phone.</item>
-        <item>Your language downloads on its own on Wi-Fi (about 25 MB); others when you need them. Settings → Translation.</item>
-        <item>Settings → Translation tells you when Mozilla improves a language you have, with one tap to update. Downloads can be cancelled.</item>
-        <item>This window: what changed, every time FeedVault updates.</item>
+        <item>Save a video to a file you choose, share saved photos and videos with other apps, and copy article text with Markdown.</item>
     </string-array>
     <string-array name="whats_new_improved">
-        <item>Long X posts are saved in full. “Complete from X” fills them in on its own.</item>
-        <item>Regenerate media updates the text and its format and only fetches what is missing.</item>
-        <item>Buttons like “View all 62 comments” are no longer saved as text.</item>
+        <item>Videos are saved inside FeedVault by default. Export creates an external copy only when you choose Save as file.</item>
     </string-array>
     <string-array name="whats_new_fixed">
-        <item>Paragraphs show a real blank line between them.</item>
-        <item>Single Instagram photos are saved with their caption.</item>
+        <item>Native libraries now support Android devices with 16 KB memory pages.</item>
     </string-array>
 </resources>
