@@ -130,6 +130,9 @@ fun PostCard(
                     if (post.favorite) {
                         FvIcon(R.drawable.ic_favorite_fill, stringResource(R.string.favorite), tint = MaterialTheme.colorScheme.tertiary, size = 18.dp)
                     }
+                    if (post.archived) {
+                        FvIcon(R.drawable.ic_archive, stringResource(R.string.filter_archived), tint = MaterialTheme.colorScheme.onSurfaceVariant, size = 18.dp, modifier = Modifier.padding(start = 6.dp))
+                    }
                 }
                 if (failed) FailedHeader(post.failureReason, post.network)
                 Text(
@@ -334,6 +337,7 @@ fun PostRow(
                 Text(post.network.displayName().uppercase(), style = FeedVaultText.networkBadge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("·", style = FeedVaultText.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(agoText(post.savedAt), style = FeedVaultText.meta, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                if (post.archived) FvIcon(R.drawable.ic_archive, stringResource(R.string.filter_archived), tint = MaterialTheme.colorScheme.onSurfaceVariant, size = 14.dp)
             }
             Text(item.author, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             item.context.forEach { Text(it, style = FeedVaultText.meta, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
