@@ -44,7 +44,7 @@ data class LibraryFilters(
 
 /** Cómo ordenan los posts en la Biblioteca (SPEC §5: más recientes/más antiguos y demás). */
 enum class LibrarySort {
-    RECENT_FIRST, OLDEST_FIRST, TITLE_A_Z, NETWORK, FAVORITES_FIRST
+    RECENT_FIRST, OLDEST_FIRST, NETWORK, FAVORITES_FIRST
 }
 
 data class LibraryState(
@@ -118,7 +118,6 @@ class LibraryViewModel(
         val filtered = all.filteredBy(f, tagsByPost)
         val ordered = when (s) {
             LibrarySort.OLDEST_FIRST -> filtered.sortedBy { it.post.savedAt }
-            LibrarySort.TITLE_A_Z -> filtered.sortedBy { it.post.title ?: "" }
             LibrarySort.NETWORK -> filtered.sortedBy { it.post.network.name }
             LibrarySort.FAVORITES_FIRST -> filtered.sortedWith(
                 compareByDescending<PostUi> { it.post.favorite }.thenByDescending { it.post.savedAt ?: 0L },

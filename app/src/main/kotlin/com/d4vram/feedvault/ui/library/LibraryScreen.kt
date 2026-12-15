@@ -560,7 +560,6 @@ private fun SortButton(currentSort: LibrarySort, onSetSort: (LibrarySort) -> Uni
 private fun sortLabel(s: LibrarySort): Int = when (s) {
     LibrarySort.RECENT_FIRST -> R.string.library_sort_recent
     LibrarySort.OLDEST_FIRST -> R.string.library_sort_oldest
-    LibrarySort.TITLE_A_Z -> R.string.library_sort_title
     LibrarySort.NETWORK -> R.string.library_sort_network
     LibrarySort.FAVORITES_FIRST -> R.string.library_sort_favorites
 }

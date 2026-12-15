@@ -92,7 +92,6 @@
     <string name="library_sort">Ordenar</string>
     <string name="library_sort_recent">Más recientes primero</string>
     <string name="library_sort_oldest">Más antiguos primero</string>
-    <string name="library_sort_title">Título A–Z</string>
     <string name="library_sort_network">Red</string>
     <string name="library_sort_favorites">Favoritos primero</string>
     <plurals name="selection_count">
