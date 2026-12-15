@@ -2,6 +2,7 @@ package com.d4vram.feedvault.ui.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.d4vram.feedvault.AppSettings
 import com.d4vram.feedvault.data.Category
 import com.d4vram.feedvault.data.PostDao
 import com.d4vram.feedvault.data.Tag
@@ -76,20 +77,49 @@ class LibraryViewModel(
     postDao: PostDao,
     private val vault: VaultRepository,
     private val saver: SaveRepository,
+    private val settings: AppSettings,
 ) : ViewModel() {
-    private val filters = MutableStateFlow(LibraryFilters())
+    private val filters = MutableStateFlow(restoreFilters())
 
-    private val _grid = MutableStateFlow(true)
+    private val _grid = MutableStateFlow(settings.libraryGrid)
     val grid: StateFlow<Boolean> = _grid.asStateFlow()
 
-    private val sort = MutableStateFlow(LibrarySort.RECENT_FIRST)
+    private val sort = MutableStateFlow(restoreSort())
     val sortOrder: StateFlow<LibrarySort> = sort.asStateFlow()
+
+    init {
+        // Vista recordada: cada cambio de filtros, orden o rejilla/lista se guarda para la próxima apertura.
+        viewModelScope.launch { filters.collect { saveFilters(it) } }
+        viewModelScope.launch { sort.collect { settings.librarySortName = it.name } }
+        viewModelScope.launch { _grid.collect { settings.libraryGrid = it } }
+    }
+
+    private fun restoreSort(): LibrarySort =
+        settings.librarySortName?.let { runCatching { LibrarySort.valueOf(it) }.getOrNull() } ?: LibrarySort.RECENT_FIRST
+
+    private fun restoreFilters(): LibraryFilters = LibraryFilters(
+        favoritesOnly = settings.libraryFavoritesOnly,
+        network = settings.libraryNetworkName?.let { runCatching { Network.valueOf(it) }.getOrNull() },
+        tagId = settings.libraryTagId.takeIf { it != Long.MIN_VALUE },
+        categoryId = settings.libraryCategoryId.takeIf { it != Long.MIN_VALUE },
+        archivedOnly = settings.libraryArchivedOnly,
+        incompleteOnly = settings.libraryIncompleteOnly,
+    )
+
+    private fun saveFilters(f: LibraryFilters) {
+        settings.libraryFavoritesOnly = f.favoritesOnly
+        settings.libraryNetworkName = f.network?.name
+        settings.libraryTagId = f.tagId ?: Long.MIN_VALUE
+        settings.libraryCategoryId = f.categoryId ?: Long.MIN_VALUE
+        settings.libraryArchivedOnly = f.archivedOnly
+        settings.libraryIncompleteOnly = f.incompleteOnly
+    }
 
     /** IDs seleccionados para acciones en bulk (mover a categoría / eliminar). Sobrevive a rotaciones. */
     private val selectedIds = MutableStateFlow(emptySet<Long>())
     val selected: StateFlow<Set<Long>> = selectedIds.asStateFlow()
 
-    /** Modo selección activo (se activa con el icono de la cabecera): los clics en tarjetas togglean en vez de abrir el lector. */
+    /** Modo selección activo (entra con pulsación larga en una tarjeta): los clics en tarjetas togglean en vez de abrir el lector. */
     private val _selectionMode = MutableStateFlow(false)
     val selectionMode: StateFlow<Boolean> = _selectionMode.asStateFlow()
 

@@ -143,6 +143,41 @@ class AppSettings(private val prefs: SharedPreferences) {
         get() = prefs.getInt(NOTES_SEEN, 0)
         set(value) = prefs.edit().putInt(NOTES_SEEN, value).apply()
 
+    /** Vista de la Biblioteca recordada entre sesiones: orden, rejilla/lista y filtros. Valores crudos
+     * (nombres de enum e ids); [LibraryViewModel] mapea y valida. [Long.MIN_VALUE] = sin id guardado. */
+    var librarySortName: String?
+        get() = prefs.getString(LIBRARY_SORT, null)
+        set(value) = prefs.edit().putString(LIBRARY_SORT, value).apply()
+
+    var libraryGrid: Boolean
+        get() = prefs.getBoolean(LIBRARY_GRID, true)
+        set(value) = prefs.edit().putBoolean(LIBRARY_GRID, value).apply()
+
+    var libraryFavoritesOnly: Boolean
+        get() = prefs.getBoolean(LIBRARY_FAV, false)
+        set(value) = prefs.edit().putBoolean(LIBRARY_FAV, value).apply()
+
+    var libraryArchivedOnly: Boolean
+        get() = prefs.getBoolean(LIBRARY_ARCHIVED, false)
+        set(value) = prefs.edit().putBoolean(LIBRARY_ARCHIVED, value).apply()
+
+    var libraryIncompleteOnly: Boolean
+        get() = prefs.getBoolean(LIBRARY_INCOMPLETE, false)
+        set(value) = prefs.edit().putBoolean(LIBRARY_INCOMPLETE, value).apply()
+
+    var libraryNetworkName: String?
+        get() = prefs.getString(LIBRARY_NETWORK, null)
+        set(value) = prefs.edit().putString(LIBRARY_NETWORK, value).apply()
+
+    var libraryTagId: Long
+        get() = prefs.getLong(LIBRARY_TAG, Long.MIN_VALUE)
+        set(value) = prefs.edit().putLong(LIBRARY_TAG, value).apply()
+
+    /** -1 = sin categoría; [Long.MIN_VALUE] = sin filtro de categoría guardado. */
+    var libraryCategoryId: Long
+        get() = prefs.getLong(LIBRARY_CAT, Long.MIN_VALUE)
+        set(value) = prefs.edit().putLong(LIBRARY_CAT, value).apply()
+
     /** La marea del día se fija al abrirla la primera vez: abrir un post no la reordena. */
     fun mareaFor(day: LocalDate): List<Long>? {
         if (prefs.getString(MAREA_DAY, null) != day.toString()) return null
@@ -173,5 +208,13 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val AUTO_BACKUP_HOURS = "auto_backup_hours"
         const val AUTO_BACKUP_LAST_AT = "auto_backup_last_at"
         const val AUTO_BACKUP_LAST_ERROR = "auto_backup_last_error"
+        const val LIBRARY_SORT = "library_sort"
+        const val LIBRARY_GRID = "library_grid"
+        const val LIBRARY_FAV = "library_fav_only"
+        const val LIBRARY_ARCHIVED = "library_archived_only"
+        const val LIBRARY_INCOMPLETE = "library_incomplete_only"
+        const val LIBRARY_NETWORK = "library_network"
+        const val LIBRARY_TAG = "library_tag_id"
+        const val LIBRARY_CAT = "library_category_id"
     }
 }

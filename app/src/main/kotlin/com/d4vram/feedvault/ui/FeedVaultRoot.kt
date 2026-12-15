@@ -123,7 +123,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
     }
 
     val library: LibraryViewModel = viewModel(factory = viewModelFactory {
-        initializer { LibraryViewModel(container.postDao, container.vaultRepository, container.saveRepository) }
+        initializer { LibraryViewModel(container.postDao, container.vaultRepository, container.saveRepository, container.settings) }
     })
     val search: SearchViewModel = viewModel(factory = viewModelFactory {
         initializer { SearchViewModel(container.postDao, container.recentSearches) }
