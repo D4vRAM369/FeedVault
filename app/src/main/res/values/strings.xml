@@ -213,6 +213,7 @@
     <string name="categories_move_down">Move %1$s down</string>
     <string name="categories_drag">Drag %1$s to reorder</string>
     <string name="categories_edit">Edit %1$s</string>
+    <string name="categories_open">Open %1$s</string>
     <string name="categories_edit_title">Edit category</string>
     <string name="categories_new">New category</string>
     <string name="categories_name">Name</string>

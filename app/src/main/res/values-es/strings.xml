@@ -221,6 +221,7 @@
     <string name="categories_move_down">Bajar %1$s</string>
     <string name="categories_drag">Arrastra %1$s para reordenar</string>
     <string name="categories_edit">Editar %1$s</string>
+    <string name="categories_open">Abrir %1$s</string>
     <string name="categories_edit_title">Editar categoría</string>
     <string name="categories_new">Nueva categoría</string>
     <string name="categories_name">Nombre</string>

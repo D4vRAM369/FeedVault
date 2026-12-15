@@ -153,6 +153,7 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
                                 onMove = { delta -> scope.launch { repo.moveCategory(cat.id, delta) } },
                                 onEdit = { editing = EditTarget(cat) },
                                 onDelete = { deleting = cat.id },
+                                onOpen = { onOpen(cat.id) },
                                 // El asa (⠿) arrastra al instante; mantener pulsada la fila sigue funcionando como atajo.
                                 handleModifier = Modifier.pointerInput(cat.id) {
                                     detectVerticalDragGestures(
@@ -332,7 +333,7 @@ private fun ArchivedRow(count: Int, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun CategoryRow(cat: Category, count: Int, first: Boolean, last: Boolean, onMove: (Int) -> Unit, onEdit: () -> Unit, onDelete: () -> Unit, handleModifier: Modifier, modifier: Modifier) {
+private fun CategoryRow(cat: Category, count: Int, first: Boolean, last: Boolean, onMove: (Int) -> Unit, onEdit: () -> Unit, onDelete: () -> Unit, onOpen: () -> Unit, handleModifier: Modifier, modifier: Modifier) {
     val cs = MaterialTheme.colorScheme
     val colors = categoryColors(CategoryHue.fromArgb(cat.colorArgb))
     Row(modifier.fillMaxWidth().heightIn(min = 72.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -353,6 +354,8 @@ private fun CategoryRow(cat: Category, count: Int, first: Boolean, last: Boolean
         }
         FvIconButton(R.drawable.ic_delete, stringResource(R.string.categories_delete, cat.name), onDelete, tint = cs.onSurfaceVariant)
         FvIconButton(R.drawable.ic_edit, stringResource(R.string.categories_edit, cat.name), onEdit)
+        // Abrir la biblioteca filtrada por esta categoría (como «Sin categoría»/«Archivados»; sin clic en la fila: choca con el arrastre).
+        FvIconButton(R.drawable.ic_chevron_right, stringResource(R.string.categories_open, cat.name), onOpen, tint = cs.onSurfaceVariant)
     }
 }
 
