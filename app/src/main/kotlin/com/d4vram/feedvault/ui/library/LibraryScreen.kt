@@ -544,7 +544,7 @@ private fun openMoveDialog(
                     Row(Modifier.padding(horizontal = 14.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         FvIcon(R.drawable.ic_archive, null, tint = cs.onSurfaceVariant, size = 22.dp)
                         Text(
-                            stringResource(if (archivedView) R.string.action_unarchive else R.string.action_archive),
+                            stringResource(R.string.filter_archived),
                             style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f),
                         )
                         if (archiveInstead) FvIcon(R.drawable.ic_check, null, size = 18.dp)
