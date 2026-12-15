@@ -41,6 +41,11 @@ data class LibraryFilters(
     }
 }
 
+/** Cómo ordenan los posts en la Biblioteca (SPEC §5: más recientes/más antiguos y demás). */
+enum class LibrarySort {
+    RECENT_FIRST, OLDEST_FIRST, TITLE_A_Z, NETWORK, FAVORITES_FIRST
+}
+
 data class LibraryState(
     val total: Int,
     val posts: List<PostUi>,
@@ -52,6 +57,7 @@ data class LibraryState(
     val archivedCount: Int = 0,
     val incompleteCount: Int = 0,
     val uncategorizedCount: Int = 0,
+    val sort: LibrarySort = LibrarySort.RECENT_FIRST,
 )
 
 /** Aplica los filtros (lógica pura, con tests). `tagsByPost`: postId → ids de sus etiquetas. */
@@ -75,6 +81,14 @@ class LibraryViewModel(
     private val _grid = MutableStateFlow(true)
     val grid: StateFlow<Boolean> = _grid.asStateFlow()
 
+    private val sort = MutableStateFlow(LibrarySort.RECENT_FIRST)
+    val sortOrder: StateFlow<LibrarySort> = sort.asStateFlow()
+
+    /** IDs seleccionados para acciones en bulk (mover a categoría / eliminar). Sobrevive a rotaciones. */
+    private val selectedIds = MutableStateFlow(emptySet<Long>())
+    val selected: StateFlow<Set<Long>> = selectedIds.asStateFlow()
+    val selectionMode: StateFlow<Boolean> = selectedIds.map { it.isNotEmpty() }.distinctUntilChanged().asStateFlow()
+
     private val library = postDao.observeAllWithMedia()
 
     // Recalcula lo que ocupa el archivo solo cuando cambia el número de posts o de medios.
@@ -88,15 +102,23 @@ class LibraryViewModel(
     }
 
     /** null mientras se abre la base de datos (estado de carga del diseño). */
-    val state: StateFlow<LibraryState?> = combine(library, organization, filters, mediaBytes) { posts, (categories, tags, tagsByPost), f, bytes ->
+    val state: StateFlow<LibraryState?> = combine(library, organization, filters, mediaBytes, sort) { posts, (categories, tags, tagsByPost), f, bytes, s ->
         val byId = categories.associateBy { it.id }
         val all = posts.map { PostUi.from(it, byId) }
+        val filtered = all.filteredBy(f, tagsByPost)
+        val ordered = when (s) {
+            LibrarySort.OLDEST_FIRST -> filtered.sortedBy { it.post.savedAt }
+            LibrarySort.TITLE_A_Z -> filtered.sortedBy { it.post.title ?: "" }
+            LibrarySort.NETWORK -> filtered.sortedBy { it.post.network.displayName() }
+            LibrarySort.FAVORITES_FIRST -> filtered.sortedByDescending { it.post.favorite }.thenByDescending { it.post.savedAt }
+            LibrarySort.RECENT_FIRST -> filtered.sortedByDescending { it.post.savedAt }
+        }
         LibraryState(
             total = all.count { !it.post.archived },
             archivedCount = all.count { it.post.archived },
             incompleteCount = all.count { it.incomplete && !it.post.archived },
             uncategorizedCount = all.count { it.post.categoryId == null && !it.post.archived },
-            posts = all.filteredBy(f, tagsByPost),
+            posts = ordered,
             categories = categories,
             tags = tags.filter { tag -> tagsByPost.values.any { tag.id in it } },
             networks = all.map { it.post.network }.distinct().sortedBy { it.ordinal },
@@ -115,6 +137,20 @@ class LibraryViewModel(
     fun toggleCategory(id: Long) = filters.update { it.copy(categoryId = if (it.categoryId == id) null else id) }
     /** Desde Categorías: muestra solo esa categoría (o [LibraryFilters.UNCATEGORIZED]) en Inicio. */
     fun showCategory(id: Long) = filters.update { LibraryFilters(categoryId = id) }
+
+    fun setSort(s: LibrarySort) = sort.update { s }
+
+    /** Marca/desmarca un post para acciones en bulk. Devuelve si ahora está seleccionado. */
+    fun toggleSelection(id: Long): Boolean = selectedIds.update { ids ->
+        val next = if (ids.contains(id)) ids - id else ids + id
+        next
+    }.let { it.contains(id) }
+
+    /** Selecciona todos los posts visibles (filtrados y ordenados). */
+    fun selectAll(ids: Iterable<Long>) = selectedIds.update { ids.toSet() }
+
+    /** Limpia la selección en bulk. */
+    fun clearSelection() = selectedIds.update { emptySet() }
 
     fun retry(postId: Long) = viewModelScope.launch { saver.retry(postId) }
     fun pause(postId: Long) = viewModelScope.launch { saver.pause(postId) }
