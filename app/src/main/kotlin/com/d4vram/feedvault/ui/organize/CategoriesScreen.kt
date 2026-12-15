@@ -94,7 +94,7 @@ import kotlinx.coroutines.launch
  * [com.d4vram.feedvault.data.OrganizeRepository]. Las flechas siguen disponibles como alternativa accesible.
  */
 @Composable
-fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (String) -> Unit, onOpen: (Long) -> Unit = {}) {
+fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (String) -> Unit, onOpen: (Long) -> Unit = {}, onOpenArchived: () -> Unit = {}) {
     val dao = container.postDao
     val repo = container.organizeRepository
     val scope = rememberCoroutineScope()
@@ -117,6 +117,7 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
     val catCounts by dao.observeCategoryCounts().collectAsStateWithLifecycle(emptyList())
     val tags by dao.observeTags().collectAsStateWithLifecycle(emptyList())
     val tagCounts by dao.observeTagCounts().collectAsStateWithLifecycle(emptyList())
+    val archivedCount by dao.observeArchivedCount().collectAsStateWithLifecycle(0)
     val deleted = stringResource(R.string.categories_deleted)
     val purgedText = stringResource(R.string.uncategorized_deleted, "%d")
 
@@ -181,6 +182,11 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
                         item(key = "none") {
                             val n = catCounts.firstOrNull { it.categoryId == null }?.n ?: 0
                             UncategorizedRow(n, onOpen = { onOpen(LibraryFilters.UNCATEGORIZED) }, onDelete = { purging = true })
+                        }
+                        // «Archivados» tampoco es una categoría de verdad (posts apartados desde Marea o el lector):
+                        // fila sutil y separada al final; tocarla abre la biblioteca solo con los archivados.
+                        if (archivedCount > 0) item(key = "archived") {
+                            ArchivedRow(archivedCount, onOpen = onOpenArchived)
                         }
                     }
                 }
@@ -302,6 +308,26 @@ private fun UncategorizedRow(count: Int, onOpen: () -> Unit, onDelete: () -> Uni
         }
         if (count > 0) FvIconButton(R.drawable.ic_delete, stringResource(R.string.uncategorized_delete), onDelete, tint = cs.onSurfaceVariant)
         FvIconButton(R.drawable.ic_chevron_right, stringResource(R.string.uncategorized_open), onOpen, tint = cs.onSurfaceVariant)
+    }
+}
+
+/** Fila de archivados: pseudocategoría sutil al final de Categorías (sin mover, editar ni borrar en bulk). */
+@Composable
+private fun ArchivedRow(count: Int, onOpen: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(onClick = onOpen).padding(start = 76.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Misma sangría y tono apagado que «Sin categoría»: separada, pero sin competir con las categorías.
+        Box(Modifier.padding(end = 12.dp).size(40.dp).background(cs.surfaceVariant, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+            FvIcon(R.drawable.ic_archive, null, tint = cs.onSurfaceVariant, size = 22.dp)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.filter_archived), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(pluralStringResource(R.plurals.categories_count, count, count), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
+        }
+        FvIconButton(R.drawable.ic_chevron_right, stringResource(R.string.archived_open), onOpen, tint = cs.onSurfaceVariant)
     }
 }
 

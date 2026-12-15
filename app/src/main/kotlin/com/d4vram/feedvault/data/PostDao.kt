@@ -137,6 +137,9 @@ abstract class PostDao {
     @Query("SELECT COUNT(*) FROM Post")
     abstract fun observeCount(): Flow<Int>
 
+    @Query("SELECT COUNT(*) FROM Post WHERE archived = 1")
+    abstract fun observeArchivedCount(): Flow<Int>
+
     @Query("UPDATE Post SET favorite = :favorite WHERE id = :id")
     abstract suspend fun setFavorite(id: Long, favorite: Boolean)
 

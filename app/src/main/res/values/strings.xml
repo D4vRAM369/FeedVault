@@ -622,6 +622,7 @@
     <string name="uncategorized_deleted">%1$s posts deleted</string>
     <string name="uncategorized_delete">Delete posts with no category</string>
     <string name="uncategorized_open">Show posts with no category</string>
+    <string name="archived_open">Show archived posts</string>
 
     <!-- Actualizador propio (D-047): solo en la build de GitHub -->
     <string name="update_title">FeedVault %1$s is available</string>

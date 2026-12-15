@@ -149,6 +149,8 @@ class LibraryViewModel(
     /** Desde Categorías: muestra solo esa categoría (o [LibraryFilters.UNCATEGORIZED]) en Inicio. */
     fun showCategory(id: Long) = filters.update { LibraryFilters(categoryId = id) }
 
+    fun showArchived() = filters.update { LibraryFilters(archivedOnly = true) }
+
     fun setSort(s: LibrarySort) = sort.update { s }
 
     /** Marca/desmarca un post para acciones en bulk. Devuelve si ahora está seleccionado. Si la selección queda vacía, sale del modo. */
