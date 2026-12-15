@@ -8,6 +8,8 @@ FeedVault keeps your own copy of the posts you care about, from every platform, 
 <b>Features</b>
 • <b>Nothing gets lost:</b> if a page can't be read, the post is still saved with its link, marked partial or failed, with a plain reason and a retry button.
 • <b>Organise:</b> categories with colour and icon, tags, favourites and notes.
+• Long-press to move, archive or send multiple posts to Trash. Sort by date, network or favourites and choose from 48 category icons.
+• Review downloads by size, compress videos and clear temporary files. Restore posts from Trash with the files you choose.
 • <b>Search:</b> full-text search over everything you saved, on the device.
 • <b>Marea</b> ("tide" in Spanish): each day a few older saves come back, plus anniversaries. Older and never-reopened posts come back more often.
 • <b>Translate, offline:</b> read posts in 57 languages in your phone's language. Translation runs on the phone with Mozilla's free models (Firefox Translations); your text is never sent anywhere.

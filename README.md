@@ -111,6 +111,8 @@ Interesting posts get lost in the endless scroll or buried in the Like and Saved
 - **Full offline copy.** Text, images and video are stored on the phone and open in airplane mode.
 - **Nothing gets lost.** If a page can't be read, the post is still saved with its link, marked partial or failed, and you can retry.
 - **Organise.** Categories with colour and icon, tags, favourites, notes.
+- Long-press to move, archive or send multiple posts to Trash. Sort by date, network or favourites and choose from 48 category icons.
+- Review downloads by size, compress videos and clear temporary files. Restore posts from Trash with the files you choose.
 - **Search.** Full-text search over everything you saved, on the device.
 - **Marea** ("tide" in Spanish). Each day a few older saves come back, plus anniversaries. Older and never-reopened posts come back more often.
 - **Translate, offline.** Read posts in 57 languages in your phone's language. It runs on the phone with Mozilla's free models ([Firefox Translations](https://github.com/mozilla/translations), Bergamot engine); each language downloads once.

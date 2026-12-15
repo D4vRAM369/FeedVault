@@ -1,0 +1,4 @@
+Long-press to move, archive or send multiple posts to Trash. Choose which media to keep when restoring a post.
+Review downloads by size, clear temporary files and remove media while keeping the text.
+Sort by date, network or favourites. Your library remembers filters and layout.
+48 category icons, quick access to archived posts and smoother scrolling and selection.

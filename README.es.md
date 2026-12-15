@@ -101,6 +101,8 @@ Lo interesante de las redes se pierde en el scroll infinito o se queda en las li
 - **Copia completa sin conexión.** Texto, imágenes y vídeo se guardan en el móvil y se abren en modo avión.
 - **Nada se pierde.** Si una página no se puede leer, el post se guarda igual con su enlace, marcado como parcial o fallido, y puedes reintentarlo.
 - **Ordenar.** Categorías con color e icono, etiquetas, favoritos, notas.
+- Mantén pulsado un post para mover, archivar o enviar varios a la papelera. Ordena por fecha, red o favoritos y elige entre 48 iconos de categoría.
+- Revisa las descargas por tamaño, comprime vídeos y limpia temporales. Recupera posts de la papelera con los archivos que elijas.
 - **Buscar.** Búsqueda de texto completo en todo lo guardado, dentro del móvil.
 - **Marea.** Cada día vuelven unos pocos guardados antiguos y los aniversarios. Los más viejos y los que no has vuelto a abrir vuelven más a menudo.
 - **Traduce sin conexión.** Lee posts en 57 idiomas en el idioma de tu móvil. Funciona en el móvil con los modelos libres de Mozilla ([Firefox Translations](https://github.com/mozilla/translations), motor Bergamot); cada idioma se descarga una vez.

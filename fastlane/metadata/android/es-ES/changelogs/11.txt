@@ -1,0 +1,4 @@
+Mantén pulsado para mover, archivar o enviar varios posts a la papelera. Restaura cada post con los medios que elijas.
+Gestiona el espacio por tamaño, limpia temporales y quita descargas conservando el texto.
+Ordena por fecha, red o favoritos. La biblioteca recuerda tus filtros y vista.
+48 iconos de categoría, acceso directo a archivados y mejoras de desplazamiento y selección.

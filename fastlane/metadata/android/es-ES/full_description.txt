@@ -8,6 +8,8 @@ FeedVault guarda tu propia copia de los posts que te importan, de todas las rede
 <b>Funciones</b>
 • <b>No se pierde nada:</b> si una página no se puede leer, el post se guarda igualmente con su enlace, marcado como parcial o fallido, con el motivo explicado y un botón para reintentar.
 • <b>Organiza:</b> categorías con color e icono, etiquetas, favoritos y notas.
+• Mantén pulsado un post para mover, archivar o enviar varios a la papelera. Ordena por fecha, red o favoritos y elige entre 48 iconos de categoría.
+• Revisa las descargas por tamaño, comprime vídeos y limpia temporales. Recupera posts de la papelera con los archivos que elijas.
 • <b>Busca:</b> búsqueda de texto completo en todo lo guardado, en el propio móvil.
 • <b>Marea:</b> cada día vuelven unos cuantos guardados antiguos, y también los aniversarios. Los más viejos y los que nunca reabriste vuelven más a menudo.
 • <b>Traduce sin conexión:</b> lee posts en 57 idiomas en el idioma de tu móvil. La traducción se hace en el móvil con los modelos libres de Mozilla (Firefox Translations); tu texto no se envía a ningún sitio.
