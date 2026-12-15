@@ -12,6 +12,7 @@ import java.io.File
  * Si Google rechaza algo más, se recorta AQUÍ y solo aquí (SPEC §3, D-004).
  */
 object StoreCapabilities {
+    const val READER_MEDIA_TOOLS: Boolean = false
     fun canDownloadVideo(network: Network): Boolean = network != Network.YOUTUBE
 
     /** Sin yt-dlp en Play (D-021): el vídeo va por los extractores propios o se queda sin bajar. */

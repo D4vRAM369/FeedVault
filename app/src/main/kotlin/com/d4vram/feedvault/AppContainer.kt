@@ -61,7 +61,6 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
         val video = settings.video.value
         val metered = appContext.getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered ?: false
         return when {
-            !video.download -> com.d4vram.feedvault.save.VideoPolicy.SKIP
             video.wifiOnly && metered -> com.d4vram.feedvault.save.VideoPolicy.DEFER
             else -> com.d4vram.feedvault.save.VideoPolicy.DOWNLOAD
         }

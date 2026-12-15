@@ -107,6 +107,12 @@
     <string name="reader_image_n">Image %1$d of %2$d</string>
     <string name="reader_image_not_saved">Image not saved</string>
     <string name="reader_video_not_saved">Video not saved on this phone</string>
+    <string name="reader_video_save_file">Save as file…</string>
+    <string name="reader_video_speed">Playback speed</string>
+    <string name="reader_share_media">Share photo or video</string>
+    <string name="reader_video_exported">Video saved</string>
+    <string name="reader_video_export_failed">Could not save video</string>
+    <string name="reader_copy_all">Copy all</string>
     <string name="reader_previous_image">Previous image</string>
     <string name="reader_next_image">Next image</string>
     <string name="reader_zoom_image">Zoom image</string>
@@ -252,7 +258,6 @@
     <string name="settings_dynamic_body">Use colors from your wallpaper. Category colors stay fixed.</string>
     <string name="settings_dynamic_unsupported">Needs Android 12 or later</string>
     <string name="settings_media">Saving media</string>
-    <string name="settings_videos">Download videos</string>
     <string name="settings_wifi">Only on Wi-Fi</string>
     <string name="settings_ytdlp_auto">Update yt-dlp automatically</string>
     <string name="settings_ytdlp_auto_body">Once a day, on Wi-Fi only. It downloads from github.com and checks the signature before using it.</string>
@@ -441,7 +446,6 @@
     <string name="regenerate_start">Regenerate</string>
     <string name="regenerate_channel">Regenerating media</string>
     <string name="regenerate_progress">Regenerating %1$d of %2$d</string>
-    <string name="settings_videos_body">Off: only text and images are saved</string>
     <string name="settings_wifi_body">On mobile data, videos wait; then use Regenerate media on Wi-Fi</string>
     <string name="compress_channel">Video compression</string>
     <string name="compress_progress">Compressing %1$d of %2$d · %3$d%%</string>

@@ -2,6 +2,12 @@ package com.d4vram.feedvault.ui.reader
 
 import android.content.pm.ActivityInfo
 import android.net.Uri
+import android.provider.DocumentsContract
+import android.view.View
+import android.widget.PopupMenu
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.rememberTransformableState
@@ -16,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,9 +50,13 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import com.d4vram.feedvault.R
+import com.d4vram.feedvault.StoreCapabilities
 import com.d4vram.feedvault.ui.components.FvIconButton
 import com.d4vram.feedvault.ui.theme.MediaScrim
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Vídeo guardado, reproducido desde el archivo local (RF-11: funciona en modo avión).
@@ -54,8 +65,25 @@ import java.io.File
  */
 @OptIn(UnstableApi::class) // setShowBuffering y el botón de pantalla completa son API inestable de media3
 @Composable
-fun LocalVideoPlayer(file: File, modifier: Modifier = Modifier) {
+fun LocalVideoPlayer(file: File, modifier: Modifier = Modifier, onShare: () -> Unit = {}) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val mime = videoMime(file)
+    val saved = stringResource(R.string.reader_video_exported)
+    val failed = stringResource(R.string.reader_video_export_failed)
+    val saveLabel = stringResource(R.string.reader_video_save_file)
+    val speedLabel = stringResource(R.string.reader_video_speed)
+    val toolsEnabled = StoreCapabilities.READER_MEDIA_TOOLS
+    val exportFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mime)) { uri ->
+        if (uri != null) scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openOutputStream(uri, "w")!!.use { out -> file.inputStream().use { it.copyTo(out) } } }.isSuccess
+            }
+            if (!ok) runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
+            Toast.makeText(context, if (ok) saved else failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+    val saveAsFile = { exportFile.launch(file.name) }
     val player = remember(file) {
         ExoPlayer.Builder(context).build().apply {
             setMediaItem(MediaItem.fromUri(Uri.fromFile(file)))
@@ -70,13 +98,42 @@ fun LocalVideoPlayer(file: File, modifier: Modifier = Modifier) {
             PlayerView(it).apply {
                 setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
                 setFullscreenButtonClickListener { fullscreen = true }
+                if (toolsEnabled) installSettingsMenu(this, player, saveLabel, speedLabel, saveAsFile)
             }
         },
         // Un reproductor solo se pinta en una vista a la vez: mientras está en pantalla completa, esta se suelta.
         update = { it.player = if (fullscreen) null else player },
         modifier = modifier,
     )
-    if (fullscreen) FullscreenVideo(player) { fullscreen = false }
+    if (fullscreen) FullscreenVideo(player, saveLabel, speedLabel, saveAsFile, onShare) { fullscreen = false }
+}
+
+private fun videoMime(file: File): String = when (file.extension.lowercase()) {
+    "webm" -> "video/webm"
+    "mkv" -> "video/x-matroska"
+    else -> "video/mp4"
+}
+
+/** Use Media3's existing lower gear, keeping playback speed beside the new file action. */
+@OptIn(UnstableApi::class)
+private fun installSettingsMenu(view: PlayerView, player: ExoPlayer, saveLabel: String, speedLabel: String, saveAsFile: () -> Unit) {
+    val gear = view.findViewById<View>(androidx.media3.ui.R.id.exo_settings) ?: return
+    gear.setOnClickListener {
+        PopupMenu(view.context, gear).apply {
+            menu.add(0, 1, 0, saveLabel)
+            val speed = menu.addSubMenu(0, 2, 1, speedLabel)
+            val rates = floatArrayOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+            rates.forEachIndexed { index, rate -> speed.add(0, 100 + index, index, "${rate}×") }
+            setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    1 -> { saveAsFile(); true }
+                    in 100..105 -> { player.setPlaybackSpeed(rates[item.itemId - 100]); true }
+                    else -> false
+                }
+            }
+            show()
+        }
+    }
 }
 
 /**
@@ -87,8 +144,9 @@ fun LocalVideoPlayer(file: File, modifier: Modifier = Modifier) {
  */
 @OptIn(UnstableApi::class)
 @Composable
-private fun FullscreenVideo(player: ExoPlayer, onExit: () -> Unit) {
+private fun FullscreenVideo(player: ExoPlayer, saveLabel: String, speedLabel: String, saveAsFile: () -> Unit, onShare: () -> Unit, onExit: () -> Unit) {
     val activity = LocalActivity.current
+    val toolsEnabled = StoreCapabilities.READER_MEDIA_TOOLS
     var landscape by remember { mutableStateOf(player.videoSize.width > player.videoSize.height) }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
@@ -114,18 +172,26 @@ private fun FullscreenVideo(player: ExoPlayer, onExit: () -> Unit) {
             }
             onDispose { }
         }
-        AndroidView(
-            factory = {
-                PlayerView(it).apply {
-                    this.player = player
-                    setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
-                    setFullscreenButtonState(true) // el icono pasa a «salir de pantalla completa»
-                    setFullscreenButtonClickListener { onExit() }
-                }
-            },
-            onRelease = { it.player = null },
-            modifier = Modifier.fillMaxSize().background(Color.Black),
-        )
+        Box(Modifier.fillMaxSize().background(Color.Black)) {
+            AndroidView(
+                factory = {
+                    PlayerView(it).apply {
+                        this.player = player
+                        setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
+                        setFullscreenButtonState(true) // el icono pasa a «salir de pantalla completa»
+                        setFullscreenButtonClickListener { onExit() }
+                        if (toolsEnabled) installSettingsMenu(this, player, saveLabel, speedLabel, saveAsFile)
+                    }
+                },
+                onRelease = { it.player = null },
+                modifier = Modifier.fillMaxSize(),
+            )
+            if (toolsEnabled) FvIconButton(
+                R.drawable.ic_share, stringResource(R.string.reader_share_media), onShare,
+                tint = Color.White,
+                modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp).background(MediaScrim, androidx.compose.foundation.shape.CircleShape),
+            )
+        }
     }
 }
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Solo esta carpeta se puede compartir con otras apps: listas exportadas (cache/share/), se vacía en cada exportación. -->
+<!-- Solo las listas exportadas y los medios offline pueden compartirse mediante permisos de URI temporales. -->
 <paths>
     <cache-path name="share" path="share/" />
+    <files-path name="media" path="media/" />
 </paths>
