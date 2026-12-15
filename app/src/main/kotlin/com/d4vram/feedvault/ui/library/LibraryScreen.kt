@@ -486,10 +486,11 @@ private fun openMoveDialog(
     var picking by remember { mutableStateOf<Long?>(null) }
     var archiveInstead by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = sheetState,
         containerColor = cs.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
@@ -498,7 +499,11 @@ private fun openMoveDialog(
                 Text(stringResource(R.string.selection_move), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 FvIconButton(R.drawable.ic_close, stringResource(R.string.action_close), onDismiss)
             }
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(
+                Modifier.weight(1f, fill = false).padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                item {
                 Surface(
                     onClick = { picking = null; archiveInstead = false },
                     shape = RoundedCornerShape(16.dp),
@@ -513,7 +518,8 @@ private fun openMoveDialog(
                         if (picking == null && !archiveInstead) FvIcon(R.drawable.ic_check, null, size = 18.dp)
                     }
                 }
-                categories.forEach { cat ->
+                }
+                items(categories, key = { it.id }) { cat ->
                     val hue = CategoryHue.fromArgb(cat.colorArgb)
                     val colors = categoryColors(hue)
                     Surface(
@@ -531,8 +537,9 @@ private fun openMoveDialog(
                         }
                     }
                 }
+                item { HorizontalDivider(color = cs.outlineVariant) }
+                item {
                 // Archivar no es una categoría destino: opción separada al final (archiva/desarchiva la selección).
-                HorizontalDivider(color = cs.outlineVariant)
                 Surface(
                     onClick = { archiveInstead = true; picking = null },
                     shape = RoundedCornerShape(16.dp),
@@ -550,6 +557,9 @@ private fun openMoveDialog(
                         if (archiveInstead) FvIcon(R.drawable.ic_check, null, size = 18.dp)
                     }
                 }
+                }
+            }
+            Column(Modifier.padding(horizontal = 16.dp)) {
                 Button(
                     onClick = {
                         val target = picking
