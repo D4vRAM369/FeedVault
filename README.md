@@ -216,7 +216,7 @@ It is **read-only**: it never changes the backup. It works **offline** and makes
 2. Open **[d4vram369.github.io/FeedVault/](https://d4vram369.github.io/FeedVault/)** in a recent Chrome, Edge, Firefox or Safari. The page is static: your backup is still read on your computer and never uploaded.
 3. Drag the backup onto the page, or pick it with the file button.
 
-**Compressed videos:** after **Settings → Compression**, videos are saved as HEVC (H.265). Some browsers play only their sound: on Linux, Chrome and Brave usually cannot show HEVC pictures, while Firefox 137+ and Thorium can; on Windows and Mac, up-to-date browsers usually can. The viewer tells you when this happens and offers to download the video.
+**Compressed videos:** after **Settings → Compression**, videos are saved as HEVC (H.265). On Linux, Brave plays only their sound and shows no picture or cover; Firefox, Chromium and Thorium play them normally. On Windows and Mac, up-to-date browsers usually can. The viewer tells you when this happens and offers to download the video.
 
 **Offline:** clone this repository (or use **Code → Download ZIP**) and double-click `web/index.html`. No server needed.
 

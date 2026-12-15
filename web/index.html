@@ -109,7 +109,7 @@ const I18N = {
     notSaved: type => `${type} not saved`, openOriginal: "Open original", close: "Close",
     noPictureShort: "🎞 Preview not available in this browser (HEVC video)",
     noPicture: os => "This browser plays the sound but not the picture: the video is HEVC (H.265), the format FeedVault uses when it compresses videos. " + ({
-      linux: "On Linux, try Firefox 137 or later (it uses your graphics card or the system's ffmpeg) or Thorium.",
+      linux: "On Linux this happens with Brave; Firefox, Chromium and Thorium show these videos.",
       windows: "On Windows, use an up-to-date Chrome, Edge or Firefox with hardware acceleration turned on.",
       mac: "On a Mac, use Safari, or an up-to-date Chrome or Firefox.",
     }[os] ?? "Safari, or an up-to-date Firefox, Chrome or Edge, usually show it.") + " You can also download it and open it in VLC.",
@@ -131,7 +131,7 @@ const I18N = {
     notSaved: type => `${type} no guardado`, openOriginal: "Abrir original", close: "Cerrar",
     noPictureShort: "🎞 Vista previa no disponible en este navegador (vídeo HEVC)",
     noPicture: os => "Este navegador reproduce el sonido pero no la imagen: el vídeo está en HEVC (H.265), el formato que usa FeedVault al comprimir vídeos. " + ({
-      linux: "En Linux, prueba Firefox 137 o posterior (usa la tarjeta gráfica o el ffmpeg del sistema) o Thorium.",
+      linux: "En Linux esto pasa con Brave; Firefox, Chromium y Thorium sí muestran estos vídeos.",
       windows: "En Windows, usa Chrome, Edge o Firefox actualizados y con la aceleración por hardware activada.",
       mac: "En Mac, usa Safari, o Chrome o Firefox actualizados.",
     }[os] ?? "Safari, o Firefox, Chrome o Edge actualizados, suelen mostrarlo.") + " También puedes descargarlo y abrirlo en VLC.",
