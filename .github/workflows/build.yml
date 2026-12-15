@@ -21,6 +21,24 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
+      # Robolectric descarga su Android simulado (~210 MB) a ~/.m2 la primera vez que corre un test, y
+      # setup-gradle solo cachea ~/.gradle: en cada run se bajaba de nuevo y a veces fallaba a medias.
+      # ponytail: versión fija; al subir Robolectric, copiar aquí la que quede en ~/.m2/repository/org/robolectric.
+      - name: Cache Robolectric Android jar
+        id: robolectric-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-16-robolectric-13921718-i7
+      - name: Download Robolectric Android jar
+        if: steps.robolectric-cache.outputs.cache-hit != 'true'
+        run: |
+          v=16-robolectric-13921718-i7
+          dir=~/.m2/repository/org/robolectric/android-all-instrumented/$v
+          url=https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$v/android-all-instrumented-$v.jar
+          mkdir -p "$dir"
+          curl -fsSL --retry 5 --retry-all-errors -o "$dir/android-all-instrumented-$v.jar" "$url"
+          echo "$(curl -fsSL --retry 5 "$url.sha1")  $dir/android-all-instrumented-$v.jar" | sha1sum -c -
       - name: Unit tests and debug builds (fdroid + play)
         run: ./gradlew :app:testFdroidDebugUnitTest :app:testPlayDebugUnitTest :app:assembleFdroidDebug :app:assemblePlayDebug
       - name: Lint (fdroid)
