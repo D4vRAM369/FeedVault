@@ -207,7 +207,7 @@ Browse your archive on a computer. [`web/index.html`](web/index.html) is a singl
 - Post detail with text, lists and links, all photos and videos, your note and a link to the original. Use ← → to move between posts.
 - 🌊 **Marea**: up to 7 forgotten saves a day, picked like in the app (anniversaries first, then what you have not opened in longest). Respects the category filter.
 
-It is **read-only**: it never changes the backup. It works **offline** and makes no network requests: the file is read inside your browser and nothing is uploaded. SQLite runs in the page through [sql.js](https://github.com/sql-js/sql.js) (MIT), bundled in `web/vendor/`. Large backups are fine, because each photo or video is only unpacked when it is shown. An encrypted `.fvault` asks for its password and is decrypted in memory (Argon2id from [@noble/hashes](https://github.com/paulmillr/noble-hashes), MIT, plus the browser's own AES-GCM), so a very large one needs as much free RAM as its size.
+It is **read-only**: it never changes the backup. It works **offline** and makes no network requests: the file is read inside your browser and nothing is uploaded. SQLite runs in the page through [sql.js](https://github.com/sql-js/sql.js) (MIT), bundled in `web/vendor/`. Large backups are fine, because each photo or video is only unpacked when it is shown.
 
 **How to use it**
 
@@ -216,6 +216,15 @@ It is **read-only**: it never changes the backup. It works **offline** and makes
 3. Drag the backup onto the page, or pick it with the file button.
 
 **Offline:** clone this repository (or use **Code → Download ZIP**) and double-click `web/index.html`. No server needed.
+
+### Encrypted backups (`.fvault`)
+
+The viewer also opens backups made with **Settings → Export backup → Encrypted backup (.fvault)**. Drop the `.fvault`, type its password and the library opens as usual.
+
+- **Everything happens in your browser.** The password and the decrypted data never leave the page and are never stored: close the tab and they are gone.
+- **Same encryption as the app.** The key comes from your password with Argon2id ([@noble/hashes](https://github.com/paulmillr/noble-hashes), MIT, bundled in `web/vendor/`), and the data is decrypted with AES-256-GCM by the browser's own Web Crypto, in 1 MiB blocks. Deriving the key takes a moment on purpose: it makes guessing passwords slow.
+- **Wrong password or damaged file?** A wrong password asks again. A changed or cut-off file is rejected instead of showing partial data.
+- **It works in memory.** Unlike a `.zip`, which is read piece by piece, a `.fvault` is decrypted whole into memory before it opens. A very large backup needs about as much free RAM as its size; for multi-GB archives, export a plain `.zip` on a computer you trust instead.
 
 **Roadmap**
 

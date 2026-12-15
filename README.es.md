@@ -197,7 +197,7 @@ Para ver tu archivo en el ordenador. [`web/index.html`](web/index.html) es una s
 - Detalle de cada post con el texto, listas y enlaces, todas las fotos y vídeos, tu nota y el enlace al original. Con ← → pasas de un post a otro.
 - 🌊 **Marea**: hasta 7 guardados olvidados al día, elegidos como en la app (primero los aniversarios, después lo que lleva más tiempo sin abrirse). Respeta el filtro de categoría.
 
-Es **solo de lectura**: nunca modifica la copia. Funciona **sin conexión** y no hace ninguna petición de red: el archivo se lee dentro del navegador y no se sube a ningún sitio. SQLite funciona en la página gracias a [sql.js](https://github.com/sql-js/sql.js) (MIT), incluido en `web/vendor/`. Las copias grandes no son problema, porque cada foto o vídeo solo se descomprime cuando se muestra. Un `.fvault` cifrado pide su contraseña y se descifra en memoria (Argon2id de [@noble/hashes](https://github.com/paulmillr/noble-hashes), MIT, y el AES-GCM del propio navegador), así que uno muy grande necesita tanta RAM libre como lo que ocupa.
+Es **solo de lectura**: nunca modifica la copia. Funciona **sin conexión** y no hace ninguna petición de red: el archivo se lee dentro del navegador y no se sube a ningún sitio. SQLite funciona en la página gracias a [sql.js](https://github.com/sql-js/sql.js) (MIT), incluido en `web/vendor/`. Las copias grandes no son problema, porque cada foto o vídeo solo se descomprime cuando se muestra.
 
 **Cómo usarlo**
 
@@ -206,6 +206,15 @@ Es **solo de lectura**: nunca modifica la copia. Funciona **sin conexión** y no
 3. Arrastra la copia a la página o elígela con el botón de archivo.
 
 **Sin conexión:** clona este repositorio (o usa **Code → Download ZIP**) y abre `web/index.html` con doble clic. No hace falta servidor.
+
+### Copias cifradas (`.fvault`)
+
+El visor también abre las copias hechas con **Ajustes → Exportar copia → Copia cifrada (.fvault)**. Arrastra el `.fvault`, escribe su contraseña y la biblioteca se abre como siempre.
+
+- **Todo ocurre en tu navegador.** La contraseña y los datos descifrados no salen de la página ni se guardan: al cerrar la pestaña desaparecen.
+- **El mismo cifrado que la app.** La clave sale de tu contraseña con Argon2id ([@noble/hashes](https://github.com/paulmillr/noble-hashes), MIT, incluido en `web/vendor/`) y los datos se descifran con AES-256-GCM mediante el Web Crypto del propio navegador, en bloques de 1 MiB. Obtener la clave tarda un momento a propósito: así probar contraseñas sale lento.
+- **¿Contraseña mala o archivo dañado?** Con una contraseña incorrecta la vuelve a pedir. Un archivo modificado o cortado se rechaza en vez de mostrar datos a medias.
+- **Funciona en memoria.** A diferencia del `.zip`, que se lee por partes, el `.fvault` se descifra entero en memoria antes de abrirse. Una copia muy grande necesita más o menos tanta RAM libre como lo que ocupa; para archivos de varios GB, exporta un `.zip` normal en un ordenador de confianza.
 
 **Hoja de ruta**
 
