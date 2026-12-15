@@ -219,7 +219,7 @@ El visor también abre las copias hechas con **Ajustes → Exportar copia → Co
 - **Todo ocurre en tu navegador.** La contraseña y los datos descifrados no salen de la página ni se guardan: al cerrar la pestaña desaparecen.
 - **El mismo cifrado que la app.** La clave sale de tu contraseña con Argon2id ([@noble/hashes](https://github.com/paulmillr/noble-hashes), MIT, incluido en `web/vendor/`) y los datos se descifran con AES-256-GCM mediante el Web Crypto del propio navegador, en bloques de 1 MiB. Obtener la clave tarda un momento a propósito: así probar contraseñas sale lento.
 - **¿Contraseña mala o archivo dañado?** Con una contraseña incorrecta la vuelve a pedir. Un archivo modificado o cortado se rechaza en vez de mostrar datos a medias.
-- **Funciona en memoria.** A diferencia del `.zip`, que se lee por partes, el `.fvault` se descifra entero en memoria antes de abrirse. Una copia muy grande necesita más o menos tanta RAM libre como lo que ocupa; para archivos de varios GB, exporta un `.zip` normal en un ordenador de confianza.
+- **Copias grandes sin problema.** Solo se descifran los bloques de 1 MiB que la página está leyendo, así que un `.fvault` de varios GB abre tan rápido como un `.zip` y no necesita tanta RAM libre.
 
 ## Cómo funciona
 

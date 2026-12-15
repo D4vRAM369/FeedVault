@@ -127,7 +127,7 @@ const $ = id => document.getElementById(id);
 /* ---------- Lector de ZIP perezoso: lee el índice central y descomprime cada entrada al pedirla.
    Así un backup de varios GB no se carga entero en memoria. Soporta ZIP64 (Java lo usa pasado 4 GB). */
 async function readZip(file) {
-  const buf = async (start, end) => new DataView(await file.slice(start, end).arrayBuffer());
+  const buf = async (start, end) => new DataView(await (await file.slice(start, end)).arrayBuffer());
   const tailStart = Math.max(0, file.size - 65557);
   const tail = await buf(tailStart, file.size);
   let eocd = -1;
@@ -167,7 +167,7 @@ async function readZip(file) {
       if (!e) return null;
       const lh = await buf(e.off, e.off + 30);              // cabecera local: su "extra" puede medir distinto que en el índice
       const start = e.off + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
-      const raw = file.slice(start, start + e.comp);
+      const raw = await file.slice(start, start + e.comp);   // await: en un .fvault, slice() descifra y es asíncrono
       if (e.method === 0) return raw.slice(0, raw.size, type);
       if (e.method !== 8) throw new Error(tr("zipMethod", e.method));
       return new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw")), { headers: { "Content-Type": type } }).blob();
@@ -206,48 +206,56 @@ async function decryptVault(file, password) {
   const keyBytes = await nobleHashes.argon2idAsync(password, salt, { m: memory, t: iterations, p: parallelism, dkLen: 32 });
   const cryptoKey = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["decrypt"]);
 
-  const CHUNK = 1024 * 1024;
-  const TAG_BYTES = 16;
-  const chunkSize = CHUNK + TAG_BYTES;
-  const chunks = [];
-  let offset = 46;
-  let index = 0n;
+  // Descifrado bajo demanda: cada bloque de 1 MiB se descifra por separado (nonce y AAD propios), así que no hace
+  // falta tener la copia entera en memoria. Descifrarla de golpe rompía los vídeos con copias de ~2 GB.
+  const CHUNK = 1024 * 1024, TAG = 16, STEP = CHUNK + TAG;
+  const count = Math.ceil((file.size - 46) / STEP);   // el último bloque puede ser solo la etiqueta (vacío)
+  if (count < 1) throw new Error(tr("damagedFile"));
+  const size = file.size - 46 - count * TAG;           // tamaño del ZIP descifrado
+  const cache = new Map();                             // ponytail: LRU de 16 bloques (16 MiB); índice y cabeceras se releen mucho
 
-  while (offset < file.size) {
-    const end = Math.min(file.size, offset + chunkSize);
-    const chunkBuf = await file.slice(offset, end).arrayBuffer();
-    const isLast = end >= file.size;
-
+  const decryptChunk = async i => {
+    const start = 46 + i * STEP;
+    const sealed = await file.slice(start, Math.min(file.size, start + STEP)).arrayBuffer();
     const iv = new Uint8Array(nonce);
-    let tempIndex = index;
-    for (let i = 0; i < 8; i++) {
-      iv[11 - i] ^= Number(tempIndex & 0xFFn);
-      tempIndex >>= 8n;
-    }
-
+    for (let k = 0, x = BigInt(i); k < 8; k++, x >>= 8n) iv[11 - k] ^= Number(x & 0xFFn);
     const aad = new Uint8Array(46 + 9);
     aad.set(header, 0);
-    const aadView = new DataView(aad.buffer);
-    aadView.setBigUint64(46, index, false);
-    aad[54] = isLast ? 1 : 0;
-
+    new DataView(aad.buffer).setBigUint64(46, BigInt(i), false);
+    aad[54] = i === count - 1 ? 1 : 0;
     try {
-      const decrypted = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: iv, additionalData: aad, tagLength: 128 },
-        cryptoKey,
-        chunkBuf
-      );
-      chunks.push(new Uint8Array(decrypted));
-    } catch (err) {
-      if (index === 0n) throw new Error(tr("wrongPassword"));
-      throw new Error(tr("damagedFile"));
+      return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: aad, tagLength: 128 }, cryptoKey, sealed));
+    } catch {
+      throw new Error(tr(i === 0 ? "wrongPassword" : "damagedFile"));
     }
+  };
+  const chunk = i => {
+    let p = cache.get(i);
+    if (p) cache.delete(i);
+    else p = decryptChunk(i);
+    cache.set(i, p);
+    if (cache.size > 16) cache.delete(cache.keys().next().value);
+    p.catch(() => cache.delete(i));
+    return p;
+  };
 
-    offset = end;
-    index++;
-  }
+  await chunk(0);          // contraseña mala: se sabe ya, antes de abrir nada
+  await chunk(count - 1);  // archivo cortado: el último bloque no cuadra
 
-  return new Blob(chunks, { type: "application/zip" });
+  // Lo justo de un Blob para readZip: size y slice(), que aquí es asíncrono (readZip lo espera con await).
+  return {
+    size,
+    async slice(start, end, type = "") {
+      end = Math.min(end ?? size, size);
+      if (end <= start) return new Blob([], { type });
+      const parts = [];
+      for (let i = Math.floor(start / CHUNK); i * CHUNK < end; i++) {
+        const plain = await chunk(i);
+        parts.push(plain.subarray(Math.max(0, start - i * CHUNK), Math.min(CHUNK, end - i * CHUNK)));
+      }
+      return new Blob(parts, { type });
+    },
+  };
 }
 
 let pendingEncryptedFile = null;
@@ -370,16 +378,48 @@ function query() {
 const seen = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   seen.unobserve(e.target);
-  const video = e.target.tagName === "VIDEO";
-  // ponytail: la portada de vídeo descomprime el vídeo entero (el ZIP no deja leer solo el principio de una entrada deflate). Miniaturas propias si pesa.
-  mediaUrl(e.target.dataset.src, video ? "video/mp4" : "").then(u => { if (u) e.target.src = video ? u + "#t=1" : u; });
+  if (e.target.tagName === "VIDEO") posterQueue(() => posterFrame(e.target));
+  else mediaUrl(e.target.dataset.src).then(u => { if (u) e.target.src = u; });
 }), { rootMargin: "300px" });
 
+/* Portada de un vídeo: un fotograma en JPEG pequeño y el vídeo se suelta. Guardar los vídeos de las portadas llenaba
+   la memoria de blobs del navegador con copias grandes (~2 GB) y entonces ningún vídeo más se abría («Failed to fetch»).
+   ponytail: aun así descomprime el vídeo entero (el ZIP no deja leer solo el principio de una entrada deflate);
+   si pesa, que la app guarde los .mp4 sin comprimir (STORED) o una miniatura propia. */
+let postersRunning = 0; const postersWaiting = [];
+function posterQueue(job) {
+  if (postersRunning >= 2) return postersWaiting.push(job);
+  postersRunning++;
+  job().catch(() => {}).finally(() => { postersRunning--; const next = postersWaiting.shift(); if (next) posterQueue(next); });
+}
+async function posterFrame(thumb) {
+  const url = await mediaUrl(thumb.dataset.src, "video/mp4");
+  if (!url) return;
+  const v = document.createElement("video");
+  v.muted = true; v.preload = "auto";
+  try {
+    await new Promise((ok, fail) => { v.onloadeddata = ok; v.onerror = fail; v.src = url; });
+    await new Promise(ok => { v.onseeked = ok; v.currentTime = Math.min(1, (v.duration || 0) / 2); });
+    const scale = Math.min(1, 480 / (v.videoWidth || 480));
+    const c = Object.assign(document.createElement("canvas"), { width: Math.round(v.videoWidth * scale), height: Math.round(v.videoHeight * scale) });
+    c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+    const jpg = await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.8));
+    if (jpg) thumb.poster = URL.createObjectURL(jpg);
+  } finally {
+    v.removeAttribute("src"); v.load();
+    URL.revokeObjectURL(url);
+  }
+}
+
+/* Imágenes: se guardan (pesan poco y se repiten). Vídeos: URL nueva cada vez, y quien la pide la suelta. */
 async function mediaUrl(path, type = "") {
   if (!path) return null;
+  if (type.startsWith("video")) return zip.blob("media/" + path, type).then(b => b && URL.createObjectURL(b));
   if (!urls.has(path)) urls.set(path, zip.blob("media/" + path, type).then(b => b && URL.createObjectURL(b)));
   return urls.get(path);
 }
+let detailVideoUrls = [], detailGen = 0;   // detailGen: un vídeo que llega tarde, tras cerrar o pasar de post, se suelta
+const releaseDetailVideos = () => { detailGen++; detailVideoUrls.forEach(u => URL.revokeObjectURL(u)); detailVideoUrls = []; };
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const date = ms => ms ? new Date(ms).toLocaleDateString(lang) : "";
@@ -552,6 +592,7 @@ function showPost(p, inList = shown, isTide = false) {
   current = p; list = inList; tide = isTide;
   current = p;
   const d = $("detail"); d.replaceChildren();          // quitar los nodos también para los vídeos que sonaban
+  releaseDetailVideos();
   if (tide) {
     const head = el("div", "meta"); head.append(el("span", "pill", "🌊 Marea"));
     if (isAnniversary(p.savedAt)) head.append(el("span", "pill", tr("anniversary", new Date().getFullYear() - new Date(p.savedAt).getFullYear())));
@@ -569,7 +610,12 @@ function showPost(p, inList = shown, isTide = false) {
     const node = el(isVideo ? "video" : "img");
     if (isVideo) { node.controls = true; node.playsInline = true; } else node.alt = "";
     d.append(node);
-    mediaUrl(m.localPath, isVideo ? "video/mp4" : "").then(u => { if (u) node.src = u; });
+    const gen = detailGen;
+    mediaUrl(m.localPath, isVideo ? "video/mp4" : "").then(u => {
+      if (!u) return;
+      if (isVideo) { if (gen !== detailGen) return URL.revokeObjectURL(u); detailVideoUrls.push(u); }
+      node.src = u;
+    });
   }
   if (p.note) d.append(el("p", "note", p.note));
   const i = list.indexOf(p);
@@ -585,7 +631,7 @@ function showPost(p, inList = shown, isTide = false) {
 function step(delta) { const n = list[list.indexOf(current) + delta]; if (n) showPost(n, list, tide); }
 $("detail").addEventListener("click", e => { if (e.target === $("detail")) $("detail").close(); });
 $("detail").addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
-$("detail").addEventListener("close", () => $("detail").querySelectorAll("video").forEach(v => v.pause()));
+$("detail").addEventListener("close", () => { $("detail").querySelectorAll("video").forEach(v => { v.pause(); v.removeAttribute("src"); v.load(); }); releaseDetailVideos(); });
 
 /* ---------- Idioma: cambiar repinta lo que haya en pantalla */
 $("lang").onclick = () => {

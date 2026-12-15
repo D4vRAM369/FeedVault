@@ -229,7 +229,7 @@ The viewer also opens backups made with **Settings → Export backup → Encrypt
 - **Everything happens in your browser.** The password and the decrypted data never leave the page and are never stored: close the tab and they are gone.
 - **Same encryption as the app.** The key comes from your password with Argon2id ([@noble/hashes](https://github.com/paulmillr/noble-hashes), MIT, bundled in `web/vendor/`), and the data is decrypted with AES-256-GCM by the browser's own Web Crypto, in 1 MiB blocks. Deriving the key takes a moment on purpose: it makes guessing passwords slow.
 - **Wrong password or damaged file?** A wrong password asks again. A changed or cut-off file is rejected instead of showing partial data.
-- **It works in memory.** Unlike a `.zip`, which is read piece by piece, a `.fvault` is decrypted whole into memory before it opens. A very large backup needs about as much free RAM as its size; for multi-GB archives, export a plain `.zip` on a computer you trust instead.
+- **Large backups are fine.** Only the 1 MiB blocks the page is reading are decrypted, so a multi-GB `.fvault` opens as fast as a `.zip` and does not need that much free RAM.
 
 ## How it works
 
