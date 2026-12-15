@@ -194,4 +194,12 @@ class LibraryViewModel(
         ids.forEach { vault.delete(it) }
         clearSelection()
     }
+
+    /** Archiva (o desarchiva) todos los seleccionados y limpia la selección. */
+    fun setArchivedSelected(archived: Boolean) = viewModelScope.launch {
+        val ids = selectedIds.value
+        if (ids.isEmpty()) return@launch
+        ids.forEach { vault.setArchived(it, archived) }
+        clearSelection()
+    }
 }

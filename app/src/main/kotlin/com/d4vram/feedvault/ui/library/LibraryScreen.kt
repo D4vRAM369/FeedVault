@@ -175,7 +175,7 @@ fun LibraryScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = contentPadding.calculateBottomPadding() + 12.dp),
         )
     }
-    if (openMove) openMoveDialog(container, library) { openMove = false }
+    if (openMove) openMoveDialog(container, library, archivedView = state?.filters?.archivedOnly == true) { openMove = false }
     if (confirmDelete) {
         val count = selectedIds.size
         AlertDialog(
@@ -476,6 +476,7 @@ private fun SelectionBar(
 private fun openMoveDialog(
     container: AppContainer,
     library: LibraryViewModel,
+    archivedView: Boolean,
     onDismiss: () -> Unit,
 ) {
     val dao = container.postDao
@@ -483,6 +484,7 @@ private fun openMoveDialog(
     val categories by dao.observeCategories().collectAsStateWithLifecycle(emptyList())
     val selectedCount by library.selected.collectAsStateWithLifecycle()
     var picking by remember { mutableStateOf<Long?>(null) }
+    var archiveInstead by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
 
     ModalBottomSheet(
@@ -498,24 +500,24 @@ private fun openMoveDialog(
             }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(
-                    onClick = { picking = null },
+                    onClick = { picking = null; archiveInstead = false },
                     shape = RoundedCornerShape(16.dp),
-                    color = if (picking == null) cs.primaryContainer else Color.Transparent,
-                    contentColor = if (picking == null) cs.onPrimaryContainer else cs.onSurface,
+                    color = if (picking == null && !archiveInstead) cs.primaryContainer else Color.Transparent,
+                    contentColor = if (picking == null && !archiveInstead) cs.onPrimaryContainer else cs.onSurface,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        .semantics { selected = picking == null; role = Role.RadioButton },
+                        .semantics { selected = picking == null && !archiveInstead; role = Role.RadioButton },
                 ) {
                     Row(Modifier.padding(horizontal = 14.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         FvIcon(R.drawable.ic_inbox, null, tint = cs.primary, size = 22.dp)
                         Text(stringResource(R.string.category_unsorted), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                        if (picking == null) FvIcon(R.drawable.ic_check, null, size = 18.dp)
+                        if (picking == null && !archiveInstead) FvIcon(R.drawable.ic_check, null, size = 18.dp)
                     }
                 }
                 categories.forEach { cat ->
                     val hue = CategoryHue.fromArgb(cat.colorArgb)
                     val colors = categoryColors(hue)
                     Surface(
-                        onClick = { picking = cat.id },
+                        onClick = { picking = cat.id; archiveInstead = false },
                         shape = RoundedCornerShape(16.dp),
                         color = if (picking == cat.id) colors.tint else Color.Transparent,
                         contentColor = if (picking == cat.id) colors.ink else cs.onSurface,
@@ -529,16 +531,46 @@ private fun openMoveDialog(
                         }
                     }
                 }
+                // Archivar no es una categoría destino: opción separada al final (archiva/desarchiva la selección).
+                HorizontalDivider(color = cs.outlineVariant)
+                Surface(
+                    onClick = { archiveInstead = true; picking = null },
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (archiveInstead) cs.primaryContainer else Color.Transparent,
+                    contentColor = if (archiveInstead) cs.onPrimaryContainer else cs.onSurface,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        .semantics { selected = archiveInstead; role = Role.RadioButton },
+                ) {
+                    Row(Modifier.padding(horizontal = 14.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        FvIcon(R.drawable.ic_archive, null, tint = cs.onSurfaceVariant, size = 22.dp)
+                        Text(
+                            stringResource(if (archivedView) R.string.action_unarchive else R.string.action_archive),
+                            style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f),
+                        )
+                        if (archiveInstead) FvIcon(R.drawable.ic_check, null, size = 18.dp)
+                    }
+                }
                 Button(
                     onClick = {
                         val target = picking
-                        scope.launch { library.moveSelectedTo(target) }
+                        val arch = archiveInstead
+                        scope.launch {
+                            if (arch) library.setArchivedSelected(!archivedView) else library.moveSelectedTo(target)
+                        }
                         onDismiss()
                     },
                     enabled = selectedCount.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 ) {
-                    Text(stringResource(R.string.action_move))
+                    Text(
+                        stringResource(
+                            when {
+                                archiveInstead && archivedView -> R.string.action_unarchive
+                                archiveInstead -> R.string.action_archive
+                                else -> R.string.action_move
+                            }
+                        )
+                    )
                 }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }

@@ -169,6 +169,8 @@
     <string name="sheet_tags_create">Create tag</string>
     <string name="moved_to">Moved to %1$s</string>
     <string name="action_move">Move</string>
+    <string name="action_archive">Archive</string>
+    <string name="action_unarchive">Unarchive</string>
     <string name="action_tag">Tag</string>
     <string name="reader_move">Move to category</string>
     <string name="reader_tags">Edit tags</string>
