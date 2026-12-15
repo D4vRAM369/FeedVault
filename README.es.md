@@ -207,6 +207,11 @@ Es **solo de lectura**: nunca modifica la copia. Funciona **sin conexión** y no
 
 **Sin conexión:** clona este repositorio (o usa **Code → Download ZIP**) y abre `web/index.html` con doble clic. No hace falta servidor.
 
+**Hoja de ruta**
+
+- ~~Copia en línea en GitHub Pages~~ ✅
+- ~~Marea en el navegador~~ ✅
+
 ### Copias cifradas (`.fvault`)
 
 El visor también abre las copias hechas con **Ajustes → Exportar copia → Copia cifrada (.fvault)**. Arrastra el `.fvault`, escribe su contraseña y la biblioteca se abre como siempre.
@@ -215,11 +220,6 @@ El visor también abre las copias hechas con **Ajustes → Exportar copia → Co
 - **El mismo cifrado que la app.** La clave sale de tu contraseña con Argon2id ([@noble/hashes](https://github.com/paulmillr/noble-hashes), MIT, incluido en `web/vendor/`) y los datos se descifran con AES-256-GCM mediante el Web Crypto del propio navegador, en bloques de 1 MiB. Obtener la clave tarda un momento a propósito: así probar contraseñas sale lento.
 - **¿Contraseña mala o archivo dañado?** Con una contraseña incorrecta la vuelve a pedir. Un archivo modificado o cortado se rechaza en vez de mostrar datos a medias.
 - **Funciona en memoria.** A diferencia del `.zip`, que se lee por partes, el `.fvault` se descifra entero en memoria antes de abrirse. Una copia muy grande necesita más o menos tanta RAM libre como lo que ocupa; para archivos de varios GB, exporta un `.zip` normal en un ordenador de confianza.
-
-**Hoja de ruta**
-
-- ~~Copia en línea en GitHub Pages~~ ✅
-- ~~Marea en el navegador~~ ✅
 
 ## Cómo funciona
 

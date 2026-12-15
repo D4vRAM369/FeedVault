@@ -217,6 +217,11 @@ It is **read-only**: it never changes the backup. It works **offline** and makes
 
 **Offline:** clone this repository (or use **Code → Download ZIP**) and double-click `web/index.html`. No server needed.
 
+**Roadmap**
+
+- ~~Online copy on GitHub Pages~~ ✅
+- ~~Marea in the browser~~ ✅
+
 ### Encrypted backups (`.fvault`)
 
 The viewer also opens backups made with **Settings → Export backup → Encrypted backup (.fvault)**. Drop the `.fvault`, type its password and the library opens as usual.
@@ -225,11 +230,6 @@ The viewer also opens backups made with **Settings → Export backup → Encrypt
 - **Same encryption as the app.** The key comes from your password with Argon2id ([@noble/hashes](https://github.com/paulmillr/noble-hashes), MIT, bundled in `web/vendor/`), and the data is decrypted with AES-256-GCM by the browser's own Web Crypto, in 1 MiB blocks. Deriving the key takes a moment on purpose: it makes guessing passwords slow.
 - **Wrong password or damaged file?** A wrong password asks again. A changed or cut-off file is rejected instead of showing partial data.
 - **It works in memory.** Unlike a `.zip`, which is read piece by piece, a `.fvault` is decrypted whole into memory before it opens. A very large backup needs about as much free RAM as its size; for multi-GB archives, export a plain `.zip` on a computer you trust instead.
-
-**Roadmap**
-
-- ~~Online copy on GitHub Pages~~ ✅
-- ~~Marea in the browser~~ ✅
 
 ## How it works
 
