@@ -196,6 +196,7 @@ Para ver tu archivo en el ordenador. [`web/index.html`](web/index.html) es una s
 - Búsqueda con el mismo índice de texto completo que la app.
 - Detalle de cada post con el texto, listas y enlaces, todas las fotos y vídeos, tu nota y el enlace al original. Con ← → pasas de un post a otro.
 - 🌊 **Marea**: hasta 7 guardados olvidados al día, elegidos como en la app (primero los aniversarios, después lo que lleva más tiempo sin abrirse). Respeta el filtro de categoría.
+- Temas: automático (el de tu sistema), claro, oscuro, sepia para leer textos largos y noche para pantallas OLED. Se recuerda tu elección.
 
 Es **solo de lectura**: nunca modifica la copia. Funciona **sin conexión** y no hace ninguna petición de red: el archivo se lee dentro del navegador y no se sube a ningún sitio. SQLite funciona en la página gracias a [sql.js](https://github.com/sql-js/sql.js) (MIT), incluido en `web/vendor/`. Las copias grandes no son problema, porque cada foto o vídeo solo se descomprime cuando se muestra.
 

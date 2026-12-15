@@ -12,7 +12,18 @@
 <script src="vendor/argon2-noble.js"></script>
 <style>
   :root { --primary:#0A6A5B; --bg:#F7F5F0; --on:#121D23; --muted:#445259; --card:#fff; --line:#E5E3DC; }
-  @media (prefers-color-scheme: dark) { :root { --primary:#7FD6C3; --bg:#0F1416; --on:#E1E3E0; --muted:#A9B4B8; --card:#1A2124; --line:#2C3538; } }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --primary:#7FD6C3; --bg:#0F1416; --on:#E1E3E0; --muted:#A9B4B8; --card:#1A2124; --line:#2C3538; } }
+  /* Temas elegibles (selector de la cabecera; sin data-theme = automático según el sistema). */
+  [data-theme=light] { --primary:#0A6A5B; --bg:#F7F5F0; --on:#121D23; --muted:#445259; --card:#fff; --line:#E5E3DC; }
+  [data-theme=vault] { --primary:#A58BFF; --bg:#080810; --on:#E8E8F0; --muted:#9C9CAE; --card:#14141D; --line:#262633; --hash:#7AE9FF; }   /* oscuro al estilo ThreadsVault */
+  [data-theme=vault] body { background:radial-gradient(1200px 600px at 10% -10%, #7C4DFF22, transparent), radial-gradient(900px 500px at 100% 0, #00BCD418, transparent) fixed, var(--bg); }
+  [data-theme=vault] header { background:#080810d0; backdrop-filter:blur(12px); }
+  [data-theme=vault] .card { background:#ffffff0f; border-color:#ffffff1c; box-shadow:0 4px 24px #00000047; }
+  [data-theme=vault] .card:hover { background:#ffffff16; }
+  [data-theme=vault] .pill { background:#7C4DFF; color:#fff; }
+  [data-theme=sepia] { --primary:#8B4A1F; --bg:#F4ECD8; --on:#3B2F23; --muted:#6B5B4A; --card:#FBF5E6; --line:#E3D6BC; }
+  [data-theme=sepia] dialog .rich { font:17px/1.6 Georgia, "Iowan Old Style", serif; }   /* lectura larga */
+  [data-theme=oled] { --primary:#7FD6C3; --bg:#000; --on:#D9D9D9; --muted:#8C8C8C; --card:#0C0C0C; --line:#222; }
   * { box-sizing: border-box; }
   body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--on); }
   header { position:sticky; top:0; z-index:1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--line); }
@@ -34,7 +45,7 @@
   .rich p { margin:0 0 .7em; white-space:pre-line; }
   .rich ul { margin:0 0 .7em; padding-left:1.3em; }
   .rich li { margin-bottom:.3em; }
-  .hash { color:var(--primary); }
+  .hash { color:var(--hash, var(--primary)); }
   .rich a { word-break:break-all; }
   .rich h3, .rich h4, .rich h5, .rich h6 { margin:.2em 0 .5em; }
   .rich ol { margin:0 0 .7em; padding-left:1.6em; }
@@ -65,6 +76,11 @@
   <label><input type="checkbox" id="fav" disabled> <span data-i18n="favs"></span></label>
   <label><input type="checkbox" id="arch" disabled> <span data-i18n="archived"></span></label>
   <button id="marea" disabled data-i18n-title="mareaTip">🌊 Marea</button>
+  <select id="theme" data-i18n-title="themeTip">
+    <option value="" data-i18n="themeAuto"></option><option value="light" data-i18n="themeLight"></option>
+    <option value="vault" data-i18n="themeDark"></option><option value="sepia" data-i18n="themeSepia"></option>
+    <option value="oled" data-i18n="themeOled"></option>
+  </select>
   <button id="lang" title="English / Español"></button>
 </header>
 <div id="drop">
@@ -92,7 +108,8 @@ const I18N = {
     notSaved: type => `${type} not saved`, openOriginal: "Open original", close: "Close",
     enterPassword: "This backup is encrypted. Enter password:", decrypting: "Decrypting…",
     openEncrypted: "Decrypt & Open", wrongPassword: "Wrong password", damagedFile: "Damaged file",
-    notEncrypted: "Not an encrypted backup", unsupportedVersion: "Unsupported encryption version"
+    notEncrypted: "Not an encrypted backup", unsupportedVersion: "Unsupported encryption version",
+    themeTip: "Theme", themeAuto: "🎨 Auto", themeLight: "☀️ Light", themeDark: "🌙 Dark", themeSepia: "📜 Sepia", themeOled: "⚫ Night (OLED)"
   },
   es: {
     title: "FeedVault · visor", search: "Buscar…", allCats: "Todas las categorías", allNets: "Todas las redes", favs: "Favoritos", archived: "Archivados",
@@ -106,7 +123,8 @@ const I18N = {
     notSaved: type => `${type} no guardado`, openOriginal: "Abrir original", close: "Cerrar",
     enterPassword: "Esta copia está cifrada. Introduce la contraseña:", decrypting: "Descifrando…",
     openEncrypted: "Descifrar y abrir", wrongPassword: "Contraseña incorrecta", damagedFile: "Archivo dañado",
-    notEncrypted: "No es una copia cifrada", unsupportedVersion: "Versión de cifrado no soportada"
+    notEncrypted: "No es una copia cifrada", unsupportedVersion: "Versión de cifrado no soportada",
+    themeTip: "Tema", themeAuto: "🎨 Automático", themeLight: "☀️ Claro", themeDark: "🌙 Oscuro", themeSepia: "📜 Sepia", themeOled: "⚫ Noche (OLED)"
   },
 };
 let lang = localStorage.getItem("lang") || (navigator.language.toLowerCase().startsWith("es") ? "es" : "en");
@@ -640,6 +658,11 @@ $("lang").onclick = () => {
   if ($("detail").open) showPost(current, list, tide);
 };
 applyLang();
+
+/* ---------- Tema: se recuerda entre visitas; vacío = el del sistema */
+const setTheme = th => { if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; localStorage.setItem("theme", th); $("theme").value = th; };
+$("theme").onchange = e => setTheme(e.target.value);
+setTheme(localStorage.getItem("theme") || "");
 
 /* ---------- Entrada: selector o arrastrar y soltar */
 $("file").onchange = e => e.target.files[0] && openBackup(e.target.files[0]);
