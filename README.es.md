@@ -252,7 +252,7 @@ Se agradecen issues e ideas. Para código, abre antes un issue para acordar el e
 
 - **D4vRAM369**: autor y mantenedor.
 - Diseño creado con Claude Design (Anthropic).
-- Desarrollado junto a [Claude Code](https://claude.com/claude-code).
+- Desarrollado junto a [Claude Code](https://claude.com/claude-code) y [Codex](https://openai.com/codex/).
 - Traducción de [Mozilla](https://www.mozilla.org/) y el [proyecto Bergamot](https://browser.mt/) (modelos de Firefox Translations), con [slimt](https://github.com/jerinphilip/slimt).
 - Las capturas muestran posts públicos de los blogs de Kotlin, Android Developers y F-Droid.
 
