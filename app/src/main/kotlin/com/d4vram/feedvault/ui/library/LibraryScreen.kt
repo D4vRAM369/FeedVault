@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -105,14 +106,19 @@ fun LibraryScreen(
     val selectionMode by library.selectionMode.collectAsStateWithLifecycle()
     val selectedIds by library.selected.collectAsStateWithLifecycle()
     val header: @Composable () -> Unit = { LibraryHeader(state, grid, currentSort, { library.setSort(it) }, onToggleLayout, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onNetwork, onTag, onCategory, onCategories, onSettings) }
-    Box(Modifier.fillMaxSize()) {
+    // El inset superior va en el viewport fijo: dentro de contentPadding desaparecía al desplazar la lista.
+    val scrollPadding = PaddingValues(
+        top = 0.dp,
+        bottom = contentPadding.calculateBottomPadding(),
+    )
+    Box(Modifier.fillMaxSize().statusBarsPadding()) {
         when {
-        state == null -> LoadingLibrary(header, contentPadding)
-        state.total == 0 && state.archivedCount == 0 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
+        state == null -> LoadingLibrary(header, scrollPadding)
+        state.total == 0 && state.archivedCount == 0 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = scrollPadding) {
             item { Box(Modifier.padding(horizontal = 16.dp)) { header() } }
             item { EmptyVault() }
         }
-        state.posts.isEmpty() -> LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
+        state.posts.isEmpty() -> LazyColumn(Modifier.fillMaxSize(), contentPadding = scrollPadding) {
             item { Box(Modifier.padding(horizontal = 16.dp)) { header() } }
             item {
                 EmptyState(
@@ -129,7 +135,7 @@ fun LibraryScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 start = 16.dp, end = 16.dp,
-                top = contentPadding.calculateTopPadding(),
+                top = 0.dp,
                 bottom = contentPadding.calculateBottomPadding() + 24.dp + if (selectedIds.isNotEmpty()) 72.dp else 0.dp,
             ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -148,7 +154,7 @@ fun LibraryScreen(
                 )
             }
         }
-        else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
+        else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = scrollPadding) {
             item(key = "header") { Box(Modifier.padding(horizontal = 16.dp)) { header() } }
             items(state.posts, key = { it.id }) { item ->
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
