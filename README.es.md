@@ -206,6 +206,8 @@ Es **solo de lectura**: nunca modifica la copia. Funciona **sin conexión** y no
 2. Abre **[d4vram369.github.io/FeedVault/](https://d4vram369.github.io/FeedVault/)** en un Chrome, Edge, Firefox o Safari recientes. La página es estática: la copia se sigue leyendo en tu ordenador y nunca se sube.
 3. Arrastra la copia a la página o elígela con el botón de archivo.
 
+**Vídeos comprimidos:** tras **Ajustes → Compresión**, los vídeos se guardan en HEVC (H.265). Algunos navegadores solo reproducen su sonido: en Linux, Chrome y Brave no suelen mostrar la imagen HEVC, y Firefox 137 o posterior y Thorium sí; en Windows y Mac, los navegadores actualizados suelen poder. El visor avisa cuando pasa y ofrece descargar el vídeo.
+
 **Sin conexión:** clona este repositorio (o usa **Code → Download ZIP**) y abre `web/index.html` con doble clic. No hace falta servidor.
 
 **Hoja de ruta**
