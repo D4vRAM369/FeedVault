@@ -13,8 +13,8 @@ enum class NoteFont { SANS, SERIF, ITALIC, MONO }
 
 data class Appearance(val theme: ThemeMode = ThemeMode.SYSTEM, val dynamicColor: Boolean = false, val noteFont: NoteFont = NoteFont.SANS)
 
-/** Vídeos: [download] apagado = nunca se bajan; [wifiOnly] = con datos móviles se dejan para luego (D-028). */
-data class VideoSettings(val download: Boolean = true, val wifiOnly: Boolean = false)
+/** Vídeos siempre se intentan guardar; [wifiOnly] permite esperar al wifi (D-028). */
+data class VideoSettings(val wifiOnly: Boolean = false)
 
 /** Compresión: [maxHeight] tope de los vídeos que baja yt-dlp (720/480/360); [onSave] = recomprimir a HEVC al guardar. */
 data class CompressionSettings(val maxHeight: Int = 720, val onSave: Boolean = false) {
@@ -83,11 +83,11 @@ class AppSettings(private val prefs: SharedPreferences) {
         _reminder.value = value
     }
 
-    private val _video = MutableStateFlow(VideoSettings(prefs.getBoolean(VIDEO_DOWNLOAD, true), prefs.getBoolean(VIDEO_WIFI_ONLY, false)))
+    private val _video = MutableStateFlow(VideoSettings(prefs.getBoolean(VIDEO_WIFI_ONLY, false)))
     val video: StateFlow<VideoSettings> = _video.asStateFlow()
 
     fun setVideo(value: VideoSettings) {
-        prefs.edit().putBoolean(VIDEO_DOWNLOAD, value.download).putBoolean(VIDEO_WIFI_ONLY, value.wifiOnly).apply()
+        prefs.edit().putBoolean(VIDEO_WIFI_ONLY, value.wifiOnly).apply()
         _video.value = value
     }
 
@@ -164,7 +164,6 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val MAREA_IDS = "marea_ids"
         const val REMINDER = "marea_reminder"
         const val REMINDER_AT = "marea_reminder_at"
-        const val VIDEO_DOWNLOAD = "video_download"
         const val VIDEO_WIFI_ONLY = "video_wifi_only"
         const val VIDEO_MAX_HEIGHT = "video_max_height"
         const val COMPRESS_ON_SAVE = "compress_on_save"

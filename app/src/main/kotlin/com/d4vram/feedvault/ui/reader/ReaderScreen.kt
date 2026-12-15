@@ -1,5 +1,9 @@
 package com.d4vram.feedvault.ui.reader
 
+import android.content.ClipData
+import android.content.Intent
+import android.webkit.MimeTypeMap
+import androidx.core.content.FileProvider
 import com.d4vram.feedvault.model.Markdown
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -25,6 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,6 +39,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,6 +49,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -134,6 +143,8 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
     val post = item.post
     val cs = MaterialTheme.colorScheme
     val colors = categoryColors(item.hue)
+    val clipboard = LocalClipboardManager.current
+    val toolsEnabled = com.d4vram.feedvault.StoreCapabilities.READER_MEDIA_TOOLS
     var editingNote by rememberSaveable { mutableStateOf(false) }
     var pastingText by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -199,7 +210,11 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
         // Texto: título solo si aporta algo distinto del cuerpo (páginas web del extractor genérico).
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             val title = post.title?.takeIf { it.isNotBlank() && post.text?.let(Markdown::plain)?.startsWith(it.take(40)) != true }
-            title?.let { Text(it, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() }) }
+            title?.let {
+                if (toolsEnabled)
+                    SelectionContainer { Text(it, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() }) }
+                else Text(it, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+            }
             post.text?.takeIf { it.isNotBlank() }?.let { text ->
                 // «Traducir»: en el móvil, al idioma del sistema; la traducción solo vive con el lector abierto.
                 val translation = vm.translator?.let { tr -> tr to tr.state.collectAsStateWithLifecycle().value }
@@ -209,7 +224,16 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     TranslateBar(text, ts, tr)
                 }
                 val shown = translation?.second?.takeIf { it.showing }?.translated ?: text
-                MarkdownText(shown, style = MaterialTheme.typography.bodyLarge)
+                if (toolsEnabled) {
+                    SelectionContainer { MarkdownText(shown, style = MaterialTheme.typography.bodyLarge) }
+                } else {
+                    MarkdownText(shown, style = MaterialTheme.typography.bodyLarge)
+                }
+                if (toolsEnabled) OutlinedButton(onClick = {
+                        // Copy the source Markdown, including headings and links, rather than the rendered plain text.
+                        val whole = if (title == null) shown else "# $title\n\n$shown"
+                        clipboard.setText(AnnotatedString(whole))
+                }) { Text(stringResource(R.string.reader_copy_all)) }
             }
             if (title == null && post.text.isNullOrBlank()) {
                 Text(post.canonicalUrl, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
@@ -364,6 +388,9 @@ private fun Avatar(item: PostUi) {
 /** Carrusel con contador, flechas (no solo gesto: accesible), puntos y zoom. Transición «marea» de 420 ms. */
 @Composable
 private fun MediaCarousel(item: PostUi) {
+    val context = LocalContext.current
+    val shareTitle = stringResource(R.string.reader_share_media)
+    val toolsEnabled = com.d4vram.feedvault.StoreCapabilities.READER_MEDIA_TOOLS
     val media = item.media
     val pager = rememberPagerState { media.size }
     val scope = rememberCoroutineScope()
@@ -371,6 +398,18 @@ private fun MediaCarousel(item: PostUi) {
     val colors = categoryColors(item.hue)
     val first = media.first()
     val ratio = if (first.type == MediaType.VIDEO) first.displayRatio(default = 9f / 16f).coerceAtLeast(3f / 4f) else first.displayRatio()
+    fun shareMedia(file: File, type: MediaType) {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase())
+            ?: if (type == MediaType.VIDEO) "video/*" else "image/*"
+        val send = Intent(Intent.ACTION_SEND).apply {
+            this.type = mime
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newUri(context.contentResolver, file.name, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(send, shareTitle))
+    }
 
     Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp).fillMaxWidth().aspectRatio(ratio).clip(RoundedCornerShape(20.dp))) {
         HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
@@ -381,7 +420,7 @@ private fun MediaCarousel(item: PostUi) {
                 contentAlignment = Alignment.Center,
             ) {
                 when {
-                    file != null && m.type == MediaType.VIDEO -> LocalVideoPlayer(file, Modifier.fillMaxSize())
+                    file != null && m.type == MediaType.VIDEO -> LocalVideoPlayer(file, Modifier.fillMaxSize()) { shareMedia(file, m.type) }
                     file != null -> AsyncImage(
                         model = file, contentDescription = stringResource(R.string.reader_image_n, page + 1, media.size),
                         contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
@@ -397,7 +436,7 @@ private fun MediaCarousel(item: PostUi) {
             }
         }
         if (media.size > 1) {
-            MediaPill("${pager.currentPage + 1}/${media.size}", Alignment.TopEnd, Modifier.padding(4.dp))
+            MediaPill("${pager.currentPage + 1}/${media.size}", if (toolsEnabled) Alignment.TopStart else Alignment.TopEnd, Modifier.padding(4.dp))
             if (pager.currentPage > 0) {
                 FvIconButton(
                     R.drawable.ic_chevron_left, stringResource(R.string.reader_previous_image),
@@ -417,6 +456,12 @@ private fun MediaCarousel(item: PostUi) {
         }
         val current = media.getOrNull(pager.currentPage)
         val currentFile = current?.let { mediaFileOf(it) }?.takeIf { it.exists() }
+        if (toolsEnabled && current != null && currentFile != null) {
+            FvIconButton(
+                R.drawable.ic_share, stringResource(R.string.reader_share_media), { shareMedia(currentFile, current.type) },
+                tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).background(MediaScrim, CircleShape),
+            )
+        }
         if (current != null && current.type != MediaType.VIDEO && currentFile != null) {
             FvIconButton(
                 R.drawable.ic_zoom_in, stringResource(R.string.reader_zoom_image), { zoomFile = currentFile }, tint = Color.White,

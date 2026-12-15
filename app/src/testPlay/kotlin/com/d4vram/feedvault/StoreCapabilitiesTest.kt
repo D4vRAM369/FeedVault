@@ -11,4 +11,5 @@ class StoreCapabilitiesTest {
     @Test fun play_hides_donation_link() = assertFalse(StoreCapabilities.SHOW_DONATE)
     @Test fun play_has_no_extra_libraries() = org.junit.Assert.assertTrue(StoreCapabilities.EXTRA_LIBRARIES.isEmpty())
     @Test fun play_has_no_self_update() = assertFalse(StoreCapabilities.SELF_UPDATE)
+    @Test fun play_hides_unreleased_reader_media_tools() = assertFalse(StoreCapabilities.READER_MEDIA_TOOLS)
 }

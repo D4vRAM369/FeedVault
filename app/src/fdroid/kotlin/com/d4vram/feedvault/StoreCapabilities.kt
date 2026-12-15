@@ -12,6 +12,7 @@ import java.io.File
 
 /** Versión F-Droid: sin restricciones de tienda, se descarga todo. */
 object StoreCapabilities {
+    const val READER_MEDIA_TOOLS: Boolean = true
     fun canDownloadVideo(network: Network): Boolean = true
 
     /** Vídeo con yt-dlp (D-021). [dir]: carpeta temporal donde deja los archivos; [videoPolicy]: ajustes de vídeo; [maxHeight]: tope de calidad. */

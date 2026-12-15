@@ -111,10 +111,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
 
             SectionLabel(R.string.settings_media)
             val video by settings.video.collectAsStateWithLifecycle()
-            SwitchRow(R.string.settings_videos, stringResource(R.string.settings_videos_body), checked = video.download, enabled = true) {
-                settings.setVideo(video.copy(download = it))
-            }
-            SwitchRow(R.string.settings_wifi, stringResource(R.string.settings_wifi_body), checked = video.wifiOnly, enabled = video.download) {
+            SwitchRow(R.string.settings_wifi, stringResource(R.string.settings_wifi_body), checked = video.wifiOnly, enabled = true) {
                 settings.setVideo(video.copy(wifiOnly = it))
             }
             container.videoTool?.let { VideoToolRows(it) }
