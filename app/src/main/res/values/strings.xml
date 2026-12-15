@@ -87,6 +87,25 @@
     <string name="how_step3_body">It saves in the background</string>
     <string name="library_filter_empty">Nothing matches these filters</string>
     <string name="library_clear_filters">Clear filters</string>
+    <string name="library_sort">Sort</string>
+    <string name="library_sort_recent">Newest first</string>
+    <string name="library_sort_oldest">Oldest first</string>
+    <string name="library_sort_title">Title A–Z</string>
+    <string name="library_sort_network">Network</string>
+    <string name="library_sort_favorites">Favorites first</string>
+    <plurals name="selection_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <string name="selection_select_all">Select all</string>
+    <string name="selection_select_none">Select none</string>
+    <string name="selection_move">Move to category</string>
+    <string name="selection_delete">Delete selected</string>
+    <plurals name="selection_delete_title">
+        <item quantity="one">Delete %d post?</item>
+        <item quantity="other">Delete %d posts?</item>
+    </plurals>
+    <string name="selection_delete_body">Their photos and videos will be removed from this phone too. This can’t be undone.</string>
     <string name="filter_all">All</string>
     <string name="filter_favorites">Favorites</string>
     <string name="filter_network">Network</string>
@@ -380,6 +399,8 @@
     <string name="tip_steps">Step by step</string>
     <string name="tip_files_title">Save videos and photos as files</string>
     <string name="tip_files_body">If another app already downloaded something (a story, a video in your gallery), share the file to FeedVault: it is saved complete and offline. If the link comes with it, it completes that post.</string>
+    <string name="tip_bulk_title">Select several at once</string>
+    <string name="tip_bulk_body">In the library, long-press a post to enter selection mode. Tap to add or remove posts, then move them all to a category or delete them from the bar. “Select all” marks everything on screen; clear the selection to exit.</string>
     <string name="tip_stories_title">Complete Instagram stories</string>
     <string name="tip_stories_intro">Instagram only shows stories to signed-in users, and FeedVault never asks for your account. A way without root: patch Instagram with LSPatch and the Eclipse 2 module, which adds “Download” to stories. Then share the file to FeedVault.</string>
     <string name="tip_stories_warn_title">Before you start</string>

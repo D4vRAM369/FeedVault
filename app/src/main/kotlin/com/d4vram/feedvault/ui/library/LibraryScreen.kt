@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -24,23 +27,38 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.d4vram.feedvault.AppContainer
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.model.Network
 import com.d4vram.feedvault.ui.components.Dot
@@ -56,12 +74,15 @@ import com.d4vram.feedvault.ui.format.displayName
 import com.d4vram.feedvault.ui.format.formatBytes
 import com.d4vram.feedvault.ui.theme.CategoryHue
 import com.d4vram.feedvault.ui.theme.categoryColors
+import kotlinx.coroutines.launch
 
 /** Inicio / Biblioteca: rejilla escalonada o lista, con filtros. */
 @Composable
 fun LibraryScreen(
+    container: AppContainer,
     state: LibraryState?,
     grid: Boolean,
+    library: LibraryViewModel,
     actions: PostActions,
     onToggleLayout: () -> Unit,
     onClearFilters: () -> Unit,
@@ -75,8 +96,16 @@ fun LibraryScreen(
     onSettings: () -> Unit,
     contentPadding: PaddingValues,
 ) {
-    val header: @Composable () -> Unit = { LibraryHeader(state, grid, onToggleLayout, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onNetwork, onTag, onCategory, onCategories, onSettings) }
-    when {
+    val dao = container.postDao
+    val scope = rememberCoroutineScope()
+    var openMove by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    val currentSort by library.sortOrder.collectAsStateWithLifecycle()
+    val selectionMode by library.selectionMode.collectAsStateWithLifecycle()
+    val selectedIds by library.selected.collectAsStateWithLifecycle()
+    val header: @Composable () -> Unit = { LibraryHeader(state, grid, currentSort, { library.setSort(it) }, onToggleLayout, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onNetwork, onTag, onCategory, onCategories, onSettings) }
+    Box(Modifier.fillMaxSize()) {
+        when {
         state == null -> LoadingLibrary(header, contentPadding)
         state.total == 0 && state.archivedCount == 0 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
             item { Box(Modifier.padding(horizontal = 16.dp)) { header() } }
@@ -106,22 +135,80 @@ fun LibraryScreen(
             verticalItemSpacing = 12.dp,
         ) {
             item(key = "header", span = StaggeredGridItemSpan.FullLine) { header() }
-            items(state.posts, key = { it.id }) { PostCard(it, actions) }
+            if (selectedIds.isNotEmpty()) {
+                item(key = "selection", span = StaggeredGridItemSpan.FullLine) {
+                    SelectionBar(
+                        selected = selectedIds.size,
+                        onToggleSelectAll = { library.toggleSelectAll(state.posts.map { it.id }) },
+                        onClear = { library.clearSelection() },
+                        onMove = { openMove = true },
+                        onDelete = { confirmDelete = true },
+                    )
+                }
+            }
+            items(
+                state.posts, key = { it.id },
+            ) { item ->
+                PostCard(
+                    item, actions,
+                    selected = selectedIds.contains(item.id),
+                    onSelect = { library.toggleSelection(item.id) },
+                    onLongPress = { library.setSelectionMode(true); library.toggleSelection(item.id) },
+                    selectionMode = selectionMode,
+                )
+            }
         }
         else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
             item(key = "header") { Box(Modifier.padding(horizontal = 16.dp)) { header() } }
+            if (selectedIds.isNotEmpty()) {
+                item {
+                    SelectionBar(
+                        selected = selectedIds.size,
+                        onToggleSelectAll = { library.toggleSelectAll(state.posts.map { it.id }) },
+                        onClear = { library.clearSelection() },
+                        onMove = { openMove = true },
+                        onDelete = { confirmDelete = true },
+                    )
+                }
+            }
             items(state.posts, key = { it.id }) { item ->
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                PostRow(item, actions)
+                PostRow(
+                    item, actions,
+                    selected = selectedIds.contains(item.id),
+                    onSelect = { library.toggleSelection(item.id) },
+                    onLongPress = { library.setSelectionMode(true); library.toggleSelection(item.id) },
+                    selectionMode = selectionMode,
+                )
             }
         }
     }
+    if (openMove) openMoveDialog(container, library) { openMove = false }
+    if (confirmDelete) {
+        val count = selectedIds.size
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(pluralStringResource(R.plurals.selection_delete_title, count, count)) },
+            text = { Text(stringResource(R.string.selection_delete_body)) },
+            confirmButton = {
+                TextButton(onClick = { library.deleteSelected(); confirmDelete = false }) {
+                    Text(stringResource(R.string.selection_delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+}
 }
 
 @Composable
 private fun LibraryHeader(
     state: LibraryState?,
     grid: Boolean,
+    currentSort: LibrarySort,
+    onSetSort: (LibrarySort) -> Unit,
     onToggleLayout: () -> Unit,
     onClearFilters: () -> Unit,
     onToggleFavorites: () -> Unit,
@@ -133,12 +220,13 @@ private fun LibraryHeader(
     onCategories: () -> Unit,
     onSettings: () -> Unit,
 ) {
+    var sortOpen by remember { mutableStateOf(false) }
     Column {
-        // Barra superior: marca + rejilla/lista, categorías y ajustes.
+        // Barra superior: marca + rejilla/lista, orden, categorías y ajustes. La selección en bulk entra con pulsación larga.
         Row(Modifier.fillMaxWidth().height(64.dp).padding(start = 4.dp, end = 0.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 VaultGlyph(Modifier.size(28.dp), color = MaterialTheme.colorScheme.primary)
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, maxLines = 1)
             }
             if (state != null && state.total > 0) {
                 FvIconButton(
@@ -146,6 +234,28 @@ private fun LibraryHeader(
                     contentDescription = stringResource(if (grid) R.string.library_show_list else R.string.library_show_grid),
                     onClick = onToggleLayout,
                 )
+                Box {
+                    SortButton(currentSort, { onSetSort(it) }, { sortOpen = true })
+                    if (sortOpen) {
+                        androidx.compose.material3.DropdownMenu(
+                            expanded = sortOpen,
+                            onDismissRequest = { sortOpen = false },
+                        ) {
+                            for (s in LibrarySort.values()) {
+                                val trailing: (@Composable () -> Unit)? = if (s == currentSort) {
+                                    { FvIcon(R.drawable.ic_check, null, size = 18.dp) }
+                                } else {
+                                    null
+                                }
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text(stringResource(sortLabel(s))) },
+                                    trailingIcon = trailing,
+                                    onClick = { onSetSort(s); sortOpen = false },
+                                )
+                            }
+                        }
+                    }
+                }
             }
             FvIconButton(R.drawable.ic_folder_open, stringResource(R.string.categories_title), onCategories)
             FvIconButton(R.drawable.ic_settings, stringResource(R.string.settings_title), onSettings)
@@ -329,4 +439,128 @@ private fun LoadingLibrary(header: @Composable () -> Unit, contentPadding: Paddi
             }
         }
     }
+}
+
+/** Barra contextual de selección: fina y a todo ancho, con el contador y las acciones como iconos. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SelectionBar(
+    selected: Int,
+    onToggleSelectAll: () -> Unit,
+    onClear: () -> Unit,
+    onMove: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp).background(cs.surfaceContainerHigh).padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FvIconButton(R.drawable.ic_close, stringResource(R.string.selection_select_none), onClear)
+        Text(
+            pluralStringResource(R.plurals.selection_count, selected, selected),
+            style = MaterialTheme.typography.titleMedium,
+            color = cs.onSurface,
+            maxLines = 1,
+            modifier = Modifier.weight(1f).padding(start = 4.dp),
+        )
+        FvIconButton(R.drawable.ic_check, stringResource(R.string.selection_select_all), onToggleSelectAll)
+        FvIconButton(R.drawable.ic_folder_open, stringResource(R.string.selection_move), onMove, tint = cs.primary)
+        FvIconButton(R.drawable.ic_delete, stringResource(R.string.selection_delete), onDelete, tint = cs.error)
+    }
+}
+
+/** Hoja para mover varios posts a una categoría (o Sin categoría). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun openMoveDialog(
+    container: AppContainer,
+    library: LibraryViewModel,
+    onDismiss: () -> Unit,
+) {
+    val dao = container.postDao
+    val scope = rememberCoroutineScope()
+    val categories by dao.observeCategories().collectAsStateWithLifecycle(emptyList())
+    val selectedCount by library.selected.collectAsStateWithLifecycle()
+    var picking by remember { mutableStateOf<Long?>(null) }
+    val cs = MaterialTheme.colorScheme
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = cs.surfaceContainerLow,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+    ) {
+        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.selection_move), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                FvIconButton(R.drawable.ic_close, stringResource(R.string.action_close), onDismiss)
+            }
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Surface(
+                    onClick = { picking = null },
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (picking == null) cs.primaryContainer else Color.Transparent,
+                    contentColor = if (picking == null) cs.onPrimaryContainer else cs.onSurface,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        .semantics { selected = picking == null; role = Role.RadioButton },
+                ) {
+                    Row(Modifier.padding(horizontal = 14.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        FvIcon(R.drawable.ic_inbox, null, tint = cs.primary, size = 22.dp)
+                        Text(stringResource(R.string.category_unsorted), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        if (picking == null) FvIcon(R.drawable.ic_check, null, size = 18.dp)
+                    }
+                }
+                categories.forEach { cat ->
+                    val hue = CategoryHue.fromArgb(cat.colorArgb)
+                    val colors = categoryColors(hue)
+                    Surface(
+                        onClick = { picking = cat.id },
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (picking == cat.id) colors.tint else Color.Transparent,
+                        contentColor = if (picking == cat.id) colors.ink else cs.onSurface,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                            .semantics { selected = picking == cat.id; role = Role.RadioButton },
+                    ) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            FvIcon(cat.icon?.let { com.d4vram.feedvault.ui.components.categoryIcon(it) } ?: R.drawable.ic_folder_open, null, tint = colors.dot, size = 22.dp)
+                            Text(cat.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            if (picking == cat.id) FvIcon(R.drawable.ic_check, null, size = 18.dp)
+                        }
+                    }
+                }
+                Button(
+                    onClick = {
+                        val target = picking
+                        scope.launch { library.moveSelectedTo(target) }
+                        onDismiss()
+                    },
+                    enabled = selectedCount.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                ) {
+                    Text(stringResource(R.string.action_move))
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            }
+        }
+    }
+}
+
+/** Botón de la cabecera para abrir el menú de orden. */
+@Composable
+private fun SortButton(currentSort: LibrarySort, onSetSort: (LibrarySort) -> Unit, onOpen: () -> Unit) {
+    FvIconButton(
+        icon = R.drawable.ic_arrow_drop_down,
+        contentDescription = stringResource(R.string.library_sort),
+        onClick = onOpen,
+    )
+}
+
+/** Etiqueta legible de cada modo de orden. */
+private fun sortLabel(s: LibrarySort): Int = when (s) {
+    LibrarySort.RECENT_FIRST -> R.string.library_sort_recent
+    LibrarySort.OLDEST_FIRST -> R.string.library_sort_oldest
+    LibrarySort.TITLE_A_Z -> R.string.library_sort_title
+    LibrarySort.NETWORK -> R.string.library_sort_network
+    LibrarySort.FAVORITES_FIRST -> R.string.library_sort_favorites
 }

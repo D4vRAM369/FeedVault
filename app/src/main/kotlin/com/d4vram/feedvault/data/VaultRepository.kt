@@ -20,6 +20,8 @@ class VaultRepository(
 
     suspend fun setArchived(postId: Long, archived: Boolean) = postDao.setArchived(postId, archived)
 
+    suspend fun setCategory(postId: Long, categoryId: Long?) = postDao.setCategory(postId, categoryId)
+
     /** Una nota vacía o solo con espacios se guarda como «sin nota». */
     suspend fun setNote(postId: Long, note: String?) = postDao.setNote(postId, note?.trim()?.takeIf { it.isNotEmpty() })
 

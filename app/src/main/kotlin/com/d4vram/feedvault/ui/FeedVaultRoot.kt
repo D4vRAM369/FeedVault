@@ -213,7 +213,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                             val state by library.state.collectAsStateWithLifecycle()
                             val grid by library.grid.collectAsStateWithLifecycle()
                             LibraryScreen(
-                                state = state, grid = grid, actions = postActions,
+                                container, state = state, grid = grid, library = library, actions = postActions,
                                 onToggleLayout = library::toggleLayout, onClearFilters = library::clearFilters,
                                 onToggleFavorites = library::toggleFavorites, onToggleArchived = library::toggleArchived, onToggleIncomplete = library::toggleIncomplete, onNetwork = library::setNetwork,
                                 onTag = library::setTag, onCategory = library::toggleCategory,

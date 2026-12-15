@@ -82,6 +82,9 @@ fun TipsScreen(onBack: () -> Unit) {
             TipCard(R.drawable.ic_share, R.string.tip_files_title) {
                 Text(stringResource(R.string.tip_files_body), style = MaterialTheme.typography.bodyMedium)
             }
+            TipCard(R.drawable.ic_touch_app, R.string.tip_bulk_title) {
+                Text(stringResource(R.string.tip_bulk_body), style = MaterialTheme.typography.bodyMedium)
+            }
             CollabTip()
             TipCard(R.drawable.ic_folder_open, R.string.tip_formats_title) {
                 FORMAT_LINES.forEach { Text("· " + stringResource(it), style = MaterialTheme.typography.bodyMedium) }

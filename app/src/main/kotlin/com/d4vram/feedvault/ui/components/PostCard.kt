@@ -1,14 +1,17 @@
 package com.d4vram.feedvault.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -73,9 +76,17 @@ private fun cardDescription(item: PostUi): String {
 }
 
 /** Tarjeta de la rejilla con sus cuatro estados: guardando, guardado, parcial y fallido. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
-fun PostCard(item: PostUi, actions: PostActions, modifier: Modifier = Modifier) {
+fun PostCard(
+    item: PostUi,
+    actions: PostActions,
+    selected: Boolean = false,
+    onSelect: () -> Unit = {},
+    onLongPress: () -> Unit = {},
+    selectionMode: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     val post = item.post
     val status = post.status
     val failed = status == SaveStatus.FAILED
@@ -88,7 +99,18 @@ fun PostCard(item: PostUi, actions: PostActions, modifier: Modifier = Modifier) 
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .then(if (failed) Modifier else Modifier.clickable { actions.open(post.id) })
+            .then(
+                Modifier.combinedClickable(
+                    onClick = {
+                        when {
+                            selectionMode -> onSelect()
+                            failed -> Unit
+                            else -> actions.open(post.id)
+                        }
+                    },
+                    onLongClick = onLongPress,
+                )
+            )
             .semantics { contentDescription = description },
     ) {
         Column {
@@ -151,6 +173,20 @@ fun PostCard(item: PostUi, actions: PostActions, modifier: Modifier = Modifier) 
                         }
                     }
                 }
+            }
+        }
+        // Último hijo del Box del Surface: se dibuja encima de la Column (si va antes, la Column lo tapa).
+        if (selectionMode) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
+                androidx.compose.material3.Checkbox(
+                    checked = selected,
+                    onCheckedChange = { onSelect() },
+                    colors = androidx.compose.material3.CheckboxDefaults.colors(
+                        checkedColor = MaterialTheme.colorScheme.primary,
+                        uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    modifier = Modifier.padding(8.dp),
+                )
             }
         }
     }
@@ -230,8 +266,17 @@ private fun PartialRetry(item: PostUi, onRetry: () -> Unit) {
 }
 
 /** Fila de la vista de lista: miniatura de 72 dp, metadatos, extracto de dos líneas y favorito. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun PostRow(item: PostUi, actions: PostActions, modifier: Modifier = Modifier) {
+fun PostRow(
+    item: PostUi,
+    actions: PostActions,
+    selected: Boolean = false,
+    onSelect: () -> Unit = {},
+    onLongPress: () -> Unit = {},
+    selectionMode: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     val post = item.post
     val failed = post.status == SaveStatus.FAILED
     val colors = com.d4vram.feedvault.ui.theme.categoryColors(item.hue)
@@ -239,11 +284,34 @@ fun PostRow(item: PostUi, actions: PostActions, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
-            .clickable { if (failed) actions.retry(post.id) else actions.open(post.id) }
+            .then(
+                Modifier.combinedClickable(
+                    onClick = {
+                        when {
+                            selectionMode -> onSelect()
+                            failed -> actions.retry(post.id)
+                            else -> actions.open(post.id)
+                        }
+                    },
+                    onLongClick = onLongPress,
+                )
+            )
             .semantics(mergeDescendants = false) { contentDescription = description }
             .padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        Box(Modifier.align(Alignment.CenterVertically)) {
+            if (selectionMode) {
+                androidx.compose.material3.Checkbox(
+                    checked = selected,
+                    onCheckedChange = { onSelect() },
+                    colors = androidx.compose.material3.CheckboxDefaults.colors(
+                        checkedColor = MaterialTheme.colorScheme.primary,
+                        uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                )
+            }
+        }
         Box(Modifier.size(72.dp).clip(MaterialTheme.shapes.medium)) {
             val cover = item.cover
             if (cover != null && !failed) {

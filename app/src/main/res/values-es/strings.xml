@@ -89,6 +89,27 @@
     <string name="how_step3_body">Se guarda en segundo plano</string>
     <string name="library_filter_empty">Nada coincide con estos filtros</string>
     <string name="library_clear_filters">Quitar filtros</string>
+    <string name="library_sort">Ordenar</string>
+    <string name="library_sort_recent">Más recientes primero</string>
+    <string name="library_sort_oldest">Más antiguos primero</string>
+    <string name="library_sort_title">Título A–Z</string>
+    <string name="library_sort_network">Red</string>
+    <string name="library_sort_favorites">Favoritos primero</string>
+    <plurals name="selection_count">
+        <item quantity="one">%d seleccionados</item>
+        <item quantity="many">%d seleccionados</item>
+        <item quantity="other">%d seleccionados</item>
+    </plurals>
+    <string name="selection_select_all">Seleccionar todo</string>
+    <string name="selection_select_none">Seleccionar ninguno</string>
+    <string name="selection_move">Mover a categoría</string>
+    <string name="selection_delete">Borrar seleccionados</string>
+    <plurals name="selection_delete_title">
+        <item quantity="one">¿Borrar %d post?</item>
+        <item quantity="many">¿Borrar %d posts?</item>
+        <item quantity="other">¿Borrar %d posts?</item>
+    </plurals>
+    <string name="selection_delete_body">Sus fotos y vídeos se borrarán del móvil también. No se puede deshacer.</string>
     <string name="filter_all">Todo</string>
     <string name="filter_favorites">Favoritos</string>
     <string name="filter_network">Red</string>
@@ -391,6 +412,8 @@
     <string name="tip_steps">Paso a paso</string>
     <string name="tip_files_title">Guarda vídeos y fotos como archivo</string>
     <string name="tip_files_body">Si otra app ya descargó algo (una historia, un vídeo de tu galería), comparte el archivo con FeedVault: se guarda completo y sin conexión. Si va con su enlace, completa ese post.</string>
+    <string name="tip_bulk_title">Seleccionar varios a la vez</string>
+    <string name="tip_bulk_body">En la biblioteca, mantén pulsado un post para entrar en modo selección. Toca para añadir o quitar posts y luego muévelos todos a una categoría o bórralos desde la barra. «Seleccionar todo» marca lo que se ve en pantalla; limpia la selección para salir.</string>
     <string name="tip_stories_title">Historias de Instagram completas</string>
     <string name="tip_stories_intro">Instagram solo enseña las historias con la sesión iniciada, y FeedVault nunca pide tu cuenta. Una vía sin root: parchear Instagram con LSPatch y el módulo Eclipse 2, que añade «Descargar» a las historias. Luego compartes el archivo con FeedVault.</string>
     <string name="tip_stories_warn_title">Antes de empezar</string>

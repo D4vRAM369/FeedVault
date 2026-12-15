@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.comparisons.compareByDescending
 
 /** Filtros de la biblioteca (SPEC §5: red, categoría, etiqueta, favoritos). */
 data class LibraryFilters(
@@ -87,7 +88,16 @@ class LibraryViewModel(
     /** IDs seleccionados para acciones en bulk (mover a categoría / eliminar). Sobrevive a rotaciones. */
     private val selectedIds = MutableStateFlow(emptySet<Long>())
     val selected: StateFlow<Set<Long>> = selectedIds.asStateFlow()
-    val selectionMode: StateFlow<Boolean> = selectedIds.map { it.isNotEmpty() }.distinctUntilChanged().asStateFlow()
+
+    /** Modo selección activo (se activa con el icono de la cabecera): los clics en tarjetas togglean en vez de abrir el lector. */
+    private val _selectionMode = MutableStateFlow(false)
+    val selectionMode: StateFlow<Boolean> = _selectionMode.asStateFlow()
+
+    fun setSelectionMode(active: Boolean) = _selectionMode.update { active }
+    fun clearSelection() {
+        selectedIds.update { emptySet() }
+        setSelectionMode(false)
+    }
 
     private val library = postDao.observeAllWithMedia()
 
@@ -109,8 +119,10 @@ class LibraryViewModel(
         val ordered = when (s) {
             LibrarySort.OLDEST_FIRST -> filtered.sortedBy { it.post.savedAt }
             LibrarySort.TITLE_A_Z -> filtered.sortedBy { it.post.title ?: "" }
-            LibrarySort.NETWORK -> filtered.sortedBy { it.post.network.displayName() }
-            LibrarySort.FAVORITES_FIRST -> filtered.sortedByDescending { it.post.favorite }.thenByDescending { it.post.savedAt }
+            LibrarySort.NETWORK -> filtered.sortedBy { it.post.network.name }
+            LibrarySort.FAVORITES_FIRST -> filtered.sortedWith(
+                compareByDescending<PostUi> { it.post.favorite }.thenByDescending { it.post.savedAt ?: 0L },
+            )
             LibrarySort.RECENT_FIRST -> filtered.sortedByDescending { it.post.savedAt }
         }
         LibraryState(
@@ -140,19 +152,45 @@ class LibraryViewModel(
 
     fun setSort(s: LibrarySort) = sort.update { s }
 
-    /** Marca/desmarca un post para acciones en bulk. Devuelve si ahora está seleccionado. */
-    fun toggleSelection(id: Long): Boolean = selectedIds.update { ids ->
-        val next = if (ids.contains(id)) ids - id else ids + id
-        next
-    }.let { it.contains(id) }
+    /** Marca/desmarca un post para acciones en bulk. Devuelve si ahora está seleccionado. Si la selección queda vacía, sale del modo. */
+    fun toggleSelection(id: Long): Boolean {
+        selectedIds.update { ids -> if (ids.contains(id)) ids - id else ids + id }
+        val now = selectedIds.value.contains(id)
+        if (selectedIds.value.isEmpty()) setSelectionMode(false)
+        return now
+    }
 
-    /** Selecciona todos los posts visibles (filtrados y ordenados). */
-    fun selectAll(ids: Iterable<Long>) = selectedIds.update { ids.toSet() }
-
-    /** Limpia la selección en bulk. */
-    fun clearSelection() = selectedIds.update { emptySet() }
+    /**
+     * Alterna la selección total de lo visible: si ya están todos los visibles marcados, desmarca todo (y sale
+     * del modo); si no, marca los visibles.
+     */
+    fun toggleSelectAll(ids: Iterable<Long>) {
+        val visible = ids.toSet()
+        if (visible.isNotEmpty() && selectedIds.value.containsAll(visible)) {
+            clearSelection()
+        } else {
+            selectedIds.update { visible }
+            setSelectionMode(true)
+        }
+    }
 
     fun retry(postId: Long) = viewModelScope.launch { saver.retry(postId) }
     fun pause(postId: Long) = viewModelScope.launch { saver.pause(postId) }
     fun setFavorite(postId: Long, favorite: Boolean) = viewModelScope.launch { vault.setFavorite(postId, favorite) }
+
+    /** Mueve todos los seleccionados a [categoryId] (null = Sin categoría) y limpia la selección. */
+    fun moveSelectedTo(categoryId: Long?) = viewModelScope.launch {
+        val ids = selectedIds.value
+        if (ids.isEmpty()) return@launch
+        ids.forEach { vault.setCategory(it, categoryId) }
+        clearSelection()
+    }
+
+    /** Borra todos los seleccionados (post + medios) y limpia la selección. */
+    fun deleteSelected() = viewModelScope.launch {
+        val ids = selectedIds.value
+        if (ids.isEmpty()) return@launch
+        ids.forEach { vault.delete(it) }
+        clearSelection()
+    }
 }
