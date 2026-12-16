@@ -36,5 +36,10 @@ class LibraryFiltersTest {
         val mixed = listOf(item(1), item(2, status = SaveStatus.PARTIAL), item(3, status = SaveStatus.FAILED), item(4, status = SaveStatus.PENDING), item(5, status = SaveStatus.FAILED, archived = true))
         assertEquals(listOf(2L, 3L), mixed.filteredBy(LibraryFilters(incompleteOnly = true), emptyMap()).map { it.id })
     }
+    @Test fun missing_tag_filter_is_dropped_and_the_rest_kept() {
+        val f = LibraryFilters(tagId = 9, favoritesOnly = true)
+        assertEquals(f, f.withExistingTag(setOf(9L, 4L)))
+        assertEquals(LibraryFilters(favoritesOnly = true), f.withExistingTag(setOf(4L)))
+    }
     @Test fun filters_combine() = assertEquals(emptyList<Long>(), ids(LibraryFilters(favoritesOnly = true, tagId = 9)))
 }

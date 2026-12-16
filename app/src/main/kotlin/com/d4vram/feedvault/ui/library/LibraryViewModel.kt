@@ -35,6 +35,9 @@ data class LibraryFilters(
     /** Solo lo que no quedó como copia completa (PARCIAL o FALLIDO), para reintentarlo mientras el original siga en línea. */
     val incompleteOnly: Boolean = false,
 ) {
+    /** Sin el filtro de etiqueta si esa etiqueta ya no está en ningún post (se borró o se quitó de todos). */
+    fun withExistingTag(taggedIds: Set<Long>): LibraryFilters = if (tagId == null || tagId in taggedIds) this else copy(tagId = null)
+
     val any: Boolean get() = favoritesOnly || network != null || tagId != null || categoryId != null || archivedOnly || incompleteOnly
 
     companion object {
@@ -92,6 +95,10 @@ class LibraryViewModel(
     init {
         // Vista recordada: cada cambio de filtros, orden o rejilla/lista se guarda para la próxima apertura.
         viewModelScope.launch { filters.collect { saveFilters(it) } }
+        // Un filtro por una etiqueta que ya no existe dejaría la lista vacía y el chip sin nombre (y se recordaría).
+        viewModelScope.launch {
+            postDao.observeTagLinks().collect { links -> filters.update { it.withExistingTag(links.mapTo(HashSet()) { l -> l.tagId }) } }
+        }
         viewModelScope.launch { sort.collect { settings.librarySortName = it.name } }
         viewModelScope.launch { _grid.collect { settings.libraryGrid = it } }
     }
@@ -164,7 +171,8 @@ class LibraryViewModel(
             posts = ordered,
             categories = categories,
             tags = tags.filter { tag -> tagsByPost.values.any { tag.id in it } },
-            tagCounts = tagsByPost.values.flatten().groupingBy { it }.eachCount(),
+            // Mismo criterio que la lista: en Inicio no cuentan los archivados; en Archivados, solo ellos.
+            tagCounts = all.filter { it.post.archived == f.archivedOnly }.flatMap { tagsByPost[it.id].orEmpty() }.groupingBy { it }.eachCount(),
             networks = all.map { it.post.network }.distinct().sortedBy { it.ordinal },
             filters = f,
             mediaBytes = bytes,
