@@ -80,6 +80,7 @@ import com.d4vram.feedvault.ui.components.PostRow
 import com.d4vram.feedvault.ui.components.VaultGlyph
 import com.d4vram.feedvault.ui.format.displayName
 import com.d4vram.feedvault.ui.format.formatBytes
+import com.d4vram.feedvault.ui.theme.cappedScale
 import com.d4vram.feedvault.ui.theme.CategoryHue
 import com.d4vram.feedvault.ui.theme.categoryColors
 
@@ -229,7 +230,14 @@ private fun LibraryHeader(
         Row(Modifier.fillMaxWidth().height(64.dp).padding(start = 4.dp, end = 0.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 VaultGlyph(Modifier.size(28.dp), color = MaterialTheme.colorScheme.primary)
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                // La marca es un logo: crece con la letra del sistema solo hasta ×1,3. Al 2,0 no cabía junto a 4 botones
+                // y se cortaba en «FeedVau». El título de la pantalla («Biblioteca», debajo) sí crece sin límite.
+                Text(
+                    stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge.cappedScale(),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
             }
             if (state != null && state.total > 0) {
                 FvIconButton(

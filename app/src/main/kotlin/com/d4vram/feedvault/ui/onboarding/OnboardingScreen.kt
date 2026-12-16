@@ -215,14 +215,20 @@ private fun ShareTarget(icon: Int, label: String) {
     }
 }
 
-/** One line that shrinks to fit 64 dp, so large font scales never break a word in half. */
+/**
+ * One line that shrinks to fit 64 dp. Es parte de un dibujo (la hoja de Compartir de mentira): no crece con la letra
+ * del sistema. Con ×1,5 incluso el mínimo de 7 sp pasaba a 10,5 y «Copiar enlace» se cortaba en «Copiar enla».
+ */
 @Composable
 private fun ShareLabel(text: String, color: Color) {
     val style = MaterialTheme.typography.labelSmall
-    Text(
-        text, style = style, color = color, textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
-        autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = style.fontSize),
-    )
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, 1f)) {
+        Text(
+            text, style = style, color = color, textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = style.fontSize),
+        )
+    }
 }
 
 /** El sello y las tres promesas. */

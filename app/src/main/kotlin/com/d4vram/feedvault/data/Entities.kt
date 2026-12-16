@@ -47,6 +47,8 @@ data class Post(
     val flair: String? = null,
     /** En la papelera se conservan la organización y las copias hasta que el usuario las retire. */
     val trashedAt: Long? = null,
+    /** «Otra vez más tarde» en Marea (M2): no vuelve antes de este instante; al llegar, tiene prioridad. Room v7. */
+    val snoozedUntil: Long? = null,
 )
 
 @Entity(

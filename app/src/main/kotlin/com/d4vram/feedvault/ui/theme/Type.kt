@@ -159,3 +159,14 @@ object FeedVaultText {
     /** Metadatos secundarios (tiempo, contador de resultados). */
     val meta = TextStyle(fontFamily = InstrumentSans, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp)
 }
+
+/**
+ * Texto que ya es grande (marca, texto de Marea): crece con la letra del sistema solo hasta [max]. Con la escala 2.0
+ * no cabía y se cortaba («FeedVau») o se comía la pantalla. El texto normal crece sin límite: esto es solo para lo grande.
+ */
+@Composable
+@ReadOnlyComposable
+fun TextStyle.cappedScale(max: Float = 1.3f): TextStyle {
+    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    return if (scale <= max) this else copy(fontSize = fontSize * (max / scale), lineHeight = lineHeight * (max / scale))
+}

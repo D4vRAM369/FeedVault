@@ -58,4 +58,65 @@ class MareaPickerTest {
         assertTrue("salió $hits/100", hits > 80)
         assertFalse(MareaPicker.isAnniversary(post(2, 30).savedAt, today, zone))
     }
+
+    @Test fun snoozed_stays_out_until_its_day_then_comes_first() {
+        val later = post(5, 50).copy(snoozedUntil = startOfToday + day) // vuelve mañana
+        val due = post(6, 50).copy(snoozedUntil = startOfToday) // vuelve hoy
+        val posts = (1L..30).map { post(it + 10, 400) } + later + due
+        val picked = MareaPicker.pick(posts, today, zone)
+        assertFalse(5L in picked)
+        assertEquals(6L, picked.first())
+        // Mañana tocan los dos (el 6 seguiría marcado si hoy no se llegó a ver): el que tocaba antes, primero.
+        assertEquals(listOf(6L, 5L), MareaPicker.pick(posts, today.plusDays(1), zone).take(2))
+    }
+
+    @Test fun snooze_counts_whole_days() {
+        assertEquals(startOfToday + MareaPicker.SNOOZE_DAYS * day, MareaPicker.snoozeUntil(today, zone))
+        // Mantener pulsado «Más tarde»: cada opción vuelve al empezar ese día, no a esta hora.
+        for (days in MareaPicker.SNOOZE_OPTIONS) {
+            assertEquals(today.plusDays(days.toLong()).atStartOfDay(zone).toInstant().toEpochMilli(), MareaPicker.snoozeUntil(today, zone, days))
+        }
+    }
+
+    @Test fun size_picks_three_seven_or_twelve() {
+        val posts = (1L..30).map { post(it, it) }
+        for (n in MareaPicker.SIZES) assertEquals(n, MareaPicker.pick(posts, today, zone, MareaConfig(size = n)).size)
+        // Más grande = la misma marea con más al final (cambiarla en Ajustes no baraja lo ya visto).
+        assertEquals(MareaPicker.pick(posts, today, zone, MareaConfig(size = 3)), MareaPicker.pick(posts, today, zone, MareaConfig(size = 12)).take(3))
+    }
+
+    @Test fun more_never_repeats_and_continues_the_same_draw() {
+        val posts = (1L..30).map { post(it, it) }
+        val first = MareaPicker.pick(posts, today, zone, MareaConfig(size = 7))
+        val more = MareaPicker.more(posts, first, today, zone, MareaConfig(size = 7))
+        assertTrue(more.none { it in first })
+        assertEquals(MareaPicker.pick(posts, today, zone, MareaConfig(size = 14)), first + more)
+        assertEquals(emptyList<Long>(), MareaPicker.more(posts, posts.map { it.id }, today, zone, MareaConfig(size = 7)))
+    }
+
+    @Test fun summary_counts_later_and_let_go() {
+        // 1 normal, 2 aplazado hasta mañana, 3 soltado (ya no está en la biblioteca), 4 aplazado que hoy ya toca.
+        val library = listOf(post(1, 10), post(2, 10).copy(snoozedUntil = startOfToday + day), post(4, 10).copy(snoozedUntil = startOfToday))
+            .associateBy { it.id }
+        assertEquals(MareaSummary(total = 4, later = 1, letGo = 1), MareaSummary.of(listOf(1L, 2L, 3L, 4L), library, startOfToday))
+    }
+
+    @Test fun rest_days_keep_recent_saves_out() {
+        val posts = listOf(post(1, 2), post(2, 6), post(3, 7), post(4, 40))
+        assertEquals(setOf(1L, 2L, 3L, 4L), MareaPicker.pick(posts, today, zone, MareaConfig(restDays = 1)).toSet())
+        // Reposo de una semana: lo guardado hace 6 días aún no vuelve; el de hace 7 sí.
+        assertEquals(setOf(3L, 4L), MareaPicker.pick(posts, today, zone, MareaConfig(restDays = 7)).toSet())
+        assertEquals(setOf(4L), MareaPicker.pick(posts, today, zone, MareaConfig(restDays = 30)).toSet())
+    }
+
+    @Test fun excluded_categories_never_come_back() {
+        val posts = listOf(post(1, 10).copy(categoryId = 5), post(2, 10).copy(categoryId = 6), post(3, 10))
+        assertEquals(setOf(2L, 3L), MareaPicker.pick(posts, today, zone, MareaConfig(excluded = setOf(5L))).toSet())
+    }
+
+    @Test fun mode_forgotten_and_favorites() {
+        val posts = listOf(post(1, 10), post(2, 10, openCount = 2, seenDaysAgo = 5), post(3, 10).copy(favorite = true))
+        assertEquals(setOf(1L, 3L), MareaPicker.pick(posts, today, zone, MareaConfig(mode = MareaMode.FORGOTTEN)).toSet())
+        assertEquals(listOf(3L), MareaPicker.pick(posts, today, zone, MareaConfig(mode = MareaMode.FAVORITES)))
+    }
 }

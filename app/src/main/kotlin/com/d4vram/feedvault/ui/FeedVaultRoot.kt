@@ -73,7 +73,7 @@ import com.d4vram.feedvault.ui.marea.MareaViewModel
 private enum class Tab { LIBRARY, MAREA, SEARCH }
 
 /** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
-private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, TRASH, STORAGE, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO, WEB_INTRO }
+private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, TRASH, STORAGE, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO, WEB_INTRO, MAREA_SETTINGS }
 
 private val OverlaySaver = Saver<List<Overlay>, String>(
     save = { list -> list.joinToString(",") { it.name } },
@@ -135,6 +135,8 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
         initializer { MareaViewModel(container.postDao, container.organizeRepository, container.vaultRepository, container.settings) }
     })
     val letGoDone = stringResource(R.string.marea_let_go_done)
+    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val noMore = stringResource(R.string.marea_no_more)
 
     val postActions = PostActions(
         open = { readerId = it },
@@ -195,13 +197,14 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                 )
                 Overlay.SETTINGS -> SettingsScreen(
                     container, onBack = pop,
-                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) }, onTips = { push(Overlay.TIPS) }, onStorage = { push(Overlay.STORAGE) }, onCompression = { push(Overlay.COMPRESSION) }, onTranslation = { push(Overlay.TRANSLATION) },
+                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) }, onTips = { push(Overlay.TIPS) }, onStorage = { push(Overlay.STORAGE) }, onCompression = { push(Overlay.COMPRESSION) }, onTranslation = { push(Overlay.TRANSLATION) }, onMarea = { push(Overlay.MAREA_SETTINGS) },
                 )
                 Overlay.ABOUT -> AboutScreen(onBack = pop)
                 Overlay.TIPS -> com.d4vram.feedvault.ui.settings.TipsScreen(onBack = pop)
                 Overlay.STORAGE -> com.d4vram.feedvault.ui.settings.StorageScreen(container, pop, { push(Overlay.COMPRESSION) }, { push(Overlay.TRASH) })
                 Overlay.TRASH -> com.d4vram.feedvault.ui.settings.TrashScreen(container, pop)
                 Overlay.COMPRESSION -> com.d4vram.feedvault.ui.settings.CompressionScreen(container, onBack = pop)
+                Overlay.MAREA_SETTINGS -> com.d4vram.feedvault.ui.settings.MareaSettingsScreen(container, onBack = pop)
                 Overlay.TRANSLATION -> com.d4vram.feedvault.ui.settings.TranslationScreen(container, onBack = pop)
                 Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; container.settings.updaterIntroSeen = true; container.settings.translationIntroSeen = true; container.settings.webIntroSeen = true; pop() })
                 Overlay.WEB_INTRO -> OnboardingScreen(onDone = { container.settings.webIntroSeen = true; pop() }, webOnly = true)
@@ -235,6 +238,8 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                                     open = { readerId = it },
                                     organize = { id, mode -> organizing = id to mode },
                                     notifyLetGo = { undo -> notify(letGoDone, undo) },
+                                    notifyLater = { days, undo -> notify(resources.getQuantityString(R.plurals.marea_later_done, days, days), undo) },
+                                    bringMore = { marea.bringMore { notify(noMore, null) } },
                                     goToLibrary = { tab = Tab.LIBRARY },
                                 ),
                                 contentPadding = padding,

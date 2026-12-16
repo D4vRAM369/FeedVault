@@ -21,4 +21,10 @@ class MareaReminderTest {
         val before = ZonedDateTime.of(2026, 3, 28, 22, 0, 0, 0, zone)
         assertEquals(Duration.ofHours(10), MareaReminder.initialDelay(before, 9 * 60))
     }
+
+    @Test fun reminder_days_round_trip_through_bits() {
+        val days = setOf(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.SATURDAY, java.time.DayOfWeek.SUNDAY)
+        assertEquals(days, com.d4vram.feedvault.Reminder.bitsToDays(com.d4vram.feedvault.Reminder.daysToBits(days)))
+        assertEquals(0b1111111, com.d4vram.feedvault.Reminder.daysToBits(com.d4vram.feedvault.Reminder().days))
+    }
 }

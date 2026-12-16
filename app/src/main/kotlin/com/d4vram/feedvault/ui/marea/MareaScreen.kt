@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -55,6 +58,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.d4vram.feedvault.R
@@ -69,6 +73,7 @@ import com.d4vram.feedvault.ui.components.NetworkBadge
 import com.d4vram.feedvault.ui.format.formatDate
 import com.d4vram.feedvault.ui.format.initials
 import com.d4vram.feedvault.ui.organize.OrganizeMode
+import com.d4vram.feedvault.ui.theme.cappedScale
 import com.d4vram.feedvault.ui.theme.CategoryHue
 import com.d4vram.feedvault.ui.theme.FeedVaultText
 import com.d4vram.feedvault.ui.theme.LocalDarkTheme
@@ -84,6 +89,10 @@ class MareaActions(
     val open: (Long) -> Unit,
     val organize: (Long, OrganizeMode) -> Unit,
     val notifyLetGo: (undo: () -> Unit) -> Unit,
+    /** Aviso «Volverá dentro de n días» con «Deshacer». */
+    val notifyLater: (days: Int, undo: () -> Unit) -> Unit,
+    /** «Traer otra marea» en el último post. */
+    val bringMore: () -> Unit,
     val goToLibrary: () -> Unit,
 )
 
@@ -97,7 +106,13 @@ fun MareaScreen(state: MareaState?, vm: MareaViewModel, actions: MareaActions, c
             state == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
             state.items.isEmpty() -> EmptyState(
                 title = stringResource(R.string.marea_empty_title),
-                body = stringResource(if (state.todayTotal == 0) R.string.marea_empty_body else R.string.marea_empty_category_body),
+                body = stringResource(
+                    when {
+                        state.todayTotal > 0 -> R.string.marea_empty_category_body
+                        state.narrowed -> R.string.marea_empty_settings_body
+                        else -> R.string.marea_empty_body
+                    },
+                ),
                 modifier = Modifier.align(Alignment.Center),
                 discSize = 112.dp,
                 discColor = cs.primaryContainer,
@@ -132,6 +147,7 @@ fun MareaScreen(state: MareaState?, vm: MareaViewModel, actions: MareaActions, c
                     MareaPage(
                         entry = items[page],
                         isLast = page == items.lastIndex,
+                        summary = state.summary,
                         vm = vm,
                         actions = actions,
                         contentPadding = contentPadding,
@@ -195,6 +211,7 @@ private fun Ticks(count: Int, current: Int, modifier: Modifier) {
 private fun MareaPage(
     entry: MareaItem,
     isLast: Boolean,
+    summary: MareaSummary,
     vm: MareaViewModel,
     actions: MareaActions,
     contentPadding: PaddingValues,
@@ -260,7 +277,8 @@ private fun MareaPage(
             SelectionContainer {
                 Text(
                     item.excerpt,
-                    style = if (cover != null) FeedVaultText.mareaTextWithMedia else FeedVaultText.mareaText,
+                    // Ya es grande: con letra máxima se comía la pantalla y la portada quedaba en un cuadradito.
+                    style = (if (cover != null) FeedVaultText.mareaTextWithMedia else FeedVaultText.mareaText).cappedScale(),
                     maxLines = if (expanded) Int.MAX_VALUE else if (cover != null) 5 else 10,
                     overflow = TextOverflow.Ellipsis,
                     // El botón solo sale si el texto se corta de verdad.
@@ -294,45 +312,115 @@ private fun MareaPage(
         }
         if (cover == null && !expanded) Spacer(Modifier.weight(1f))
         ActionBar(item.id, post.favorite, vm, actions)
-        Row(
-            Modifier.align(Alignment.CenterHorizontally).height(28.dp).clickable(enabled = !isLast, onClick = onNext).padding(horizontal = 8.dp),
+        if (isLast) DayEnd(summary, actions.bringMore, Modifier.align(Alignment.CenterHorizontally))
+        else Row(
+            Modifier.align(Alignment.CenterHorizontally).heightIn(min = 28.dp).clickable(onClick = onNext).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (!isLast) FvIcon(R.drawable.ic_keyboard_arrow_up, null, tint = cs.onSurfaceVariant, size = 18.dp)
-            Text(stringResource(if (isLast) R.string.marea_hint_last else R.string.marea_hint_next), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
+            FvIcon(R.drawable.ic_keyboard_arrow_up, null, tint = cs.onSurfaceVariant, size = 18.dp)
+            Text(stringResource(R.string.marea_hint_next), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
         }
     }
 }
 
+/** Cierre de la marea en el último post (C): «Eso es todo por hoy», el balance del día y «Traer otra marea». */
+@Composable
+private fun DayEnd(summary: MareaSummary, bringMore: () -> Unit, modifier: Modifier) {
+    val cs = MaterialTheme.colorScheme
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.marea_hint_last), style = MaterialTheme.typography.labelLarge, color = cs.onSurface)
+        val parts = buildList {
+            add(pluralStringResource(R.plurals.marea_summary_total, summary.total, summary.total))
+            if (summary.later > 0) add(pluralStringResource(R.plurals.marea_summary_later, summary.later, summary.later))
+            if (summary.letGo > 0) add(pluralStringResource(R.plurals.marea_summary_let_go, summary.letGo, summary.letGo))
+        }
+        Text(parts.joinToString(" · "), style = FeedVaultText.meta, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
+        TextButton(onClick = bringMore) { Text(stringResource(R.string.marea_more)) }
+    }
+}
+
+/**
+ * Barra de Marea: Favorito · Más tarde · Soltar · ⋮ (Etiquetar, Mover).
+ * Con 5 botones cada uno tenía ~70 dp y «Más tarde» se cortaba con letra grande (D): 4 dejan ~85 dp.
+ */
 @Composable
 private fun ActionBar(postId: Long, favorite: Boolean, vm: MareaViewModel, actions: MareaActions) {
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().background(cs.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(horizontal = 4.dp, vertical = 6.dp)) {
+        val slot = Modifier.weight(1f)
         val favLabel = stringResource(if (favorite) R.string.favorite_remove else R.string.favorite_add)
-        Action(if (favorite) R.drawable.ic_favorite_fill else R.drawable.ic_favorite, stringResource(R.string.favorite), favLabel, if (favorite) cs.tertiary else cs.onSurface) {
+        Action(if (favorite) R.drawable.ic_favorite_fill else R.drawable.ic_favorite, stringResource(R.string.favorite), favLabel, if (favorite) cs.tertiary else cs.onSurface, slot) {
             vm.setFavorite(postId, !favorite)
         }
-        Action(R.drawable.ic_sell, stringResource(R.string.action_tag), stringResource(R.string.reader_tags), cs.onSurface) { actions.organize(postId, OrganizeMode.TAGS) }
-        Action(R.drawable.ic_drive_file_move, stringResource(R.string.action_move), stringResource(R.string.reader_move), cs.onSurface) { actions.organize(postId, OrganizeMode.MOVE) }
-        Action(R.drawable.ic_archive, stringResource(R.string.marea_let_go), stringResource(R.string.marea_let_go_a11y), cs.onSurface) {
+        // Un toque: 3 días. Mantener pulsado: menú para elegir cuándo vuelve (A).
+        var pickDays by remember { mutableStateOf(false) }
+        fun later(days: Int) {
+            vm.later(postId, days)
+            actions.notifyLater(days) { vm.undoLater(postId) }
+        }
+        Box(slot) {
+            Action(
+                R.drawable.ic_schedule, stringResource(R.string.marea_later), stringResource(R.string.marea_later_a11y), cs.onSurface, Modifier.fillMaxWidth(),
+                onLongClick = { pickDays = true }, longClickLabel = stringResource(R.string.marea_later_pick),
+            ) { later(MareaPicker.SNOOZE_DAYS) }
+            DropdownMenu(expanded = pickDays, onDismissRequest = { pickDays = false }) {
+                MareaPicker.SNOOZE_OPTIONS.forEach { days ->
+                    DropdownMenuItem(text = { Text(laterLabel(days)) }, onClick = { pickDays = false; later(days) })
+                }
+            }
+        }
+        Action(R.drawable.ic_archive, stringResource(R.string.marea_let_go), stringResource(R.string.marea_let_go_a11y), cs.onSurface, slot) {
             vm.letGo(postId)
             actions.notifyLetGo { vm.undoLetGo(postId) }
+        }
+        var more by remember { mutableStateOf(false) }
+        Box(slot) {
+            Action(R.drawable.ic_more_horiz, stringResource(R.string.marea_more_actions), stringResource(R.string.marea_more_actions_a11y), cs.onSurface, Modifier.fillMaxWidth()) { more = true }
+            DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.reader_tags)) },
+                    leadingIcon = { FvIcon(R.drawable.ic_sell, null) },
+                    onClick = { more = false; actions.organize(postId, OrganizeMode.TAGS) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.reader_move)) },
+                    leadingIcon = { FvIcon(R.drawable.ic_drive_file_move, null) },
+                    onClick = { more = false; actions.organize(postId, OrganizeMode.MOVE) },
+                )
+            }
         }
     }
 }
 
+/** Texto de cada opción del menú de «Más tarde». */
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.Action(icon: Int, label: String, a11y: String, tint: Color, onClick: () -> Unit) {
+private fun laterLabel(days: Int): String = when (days) {
+    1 -> stringResource(R.string.marea_later_tomorrow)
+    7 -> stringResource(R.string.marea_later_week)
+    30 -> stringResource(R.string.marea_later_month)
+    else -> pluralStringResource(R.plurals.marea_later_in_days, days, days)
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Action(
+    icon: Int, label: String, a11y: String, tint: Color, modifier: Modifier,
+    onLongClick: (() -> Unit)? = null, longClickLabel: String? = null, onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(16.dp)
     Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = shape,
         color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.weight(1f).semantics { contentDescription = a11y },
+        // combinedClickable en vez de Surface(onClick): Surface no tiene pulsación larga.
+        modifier = modifier.clip(shape)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = longClickLabel)
+            .semantics { contentDescription = a11y },
     ) {
-        Column(Modifier.padding(bottom = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.width(48.dp).height(44.dp), contentAlignment = Alignment.Center) { FvIcon(icon, null, tint = tint) }
-            Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Hasta 2 líneas centradas: con letra muy grande «Más tarde» se parte en vez de cortarse.
+            Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
         }
     }
 }

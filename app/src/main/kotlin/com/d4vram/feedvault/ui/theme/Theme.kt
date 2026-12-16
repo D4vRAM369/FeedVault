@@ -50,7 +50,14 @@ fun FeedVaultTheme(
     } else {
         base
     }
-    CompositionLocalProvider(LocalDarkTheme provides darkTheme, LocalNoteFont provides noteFont, LocalAppFont provides appFont) {
+    // Tope global de la letra del sistema (D-070): hasta ×1,5 se respeta tal cual (con el escalado no lineal de Android 14+);
+    // por encima, ×1,5. A ×2,0 se cortaban textos y se rompían pantallas. Los textos ya grandes topan aún antes: cappedScale().
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val safeDensity = if (density.fontScale <= MAX_FONT_SCALE) density else androidx.compose.ui.unit.Density(density.density, MAX_FONT_SCALE)
+    CompositionLocalProvider(
+        LocalDarkTheme provides darkTheme, LocalNoteFont provides noteFont, LocalAppFont provides appFont,
+        androidx.compose.ui.platform.LocalDensity provides safeDensity,
+    ) {
         MaterialTheme(colorScheme = colors, typography = remember(appFont) { feedVaultTypography(appFont) }, shapes = FeedVaultShapes) {
             // Las pantallas pintan su fondo con background(), no con Surface: sin esto el texto sin color
             // explícito sale negro también en el tema oscuro.
@@ -63,3 +70,6 @@ fun FeedVaultTheme(
 @Composable
 @ReadOnlyComposable
 fun categoryColors(hue: CategoryHue?): CategoryColors = (hue ?: CategoryHue.Unsorted).colors(LocalDarkTheme.current)
+
+/** Hasta dónde crece la letra de la app con la del sistema (Android permite ×2,0). D-070. */
+const val MAX_FONT_SCALE = 1.5f

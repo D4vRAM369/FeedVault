@@ -172,8 +172,8 @@ abstract class PostDao {
     @Query("UPDATE Post SET note = :note WHERE id = :id")
     abstract suspend fun setNote(id: Long, note: String?)
 
-    /** Cada apertura en el lector: alimenta el peso de Marea (lo nunca reabierto vuelve antes). */
-    @Query("UPDATE Post SET openCount = openCount + 1, lastSeenAt = :at WHERE id = :id")
+    /** Cada apertura en el lector: alimenta el peso de Marea (lo nunca reabierto vuelve antes). Verlo cumple el «más tarde». */
+    @Query("UPDATE Post SET openCount = openCount + 1, lastSeenAt = :at, snoozedUntil = NULL WHERE id = :id")
     abstract suspend fun markOpened(id: Long, at: Long)
 
     @Query("SELECT * FROM Category ORDER BY position, name")
@@ -195,6 +195,14 @@ abstract class PostDao {
 
     @Query("UPDATE Post SET archived = :archived WHERE id = :id")
     abstract suspend fun setArchived(id: Long, archived: Boolean)
+
+    /** «Vuelven pronto» (H): lo aplazado que aún no ha vuelto, el más cercano primero. */
+    @Query("SELECT * FROM Post WHERE trashedAt IS NULL AND archived = 0 AND snoozedUntil > :after ORDER BY snoozedUntil")
+    abstract fun observeSnoozed(after: Long): Flow<List<Post>>
+
+    /** «Otra vez más tarde» en Marea (M2); null lo devuelve (Deshacer). */
+    @Query("UPDATE Post SET snoozedUntil = :until WHERE id = :id")
+    abstract suspend fun setSnoozedUntil(id: Long, until: Long?)
 
     @Query("UPDATE Post SET categoryId = :categoryId WHERE id = :id")
     abstract suspend fun setCategory(id: Long, categoryId: Long?)

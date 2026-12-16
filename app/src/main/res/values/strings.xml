@@ -228,10 +228,64 @@
     <string name="marea_let_go">Let go</string>
     <string name="marea_let_go_a11y">Archive. It won’t come back to Marea</string>
     <string name="marea_let_go_done">Archived. It won’t return to Marea.</string>
+    <string name="marea_later">Later</string>
+    <string name="marea_later_a11y">Not now. It comes back to Marea in 3 days. Long press to choose when</string>
+    <plurals name="marea_later_done">
+        <item quantity="one">It’ll come back tomorrow.</item>
+        <item quantity="other">It’ll come back in %d days.</item>
+    </plurals>
+    <string name="marea_more_actions">More</string>
+    <string name="marea_more_actions_a11y">Tag or move to a category</string>
+    <string name="marea_later_pick">Choose when it comes back</string>
+    <string name="marea_later_tomorrow">Tomorrow</string>
+    <plurals name="marea_later_in_days">
+        <item quantity="one">In %d day</item>
+        <item quantity="other">In %d days</item>
+    </plurals>
+    <string name="marea_later_week">In a week</string>
+    <string name="marea_later_month">In a month</string>
+    <string name="settings_marea_body">Posts per day, rest, what comes back, categories and reminder</string>
+    <string name="settings_marea_rest">Rest before coming back</string>
+    <string name="settings_marea_rest_body">How long a new save waits before Marea can bring it back.</string>
+    <string name="marea_rest_1">1 day</string>
+    <string name="marea_rest_7">1 week</string>
+    <string name="marea_rest_30">1 month</string>
+    <string name="settings_marea_mode">What comes back</string>
+    <string name="marea_mode_balanced">Everything</string>
+    <string name="marea_mode_forgotten">Forgotten</string>
+    <string name="marea_mode_favorites">Favorites</string>
+    <string name="marea_mode_balanced_body">Everything you saved; the old and the never reopened come back more often.</string>
+    <string name="marea_mode_forgotten_body">Only what you never reopened.</string>
+    <string name="marea_mode_favorites_body">Only your favorites.</string>
+    <string name="settings_marea_categories">Categories in Marea</string>
+    <string name="settings_marea_categories_body">Untick a category so its posts never come back in Marea.</string>
+    <string name="settings_marea_snoozed">Coming back soon</string>
+    <string name="settings_marea_snoozed_empty">Nothing put off for later.</string>
+    <string name="marea_snoozed_until">Back on %1$s</string>
+    <string name="marea_snoozed_cancel">Cancel</string>
+    <string name="settings_reminder_days">Days</string>
+    <string name="settings_reminder_days_body">Which days of the week it reminds you.</string>
+    <string name="settings_marea_size">Posts per day</string>
+    <string name="settings_marea_size_body">How many saves Marea brings back each day.</string>
     <string name="marea_hint_next">Swipe up for the next tide</string>
     <string name="marea_hint_last">That’s all for today</string>
+    <plurals name="marea_summary_total">
+        <item quantity="one">%d came back today</item>
+        <item quantity="other">%d came back today</item>
+    </plurals>
+    <plurals name="marea_summary_later">
+        <item quantity="one">%d for later</item>
+        <item quantity="other">%d for later</item>
+    </plurals>
+    <plurals name="marea_summary_let_go">
+        <item quantity="one">%d let go</item>
+        <item quantity="other">%d let go</item>
+    </plurals>
+    <string name="marea_more">Bring another tide</string>
+    <string name="marea_no_more">You’ve seen everything that can come back today.</string>
     <string name="marea_empty_title">The tide is out</string>
     <string name="marea_empty_body">Marea brings back saves after they’ve rested a while. Save a few posts and come back tomorrow.</string>
+    <string name="marea_empty_settings_body">Your Marea settings leave nothing that can come back today. You can change them in Settings → Marea.</string>
     <string name="marea_empty_category_body">You’ve seen everything in this category today. New tides arrive tomorrow.</string>
     <string name="marea_open_post">View post</string>
     <string name="marea_open_post_a11y">Open the saved post</string>

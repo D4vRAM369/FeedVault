@@ -65,10 +65,12 @@ object MareaReminder {
     class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result {
             val container = (applicationContext as FeedVaultApp).container
-            if (!container.settings.reminder.value.enabled || !canNotify(applicationContext)) return Result.success()
-            // Sin nada que mostrar (todo archivado o guardado hoy), no se molesta.
+            val reminder = container.settings.reminder.value
             val now = ZonedDateTime.now()
-            val ids = MareaPicker.pick(container.postDao.observeLibrary().first().map { it.post }, now.toLocalDate(), now.zone)
+            // El trabajo corre a diario; los días no elegidos (I) simplemente no avisa.
+            if (!reminder.enabled || now.dayOfWeek !in reminder.days || !canNotify(applicationContext)) return Result.success()
+            // Sin nada que mostrar (todo archivado o guardado hoy), no se molesta.
+            val ids = MareaPicker.pick(container.postDao.observeLibrary().first().map { it.post }, now.toLocalDate(), now.zone, container.settings.mareaConfig.value)
             if (ids.isEmpty()) return Result.success()
             // Primer post de la marea de hoy
             val firstId = ids.first()

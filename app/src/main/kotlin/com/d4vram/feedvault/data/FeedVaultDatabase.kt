@@ -11,7 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  */
 @Database(
     entities = [Post::class, Media::class, Category::class, Tag::class, PostTagCrossRef::class, PostFts::class],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class FeedVaultDatabase : RoomDatabase() {
@@ -104,6 +104,12 @@ abstract class FeedVaultDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE `Post` ADD COLUMN `trashedAt` INTEGER")
         }
 
-        val MIGRATIONS = arrayOf(MIGRATION_1_3, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+        /** v7: «Otra vez más tarde» (Marea M2). NULL = sin aplazar: los posts que ya había siguen igual. */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) =
+                db.execSQL("ALTER TABLE `Post` ADD COLUMN `snoozedUntil` INTEGER")
+        }
+
+        val MIGRATIONS = arrayOf(MIGRATION_1_3, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
     }
 }

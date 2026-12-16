@@ -74,7 +74,7 @@ import kotlinx.coroutines.launch
  * (vídeo, Wi‑Fi, calidad, recordatorio) se ve pero desactivado, con «Próximamente».
  */
 @Composable
-fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: () -> Unit, onIntro: () -> Unit, onAbout: () -> Unit, onTips: () -> Unit, onCompression: () -> Unit, onStorage: () -> Unit, onTranslation: () -> Unit = {}) {
+fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: () -> Unit, onIntro: () -> Unit, onAbout: () -> Unit, onTips: () -> Unit, onCompression: () -> Unit, onStorage: () -> Unit, onTranslation: () -> Unit = {}, onMarea: () -> Unit = {}) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     val settings = container.settings
@@ -125,7 +125,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
             NavRow(R.drawable.ic_translate, stringResource(R.string.translate_settings_title), stringResource(R.string.translate_settings_row), onClick = onTranslation)
 
             SectionLabel(R.string.nav_marea)
-            ReminderRows(settings)
+            NavRow(R.drawable.ic_waves, stringResource(R.string.nav_marea), stringResource(R.string.settings_marea_body), onClick = onMarea)
 
             SectionLabel(R.string.settings_storage)
             StorageBlock(storage, saves)
@@ -357,55 +357,6 @@ internal fun StorageBlock(storage: com.d4vram.feedvault.data.StorageBreakdown?, 
 }
 
 /**
- * Aviso diario de Marea (RF-17). Al encenderlo en Android 13+ se pide el permiso de notificaciones. Si se niega (o
- * Android ya no pregunta tras dos negativas, o las notificaciones de la app están apagadas), se queda apagado,
- * lo explica y abre los ajustes de notificaciones de la app: sin eso el interruptor parecía roto.
- * La hora se elige con el selector del sistema (respeta 12/24 h).
- */
-@Composable
-private fun ReminderRows(settings: com.d4vram.feedvault.AppSettings) {
-    val context = LocalContext.current
-    val reminder by settings.reminder.collectAsStateWithLifecycle()
-    fun save(value: com.d4vram.feedvault.Reminder) {
-        settings.setReminder(value)
-        com.d4vram.feedvault.ui.marea.MareaReminder.apply(context, value.enabled, value.minuteOfDay)
-    }
-    fun cannotNotify() {
-        android.widget.Toast.makeText(context, R.string.settings_reminder_blocked, android.widget.Toast.LENGTH_LONG).show()
-        context.startActivity(
-            android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
-        )
-    }
-    val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
-    ) { if (com.d4vram.feedvault.ui.marea.MareaReminder.canNotify(context)) save(reminder.copy(enabled = true)) else cannotNotify() }
-    val time = java.time.LocalTime.of(reminder.minuteOfDay / 60, reminder.minuteOfDay % 60)
-        .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))
-    SwitchRow(
-        R.string.settings_reminder,
-        if (reminder.enabled) stringResource(R.string.settings_reminder_on, time) else stringResource(R.string.settings_reminder_off),
-        checked = reminder.enabled, enabled = true,
-    ) { on ->
-        if (on && !com.d4vram.feedvault.ui.marea.MareaReminder.canNotify(context)) {
-            if (Build.VERSION.SDK_INT >= 33) askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) else cannotNotify()
-        } else {
-            save(reminder.copy(enabled = on))
-        }
-    }
-    if (reminder.enabled) {
-        NavRow(null, stringResource(R.string.settings_reminder_time), stringResource(R.string.settings_reminder_time_body), trailing = time) {
-            android.app.TimePickerDialog(
-                context,
-                { _, h, m -> save(reminder.copy(minuteOfDay = h * 60 + m)) },
-                reminder.minuteOfDay / 60, reminder.minuteOfDay % 60,
-                android.text.format.DateFormat.is24HourFormat(context),
-            ).show()
-        }
-    }
-}
-
-/**
  * «Regenerar medios» de toda la biblioteca: por defecto solo lo que tiene algo que arreglar. Pide confirmación con
  * el número de posts y avisa del consumo de datos; mientras corre, la fila muestra «en curso» y deja cancelar.
  */
@@ -470,7 +421,7 @@ private fun RegenerateRows(container: AppContainer) {
 }
 
 @Composable
-private fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) = Row(
+internal fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) = Row(
     Modifier.fillMaxWidth().clickable { onChange(!checked) },
     verticalAlignment = Alignment.CenterVertically,
 ) {

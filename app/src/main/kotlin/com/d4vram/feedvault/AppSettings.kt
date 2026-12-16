@@ -1,9 +1,13 @@
 package com.d4vram.feedvault
 
 import android.content.SharedPreferences
+import com.d4vram.feedvault.ui.marea.MareaConfig
+import com.d4vram.feedvault.ui.marea.MareaMode
+import com.d4vram.feedvault.ui.marea.MareaPicker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.time.DayOfWeek
 import java.time.LocalDate
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -33,8 +37,14 @@ data class CompressionSettings(val maxHeight: Int = 720, val onSave: Boolean = f
     companion object { val HEIGHTS = listOf(720, 480, 360) }
 }
 
-/** Aviso diario de Marea: apagado por defecto (RF-17); [minuteOfDay] 0…1439, 9:00 por defecto. */
-data class Reminder(val enabled: Boolean = false, val minuteOfDay: Int = 9 * 60)
+/** Aviso diario de Marea: apagado por defecto (RF-17); [minuteOfDay] 0…1439, 9:00 por defecto; [days] en que avisa (I), todos por defecto. */
+data class Reminder(val enabled: Boolean = false, val minuteOfDay: Int = 9 * 60, val days: Set<DayOfWeek> = DayOfWeek.entries.toSet()) {
+    companion object {
+        /** Los días caben en 7 bits (lunes = bit 0): un solo entero en las preferencias. */
+        fun daysToBits(days: Set<DayOfWeek>): Int = days.sumOf { 1 shl it.ordinal }
+        fun bitsToDays(bits: Int): Set<DayOfWeek> = DayOfWeek.entries.filter { bits and (1 shl it.ordinal) != 0 }.toSet()
+    }
+}
 
 /**
  * Copia automática a una carpeta elegida con SAF ([folder] = URI del árbol). Se conservan las [keep] más nuevas
@@ -93,11 +103,18 @@ class AppSettings(private val prefs: SharedPreferences) {
         _appearance.value = _appearance.value.copy(appFont = font)
     }
 
-    private val _reminder = MutableStateFlow(Reminder(prefs.getBoolean(REMINDER, false), prefs.getInt(REMINDER_AT, 9 * 60)))
+    private val _reminder = MutableStateFlow(
+        Reminder(
+            prefs.getBoolean(REMINDER, false), prefs.getInt(REMINDER_AT, 9 * 60),
+            // Ningún día marcado (valor raro) = todos: un aviso encendido que nunca suena parecería roto.
+            Reminder.bitsToDays(prefs.getInt(REMINDER_DAYS, ALL_DAYS)).ifEmpty { DayOfWeek.entries.toSet() },
+        ),
+    )
     val reminder: StateFlow<Reminder> = _reminder.asStateFlow()
 
     fun setReminder(value: Reminder) {
-        prefs.edit().putBoolean(REMINDER, value.enabled).putInt(REMINDER_AT, value.minuteOfDay).apply()
+        prefs.edit().putBoolean(REMINDER, value.enabled).putInt(REMINDER_AT, value.minuteOfDay)
+            .putInt(REMINDER_DAYS, Reminder.daysToBits(value.days)).apply()
         _reminder.value = value
     }
 
@@ -207,6 +224,29 @@ class AppSettings(private val prefs: SharedPreferences) {
         return prefs.getString(MAREA_IDS, "").orEmpty().split(',').mapNotNull { it.toLongOrNull() }
     }
 
+    private val _mareaConfig = MutableStateFlow(
+        MareaConfig().let { d ->
+            // Valor raro (copia, versión futura) → el de fábrica, nunca una marea vacía por un ajuste roto.
+            MareaConfig(
+                size = prefs.getInt(MAREA_SIZE, d.size).takeIf { it in MareaPicker.SIZES } ?: d.size,
+                restDays = prefs.getInt(MAREA_REST, d.restDays).takeIf { it in MareaPicker.REST_OPTIONS } ?: d.restDays,
+                mode = MareaMode.entries.firstOrNull { it.name == prefs.getString(MAREA_MODE, null) } ?: d.mode,
+                excluded = prefs.getStringSet(MAREA_EXCLUDED, emptySet()).orEmpty().mapNotNull { it.toLongOrNull() }.toSet(),
+            )
+        },
+    )
+    /** Ajustes de Marea: cantidad (M5), reposo (F), tipo (G) y categorías excluidas (M4). */
+    val mareaConfig: StateFlow<MareaConfig> = _mareaConfig.asStateFlow()
+
+    /** Cambiarlos rehace la marea de hoy, para verlo al momento (con la misma semilla: cambiar la cantidad la alarga o recorta por el final). */
+    fun setMareaConfig(config: MareaConfig) {
+        prefs.edit()
+            .putInt(MAREA_SIZE, config.size).putInt(MAREA_REST, config.restDays).putString(MAREA_MODE, config.mode.name)
+            .putStringSet(MAREA_EXCLUDED, config.excluded.map(Long::toString).toSet())
+            .remove(MAREA_DAY).apply()
+        _mareaConfig.value = config
+    }
+
     fun setMarea(day: LocalDate, ids: List<Long>) =
         prefs.edit().putString(MAREA_DAY, day.toString()).putString(MAREA_IDS, ids.joinToString(",")).apply()
 
@@ -222,8 +262,14 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val NOTES_SEEN = "notes_seen_version"
         const val MAREA_DAY = "marea_day"
         const val MAREA_IDS = "marea_ids"
+        const val MAREA_SIZE = "marea_size"
+        const val MAREA_REST = "marea_rest_days"
+        const val MAREA_MODE = "marea_mode"
+        const val MAREA_EXCLUDED = "marea_excluded_categories"
         const val REMINDER = "marea_reminder"
         const val REMINDER_AT = "marea_reminder_at"
+        const val REMINDER_DAYS = "marea_reminder_days"
+        const val ALL_DAYS = 0b1111111
         const val VIDEO_WIFI_ONLY = "video_wifi_only"
         const val VIDEO_MAX_HEIGHT = "video_max_height"
         const val COMPRESS_ON_SAVE = "compress_on_save"
