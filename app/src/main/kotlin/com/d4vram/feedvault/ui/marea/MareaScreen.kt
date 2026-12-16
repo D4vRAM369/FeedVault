@@ -226,12 +226,14 @@ private fun MareaPage(
             }
             NetworkBadge(post.network)
         }
+        // Declarado antes de la portada: al desplegar el texto, la portada se encoge para dejarle sitio.
+        var expanded by remember(item.id) { mutableStateOf(false) }
         val cover = item.cover
         if (cover != null) {
             // Tocar la foto o el Play abre el lector: allí están el reproductor (pantalla completa, velocidad)
             // y el carrusel. Un reproductor por página del pager sonaría al deslizar y habría que liberarlo a mano.
             Box(
-                Modifier.weight(1f, fill = false).heightIn(min = 140.dp, max = 360.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                (if (expanded) Modifier.height(120.dp) else Modifier.weight(1f, fill = false).heightIn(min = 140.dp, max = 360.dp)).fillMaxWidth().clip(RoundedCornerShape(20.dp))
                     .clickable(onClickLabel = stringResource(R.string.marea_open_post_a11y)) { actions.open(item.id) },
             ) {
                 MediaCover(cover, item.hue, modifier = Modifier.fillMaxSize().aspectRatio(1f, matchHeightConstraintsFirst = true), ratio = 1f) {
@@ -243,7 +245,6 @@ private fun MareaPage(
         // primero al texto y lo que sobra al pager: deslizar cambia de post al llegar al final del texto.
         // remember(item.id): cada post empieza plegado.
         val openLabel = stringResource(R.string.marea_open_post_a11y) // fuera de semantics {} (error #71)
-        var expanded by remember(item.id) { mutableStateOf(false) }
         var overflows by remember(item.id) { mutableStateOf(false) }
         val textScroll = rememberScrollState()
         Column(if (expanded) Modifier.weight(1f, fill = false).verticalScroll(textScroll) else Modifier) {
