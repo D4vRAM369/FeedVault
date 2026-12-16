@@ -83,7 +83,6 @@ class MareaActions(
     /** Abre el post guardado en el lector (el mismo `readerId` que Biblioteca y Buscar). */
     val open: (Long) -> Unit,
     val organize: (Long, OrganizeMode) -> Unit,
-    val openOriginal: (String) -> Unit,
     val notifyLetGo: (undo: () -> Unit) -> Unit,
     val goToLibrary: () -> Unit,
 )
@@ -243,6 +242,7 @@ private fun MareaPage(
         // «Ver más» despliega el texto en una zona con scroll propio. El scroll anidado le da el gesto
         // primero al texto y lo que sobra al pager: deslizar cambia de post al llegar al final del texto.
         // remember(item.id): cada post empieza plegado.
+        val openLabel = stringResource(R.string.marea_open_post_a11y) // fuera de semantics {} (error #71)
         var expanded by remember(item.id) { mutableStateOf(false) }
         var overflows by remember(item.id) { mutableStateOf(false) }
         val textScroll = rememberScrollState()
@@ -259,9 +259,22 @@ private fun MareaPage(
                 )
             }
         }
-        if (overflows) {
-            TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(horizontal = 0.dp), modifier = Modifier.height(32.dp)) {
-                Text(stringResource(if (expanded) R.string.marea_show_less else R.string.marea_show_more), style = MaterialTheme.typography.labelLarge)
+        // «Ver más» a la izquierda (si el texto se corta) y «Ver post» a la derecha, fuera de la barra de acciones.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (overflows) {
+                TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                    Text(stringResource(if (expanded) R.string.marea_show_less else R.string.marea_show_more), style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            FilledTonalButton(
+                onClick = { actions.open(item.id) },
+                contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
+                modifier = Modifier.semantics { contentDescription = openLabel },
+            ) {
+                FvIcon(R.drawable.ic_article, null, size = 18.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.marea_open_post), style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -271,7 +284,7 @@ private fun MareaPage(
             Text(stringResource(R.string.marea_saved_on, formatDate(post.savedAt)), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
         }
         if (cover == null && !expanded) Spacer(Modifier.weight(1f))
-        ActionBar(item.id, post.favorite, post.originalUrl, vm, actions)
+        ActionBar(item.id, post.favorite, vm, actions)
         Row(
             Modifier.align(Alignment.CenterHorizontally).height(28.dp).clickable(enabled = !isLast, onClick = onNext).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -283,11 +296,10 @@ private fun MareaPage(
 }
 
 @Composable
-private fun ActionBar(postId: Long, favorite: Boolean, url: String, vm: MareaViewModel, actions: MareaActions) {
+private fun ActionBar(postId: Long, favorite: Boolean, vm: MareaViewModel, actions: MareaActions) {
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().background(cs.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(horizontal = 4.dp, vertical = 6.dp)) {
         val favLabel = stringResource(if (favorite) R.string.favorite_remove else R.string.favorite_add)
-        Action(R.drawable.ic_article, stringResource(R.string.marea_open_post), stringResource(R.string.marea_open_post_a11y), cs.onSurface) { actions.open(postId) }
         Action(if (favorite) R.drawable.ic_favorite_fill else R.drawable.ic_favorite, stringResource(R.string.favorite), favLabel, if (favorite) cs.tertiary else cs.onSurface) {
             vm.setFavorite(postId, !favorite)
         }
@@ -297,7 +309,6 @@ private fun ActionBar(postId: Long, favorite: Boolean, url: String, vm: MareaVie
             vm.letGo(postId)
             actions.notifyLetGo { vm.undoLetGo(postId) }
         }
-        Action(R.drawable.ic_open_in_new, stringResource(R.string.action_original), stringResource(R.string.action_open_original), cs.onSurface) { actions.openOriginal(url) }
     }
 }
 
