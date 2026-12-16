@@ -34,6 +34,7 @@ class OrganizeRepository(private val dao: PostDao) {
     }
 
     suspend fun mergeTags(from: Long, into: Long) = dao.mergeTags(from, into)
+    suspend fun deleteTag(id: Long) = dao.deleteTag(id)
 
     /** Nueva (id null) va al final de la lista; editar conserva su posición. */
     suspend fun saveCategory(id: Long?, name: String, colorArgb: Int, icon: String?): Long? {

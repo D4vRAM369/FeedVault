@@ -122,6 +122,12 @@
     <string name="filter_network">Network</string>
     <string name="filter_tag">Tag</string>
     <string name="filter_any">Any</string>
+    <string name="filter_tag_title">Filter by tag</string>
+    <string name="filter_tag_search">Search tag…</string>
+    <plurals name="filter_tag_posts">
+        <item quantity="one">%d post</item>
+        <item quantity="other">%d posts</item>
+    </plurals>
     <string name="filter_has_media">Has media</string>
 
     <!-- Lector -->
@@ -179,6 +185,16 @@
     <string name="sheet_tags_empty">No tags yet. Create the first one below.</string>
     <string name="sheet_tags_new">New tag</string>
     <string name="sheet_tags_create">Create tag</string>
+    <string name="sheet_tags_search">Search or create…</string>
+    <string name="sheet_tags_clear">Clear</string>
+    <string name="sheet_tags_create_named">Create “#%1$s”</string>
+    <string name="sheet_tags_matches">Matching</string>
+    <string name="sheet_tags_on_post">On this post · %1$d</string>
+    <string name="sheet_tags_recent">Recent</string>
+    <plurals name="sheet_tags_more">
+        <item quantity="one">Type to search %d more tag.</item>
+        <item quantity="other">Type to search %d more tags.</item>
+    </plurals>
     <string name="moved_to">Moved to %1$s</string>
     <string name="action_move">Move</string>
     <string name="action_archive">Archive</string>
@@ -270,8 +286,14 @@
     <string name="categories_deleted">Category deleted. Its saves are now in No category.</string>
     <string name="categories_empty_title">No categories yet</string>
     <string name="categories_empty_body">Categories give each save a color. Start with a few broad ones: Reading, Recipes, Travel.</string>
-    <string name="tags_hint">Tags are free-form and color-less. Tap to rename or merge.</string>
+    <string name="tags_hint">Tags are free-form and color-less. Tap to rename or merge, hold to delete.</string>
     <string name="tags_rename_title">Rename tag</string>
+    <string name="tags_delete_title">Delete #%1$s?</string>
+    <plurals name="tags_delete_body">
+        <item quantity="one">It will be removed from %d post. The post stays.</item>
+        <item quantity="other">It will be removed from %d posts. The posts stay.</item>
+    </plurals>
+    <string name="tags_deleted">#%1$s deleted</string>
     <string name="tags_merge_into">Or merge into</string>
 
     <!-- Settings and about -->

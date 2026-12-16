@@ -1,12 +1,16 @@
 package com.d4vram.feedvault.ui.organize
 
 import android.graphics.Color.HSVToColor
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,22 +24,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.zIndex
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,19 +50,20 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import com.d4vram.feedvault.ui.library.LibraryFilters
-import kotlin.math.abs
-import kotlin.math.roundToInt
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -74,7 +73,9 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.d4vram.feedvault.AppContainer
 import com.d4vram.feedvault.R
@@ -86,9 +87,12 @@ import com.d4vram.feedvault.ui.components.EmptyState
 import com.d4vram.feedvault.ui.components.FvIcon
 import com.d4vram.feedvault.ui.components.FvIconButton
 import com.d4vram.feedvault.ui.components.categoryIcon
+import com.d4vram.feedvault.ui.library.LibraryFilters
 import com.d4vram.feedvault.ui.theme.CategoryHue
 import com.d4vram.feedvault.ui.theme.FeedVaultText
 import com.d4vram.feedvault.ui.theme.categoryColors
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
@@ -108,6 +112,7 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
     var deleting by remember { mutableStateOf<Long?>(null) }
     var purging by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<Tag?>(null) }
+    var deletingTag by remember { mutableStateOf<Tag?>(null) }
     val drag = remember {
         DragState(
             commit = { id, steps -> scope.launch { repo.moveCategory(id, steps) } },
@@ -194,7 +199,7 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
                     }
                 }
             } else {
-                TagCloud(tags, tagCounts.associate { it.tagId to it.n }, onTap = { renaming = it })
+                TagCloud(tags, tagCounts.associate { it.tagId to it.n }, onTap = { renaming = it }, onHold = { deletingTag = it })
             }
         }
         if (!tagsTab) {
@@ -260,6 +265,15 @@ fun CategoriesScreen(container: AppContainer, onBack: () -> Unit, notify: (Strin
         )
     }
     sharing?.let { id -> com.d4vram.feedvault.ui.settings.ExportCategoriesSheet(container, preselected = id, onDismiss = { sharing = null }) }
+    deletingTag?.let { tag ->
+        val n = tagCounts.firstOrNull { it.tagId == tag.id }?.n ?: 0
+        val tagDeleted = stringResource(R.string.tags_deleted, tag.name)
+        DeleteTagDialog(
+            tag, posts = n,
+            onDismiss = { deletingTag = null },
+            onConfirm = { scope.launch { repo.deleteTag(tag.id); notify(tagDeleted) }; deletingTag = null },
+        )
+    }
     renaming?.let { tag ->
         TagDialog(
             tag, others = tags.filter { it.id != tag.id },
@@ -361,10 +375,12 @@ private fun CategoryRow(cat: Category, count: Int, first: Boolean, last: Boolean
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
-private fun TagCloud(tags: List<Tag>, counts: Map<Long, Int>, onTap: (Tag) -> Unit) {
+private fun TagCloud(tags: List<Tag>, counts: Map<Long, Int>, onTap: (Tag) -> Unit, onHold: (Tag) -> Unit) {
     val cs = MaterialTheme.colorScheme
+    val renameLabel = stringResource(R.string.tags_rename_title)
+    val deleteLabel = stringResource(R.string.action_delete)
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
         Text(
             stringResource(if (tags.isEmpty()) R.string.sheet_tags_empty else R.string.tags_hint),
@@ -373,13 +389,18 @@ private fun TagCloud(tags: List<Tag>, counts: Map<Long, Int>, onTap: (Tag) -> Un
         )
         FlowRow(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             tags.forEach { tag ->
+                // Toque: renombrar o fusionar. Pulsación larga: borrar (con confirmación).
                 Surface(
-                    onClick = { onTap(tag) },
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = Color.Transparent,
-                    modifier = Modifier.height(36.dp).border(1.dp, cs.outlineVariant, RoundedCornerShape(18.dp)),
+                    border = BorderStroke(1.dp, cs.outlineVariant),
+                    // Alto MÍNIMO, no fijo: con letra grande del sistema el texto no cabía en 36 dp y las filas se pisaban.
+                    modifier = Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp)).combinedClickable(
+                        onClickLabel = renameLabel, onLongClickLabel = deleteLabel,
+                        onLongClick = { onHold(tag) }, onClick = { onTap(tag) },
+                    ),
                 ) {
-                    Row(Modifier.padding(start = 12.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.padding(start = 12.dp, end = 6.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("#${tag.name}", style = MaterialTheme.typography.labelLarge)
                         Box(Modifier.heightIn(min = 22.dp).background(cs.surfaceContainerHigh, CircleShape).padding(horizontal = 7.dp), contentAlignment = Alignment.Center) {
                             Text("${counts[tag.id] ?: 0}", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)

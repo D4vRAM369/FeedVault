@@ -53,6 +53,8 @@ data class LibraryState(
     val posts: List<PostUi>,
     val categories: List<Category>,
     val tags: List<Tag>,
+    /** tagId → posts que la llevan (para el filtro por etiqueta). */
+    val tagCounts: Map<Long, Int> = emptyMap(),
     val networks: List<Network>,
     val filters: LibraryFilters,
     val mediaBytes: Long,
@@ -162,6 +164,7 @@ class LibraryViewModel(
             posts = ordered,
             categories = categories,
             tags = tags.filter { tag -> tagsByPost.values.any { tag.id in it } },
+            tagCounts = tagsByPost.values.flatten().groupingBy { it }.eachCount(),
             networks = all.map { it.post.network }.distinct().sortedBy { it.ordinal },
             filters = f,
             mediaBytes = bytes,

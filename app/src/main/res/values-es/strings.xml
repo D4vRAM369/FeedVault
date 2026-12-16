@@ -129,6 +129,13 @@
     <string name="filter_network">Red</string>
     <string name="filter_tag">Etiqueta</string>
     <string name="filter_any">Cualquiera</string>
+    <string name="filter_tag_title">Filtrar por etiqueta</string>
+    <string name="filter_tag_search">Buscar etiqueta…</string>
+    <plurals name="filter_tag_posts">
+        <item quantity="one">%d post</item>
+        <item quantity="many">%d posts</item>
+        <item quantity="other">%d posts</item>
+    </plurals>
     <string name="filter_has_media">Con medios</string>
 
     <string name="reader_gone">Este guardado ya no está en tu archivo</string>
@@ -187,6 +194,17 @@
     <string name="sheet_tags_empty">Aún no hay etiquetas. Crea la primera aquí abajo.</string>
     <string name="sheet_tags_new">Etiqueta nueva</string>
     <string name="sheet_tags_create">Crear etiqueta</string>
+    <string name="sheet_tags_search">Buscar o crear…</string>
+    <string name="sheet_tags_clear">Borrar</string>
+    <string name="sheet_tags_create_named">Crear «#%1$s»</string>
+    <string name="sheet_tags_matches">Coinciden</string>
+    <string name="sheet_tags_on_post">En este post · %1$d</string>
+    <string name="sheet_tags_recent">Recientes</string>
+    <plurals name="sheet_tags_more">
+        <item quantity="one">Escribe para buscar %d etiqueta más.</item>
+        <item quantity="many">Escribe para buscar %d etiquetas más.</item>
+        <item quantity="other">Escribe para buscar %d etiquetas más.</item>
+    </plurals>
     <string name="moved_to">Movido a %1$s</string>
     <string name="action_move">Mover</string>
     <string name="action_archive">Archivar</string>
@@ -281,8 +299,15 @@
     <string name="categories_deleted">Categoría borrada. Sus guardados pasan a Sin categoría.</string>
     <string name="categories_empty_title">Aún no hay categorías</string>
     <string name="categories_empty_body">Las categorías dan a cada guardado un color. Empieza con unas pocas amplias: Lectura, Recetas, Viajes.</string>
-    <string name="tags_hint">Las etiquetas son libres y sin color. Toca para renombrar o fusionar.</string>
+    <string name="tags_hint">Las etiquetas son libres y sin color. Toca para renombrar o fusionar; mantén pulsado para borrar.</string>
     <string name="tags_rename_title">Renombrar etiqueta</string>
+    <string name="tags_delete_title">¿Borrar #%1$s?</string>
+    <plurals name="tags_delete_body">
+        <item quantity="one">Se quitará de %d post. El post no se borra.</item>
+        <item quantity="many">Se quitará de %d posts. Los posts no se borran.</item>
+        <item quantity="other">Se quitará de %d posts. Los posts no se borran.</item>
+    </plurals>
+    <string name="tags_deleted">#%1$s borrada</string>
     <string name="tags_merge_into">O fusionar en</string>
 
     <!-- Settings and about -->

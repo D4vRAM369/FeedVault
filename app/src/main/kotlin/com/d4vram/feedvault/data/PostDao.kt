@@ -251,8 +251,9 @@ abstract class PostDao {
     @Query("INSERT OR IGNORE INTO PostTagCrossRef (postId, tagId) SELECT postId, :into FROM PostTagCrossRef WHERE tagId = :from")
     protected abstract suspend fun copyTagLinks(from: Long, into: Long)
 
+    /** Borra la etiqueta; sus enlaces con posts caen en cascada (los posts no se tocan). */
     @Query("DELETE FROM Tag WHERE id = :id")
-    protected abstract suspend fun deleteTag(id: Long)
+    abstract suspend fun deleteTag(id: Long)
 
     /** Fusiona [from] en [into]: sus posts pasan a la otra etiqueta (sin duplicar) y [from] desaparece. */
     @Transaction

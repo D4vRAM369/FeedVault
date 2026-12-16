@@ -6,17 +6,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -24,8 +23,13 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -33,9 +37,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,11 +48,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -59,8 +63,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.d4vram.feedvault.AppContainer
 import com.d4vram.feedvault.R
+import com.d4vram.feedvault.data.Tag
 import com.d4vram.feedvault.model.Network
 import com.d4vram.feedvault.ui.components.Dot
 import com.d4vram.feedvault.ui.components.EmptyState
@@ -325,12 +332,7 @@ private fun FilterRow(
         }
         if (state.tags.isNotEmpty()) {
             item {
-                MenuChip(
-                    label = state.tags.firstOrNull { it.id == f.tagId }?.let { "#${it.name}" } ?: stringResource(R.string.filter_tag),
-                    selected = f.tagId != null,
-                    options = listOf<Pair<String, Long?>>(stringResource(R.string.filter_any) to null) + state.tags.map { "#${it.name}" to it.id },
-                    onPick = onTag,
-                )
+                TagFilterChip(state.tags, state.tagCounts, f.tagId, onTag)
             }
         }
         items(state.categories, key = { "cat-${it.id}" }) { category ->
@@ -348,6 +350,64 @@ private fun FilterRow(
                 onClick = { onCategory(LibraryFilters.UNCATEGORIZED) },
             )
         }
+    }
+}
+
+/** Chip «Etiqueta»: abre una hoja con buscador y número de posts; un menú desplegable no escala con muchas etiquetas. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TagFilterChip(tags: List<Tag>, counts: Map<Long, Int>, current: Long?, onPick: (Long?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    FvChip(
+        tags.firstOrNull { it.id == current }?.let { "#${it.name}" } ?: stringResource(R.string.filter_tag),
+        selected = current != null, onClick = { open = true }, trailingCaret = true,
+    )
+    if (!open) return
+    val cs = MaterialTheme.colorScheme
+    var query by rememberSaveable { mutableStateOf("") }
+    val q = query.trim().removePrefix("#").trim()
+    val shown = tags.filter { it.name.contains(q, ignoreCase = true) }.sortedByDescending { counts[it.id] ?: 0 }
+    val pick = { id: Long? -> open = false; onPick(id) }
+    ModalBottomSheet(onDismissRequest = { open = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Text(
+            stringResource(R.string.filter_tag_title), style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
+        )
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it.replace("\n", "") },
+            textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp),
+            placeholder = { Text(stringResource(R.string.filter_tag_search), style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp)) },
+            leadingIcon = { FvIcon(R.drawable.ic_search, null, size = 20.dp) },
+            singleLine = true,
+            shape = RoundedCornerShape(26.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+        LazyColumn(Modifier.navigationBarsPadding(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
+            if (q.isEmpty()) item(key = "any") { TagFilterRow(stringResource(R.string.filter_any), null, current == null) { pick(null) } }
+            items(shown, key = { it.id }) { tag ->
+                val n = counts[tag.id] ?: 0
+                TagFilterRow("#${tag.name}", pluralStringResource(R.plurals.filter_tag_posts, n, n), tag.id == current) { pick(tag.id) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TagFilterRow(label: String, count: String?, on: Boolean, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    // `on` llega como Boolean: leer estado dentro de semantics{} en una fila reciclable ya tumbó la app (error #71).
+    Row(
+        Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
+            .background(if (on) cs.secondaryContainer else Color.Transparent)
+            .selectable(selected = on, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        RadioButton(selected = on, onClick = null)
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (count != null) Text(count, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
     }
 }
 
