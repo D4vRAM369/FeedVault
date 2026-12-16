@@ -510,49 +510,54 @@ private fun openMoveDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item {
+                // El estado se lee aquí, nunca dentro de semantics {}. Una fila reciclada por la LazyColumn
+                // seguía suscrita a ese estado y, al cambiarlo, Material 3 recorría un nodo suelto y cerraba la app.
+                val on = picking == null && !archiveInstead
                 Surface(
                     onClick = { picking = null; archiveInstead = false },
                     shape = RoundedCornerShape(16.dp),
-                    color = if (picking == null && !archiveInstead) cs.primaryContainer else Color.Transparent,
-                    contentColor = if (picking == null && !archiveInstead) cs.onPrimaryContainer else cs.onSurface,
+                    color = if (on) cs.primaryContainer else Color.Transparent,
+                    contentColor = if (on) cs.onPrimaryContainer else cs.onSurface,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        .semantics { selected = picking == null && !archiveInstead; role = Role.RadioButton },
+                        .semantics { selected = on; role = Role.RadioButton },
                 ) {
                     Row(Modifier.padding(horizontal = 14.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         FvIcon(R.drawable.ic_inbox, null, tint = cs.primary, size = 22.dp)
                         Text(stringResource(R.string.category_unsorted), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                        if (picking == null && !archiveInstead) FvIcon(R.drawable.ic_check, null, size = 18.dp)
+                        if (on) FvIcon(R.drawable.ic_check, null, size = 18.dp)
                     }
                 }
                 }
                 items(categories, key = { it.id }) { cat ->
                     val hue = CategoryHue.fromArgb(cat.colorArgb)
                     val colors = categoryColors(hue)
+                    val on = picking == cat.id
                     Surface(
                         onClick = { picking = cat.id; archiveInstead = false },
                         shape = RoundedCornerShape(16.dp),
-                        color = if (picking == cat.id) colors.tint else Color.Transparent,
-                        contentColor = if (picking == cat.id) colors.ink else cs.onSurface,
+                        color = if (on) colors.tint else Color.Transparent,
+                        contentColor = if (on) colors.ink else cs.onSurface,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                            .semantics { selected = picking == cat.id; role = Role.RadioButton },
+                            .semantics { selected = on; role = Role.RadioButton },
                     ) {
                         Row(Modifier.padding(horizontal = 14.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             FvIcon(cat.icon?.let { com.d4vram.feedvault.ui.components.categoryIcon(it) } ?: R.drawable.ic_folder_open, null, tint = colors.dot, size = 22.dp)
                             Text(cat.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            if (picking == cat.id) FvIcon(R.drawable.ic_check, null, size = 18.dp)
+                            if (on) FvIcon(R.drawable.ic_check, null, size = 18.dp)
                         }
                     }
                 }
                 item { HorizontalDivider(color = cs.outlineVariant) }
                 item {
                 // Archivar no es una categoría destino: opción separada al final (archiva/desarchiva la selección).
+                val on = archiveInstead
                 Surface(
                     onClick = { archiveInstead = true; picking = null },
                     shape = RoundedCornerShape(16.dp),
-                    color = if (archiveInstead) cs.primaryContainer else Color.Transparent,
-                    contentColor = if (archiveInstead) cs.onPrimaryContainer else cs.onSurface,
+                    color = if (on) cs.primaryContainer else Color.Transparent,
+                    contentColor = if (on) cs.onPrimaryContainer else cs.onSurface,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        .semantics { selected = archiveInstead; role = Role.RadioButton },
+                        .semantics { selected = on; role = Role.RadioButton },
                 ) {
                     Row(Modifier.padding(horizontal = 14.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         FvIcon(R.drawable.ic_archive, null, tint = cs.onSurfaceVariant, size = 22.dp)
@@ -560,7 +565,7 @@ private fun openMoveDialog(
                             stringResource(R.string.filter_archived),
                             style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f),
                         )
-                        if (archiveInstead) FvIcon(R.drawable.ic_check, null, size = 18.dp)
+                        if (on) FvIcon(R.drawable.ic_check, null, size = 18.dp)
                     }
                 }
                 }
