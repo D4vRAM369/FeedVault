@@ -1,0 +1,30 @@
+[
+ {
+  "kind": "Listing",
+  "data": {
+   "children": [
+    {
+     "kind": "t3",
+     "data": {
+      "subreddit": "prueba",
+      "author": "autora",
+      "created_utc": 1764761095.0,
+      "id": "abc",
+      "permalink": "/r/prueba/comments/abc/titulo/",
+      "is_self": true,
+      "selftext": "Primero el gato:\n\nhttps://preview.redd.it/fotob.png?width=640&format=png&auto=webp&s=b\n\nLuego el perro:\n\nhttps://preview.redd.it/fotoa.jpg?width=800&format=pjpg&auto=webp&s=a\n\nY bailando:\n\n![gif](animg)",
+      "title": "Post con imágenes en el texto",
+      "post_hint": "self",
+      "media_metadata": {
+       "fotoa": {"status": "valid", "e": "Image", "m": "image/jpg", "id": "fotoa", "s": {"y": 600, "x": 800, "u": "https://preview.redd.it/fotoa.jpg?width=800&format=pjpg&auto=webp&s=a"}},
+       "animg": {"status": "valid", "e": "AnimatedImage", "m": "image/gif", "id": "animg", "s": {"y": 240, "x": 320, "gif": "https://i.redd.it/animg.gif", "mp4": "https://preview.redd.it/animg.gif?format=mp4&s=g"}},
+       "fotob": {"status": "valid", "e": "Image", "m": "image/png", "id": "fotob", "s": {"y": 480, "x": 640, "u": "https://preview.redd.it/fotob.png?width=640&format=png&auto=webp&s=b"}}
+      },
+      "url": "https://www.reddit.com/r/prueba/comments/abc/titulo/"
+     }
+    }
+   ]
+  }
+ },
+ {"kind": "Listing", "data": {"children": []}}
+]

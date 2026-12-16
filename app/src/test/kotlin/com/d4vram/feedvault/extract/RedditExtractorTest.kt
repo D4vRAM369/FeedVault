@@ -111,6 +111,35 @@ class RedditExtractorTest {
         assertFalse(post.complete) // un elemento sin procesar: falta un medio
     }
 
+    @Test fun inline_images_follow_text_order() = runTest {
+        serveFixture("inline.json")
+        val post = extractor.extract(postUrl)
+        assertEquals(
+            listOf(
+                ExtractedMedia(MediaType.IMAGE, "https://preview.redd.it/fotob.png?width=640&format=png&auto=webp&s=b", 640, 480),
+                ExtractedMedia(MediaType.IMAGE, "https://preview.redd.it/fotoa.jpg?width=800&format=pjpg&auto=webp&s=a", 800, 600),
+                ExtractedMedia(MediaType.GIF, "https://preview.redd.it/animg.gif?format=mp4&s=g", 320, 240),
+            ),
+            post.media,
+        )
+        // Cada imagen deja en el texto una marca con su número, en el sitio donde estaba.
+        assertEquals("Primero el gato:\n\n📷 1\n\nLuego el perro:\n\n📷 2\n\nY bailando:\n\n📷 3", post.text)
+        assertTrue(post.complete)
+    }
+
+    @Test fun animated_gallery_item_is_kept_as_gif() = runTest {
+        serveFixture("gallery_animated.json")
+        val post = extractor.extract(postUrl)
+        assertEquals(
+            listOf(
+                ExtractedMedia(MediaType.GIF, "https://preview.redd.it/animg.gif?format=mp4&s=g", 320, 240),
+                ExtractedMedia(MediaType.IMAGE, "https://preview.redd.it/img1.jpg?width=800&format=pjpg&auto=webp&s=1", 800, 600),
+            ),
+            post.media,
+        )
+        assertTrue(post.complete) // antes el GIF se saltaba y el post quedaba incompleto
+    }
+
     @Test fun direct_image_post() = runTest {
         serveFixture("image.json")
         assertEquals(listOf(ExtractedMedia(MediaType.IMAGE, "https://i.redd.it/foto.jpg", 1000, 750)), extractor.extract(postUrl).media)

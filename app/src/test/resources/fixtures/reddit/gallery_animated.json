@@ -1,0 +1,29 @@
+[
+ {
+  "kind": "Listing",
+  "data": {
+   "children": [
+    {
+     "kind": "t3",
+     "data": {
+      "subreddit": "prueba",
+      "author": "autora",
+      "created_utc": 1764761095.0,
+      "id": "abc",
+      "permalink": "/r/prueba/comments/abc/titulo/",
+      "is_self": false,
+      "selftext": "",
+      "title": "Galería con un GIF",
+      "gallery_data": {"items": [{"media_id": "animg", "id": 1}, {"media_id": "img1", "id": 2}]},
+      "media_metadata": {
+       "img1": {"status": "valid", "e": "Image", "m": "image/jpg", "s": {"y": 600, "x": 800, "u": "https://preview.redd.it/img1.jpg?width=800&format=pjpg&auto=webp&s=1"}},
+       "animg": {"status": "valid", "e": "AnimatedImage", "m": "image/gif", "s": {"y": 240, "x": 320, "gif": "https://i.redd.it/animg.gif", "mp4": "https://preview.redd.it/animg.gif?format=mp4&s=g"}}
+      },
+      "url": "https://www.reddit.com/gallery/abc"
+     }
+    }
+   ]
+  }
+ },
+ {"kind": "Listing", "data": {"children": []}}
+]

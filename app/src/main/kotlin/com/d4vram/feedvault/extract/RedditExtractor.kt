@@ -53,10 +53,13 @@ class RedditExtractor(
         var skipped = false
         val video = data.optJSONObject("secure_media")?.optJSONObject("reddit_video")
             ?: data.optJSONObject("media")?.optJSONObject("reddit_video")
+        val selftext = unescapeSelftext(data.optString("selftext"))
+        // Imágenes metidas en el texto: solo si no hay vídeo ni galería, que ya traen sus medios.
+        val inline = if (video == null && data.optJSONObject("gallery_data") == null) inline(data, selftext) else null
         ExtractedPost(
             network = Network.REDDIT,
             title = data.optString("title").ifBlank { null },
-            text = data.optString("selftext").let(::unescapeSelftext).ifBlank { null },
+            text = (inline?.text ?: selftext).ifBlank { null },
             authorName = null,
             authorHandle = data.optString("author").ifBlank { null }?.let { "u/$it" },
             publishedAt = data.optDouble("created_utc").takeIf { !it.isNaN() }?.let { (it * 1000).toLong() },
@@ -66,6 +69,7 @@ class RedditExtractor(
                         ?.let { ExtractedMedia(MediaType.VIDEO, it, video.positiveInt("width"), video.positiveInt("height"), audioUrls(it)) },
                 )
                 data.optJSONObject("gallery_data") != null -> gallery(data).also { skipped = it.size < galleryCount(data) }
+                inline != null && inline.media.isNotEmpty() -> inline.media.also { skipped = inline.missing }
                 data.optString("post_hint") == "image" -> listOfNotNull(directImage(data))
                 else -> emptyList() // texto o enlace externo: la web enlazada no es un medio del post
             },
@@ -123,12 +127,44 @@ class RedditExtractor(
         val items = data.optJSONObject("gallery_data")?.optJSONArray("items") ?: return emptyList()
         val metadata = data.optJSONObject("media_metadata") ?: return emptyList()
         return (0 until items.length()).mapNotNull { i ->
-            val meta = metadata.optJSONObject(items.getJSONObject(i).optString("media_id")) ?: return@mapNotNull null
-            if (meta.optString("status") != "valid") return@mapNotNull null
-            // ponytail: solo imágenes (s.u); las animadas (s.mp4) se saltan y el post queda incompleto. Añadir si aparecen.
-            val s = meta.optJSONObject("s") ?: return@mapNotNull null
-            s.optString("u").ifBlank { null }?.let { ExtractedMedia(MediaType.IMAGE, it, s.positiveInt("x"), s.positiveInt("y")) }
+            metadata.optJSONObject(items.getJSONObject(i).optString("media_id"))?.let(::mediaOf)
         }
+    }
+
+    /** Texto con cada imagen sustituida por «📷 N», los medios en ese mismo orden y si faltó alguno. */
+    private class Inline(val text: String, val media: List<ExtractedMedia>, val missing: Boolean)
+
+    /**
+     * Post de texto con imágenes dentro (`media_metadata` sin `gallery_data`). `media_metadata` es un
+     * objeto JSON y no garantiza orden: se ordena por dónde aparece cada id en el texto (los que no
+     * aparecen, al final). Cada imagen deja «📷 N» en su sitio para saber cuál iba ahí.
+     */
+    private fun inline(data: JSONObject, text: String): Inline? {
+        val metadata = data.optJSONObject("media_metadata") ?: return null
+        val ids = metadata.keys().asSequence().toList()
+            .sortedBy { id -> text.indexOf(id).takeIf { it >= 0 } ?: Int.MAX_VALUE } // sortedBy es estable
+        var out = text
+        val media = mutableListOf<ExtractedMedia>()
+        var missing = false
+        for (id in ids) {
+            val m = metadata.optJSONObject(id)?.let(::mediaOf)
+            if (m == null) { missing = true; continue }
+            media += m
+            out = out.replace(inlineRef(id), "📷 ${media.size}")
+        }
+        return Inline(out, media, missing)
+    }
+
+    /**
+     * Un elemento de `media_metadata`: imagen (`s.u`) o animada (`e = AnimatedImage`), que se guarda
+     * como GIF con su `.mp4` (mucho más ligero) o, si no hay, el `.gif`. Null si Reddit no lo terminó de procesar.
+     */
+    private fun mediaOf(meta: JSONObject): ExtractedMedia? {
+        if (meta.optString("status") != "valid") return null
+        val s = meta.optJSONObject("s") ?: return null
+        val animated = meta.optString("e") == "AnimatedImage"
+        val url = if (animated) s.optString("mp4").ifBlank { s.optString("gif") } else s.optString("u")
+        return url.ifBlank { null }?.let { ExtractedMedia(if (animated) MediaType.GIF else MediaType.IMAGE, it, s.positiveInt("x"), s.positiveInt("y")) }
     }
 
     private fun galleryCount(data: JSONObject) = data.optJSONObject("gallery_data")?.optJSONArray("items")?.length() ?: 0
@@ -176,6 +212,12 @@ class RedditExtractor(
             raw.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&").replace("&#x200B;", "").replace(Regex("\n{3,}"), "\n\n").trim()
 
         internal fun flair(raw: String?): String? = raw?.replace(Regex(""":[A-Za-z0-9_+-]+:"""), "")?.replace(Regex("""\s+"""), " ")?.trim()?.ifBlank { null }
+
+        /** Cómo aparece una imagen en `selftext`: `![img](id)` o la URL de preview.redd.it / i.redd.it suelta. */
+        private fun inlineRef(id: String): Regex {
+            val e = Regex.escape(id)
+            return Regex("""!\[[^\]]*]\($e\)|https://(?:preview|i)\.redd\.it/$e\.\w+[^\s)\]]*""")
+        }
 
         private val ID = Regex("[a-z0-9]+")
         private val COMMENTS_ID = Regex("""/comments/([a-z0-9]+)""")
