@@ -69,6 +69,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -80,6 +81,7 @@ import com.d4vram.feedvault.R
 import com.d4vram.feedvault.data.Category
 import com.d4vram.feedvault.data.Tag
 import com.d4vram.feedvault.ui.components.CATEGORY_ICONS
+import com.d4vram.feedvault.ui.components.CATEGORY_ICON_GROUPS
 import com.d4vram.feedvault.ui.components.EmptyState
 import com.d4vram.feedvault.ui.components.FvIcon
 import com.d4vram.feedvault.ui.components.FvIconButton
@@ -496,16 +498,27 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
             }
             Section(stringResource(R.string.categories_icon)) {
                 Surface(shape = MaterialTheme.shapes.large, color = cs.surfaceContainer) {
-                    Grid(CATEGORY_ICONS, Modifier.padding(8.dp)) { (key, res, labelRes) ->
-                        val on = key == icon
-                        val iconLabel = stringResource(labelRes)
-                        Surface(
-                            onClick = { icon = key },
-                            shape = MaterialTheme.shapes.medium,
-                            color = if (on) colors.tint else Color.Transparent,
-                            contentColor = if (on) colors.ink else cs.onSurfaceVariant,
-                            modifier = Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = iconLabel },
-                        ) { Box(contentAlignment = Alignment.Center) { FvIcon(res, null) } }
+                    // Un subtítulo y una rejilla por tema (CATEGORY_ICON_GROUPS): con 70+ iconos, una sola rejilla no se lee.
+                    Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        CATEGORY_ICON_GROUPS.forEach { (titleRes, keys) ->
+                            Text(
+                                stringResource(titleRes),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = cs.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 8.dp, top = 8.dp).semantics { heading() },
+                            )
+                            Grid(keys.mapNotNull { k -> CATEGORY_ICONS.firstOrNull { it.first == k } }) { (key, res, labelRes) ->
+                                val on = key == icon
+                                val iconLabel = stringResource(labelRes)
+                                Surface(
+                                    onClick = { icon = key },
+                                    shape = MaterialTheme.shapes.medium,
+                                    color = if (on) colors.tint else Color.Transparent,
+                                    contentColor = if (on) colors.ink else cs.onSurfaceVariant,
+                                    modifier = Modifier.size(48.dp).semantics { selected = on; role = Role.RadioButton; contentDescription = iconLabel },
+                                ) { Box(contentAlignment = Alignment.Center) { FvIcon(res, null) } }
+                            }
+                        }
                     }
                 }
             }

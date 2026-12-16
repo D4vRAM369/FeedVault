@@ -84,3 +84,20 @@ val CATEGORY_ICONS: List<Triple<String, Int, Int>> = listOf(
 @DrawableRes
 fun categoryIcon(name: String?): Int = CATEGORY_ICONS.firstOrNull { it.first == name }?.second ?: R.drawable.ic_bookmark
 
+/**
+ * Temas del selector de iconos: título y claves de [CATEGORY_ICONS], en el orden en que se muestran.
+ * Solo afecta a cómo se ve el selector (en Room se guarda la clave). Cada clave va en un único tema.
+ */
+val CATEGORY_ICON_GROUPS: List<Pair<Int, List<String>>> = listOf(
+    R.string.icon_group_fun to listOf("movie", "tv", "live_tv", "music_note", "headphones", "gamepad", "dice", "camera", "draw", "palette", "star"),
+    R.string.icon_group_tech to listOf("computer", "desktop_windows", "smartphone", "memory", "developer_board", "terminal", "code", "robot"),
+    R.string.icon_group_learn to listOf("menu_book", "auto_stories", "article", "news", "school", "science", "psychology", "history_edu", "lightbulb", "edit_note"),
+    R.string.icon_group_health to listOf("fitness_center", "self_improvement", "medication", "spa", "favorite", "eco"),
+    R.string.icon_group_home to listOf("home", "chair", "skillet", "coffee", "paw", "child_care", "wallet", "car"),
+    R.string.icon_group_travel to listOf("sailing", "suitcase", "globe", "mountain", "planet", "rocket_launch"),
+    R.string.icon_group_social to listOf("chat", "forum", "campaign", "people", "sentiment_very_satisfied", "theater_comedy"),
+    R.string.icon_group_organize to listOf(
+        "bookmark", "folder", "archive", "dashboard", "agenda", "calendar_month", "event", "history", "link",
+        "upload", "search", "touch", "hidden", "lock", "shield", "alert", "bolt",
+    ),
+)

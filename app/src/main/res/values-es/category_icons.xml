@@ -35,4 +35,12 @@
     <string name="icon_lock">Privado</string>
     <string name="icon_child_care">Peques</string>
     <string name="icon_rocket_launch">Cohetes</string>
+    <string name="icon_group_fun">Ocio y creatividad</string>
+    <string name="icon_group_tech">Tecnología</string>
+    <string name="icon_group_learn">Leer y aprender</string>
+    <string name="icon_group_health">Salud y bienestar</string>
+    <string name="icon_group_home">Casa y vida</string>
+    <string name="icon_group_travel">Viajes y lugares</string>
+    <string name="icon_group_social">Social y humor</string>
+    <string name="icon_group_organize">Organizar</string>
 </resources>

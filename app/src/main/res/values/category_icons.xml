@@ -35,4 +35,12 @@
     <string name="icon_lock">Private</string>
     <string name="icon_child_care">Kids</string>
     <string name="icon_rocket_launch">Rockets</string>
+    <string name="icon_group_fun">Fun &amp; creativity</string>
+    <string name="icon_group_tech">Technology</string>
+    <string name="icon_group_learn">Reading &amp; learning</string>
+    <string name="icon_group_health">Health &amp; wellbeing</string>
+    <string name="icon_group_home">Home &amp; life</string>
+    <string name="icon_group_travel">Travel &amp; places</string>
+    <string name="icon_group_social">Social &amp; humor</string>
+    <string name="icon_group_organize">Organize</string>
 </resources>
