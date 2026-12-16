@@ -110,6 +110,14 @@ fun MareaScreen(state: MareaState?, vm: MareaViewModel, actions: MareaActions, c
                 // Un pager por categoría: al filtrar se empieza de cero y el contador nunca dice «6 de 2».
                 val pager = key(state.categoryId) { rememberPagerState(initialPage = vm.page.coerceIn(0, items.lastIndex)) { items.size } }
                 val scope = rememberCoroutineScope()
+                // Tras «Deshacer», el post vuelve a su sitio y la marea salta a él.
+                LaunchedEffect(items) {
+                    val index = vm.focusId?.let { id -> items.indexOfFirst { it.item.id == id } } ?: -1
+                    if (index >= 0) {
+                        vm.focusId = null
+                        pager.scrollToPage(index)
+                    }
+                }
                 LaunchedEffect(pager.currentPage, items) {
                     vm.page = pager.currentPage
                     items.getOrNull(pager.currentPage)?.let { vm.seen(it.item.id) }

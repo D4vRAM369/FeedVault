@@ -75,6 +75,7 @@ class MareaViewModel(
 
     fun selectCategory(id: Long?) {
         page = 0 // otra lista: se empieza por el primero
+        focusId = null // un «Deshacer» pendiente no debe hacer saltar la lista nueva
         categoryId.update { if (it == id) null else id }
     }
 
@@ -85,5 +86,11 @@ class MareaViewModel(
 
     fun setFavorite(postId: Long, favorite: Boolean) = viewModelScope.launch { vault.setFavorite(postId, favorite) }
     fun letGo(postId: Long) = viewModelScope.launch { organize.setArchived(postId, true) }
-    fun undoLetGo(postId: Long) = viewModelScope.launch { organize.setArchived(postId, false) }
+    /** Post al que saltar cuando vuelva a la lista (tras «Deshacer»); la pantalla lo consume. */
+    var focusId: Long? = null
+
+    fun undoLetGo(postId: Long) {
+        focusId = postId // el pager se quedó en el vecino: al reaparecer, se vuelve a este
+        viewModelScope.launch { organize.setArchived(postId, false) }
+    }
 }
