@@ -542,6 +542,19 @@ private fun suggestedIcon(name: String): Triple<String, Int, Int>? {
         listOf("libro", "lectura", "read", "book").any(text::contains) -> "menu_book"
         listOf("idea", "ideas", "inspir").any(text::contains) -> "lightbulb"
         listOf("salud", "health", "médic", "medic").any(text::contains) -> "favorite"
+        listOf("serie", "tv", "anime").any(text::contains) -> "tv"
+        listOf("ordenador", "computer", "pc").any(text::contains) -> "computer"
+        listOf("móvil", "movil", "phone", "android", "iphone").any(text::contains) -> "smartphone"
+        listOf("hardware", "chip").any(text::contains) -> "memory"
+        listOf("electrón", "electron", "arduino").any(text::contains) -> "developer_board"
+        listOf("psico", "psych").any(text::contains) -> "psychology"
+        listOf("histor").any(text::contains) -> "history_edu"
+        listOf("medita", "yoga", "mindful").any(text::contains) -> "self_improvement"
+        listOf("meme", "humor", "comedy", "chiste").any(text::contains) -> "theater_comedy"
+        listOf("evento", "event").any(text::contains) -> "event"
+        listOf("niñ", "peque", "kids", "bebé", "bebe").any(text::contains) -> "child_care"
+        listOf("cohete", "rocket", "nasa").any(text::contains) -> "rocket_launch"
+        listOf("espacio", "space", "astro").any(text::contains) -> "planet"
         else -> null
     }
     return CATEGORY_ICONS.firstOrNull { it.first == key }

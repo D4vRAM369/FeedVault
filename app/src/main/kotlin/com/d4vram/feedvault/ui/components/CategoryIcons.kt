@@ -53,8 +53,34 @@ val CATEGORY_ICONS: List<Triple<String, Int, Int>> = listOf(
     Triple("star", R.drawable.ic_star, R.string.icon_star),
     Triple("home", R.drawable.ic_home, R.string.icon_home),
     Triple("planet", R.drawable.ic_planet, R.string.icon_planet),
+    // 2026-12-16: más temas (Material Symbols Rounded). Solo se añaden al final: la clave se guarda en Room.
+    Triple("tv", R.drawable.ic_tv, R.string.icon_tv),
+    Triple("live_tv", R.drawable.ic_live_tv, R.string.icon_live_tv),
+    Triple("computer", R.drawable.ic_computer, R.string.icon_computer),
+    Triple("desktop_windows", R.drawable.ic_desktop_windows, R.string.icon_desktop_windows),
+    Triple("smartphone", R.drawable.ic_smartphone, R.string.icon_smartphone),
+    Triple("memory", R.drawable.ic_memory, R.string.icon_memory),
+    Triple("developer_board", R.drawable.ic_developer_board, R.string.icon_developer_board),
+    Triple("auto_stories", R.drawable.ic_auto_stories, R.string.icon_auto_stories),
+    Triple("article", R.drawable.ic_article, R.string.icon_article),
+    Triple("psychology", R.drawable.ic_psychology, R.string.icon_psychology),
+    Triple("history_edu", R.drawable.ic_history_edu, R.string.icon_history_edu),
+    Triple("self_improvement", R.drawable.ic_self_improvement, R.string.icon_self_improvement),
+    Triple("medication", R.drawable.ic_medication, R.string.icon_medication),
+    Triple("spa", R.drawable.ic_spa, R.string.icon_spa),
+    Triple("sentiment_very_satisfied", R.drawable.ic_sentiment_very_satisfied, R.string.icon_sentiment_very_satisfied),
+    Triple("theater_comedy", R.drawable.ic_theater_comedy, R.string.icon_theater_comedy),
+    Triple("forum", R.drawable.ic_forum, R.string.icon_forum),
+    Triple("campaign", R.drawable.ic_campaign, R.string.icon_campaign),
+    Triple("bolt", R.drawable.ic_bolt, R.string.icon_bolt),
+    Triple("event", R.drawable.ic_event, R.string.icon_event),
+    Triple("calendar_month", R.drawable.ic_calendar_month, R.string.icon_calendar_month),
+    Triple("lock", R.drawable.ic_lock, R.string.icon_lock),
+    Triple("child_care", R.drawable.ic_child_care, R.string.icon_child_care),
+    Triple("rocket_launch", R.drawable.ic_rocket_launch, R.string.icon_rocket_launch),
 )
 
 /** Icono de una categoría; desconocido → marcador. «Sin ordenar» usa [R.drawable.ic_inbox]. */
 @DrawableRes
 fun categoryIcon(name: String?): Int = CATEGORY_ICONS.firstOrNull { it.first == name }?.second ?: R.drawable.ic_bookmark
+
