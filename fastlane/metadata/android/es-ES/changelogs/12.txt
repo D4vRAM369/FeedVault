@@ -1,0 +1,5 @@
+Letra sans por defecto; la serif, Atkinson Hyperlegible y Literata, en Ajustes → Fuente de la app.
+Etiquetas: busca o crea desde un campo, filtra por etiqueta y borra con pulsación larga.
+Deshacer al mover o archivar varios posts. 24 iconos nuevos por temas.
+Marea: abre el post, toca fotos y vídeos, despliega y copia el texto, y recuerda dónde ibas.
+Buscar marca coincidencias en tu nota. Arreglado un cierre al mover en bloque.

@@ -817,15 +817,16 @@
     <string name="whats_new_notice_label">AVISO:</string>
     <string name="whats_new_notice">Si encuentras algún problema, o algo que mejorar o arreglar, contacta con el desarrollador por %1$s o abre un issue en %2$s.</string>
     <string-array name="whats_new_new">
-        <item>Mantén pulsado un post para seleccionar varios. Muévelos, archívalos o envíalos a la papelera.</item>
-        <item>En Ajustes → Gestionar espacio, revisa qué ocupa más, limpia temporales o quita vídeos y fotos sin borrar el texto.</item>
-        <item>Restaura posts completos desde la papelera o elige qué medios conservar en cada uno.</item>
+        <item>Elige la letra en Ajustes → Fuente de la app. FeedVault usa ahora una sans por defecto; la serif (Newsreader), Atkinson Hyperlegible y Literata siguen disponibles.</item>
+        <item>Etiquetas: busca o crea desde un solo campo, filtra la biblioteca por etiqueta con buscador y número de posts, y borra una etiqueta manteniéndola pulsada. Los posts no se borran.</item>
+        <item>Al mover o archivar varios posts aparece un aviso con Deshacer.</item>
     </string-array>
     <string-array name="whats_new_improved">
-        <item>Ordena por fecha, red o favoritos. La biblioteca recuerda el orden, la vista y los filtros.</item>
-        <item>Abre una categoría con su flecha y reconoce los archivados por su icono. Ahora hay 48 iconos de categoría y un botón separado para compartir.</item>
+        <item>24 iconos de categoría nuevos, agrupados por temas. El color personalizado va en la fila de colores.</item>
+        <item>Buscar indica cuándo la coincidencia está en tu nota.</item>
+        <item>Marea: Ver post abre el post guardado y, al tocar una foto o un vídeo, se abre en el lector. El texto largo se despliega con Ver más y se puede seleccionar y copiar. Al volver sigues donde estabas, y Deshacer tras Soltar te devuelve a ese post.</item>
     </string-array>
     <string-array name="whats_new_fixed">
-        <item>La barra de estado ya no tapa la biblioteca al desplazarte. Las casillas de selección quedan visibles y la hoja de mover se cierra sin parpadear.</item>
+        <item>Mover varios posts ya no cierra la app cuando hay muchas categorías. Las etiquetas ya no se montan unas sobre otras con letra grande del sistema.</item>
     </string-array>
 </resources>

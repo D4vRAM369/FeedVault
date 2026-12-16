@@ -784,15 +784,16 @@
     <string name="whats_new_notice_telegram" translatable="false">Telegram</string>
     <string name="whats_new_notice_github" translatable="false">GitHub</string>
     <string-array name="whats_new_new">
-        <item>Long-press a post to select several. Move them to a category, archive them or send them to Trash.</item>
-        <item>Open Settings → Manage storage to find large downloads, clear temporary files or remove videos and photos while keeping the text.</item>
-        <item>Restore complete posts from Trash or choose which media to keep for each post.</item>
+        <item>Choose the app font in Settings → App font. FeedVault now uses a sans typeface by default; the serif (Newsreader), Atkinson Hyperlegible and Literata are there too.</item>
+        <item>Tags: search or create from one field, filter your library by tag with search and post counts, and long-press a tag to delete it. Posts are never deleted with it.</item>
+        <item>Moving or archiving several posts shows a notice with Undo.</item>
     </string-array>
     <string-array name="whats_new_improved">
-        <item>Sort by date, network or favourites. Your library remembers the sort order, layout and filters.</item>
-        <item>Open a category with its arrow and spot archived posts by their badge. Choose from 48 category icons and use the separate share button.</item>
+        <item>24 new category icons, grouped by theme. The custom colour sits in the colour row.</item>
+        <item>Search shows when the match is in your note.</item>
+        <item>Marea: View post opens the saved post, and a tap on a photo or video opens it in the reader. Long text expands with Show more and can be selected and copied. Marea keeps your place when you come back, and Undo after Let go takes you back to that post.</item>
     </string-array>
     <string-array name="whats_new_fixed">
-        <item>The status bar no longer covers the library as you scroll. Selection boxes stay visible and the move sheet closes without flickering.</item>
+        <item>Moving several posts no longer closes the app when you have many categories. Tag chips no longer overlap with large system text.</item>
     </string-array>
 </resources>

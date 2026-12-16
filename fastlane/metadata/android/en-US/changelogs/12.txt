@@ -1,0 +1,5 @@
+Sans type by default; pick the serif, Atkinson Hyperlegible or Literata in Settings → App font.
+Tags: search or create from one field, filter by tag and long-press to delete.
+Undo after moving or archiving several posts. 24 new category icons, grouped by theme.
+Marea: open the post, tap photos and videos, expand and copy the text, and keep your place.
+Search marks matches in your note. Fixed a crash when moving posts in bulk.
