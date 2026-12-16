@@ -34,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,9 +98,11 @@ fun MareaScreen(state: MareaState?, vm: MareaViewModel, actions: MareaActions, c
             )
             else -> {
                 val items = state.items
-                val pager = rememberPagerState { items.size }
+                // Un pager por categoría: al filtrar se empieza de cero y el contador nunca dice «6 de 2».
+                val pager = key(state.categoryId) { rememberPagerState(initialPage = vm.page.coerceIn(0, items.lastIndex)) { items.size } }
                 val scope = rememberCoroutineScope()
                 LaunchedEffect(pager.currentPage, items) {
+                    vm.page = pager.currentPage
                     items.getOrNull(pager.currentPage)?.let { vm.seen(it.item.id) }
                 }
                 VerticalPager(

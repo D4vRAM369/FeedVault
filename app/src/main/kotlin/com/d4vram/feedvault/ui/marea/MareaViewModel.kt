@@ -67,7 +67,16 @@ class MareaViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun selectCategory(id: Long?) = categoryId.update { if (it == id) null else id }
+    /**
+     * Post en pantalla. Vive aquí y no en el pager: al abrir el lector o cambiar de pestaña Marea sale
+     * de la composición y su estado se pierde; al volver, se sigue por el mismo post.
+     */
+    var page = 0
+
+    fun selectCategory(id: Long?) {
+        page = 0 // otra lista: se empieza por el primero
+        categoryId.update { if (it == id) null else id }
+    }
 
     /** Cuenta como apertura la primera vez que se ve cada post en esta visita. */
     fun seen(postId: Long) {
