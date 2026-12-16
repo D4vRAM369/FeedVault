@@ -240,6 +240,8 @@
     <string name="marea_empty_category_body">Hoy ya has visto todo lo de esta categoría. Mañana llega otra marea.</string>
     <string name="marea_open_post">Ver post</string>
     <string name="marea_open_post_a11y">Abrir el post guardado</string>
+    <string name="marea_show_more">Ver más</string>
+    <string name="marea_show_less">Ver menos</string>
     <string name="marea_go_library">Ir a la Biblioteca</string>
 
     <!-- Categories and tags -->

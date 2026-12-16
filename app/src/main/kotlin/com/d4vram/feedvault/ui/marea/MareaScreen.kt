@@ -25,6 +25,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -33,9 +35,14 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -233,14 +240,29 @@ private fun MareaPage(
                 }
             }
         }
-        // Seleccionable y copiable, como en el lector.
-        SelectionContainer {
-            Text(
-                item.excerpt,
-                style = if (cover != null) FeedVaultText.mareaTextWithMedia else FeedVaultText.mareaText,
-                maxLines = if (cover != null) 5 else 10,
-                overflow = TextOverflow.Ellipsis,
-            )
+        // «Ver más» despliega el texto en una zona con scroll propio. El scroll anidado le da el gesto
+        // primero al texto y lo que sobra al pager: deslizar cambia de post al llegar al final del texto.
+        // remember(item.id): cada post empieza plegado.
+        var expanded by remember(item.id) { mutableStateOf(false) }
+        var overflows by remember(item.id) { mutableStateOf(false) }
+        val textScroll = rememberScrollState()
+        Column(if (expanded) Modifier.weight(1f, fill = false).verticalScroll(textScroll) else Modifier) {
+            // Seleccionable y copiable, como en el lector.
+            SelectionContainer {
+                Text(
+                    item.excerpt,
+                    style = if (cover != null) FeedVaultText.mareaTextWithMedia else FeedVaultText.mareaText,
+                    maxLines = if (expanded) Int.MAX_VALUE else if (cover != null) 5 else 10,
+                    overflow = TextOverflow.Ellipsis,
+                    // El botón solo sale si el texto se corta de verdad.
+                    onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
+                )
+            }
+        }
+        if (overflows) {
+            TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(horizontal = 0.dp), modifier = Modifier.height(32.dp)) {
+                Text(stringResource(if (expanded) R.string.marea_show_less else R.string.marea_show_more), style = MaterialTheme.typography.labelLarge)
+            }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CategoryTab(item.hue)
@@ -248,7 +270,7 @@ private fun MareaPage(
             Text("·", style = FeedVaultText.meta, color = cs.onSurfaceVariant)
             Text(stringResource(R.string.marea_saved_on, formatDate(post.savedAt)), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
         }
-        if (cover == null) Spacer(Modifier.weight(1f))
+        if (cover == null && !expanded) Spacer(Modifier.weight(1f))
         ActionBar(item.id, post.favorite, post.originalUrl, vm, actions)
         Row(
             Modifier.align(Alignment.CenterHorizontally).height(28.dp).clickable(enabled = !isLast, onClick = onNext).padding(horizontal = 8.dp),
