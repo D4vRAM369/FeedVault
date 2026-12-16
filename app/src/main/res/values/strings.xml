@@ -437,7 +437,7 @@
     <string name="onboarding_1_title">Share any post to FeedVault</string>
     <string name="onboarding_1_body">In Threads, Instagram, X, Reddit and more, tap Share → FeedVault. Text, images and video are copied to this phone.</string>
     <string name="onboarding_2_title">Meet Marea</string>
-    <string name="onboarding_2_body">Each day the tide brings back a few saves you’d forgotten. Older and never-reopened ones come back more often.</string>
+    <string name="onboarding_2_body">Every day the tide brings back a few saves you had forgotten. The old ones and the ones you never reopened come back more often. If a post isn’t for today, tap “Later” and it comes back in a few days.</string>
     <string name="onboarding_3_title">Yours alone</string>
     <string name="onboarding_3_body">No account, no server, no tracking. Your vault never leaves this phone unless you export it.</string>
     <string name="onboarding_4_title">Organize it, back it up</string>
@@ -848,10 +848,14 @@
     <string name="whats_new_notice_telegram" translatable="false">Telegram</string>
     <string name="whats_new_notice_github" translatable="false">GitHub</string>
     <string-array name="whats_new_new">
+        <item>Marea, your way: “Later” sets a post aside for a few days (long-press it to choose when), “Bring another tide” adds another batch when you finish, and in Settings → Marea you choose how many posts, what comes back, which categories take part and which days it reminds you.</item>
+        <item>Save a post’s photos and GIFs as files in the folder you choose, like videos.</item>
         <item>Full articles from blogs and news sites: share one and FeedVault keeps the text, with headings, lists and images, without menus or ads. Sites with a paywall, sign-in or anti-bot protection keep only the link and the title.</item>
         <item>Front pages of news sites and blogs are saved as a list of stories. Tap one to open it, or long-press it to save it in FeedVault too.</item>
     </string-array>
     <string-array name="whats_new_improved">
+        <item>Reddit: text posts also keep the images inside the text, in place, and the GIFs in galleries.</item>
+        <item>With a very large system font, text no longer gets cut off. The Marea bar now has 4 buttons; Tag and Move are under “More”.</item>
     </string-array>
     <string-array name="whats_new_fixed">
     </string-array>

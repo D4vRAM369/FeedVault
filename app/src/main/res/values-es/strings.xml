@@ -460,7 +460,7 @@
     <string name="onboarding_1_title">Comparte cualquier post con FeedVault</string>
     <string name="onboarding_1_body">En Threads, Instagram, X, Reddit y más, toca Compartir → FeedVault. El texto, las imágenes y el vídeo se copian a este móvil.</string>
     <string name="onboarding_2_title">Te presento Marea</string>
-    <string name="onboarding_2_body">Cada día la marea te devuelve unos cuantos guardados que habías olvidado. Los antiguos y los que nunca reabriste vuelven más a menudo.</string>
+    <string name="onboarding_2_body">Cada día la marea te devuelve unos cuantos guardados que habías olvidado. Los antiguos y los que nunca reabriste vuelven más a menudo. Si un post no es para hoy, pulsa «Luego» y volverá dentro de unos días.</string>
     <string name="onboarding_3_title">Solo tuyo</string>
     <string name="onboarding_3_body">Sin cuenta, sin servidor, sin rastreo. Tu archivo no sale de este móvil salvo que lo exportes.</string>
     <string name="onboarding_4_title">Ordénalo y haz copia</string>
@@ -887,10 +887,14 @@
     <string name="whats_new_notice_label">AVISO:</string>
     <string name="whats_new_notice">Si encuentras algún problema, o algo que mejorar o arreglar, contacta con el desarrollador por %1$s o abre un issue en %2$s.</string>
     <string-array name="whats_new_new">
+        <item>Marea, a tu medida: «Luego» aparta un post unos días (mantenlo pulsado para elegir cuándo), «Traer otra marea» añade otra tanda al terminar, y en Ajustes → Marea eliges cuántos posts, qué vuelve, qué categorías entran y qué días te avisa.</item>
+        <item>Guarda fotos y GIF del post como archivo en la carpeta que elijas, igual que los vídeos.</item>
         <item>Artículos completos de blogs y periódicos: compártelos y FeedVault guarda el texto, con títulos, listas e imágenes, sin menús ni anuncios. Las webs con muro de pago, inicio de sesión o protección antibots guardan solo el enlace y el título.</item>
         <item>Las portadas de periódicos y blogs se guardan como lista de noticias. Toca una para abrirla o mantenla pulsada para guardarla también en FeedVault.</item>
     </string-array>
     <string-array name="whats_new_improved">
+        <item>Reddit: los posts de texto guardan también las imágenes que van dentro del texto, en su sitio, y los GIF de las galerías.</item>
+        <item>Con la letra del sistema muy grande, los textos ya no se cortan. La barra de Marea tiene ahora 4 botones; Etiquetar y Mover están en «Más».</item>
     </string-array>
     <string-array name="whats_new_fixed">
     </string-array>
