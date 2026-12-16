@@ -363,7 +363,6 @@ private fun TagFilterChip(tags: List<Tag>, counts: Map<Long, Int>, current: Long
         selected = current != null, onClick = { open = true }, trailingCaret = true,
     )
     if (!open) return
-    val cs = MaterialTheme.colorScheme
     var query by rememberSaveable { mutableStateOf("") }
     val q = query.trim().removePrefix("#").trim()
     val shown = tags.filter { it.name.contains(q, ignoreCase = true) }.sortedByDescending { counts[it.id] ?: 0 }

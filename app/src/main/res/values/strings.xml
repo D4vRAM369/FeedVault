@@ -293,6 +293,7 @@
         <item quantity="one">It will be removed from %d post. The post stays.</item>
         <item quantity="other">It will be removed from %d posts. The posts stay.</item>
     </plurals>
+    <string name="tags_delete_body_unused">Not on any post.</string>
     <string name="tags_deleted">#%1$s deleted</string>
     <string name="tags_merge_into">Or merge into</string>
 

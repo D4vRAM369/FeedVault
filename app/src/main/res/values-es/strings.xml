@@ -307,6 +307,7 @@
         <item quantity="many">Se quitará de %d posts. Los posts no se borran.</item>
         <item quantity="other">Se quitará de %d posts. Los posts no se borran.</item>
     </plurals>
+    <string name="tags_delete_body_unused">No está en ningún post.</string>
     <string name="tags_deleted">#%1$s borrada</string>
     <string name="tags_merge_into">O fusionar en</string>
 

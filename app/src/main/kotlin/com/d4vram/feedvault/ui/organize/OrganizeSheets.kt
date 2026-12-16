@@ -293,7 +293,7 @@ internal fun DeleteTagDialog(tag: Tag, posts: Int, onDismiss: () -> Unit, onConf
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.tags_delete_title, tag.name)) },
-        text = { Text(pluralStringResource(R.plurals.tags_delete_body, posts, posts)) },
+        text = { Text(if (posts == 0) stringResource(R.string.tags_delete_body_unused) else pluralStringResource(R.plurals.tags_delete_body, posts, posts)) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
