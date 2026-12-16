@@ -462,7 +462,25 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
             }
             Section(stringResource(R.string.categories_color)) {
                 val customColorHint = stringResource(R.string.categories_custom_color_hint)
-                Grid(CategoryHue.entries) { h ->
+                // El color personalizado va dentro de la rejilla, como último círculo: suelto debajo dejaba un hueco.
+                Grid(CategoryHue.entries, trailing = {
+                    Surface(
+                        onClick = { showHex = true },
+                        shape = CircleShape,
+                        color = Color(colorArgb),
+                        modifier = Modifier.size(48.dp).border(3.dp, cs.onSurface, CircleShape).semantics {
+                            contentDescription = customColorHint
+                        },
+                    ) {
+                        Box(Modifier.fillMaxSize()) {
+                            Box(
+                                Modifier.align(Alignment.BottomEnd).padding(3.dp).size(17.dp)
+                                    .background(Color.Black.copy(alpha = .38f), CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) { FvIcon(R.drawable.ic_edit, null, tint = Color.White, size = 11.dp) }
+                        }
+                    }
+                }) { h ->
                     val on = h == hue
                     val c = categoryColors(h)
                     val hueLabel = stringResource(h.label)
@@ -473,22 +491,6 @@ private fun EditCategorySheet(category: Category?, onDismiss: () -> Unit, onSave
                         Surface(onClick = { colorArgb = h.seedArgb }, shape = CircleShape, color = c.dot, modifier = Modifier.size(36.dp).then(if (on) Modifier.border(3.dp, cs.onSurface, CircleShape) else Modifier)) {
                             if (on) Box(contentAlignment = Alignment.Center) { FvIcon(R.drawable.ic_check, null, tint = Color.White, size = 20.dp) }
                         }
-                    }
-                }
-                Surface(
-                    onClick = { showHex = true },
-                    shape = CircleShape,
-                    color = Color(colorArgb),
-                    modifier = Modifier.size(48.dp).border(3.dp, cs.onSurface, CircleShape).semantics {
-                        contentDescription = customColorHint
-                    },
-                ) {
-                    Box(Modifier.fillMaxSize()) {
-                        Box(
-                            Modifier.align(Alignment.BottomEnd).padding(3.dp).size(17.dp)
-                                .background(Color.Black.copy(alpha = .38f), CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) { FvIcon(R.drawable.ic_edit, null, tint = Color.White, size = 11.dp) }
                     }
                 }
             }
@@ -604,12 +606,18 @@ private fun Section(label: String, content: @Composable () -> Unit) {
 /** Las celdas mantienen su área táctil y saltan de fila cuando falta espacio. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> Grid(items: List<T>, modifier: Modifier = Modifier, cell: @Composable (T) -> Unit) {
+private fun <T> Grid(
+    items: List<T>,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null, // celda extra al final, en la misma rejilla (p. ej. el color personalizado)
+    cell: @Composable (T) -> Unit,
+) {
     FlowRow(
         modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         items.forEach { cell(it) }
+        trailing?.invoke()
     }
 }
