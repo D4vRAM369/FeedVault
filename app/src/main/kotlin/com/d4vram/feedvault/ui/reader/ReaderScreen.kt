@@ -395,6 +395,7 @@ private fun MediaCarousel(item: PostUi) {
     val pager = rememberPagerState { media.size }
     val scope = rememberCoroutineScope()
     var zoomFile by remember { mutableStateOf<File?>(null) }
+    val saveFile = rememberSaveAsFile()
     val colors = categoryColors(item.hue)
     val first = media.first()
     val ratio = if (first.type == MediaType.VIDEO) first.displayRatio(default = 9f / 16f).coerceAtLeast(3f / 4f) else first.displayRatio()
@@ -457,10 +458,19 @@ private fun MediaCarousel(item: PostUi) {
         val current = media.getOrNull(pager.currentPage)
         val currentFile = current?.let { mediaFileOf(it) }?.takeIf { it.exists() }
         if (toolsEnabled && current != null && currentFile != null) {
-            FvIconButton(
-                R.drawable.ic_share, stringResource(R.string.reader_share_media), { shareMedia(currentFile, current.type) },
-                tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).background(MediaScrim, CircleShape),
-            )
+            Row(Modifier.align(Alignment.TopEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Foto o GIF: guardar como archivo aquí. El vídeo lo tiene en el engranaje de su reproductor.
+                if (current.type != MediaType.VIDEO) {
+                    FvIconButton(
+                        R.drawable.ic_download, stringResource(R.string.reader_media_save_file), { saveFile(currentFile) },
+                        tint = Color.White, modifier = Modifier.background(MediaScrim, CircleShape),
+                    )
+                }
+                FvIconButton(
+                    R.drawable.ic_share, stringResource(R.string.reader_share_media), { shareMedia(currentFile, current.type) },
+                    tint = Color.White, modifier = Modifier.background(MediaScrim, CircleShape),
+                )
+            }
         }
         if (current != null && current.type != MediaType.VIDEO && currentFile != null) {
             FvIconButton(

@@ -154,8 +154,9 @@
     <string name="reader_video_save_file">Guardar como archivo…</string>
     <string name="reader_video_speed">Velocidad de reproducción</string>
     <string name="reader_share_media">Compartir foto o vídeo</string>
-    <string name="reader_video_exported">Vídeo guardado</string>
-    <string name="reader_video_export_failed">No se pudo guardar el vídeo</string>
+    <string name="reader_media_save_file">Guardar foto como archivo</string>
+    <string name="reader_media_exported">Archivo guardado</string>
+    <string name="reader_media_export_failed">No se pudo guardar el archivo</string>
     <string name="reader_copy_all">Copiar todo</string>
     <string name="reader_previous_image">Imagen anterior</string>
     <string name="reader_next_image">Imagen siguiente</string>

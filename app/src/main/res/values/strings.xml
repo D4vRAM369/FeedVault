@@ -146,8 +146,9 @@
     <string name="reader_video_save_file">Save as file…</string>
     <string name="reader_video_speed">Playback speed</string>
     <string name="reader_share_media">Share photo or video</string>
-    <string name="reader_video_exported">Video saved</string>
-    <string name="reader_video_export_failed">Could not save video</string>
+    <string name="reader_media_save_file">Save photo as file</string>
+    <string name="reader_media_exported">File saved</string>
+    <string name="reader_media_export_failed">Could not save file</string>
     <string name="reader_copy_all">Copy all</string>
     <string name="reader_previous_image">Previous image</string>
     <string name="reader_next_image">Next image</string>

@@ -1,13 +1,17 @@
 package com.d4vram.feedvault.ui.reader
 
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.view.View
+import android.webkit.MimeTypeMap
 import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.rememberTransformableState
@@ -23,6 +27,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,23 +72,11 @@ import kotlinx.coroutines.withContext
 @Composable
 fun LocalVideoPlayer(file: File, modifier: Modifier = Modifier, onShare: () -> Unit = {}) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val mime = videoMime(file)
-    val saved = stringResource(R.string.reader_video_exported)
-    val failed = stringResource(R.string.reader_video_export_failed)
     val saveLabel = stringResource(R.string.reader_video_save_file)
     val speedLabel = stringResource(R.string.reader_video_speed)
     val toolsEnabled = StoreCapabilities.READER_MEDIA_TOOLS
-    val exportFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mime)) { uri ->
-        if (uri != null) scope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openOutputStream(uri, "w")!!.use { out -> file.inputStream().use { it.copyTo(out) } } }.isSuccess
-            }
-            if (!ok) runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
-            Toast.makeText(context, if (ok) saved else failed, Toast.LENGTH_SHORT).show()
-        }
-    }
-    val saveAsFile = { exportFile.launch(file.name) }
+    val saveFile = rememberSaveAsFile()
+    val saveAsFile = { saveFile(file) }
     val player = remember(file) {
         ExoPlayer.Builder(context).build().apply {
             setMediaItem(MediaItem.fromUri(Uri.fromFile(file)))
@@ -108,11 +101,49 @@ fun LocalVideoPlayer(file: File, modifier: Modifier = Modifier, onShare: () -> U
     if (fullscreen) FullscreenVideo(player, saveLabel, speedLabel, saveAsFile, onShare) { fullscreen = false }
 }
 
-private fun videoMime(file: File): String = when (file.extension.lowercase()) {
-    "webm" -> "video/webm"
-    "mkv" -> "video/x-matroska"
-    else -> "video/mp4"
+/**
+ * «Guardar como archivo…» para foto, GIF o vídeo (RF-32): el selector de Android elige carpeta y nombre,
+ * y solo entonces se crea una copia fuera de FeedVault. La copia interna no se toca.
+ * El archivo pendiente se guarda como ruta en `rememberSaveable`: si Android cierra la app mientras
+ * el selector está abierto, al volver se sabe aún qué había que copiar.
+ */
+@Composable
+fun rememberSaveAsFile(): (File) -> Unit {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val saved = stringResource(R.string.reader_media_exported)
+    val failed = stringResource(R.string.reader_media_export_failed)
+    var pendingPath by rememberSaveable { mutableStateOf<String?>(null) }
+    val launcher = rememberLauncherForActivityResult(CreateDocumentFor()) { uri ->
+        val file = pendingPath?.let(::File)
+        pendingPath = null
+        if (uri != null && file != null) scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openOutputStream(uri, "w")!!.use { out -> file.inputStream().use { it.copyTo(out) } } }.isSuccess
+            }
+            if (!ok) runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) } // sin archivos a medias
+            Toast.makeText(context, if (ok) saved else failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+    return { file -> pendingPath = file.path; launcher.launch(file) }
 }
+
+/**
+ * Como `ActivityResultContracts.CreateDocument`, pero con el tipo MIME de cada archivo: el de AndroidX
+ * lo fija al crear el lanzador, y aquí el mismo lanzador sirve para un JPEG, un PNG o un MP4.
+ */
+private class CreateDocumentFor : ActivityResultContract<File, Uri?>() {
+    override fun createIntent(context: Context, input: File) = Intent(Intent.ACTION_CREATE_DOCUMENT)
+        .addCategory(Intent.CATEGORY_OPENABLE)
+        .setType(mimeOf(input))
+        .putExtra(Intent.EXTRA_TITLE, input.name)
+
+    override fun parseResult(resultCode: Int, intent: Intent?): Uri? = intent?.data?.takeIf { resultCode == Activity.RESULT_OK }
+}
+
+/** Tipo MIME por la extensión (jpg, png, webp, gif, mp4, webm, mkv…). */
+internal fun mimeOf(file: File): String =
+    MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "application/octet-stream"
 
 /** Use Media3's existing lower gear, keeping playback speed beside the new file action. */
 @OptIn(UnstableApi::class)
