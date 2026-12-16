@@ -221,7 +221,12 @@ private fun MareaPage(
         }
         val cover = item.cover
         if (cover != null) {
-            Box(Modifier.weight(1f, fill = false).heightIn(min = 140.dp, max = 360.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))) {
+            // Tocar la foto o el Play abre el lector: allí están el reproductor (pantalla completa, velocidad)
+            // y el carrusel. Un reproductor por página del pager sonaría al deslizar y habría que liberarlo a mano.
+            Box(
+                Modifier.weight(1f, fill = false).heightIn(min = 140.dp, max = 360.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                    .clickable(onClickLabel = stringResource(R.string.marea_open_post_a11y)) { actions.open(item.id) },
+            ) {
                 MediaCover(cover, item.hue, modifier = Modifier.fillMaxSize().aspectRatio(1f, matchHeightConstraintsFirst = true), ratio = 1f) {
                     if (item.media.size > 1) MediaPill("1/${item.media.size}", Alignment.TopEnd)
                 }
