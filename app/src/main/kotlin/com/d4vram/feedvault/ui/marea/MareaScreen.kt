@@ -27,6 +27,7 @@ import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -232,12 +233,15 @@ private fun MareaPage(
                 }
             }
         }
-        Text(
-            item.excerpt,
-            style = if (cover != null) FeedVaultText.mareaTextWithMedia else FeedVaultText.mareaText,
-            maxLines = if (cover != null) 5 else 10,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // Seleccionable y copiable, como en el lector.
+        SelectionContainer {
+            Text(
+                item.excerpt,
+                style = if (cover != null) FeedVaultText.mareaTextWithMedia else FeedVaultText.mareaText,
+                maxLines = if (cover != null) 5 else 10,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CategoryTab(item.hue)
             Text(item.category?.name ?: stringResource(R.string.category_unsorted), style = MaterialTheme.typography.labelLarge, color = colors.ink)
