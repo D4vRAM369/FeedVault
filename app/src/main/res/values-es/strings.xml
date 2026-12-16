@@ -238,6 +238,8 @@
     <string name="marea_empty_title">La marea está baja</string>
     <string name="marea_empty_body">Marea te devuelve lo guardado cuando ha reposado un tiempo. Guarda unos cuantos posts y vuelve mañana.</string>
     <string name="marea_empty_category_body">Hoy ya has visto todo lo de esta categoría. Mañana llega otra marea.</string>
+    <string name="marea_open_post">Ver post</string>
+    <string name="marea_open_post_a11y">Abrir el post guardado</string>
     <string name="marea_go_library">Ir a la Biblioteca</string>
 
     <!-- Categories and tags -->

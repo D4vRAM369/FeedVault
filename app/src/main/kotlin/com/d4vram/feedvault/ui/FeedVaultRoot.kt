@@ -229,6 +229,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                             MareaScreen(
                                 state, marea,
                                 MareaActions(
+                                    open = { readerId = it },
                                     organize = { id, mode -> organizing = id to mode },
                                     openOriginal = { context.openUrl(it) },
                                     notifyLetGo = { undo -> notify(letGoDone, undo) },

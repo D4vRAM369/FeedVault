@@ -72,6 +72,8 @@ import kotlin.math.absoluteValue
 
 /** Lo que Marea pide fuera de sí: hojas, intents, avisos y cambiar de pestaña. */
 class MareaActions(
+    /** Abre el post guardado en el lector (el mismo `readerId` que Biblioteca y Buscar). */
+    val open: (Long) -> Unit,
     val organize: (Long, OrganizeMode) -> Unit,
     val openOriginal: (String) -> Unit,
     val notifyLetGo: (undo: () -> Unit) -> Unit,
@@ -254,6 +256,7 @@ private fun ActionBar(postId: Long, favorite: Boolean, url: String, vm: MareaVie
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().background(cs.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(horizontal = 4.dp, vertical = 6.dp)) {
         val favLabel = stringResource(if (favorite) R.string.favorite_remove else R.string.favorite_add)
+        Action(R.drawable.ic_article, stringResource(R.string.marea_open_post), stringResource(R.string.marea_open_post_a11y), cs.onSurface) { actions.open(postId) }
         Action(if (favorite) R.drawable.ic_favorite_fill else R.drawable.ic_favorite, stringResource(R.string.favorite), favLabel, if (favorite) cs.tertiary else cs.onSurface) {
             vm.setFavorite(postId, !favorite)
         }

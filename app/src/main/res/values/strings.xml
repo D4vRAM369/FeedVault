@@ -226,6 +226,8 @@
     <string name="marea_empty_title">The tide is out</string>
     <string name="marea_empty_body">Marea brings back saves after they’ve rested a while. Save a few posts and come back tomorrow.</string>
     <string name="marea_empty_category_body">You’ve seen everything in this category today. New tides arrive tomorrow.</string>
+    <string name="marea_open_post">View post</string>
+    <string name="marea_open_post_a11y">Open the saved post</string>
     <string name="marea_go_library">Go to Library</string>
 
     <!-- Categories and tags -->
