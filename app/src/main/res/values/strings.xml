@@ -131,6 +131,12 @@
     <string name="filter_has_media">Has media</string>
 
     <!-- Lector -->
+    <plurals name="reader_front_page_notice">
+        <item quantity="one">Saved front page · %1$d story. Tap it to open it in the browser, or long-press it to save it in FeedVault.</item>
+        <item quantity="other">Saved front page · %1$d stories. Tap one to open it in the browser, or long-press it to save it in FeedVault.</item>
+    </plurals>
+    <string name="reader_front_page_save">Save in FeedVault</string>
+    <string name="reader_front_page_open">Open story</string>
     <string name="reader_gone">This save is no longer in your vault</string>
     <plurals name="reader_missing_title">
         <item quantity="one">%d item wasn’t saved</item>
@@ -744,6 +750,9 @@
     <string name="translate_settings_none">None yet. Your phone’s language downloads by itself on Wi-Fi; others when you translate.</string>
     <string name="translate_settings_privacy">Languages without a direct model go through English (for example French → English → Spanish), so they need both.</string>
     <string name="about_translation_credits">Offline translation thanks to Mozilla’s Firefox Translations (Bergamot project) and the slimt engine, as used by Offline Translator by David Ventura.</string>
+    <string name="onboarding_web_title">Save articles and blogs</string>
+    <string name="onboarding_web_body">Share an article and FeedVault keeps its text and images, without menus or ads. From a front page it keeps the list of stories: tap one to open it, or long-press it to save it. If a site blocks it (paywall, sign-in or anti-bot), the link and title are saved.</string>
+    <string name="onboarding_web_label">Saved front page</string>
     <string name="onboarding_translate_title">Translate on your phone</string>
     <string name="onboarding_translate_body">Tap Translate in any post to read it in your phone’s language. It runs on this phone with Mozilla’s open models: the text never leaves it, even without internet. Your language downloads by itself on Wi-Fi (about 25 MB); others, when you need them. Manage them in Settings → Translation.</string>
     <string name="onboarding_translate_original">Original · %1$s</string>
@@ -785,16 +794,11 @@
     <string name="whats_new_notice_telegram" translatable="false">Telegram</string>
     <string name="whats_new_notice_github" translatable="false">GitHub</string>
     <string-array name="whats_new_new">
-        <item>Choose the app font in Settings → App font. FeedVault now uses a sans typeface by default; the serif (Newsreader), Atkinson Hyperlegible and Literata are there too.</item>
-        <item>Tags: search or create from one field, filter your library by tag with search and post counts, and long-press a tag to delete it. Posts are never deleted with it.</item>
-        <item>Moving or archiving several posts shows a notice with Undo.</item>
+        <item>Full articles from blogs and news sites: share one and FeedVault keeps the text, with headings, lists and images, without menus or ads. Sites with a paywall, sign-in or anti-bot protection keep only the link and the title.</item>
+        <item>Front pages of news sites and blogs are saved as a list of stories. Tap one to open it, or long-press it to save it in FeedVault too.</item>
     </string-array>
     <string-array name="whats_new_improved">
-        <item>24 new category icons, grouped by theme. The custom colour sits in the colour row.</item>
-        <item>Search shows when the match is in your note.</item>
-        <item>Marea: View post opens the saved post, and a tap on a photo or video opens it in the reader. Long text expands with Show more and can be selected and copied. Marea keeps your place when you come back, and Undo after Let go takes you back to that post.</item>
     </string-array>
     <string-array name="whats_new_fixed">
-        <item>Moving several posts no longer closes the app when you have many categories. Tag chips no longer overlap with large system text.</item>
     </string-array>
 </resources>

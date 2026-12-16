@@ -15,6 +15,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.Spacer
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import androidx.compose.foundation.Canvas
@@ -84,23 +86,27 @@ private val STEPS = listOf(
 /** Página del actualizador propio (v1.5.0, D-047): solo en la build de GitHub, que es la que lo trae. */
 private val UPDATE_STEP = R.string.onboarding_update_title to R.string.onboarding_update_body
 
+/** Guardar artículos y blogs (2.0): artículo completo y portadas, con la pulsación larga para guardar una noticia. */
+private val WEB_STEP = R.string.onboarding_web_title to R.string.onboarding_web_body
+
 /** Traducir en el móvil (D-050): la última página, en todas las builds. */
 private val TRANSLATE_STEP = R.string.onboarding_translate_title to R.string.onboarding_translate_body
 
 /**
  * Introducción de cuatro pasos: compartir, Marea, privacidad y ordenar/copia (+ el actualizador en la build de GitHub).
- * Con [updaterOnly] o [translationOnly], solo esa página: la ve una vez quien ya hizo la introducción y actualiza.
+ * Con [updaterOnly], [translationOnly] o [webOnly], solo esa página: la ve una vez quien ya hizo la introducción y actualiza.
  * [onDone] tanto al acabar como al saltar.
  */
 @Composable
-fun OnboardingScreen(onDone: () -> Unit, updaterOnly: Boolean = false, translationOnly: Boolean = false) {
+fun OnboardingScreen(onDone: () -> Unit, updaterOnly: Boolean = false, translationOnly: Boolean = false, webOnly: Boolean = false) {
     val cs = MaterialTheme.colorScheme
-    val single = updaterOnly || translationOnly
+    val single = updaterOnly || translationOnly || webOnly
     val steps = when {
         updaterOnly -> listOf(UPDATE_STEP)
         translationOnly -> listOf(TRANSLATE_STEP)
-        BuildConfig.SELF_UPDATE -> STEPS + UPDATE_STEP + TRANSLATE_STEP
-        else -> STEPS + TRANSLATE_STEP
+        webOnly -> listOf(WEB_STEP)
+        BuildConfig.SELF_UPDATE -> STEPS + WEB_STEP + UPDATE_STEP + TRANSLATE_STEP
+        else -> STEPS + WEB_STEP + TRANSLATE_STEP
     }
     val pager = rememberPagerState { steps.size }
     val scope = rememberCoroutineScope()
@@ -114,7 +120,8 @@ fun OnboardingScreen(onDone: () -> Unit, updaterOnly: Boolean = false, translati
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
                     // Solo se anima la página visible: las de al lado se quedan quietas (batería).
                     val active = pager.currentPage == page
-                    if (steps[page] == UPDATE_STEP) UpdateIllustration(active) else if (steps[page] == TRANSLATE_STEP) TranslateIllustration(active) else when (page) {
+                    if (steps[page] == UPDATE_STEP) UpdateIllustration(active) else if (steps[page] == TRANSLATE_STEP) TranslateIllustration(active)
+                    else if (steps[page] == WEB_STEP) WebIllustration(active) else when (page) {
                         0 -> ShareIllustration(active)
                         1 -> TideIllustration(active)
                         2 -> PrivacyIllustration(active)
@@ -454,6 +461,56 @@ private fun OrganizeIllustration(active: Boolean) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.onboarding_backup_file), style = MaterialTheme.typography.titleSmall)
                 LinearProgressIndicator(progress = { (progress / 0.85f).coerceAtMost(1f) }, modifier = Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+/**
+ * Una portada guardada: tres titulares (barras) con ↗. Cada 1,6 s se «mantiene pulsado» el segundo y aparece debajo
+ * «Guardar en FeedVault», como en el lector.
+ */
+@Composable
+private fun WebIllustration(active: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    var pressed by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(active) {
+        pressed = false
+        while (active) { kotlinx.coroutines.delay(1600); pressed = !pressed }
+    }
+    Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            Modifier.fillMaxWidth().background(cs.secondaryContainer, RoundedCornerShape(16.dp)).padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            FvIcon(R.drawable.ic_news, null, tint = cs.onSecondaryContainer, size = 20.dp)
+            Text(stringResource(R.string.onboarding_web_label), style = MaterialTheme.typography.labelLarge, color = cs.onSecondaryContainer)
+        }
+        Column(Modifier.fillMaxWidth().background(cs.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(horizontal = 20.dp, vertical = 8.dp)) {
+            listOf(0.9f, 0.75f, 0.85f).forEachIndexed { i, width ->
+                if (i > 0) androidx.compose.material3.HorizontalDivider(color = cs.outlineVariant)
+                val highlighted = i == 1 && pressed
+                Row(
+                    Modifier.fillMaxWidth().background(if (highlighted) cs.primaryContainer else Color.Transparent, RoundedCornerShape(12.dp))
+                        .padding(vertical = 14.dp, horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.fillMaxWidth(width).height(10.dp).background(cs.primary.copy(alpha = 0.7f), CircleShape))
+                        Box(Modifier.fillMaxWidth(width * 0.7f).height(8.dp).background(cs.surfaceContainerHighest, CircleShape))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    FvIcon(R.drawable.ic_open_in_new, null, tint = cs.primary, size = 18.dp)
+                }
+                if (i == 1) androidx.compose.animation.AnimatedVisibility(pressed) {
+                    Row(
+                        Modifier.padding(bottom = 8.dp).background(cs.surfaceContainerHighest, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        FvIcon(R.drawable.ic_download, null, tint = cs.onSurface, size = 18.dp)
+                        Text(stringResource(R.string.reader_front_page_save), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
             }
         }
     }

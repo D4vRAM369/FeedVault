@@ -73,7 +73,7 @@ import com.d4vram.feedvault.ui.marea.MareaViewModel
 private enum class Tab { LIBRARY, MAREA, SEARCH }
 
 /** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
-private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, TRASH, STORAGE, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO }
+private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, TRASH, STORAGE, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO, WEB_INTRO }
 
 private val OverlaySaver = Saver<List<Overlay>, String>(
     save = { list -> list.joinToString(",") { it.name } },
@@ -103,6 +103,8 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
             if (BuildConfig.SELF_UPDATE && !container.settings.updaterIntroSeen && Overlay.UPDATER_INTRO !in overlays) overlays = overlays + Overlay.UPDATER_INTRO
             // Y la de traducir (1.6.0): debajo de la del actualizador, se ve al cerrarla.
             if (!container.settings.translationIntroSeen && Overlay.TRANSLATION_INTRO !in overlays) overlays = listOf(Overlay.TRANSLATION_INTRO) + overlays
+            // Y la de guardar cualquier web (2.0), debajo de las anteriores.
+            if (!container.settings.webIntroSeen && Overlay.WEB_INTRO !in overlays) overlays = listOf(Overlay.WEB_INTRO) + overlays
         }
     }
     val push: (Overlay) -> Unit = { overlays = overlays + it }
@@ -201,7 +203,8 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                 Overlay.TRASH -> com.d4vram.feedvault.ui.settings.TrashScreen(container, pop)
                 Overlay.COMPRESSION -> com.d4vram.feedvault.ui.settings.CompressionScreen(container, onBack = pop)
                 Overlay.TRANSLATION -> com.d4vram.feedvault.ui.settings.TranslationScreen(container, onBack = pop)
-                Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; container.settings.updaterIntroSeen = true; container.settings.translationIntroSeen = true; pop() })
+                Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; container.settings.updaterIntroSeen = true; container.settings.translationIntroSeen = true; container.settings.webIntroSeen = true; pop() })
+                Overlay.WEB_INTRO -> OnboardingScreen(onDone = { container.settings.webIntroSeen = true; pop() }, webOnly = true)
                 Overlay.TRANSLATION_INTRO -> OnboardingScreen(onDone = { container.settings.translationIntroSeen = true; pop() }, translationOnly = true)
                 Overlay.UPDATER_INTRO -> OnboardingScreen(onDone = { container.settings.updaterIntroSeen = true; pop() }, updaterOnly = true)
             }

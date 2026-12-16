@@ -151,6 +151,11 @@ class AppSettings(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(UPDATER_INTRO, false)
         set(value) = prefs.edit().putBoolean(UPDATER_INTRO, value).apply()
 
+    /** Página «Guarda cualquier web» (2.0) vista: quien ya hizo la introducción la ve una vez al actualizar. */
+    var webIntroSeen: Boolean
+        get() = prefs.getBoolean(WEB_INTRO, false)
+        set(value) = prefs.edit().putBoolean(WEB_INTRO, value).apply()
+
     /** Página «Traducir en el móvil» (D-050) vista: quien ya hizo la introducción la ve una vez al actualizar. */
     var translationIntroSeen: Boolean
         get() = prefs.getBoolean(TRANSLATION_INTRO, false)
@@ -213,6 +218,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val ONBOARDING = "onboarding_done"
         const val UPDATER_INTRO = "updater_intro_seen"
         const val TRANSLATION_INTRO = "translation_intro_seen"
+        const val WEB_INTRO = "web_intro_seen"
         const val NOTES_SEEN = "notes_seen_version"
         const val MAREA_DAY = "marea_day"
         const val MAREA_IDS = "marea_ids"

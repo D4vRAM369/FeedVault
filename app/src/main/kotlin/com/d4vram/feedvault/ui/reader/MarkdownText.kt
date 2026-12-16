@@ -1,6 +1,8 @@
 package com.d4vram.feedvault.ui.reader
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,13 +13,30 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import com.d4vram.feedvault.R
+import com.d4vram.feedvault.share.ShareActivity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -52,8 +71,24 @@ fun MarkdownText(text: String, style: TextStyle) {
     // el hueco era menor que una línea y los párrafos parecían simples saltos de línea.
     val density = LocalDensity.current
     val blankLine = with(density) { (if (style.lineHeight.isSp) style.lineHeight else style.fontSize * 1.5f).toDp() }
+    // Portada guardada (R1, paso 103): casi todo son puntos «[Titular](url) — resumen». Se pintan como filas que se tocan,
+    // con un aviso arriba, en vez de una pared de enlaces subrayados.
+    val headlines = remember(blocks) { blocks.associateWith { (it as? Block.Bullet)?.let { b -> headline(b.text) } } }
+    val headlineCount = headlines.values.count { it != null }
+    val frontPage = headlineCount >= 3 && headlineCount * 2 >= blocks.size
     Column {
+        if (frontPage) {
+            FrontPageNotice(headlineCount)
+            Spacer(Modifier.height(12.dp))
+        }
         blocks.forEachIndexed { i, block ->
+            val row = headlines[block]?.takeIf { frontPage }
+            if (row != null) {
+                if (blocks.getOrNull(i - 1)?.let { headlines[it] } != null) HorizontalDivider(color = cs.outlineVariant)
+                else if (i > 0) Spacer(Modifier.height(blankLine))
+                HeadlineRow(row, style)
+                return@forEachIndexed
+            }
             // Puntos de una misma lista, juntos; el resto de bloques, separados como párrafos.
             val list = block is Block.Bullet || block is Block.Numbered
             val prevList = blocks.getOrNull(i - 1).let { it is Block.Bullet || it is Block.Numbered }
@@ -78,6 +113,77 @@ fun MarkdownText(text: String, style: TextStyle) {
                     softWrap = false,
                     modifier = Modifier.fillMaxWidth().background(cs.surfaceVariant, MaterialTheme.shapes.small)
                         .horizontalScroll(rememberScrollState()).padding(12.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Un titular de portada: el enlace al principio del punto y, detrás, el resumen («[Titular](url) — resumen»). */
+internal data class Headline(val title: String, val url: String, val summary: String?)
+
+internal fun headline(source: String): Headline? {
+    val inline = Markdown.inline(source)
+    val link = inline.spans.filterIsInstance<Span.Link>().firstOrNull { it.range.first == 0 } ?: return null
+    val summary = inline.text.substring(link.range.last + 1).trim().removePrefix("—").trim()
+    return Headline(inline.text.substring(link.range).trim(), link.url, summary.ifEmpty { null })
+}
+
+@Composable
+private fun FrontPageNotice(count: Int) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().background(cs.secondaryContainer, MaterialTheme.shapes.medium).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(R.drawable.ic_news), contentDescription = null, tint = cs.onSecondaryContainer)
+        Spacer(Modifier.width(12.dp))
+        Text(
+            pluralStringResource(R.plurals.reader_front_page_notice, count, count),
+            style = MaterialTheme.typography.bodyMedium,
+            color = cs.onSecondaryContainer,
+        )
+    }
+}
+
+/**
+ * Fila que se toca entera: titular en el color de los enlaces, sin subrayado, resumen debajo y ↗ al final. Tocar abre la
+ * noticia en el navegador; mantener pulsado ofrece guardarla en FeedVault (la misma hoja que «Compartir → FeedVault»).
+ */
+@Composable
+private fun HeadlineRow(headline: Headline, style: TextStyle) {
+    val cs = MaterialTheme.colorScheme
+    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    var menu by remember { mutableStateOf(false) }
+    // Fuera de la selección de texto: si no, mantener pulsado seleccionaría el titular en vez de abrir el menú.
+    DisableSelection {
+        Box {
+            Row(
+                Modifier.fillMaxWidth()
+                    .combinedClickable(
+                        onClickLabel = stringResource(R.string.reader_front_page_open),
+                        onLongClickLabel = stringResource(R.string.reader_front_page_save),
+                        onLongClick = { menu = true },
+                    ) { runCatching { uriHandler.openUri(headline.url) } }
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(headline.title, style = style.copy(fontWeight = FontWeight.Medium), color = cs.primary)
+                    headline.summary?.let {
+                        Spacer(Modifier.height(4.dp))
+                        Text(it, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null, tint = cs.primary, modifier = Modifier.size(20.dp))
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.reader_front_page_save)) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_download), contentDescription = null) },
+                    onClick = { menu = false; context.startActivity(ShareActivity.saveLink(context, headline.url)) },
                 )
             }
         }

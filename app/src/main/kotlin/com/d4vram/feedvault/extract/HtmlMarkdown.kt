@@ -15,7 +15,7 @@ object HtmlMarkdown {
     /** Varios bloques sueltos (p. ej. los `<p>` de un mismo contenedor), cada uno convertido y separados por línea en blanco. */
     fun convert(elements: List<Element>): String = elements.joinToString("\n\n") { convert(it) }.replace(Regex("\n{3,}"), "\n\n").trim()
 
-    private val BLOCKS = setOf("p", "div", "ul", "ol", "li", "blockquote", "pre", "h1", "h2", "h3", "h4", "h5", "h6", "section", "article")
+    private val BLOCKS = setOf("p", "div", "ul", "ol", "li", "blockquote", "pre", "h1", "h2", "h3", "h4", "h5", "h6", "section", "article", "figure", "figcaption")
 
     /** Cada bloque acaba en "\n\n"; el texto suelto entre bloques se agrupa como un párrafo. */
     private fun blocks(parent: Element): List<String> {
@@ -71,7 +71,8 @@ object HtmlMarkdown {
         val text = inlineChildren(a)
         val href = a.absUrl("href").ifBlank { a.attr("href") }.replace("(", "%28").replace(")", "%29") // un paréntesis cerraría el enlace Markdown
         if (!href.startsWith("http://") && !href.startsWith("https://")) return text
-        return if (text.trim().isEmpty() || text.trim() == escape(href) || text.trim() == href) href else "[${text.trim()}]($href)"
+        if (text.isBlank()) return "" // enlace sin texto (imagen, icono): nada que leer; la imagen ya va aparte
+        return if (text.trim() == escape(href) || text.trim() == href) href else "[${text.trim()}]($href)"
     }
 
     private fun escape(text: String) = text.replace(Regex("""([\\`*_\[\]])"""), """\\$1""")

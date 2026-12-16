@@ -138,6 +138,13 @@
     </plurals>
     <string name="filter_has_media">Con medios</string>
 
+    <plurals name="reader_front_page_notice">
+        <item quantity="one">Portada guardada · %1$d noticia. Tócala para abrirla en el navegador o mantenla pulsada para guardarla en FeedVault.</item>
+        <item quantity="many">Portada guardada · %1$d noticias. Toca una para abrirla en el navegador o mantenla pulsada para guardarla en FeedVault.</item>
+        <item quantity="other">Portada guardada · %1$d noticias. Toca una para abrirla en el navegador o mantenla pulsada para guardarla en FeedVault.</item>
+    </plurals>
+    <string name="reader_front_page_save">Guardar en FeedVault</string>
+    <string name="reader_front_page_open">Abrir noticia</string>
     <string name="reader_gone">Este guardado ya no está en tu archivo</string>
     <plurals name="reader_missing_title">
         <item quantity="one">No se guardó %d medio</item>
@@ -776,6 +783,9 @@
     <string name="translate_settings_none">Ninguno todavía. El idioma del móvil se descarga solo con Wi-Fi; los demás, al traducir.</string>
     <string name="translate_settings_privacy">Los idiomas sin modelo directo pasan por el inglés (por ejemplo francés → inglés → español), así que necesitan los dos.</string>
     <string name="about_translation_credits">Traducción sin conexión gracias a Firefox Translations de Mozilla (proyecto Bergamot) y al motor slimt, como lo usa Offline Translator de David Ventura.</string>
+    <string name="onboarding_web_title">Guarda artículos y blogs</string>
+    <string name="onboarding_web_body">Comparte un artículo y FeedVault guarda su texto e imágenes, sin menús ni anuncios. De una portada guarda la lista de noticias: toca una para abrirla o mantenla pulsada para guardarla. Si una web lo impide (muro de pago, inicio de sesión o antibots), se guardan el enlace y el título.</string>
+    <string name="onboarding_web_label">Portada guardada</string>
     <string name="onboarding_translate_title">Traduce en el móvil</string>
     <string name="onboarding_translate_body">Toca Traducir en cualquier post para leerlo en el idioma de tu móvil. Funciona dentro del móvil con los modelos libres de Mozilla: el texto nunca sale de él, ni hace falta internet. Tu idioma se descarga solo con Wi-Fi (unos 25 MB); los demás, cuando los necesites. Los gestionas en Ajustes → Traducción.</string>
     <string name="onboarding_translate_original">Original · %1$s</string>
@@ -818,16 +828,11 @@
     <string name="whats_new_notice_label">AVISO:</string>
     <string name="whats_new_notice">Si encuentras algún problema, o algo que mejorar o arreglar, contacta con el desarrollador por %1$s o abre un issue en %2$s.</string>
     <string-array name="whats_new_new">
-        <item>Elige la letra en Ajustes → Fuente de la app. FeedVault usa ahora una sans por defecto; la serif (Newsreader), Atkinson Hyperlegible y Literata siguen disponibles.</item>
-        <item>Etiquetas: busca o crea desde un solo campo, filtra la biblioteca por etiqueta con buscador y número de posts, y borra una etiqueta manteniéndola pulsada. Los posts no se borran.</item>
-        <item>Al mover o archivar varios posts aparece un aviso con Deshacer.</item>
+        <item>Artículos completos de blogs y periódicos: compártelos y FeedVault guarda el texto, con títulos, listas e imágenes, sin menús ni anuncios. Las webs con muro de pago, inicio de sesión o protección antibots guardan solo el enlace y el título.</item>
+        <item>Las portadas de periódicos y blogs se guardan como lista de noticias. Toca una para abrirla o mantenla pulsada para guardarla también en FeedVault.</item>
     </string-array>
     <string-array name="whats_new_improved">
-        <item>24 iconos de categoría nuevos, agrupados por temas. El color personalizado va en la fila de colores.</item>
-        <item>Buscar indica cuándo la coincidencia está en tu nota.</item>
-        <item>Marea: Ver post abre el post guardado y, al tocar una foto o un vídeo, se abre en el lector. El texto largo se despliega con Ver más y se puede seleccionar y copiar. Al volver sigues donde estabas, y Deshacer tras Soltar te devuelve a ese post.</item>
     </string-array>
     <string-array name="whats_new_fixed">
-        <item>Mover varios posts ya no cierra la app cuando hay muchas categorías. Las etiquetas ya no se montan unas sobre otras con letra grande del sistema.</item>
     </string-array>
 </resources>

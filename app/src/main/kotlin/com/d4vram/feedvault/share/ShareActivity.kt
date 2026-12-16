@@ -1,5 +1,6 @@
 package com.d4vram.feedvault.share
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -77,6 +78,12 @@ import kotlinx.coroutines.sync.withLock
  * La extracción sigue en ExtractWorker aunque se cierre antes.
  */
 class ShareActivity : ComponentActivity() {
+    companion object {
+        /** Guardar un enlace desde dentro de la app (titular de una portada): igual que compartirlo desde otra. */
+        fun saveLink(context: Context, url: String): Intent =
+            Intent(context, ShareActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
+    }
+
     private val _outcome = MutableStateFlow<SaveOutcome?>(null)
     /** Resultado de guardar (null mientras se inserta). Público para los tests. */
     val outcome: StateFlow<SaveOutcome?> = _outcome
