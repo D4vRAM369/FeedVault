@@ -222,7 +222,14 @@ class LibraryViewModel(
         val before = ids.associateWith { postDao.getById(it)?.categoryId }
         ids.forEach { vault.setCategory(it, categoryId) }
         clearSelection()
-        onDone { viewModelScope.launch { before.forEach { (id, old) -> vault.setCategory(id, old) } } }
+        onDone {
+            viewModelScope.launch {
+                // La categoría de antes pudo borrarse mientras se veía el aviso: volver a ella violaría la clave
+                // foránea y cerraría la app. Esos posts quedan en «Sin ordenar», como al borrar una categoría.
+                val alive = postDao.categories().mapTo(HashSet()) { it.id }
+                before.forEach { (id, old) -> vault.setCategory(id, old?.takeIf { it in alive }) }
+            }
+        }
     }
 
     /** Envía los seleccionados a la papelera y limpia la selección. */
