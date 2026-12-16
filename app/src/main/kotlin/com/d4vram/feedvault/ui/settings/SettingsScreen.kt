@@ -1,6 +1,9 @@
 package com.d4vram.feedvault.ui.settings
 
 import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,18 +19,28 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -36,34 +49,26 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.RadioButton
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.runtime.saveable.rememberSaveable
-import com.d4vram.feedvault.NoteFont
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import com.d4vram.feedvault.AppContainer
-import com.d4vram.feedvault.extract.UpdateOutcome
-import com.d4vram.feedvault.extract.VideoTool
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.first
+import com.d4vram.feedvault.AppFont
+import com.d4vram.feedvault.NoteFont
 import com.d4vram.feedvault.R
 import com.d4vram.feedvault.ThemeMode
+import com.d4vram.feedvault.extract.UpdateOutcome
+import com.d4vram.feedvault.extract.VideoTool
 import com.d4vram.feedvault.ui.components.Dot
 import com.d4vram.feedvault.ui.components.FvIcon
 import com.d4vram.feedvault.ui.components.FvIconButton
 import com.d4vram.feedvault.ui.format.formatBytes
 import com.d4vram.feedvault.ui.theme.FeedVaultText
+import com.d4vram.feedvault.ui.theme.InstrumentSans
+import com.d4vram.feedvault.ui.theme.NewsreaderDisplay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * Ajustes. Funciona: tema, color dinámico, almacenamiento real, copias y accesos. Lo que aún no tiene motor
@@ -107,7 +112,8 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
                 R.string.settings_dynamic, if (dynamicSupported) stringResource(R.string.settings_dynamic_body) else stringResource(R.string.settings_dynamic_unsupported),
                 checked = appearance.dynamicColor && dynamicSupported, enabled = dynamicSupported, onChange = settings::setDynamicColor,
             )
-            NoteFontRow(appearance.noteFont, settings::setNoteFont)
+            FontRow(R.string.settings_app_font, R.string.settings_app_font_body, AppFont.entries, appFontLabels, ::appFontSample, appearance.appFont, settings::setAppFont)
+            FontRow(R.string.settings_note_font, R.string.settings_note_font_body, NoteFont.entries, noteFontLabels, FeedVaultText::note, appearance.noteFont, settings::setNoteFont)
 
             SectionLabel(R.string.settings_media)
             val video by settings.video.collectAsStateWithLifecycle()
@@ -241,25 +247,31 @@ private val noteFontLabels = mapOf(
     NoteFont.ITALIC to R.string.settings_note_font_italic, NoteFont.MONO to R.string.settings_note_font_mono,
 )
 
-/** «Fuente de las notas»: fila con la actual; el diálogo escribe cada opción en su propia fuente para verla antes de elegir. */
+private val appFontLabels = mapOf(AppFont.SANS to R.string.settings_app_font_sans, AppFont.SERIF to R.string.settings_app_font_serif)
+
+/** Muestra de cada opción de «Fuente de la app»: el nombre escrito en esa fuente, para verla antes de elegir. */
+private fun appFontSample(font: AppFont) = TextStyle(fontFamily = if (font == AppFont.SERIF) NewsreaderDisplay else InstrumentSans, fontSize = 20.sp)
+
+/** Fila de ajuste de fuente con la actual; el diálogo escribe cada opción en su propia fuente para verla antes de elegir. */
 @Composable
-private fun NoteFontRow(current: NoteFont, onPick: (NoteFont) -> Unit) {
+private fun <T> FontRow(title: Int, body: Int, options: List<T>, labels: Map<T, Int>, sample: (T) -> TextStyle, current: T, onPick: (T) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
-    NavRow(null, stringResource(R.string.settings_note_font), stringResource(R.string.settings_note_font_body), trailing = stringResource(noteFontLabels.getValue(current))) { open = true }
+    NavRow(null, stringResource(title), stringResource(body), trailing = stringResource(labels.getValue(current))) { open = true }
     if (!open) return
     AlertDialog(
         onDismissRequest = { open = false },
-        title = { Text(stringResource(R.string.settings_note_font)) },
+        title = { Text(stringResource(title)) },
         text = {
             Column(Modifier.selectableGroup()) {
-                NoteFont.entries.forEach { font ->
+                options.forEach { font ->
+                    val on = font == current
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .selectable(font == current, role = Role.RadioButton) { onPick(font); open = false },
+                            .selectable(on, role = Role.RadioButton) { onPick(font); open = false },
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        RadioButton(selected = font == current, onClick = null)
-                        Text(stringResource(noteFontLabels.getValue(font)), style = FeedVaultText.note(font))
+                        RadioButton(selected = on, onClick = null)
+                        Text(stringResource(labels.getValue(font)), style = sample(font))
                     }
                 }
             }

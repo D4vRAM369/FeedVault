@@ -318,6 +318,10 @@
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_dark">Oscuro</string>
     <string name="settings_dynamic">Color dinámico</string>
+    <string name="settings_app_font">Fuente de la app</string>
+    <string name="settings_app_font_body">Títulos y texto de lectura</string>
+    <string name="settings_app_font_sans">Sans</string>
+    <string name="settings_app_font_serif">Serif</string>
     <string name="settings_note_font">Fuente de las notas</string>
     <string name="settings_note_font_body">La letra de tus notas en los posts guardados</string>
     <string name="settings_note_font_sans">Sans</string>

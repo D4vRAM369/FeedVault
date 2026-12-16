@@ -304,6 +304,10 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_dynamic">Dynamic color</string>
+    <string name="settings_app_font">App font</string>
+    <string name="settings_app_font_body">Titles and reading text</string>
+    <string name="settings_app_font_sans">Sans</string>
+    <string name="settings_app_font_serif">Serif</string>
     <string name="settings_note_font">Note font</string>
     <string name="settings_note_font_body">The font of your notes on saved posts</string>
     <string name="settings_note_font_sans">Sans</string>

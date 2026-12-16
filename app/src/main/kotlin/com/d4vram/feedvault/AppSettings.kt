@@ -11,7 +11,15 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 /** Fuente de «Tu nota». SANS por defecto: la cursiva serif era bonita pero poco legible (2026-12-09). */
 enum class NoteFont { SANS, SERIF, ITALIC, MONO }
 
-data class Appearance(val theme: ThemeMode = ThemeMode.SYSTEM, val dynamicColor: Boolean = false, val noteFont: NoteFont = NoteFont.SANS)
+/** Fuente de títulos y texto de lectura. SANS por defecto; la serif (Newsreader) solo si se elige (2026-12-16). */
+enum class AppFont { SANS, SERIF }
+
+data class Appearance(
+    val theme: ThemeMode = ThemeMode.SYSTEM,
+    val dynamicColor: Boolean = false,
+    val noteFont: NoteFont = NoteFont.SANS,
+    val appFont: AppFont = AppFont.SANS,
+)
 
 /** Vídeos siempre se intentan guardar; [wifiOnly] permite esperar al wifi (D-028). */
 data class VideoSettings(val wifiOnly: Boolean = false)
@@ -56,6 +64,7 @@ class AppSettings(private val prefs: SharedPreferences) {
             dynamicColor = prefs.getBoolean(DYNAMIC, false),
             // Valor desconocido (versión futura, copia rara) → la predeterminada, nunca un cierre.
             noteFont = prefs.getString(NOTE_FONT, null)?.let { runCatching { NoteFont.valueOf(it) }.getOrNull() } ?: NoteFont.SANS,
+            appFont = prefs.getString(APP_FONT, null)?.let { runCatching { AppFont.valueOf(it) }.getOrNull() } ?: AppFont.SANS,
         ),
     )
     val appearance: StateFlow<Appearance> = _appearance.asStateFlow()
@@ -73,6 +82,11 @@ class AppSettings(private val prefs: SharedPreferences) {
     fun setNoteFont(font: NoteFont) {
         prefs.edit().putString(NOTE_FONT, font.name).apply()
         _appearance.value = _appearance.value.copy(noteFont = font)
+    }
+
+    fun setAppFont(font: AppFont) {
+        prefs.edit().putString(APP_FONT, font.name).apply()
+        _appearance.value = _appearance.value.copy(appFont = font)
     }
 
     private val _reminder = MutableStateFlow(Reminder(prefs.getBoolean(REMINDER, false), prefs.getInt(REMINDER_AT, 9 * 60)))
@@ -191,6 +205,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val THEME = "theme"
         const val DYNAMIC = "dynamic_color"
         const val NOTE_FONT = "note_font"
+        const val APP_FONT = "app_font"
         const val ONBOARDING = "onboarding_done"
         const val UPDATER_INTRO = "updater_intro_seen"
         const val TRANSLATION_INTRO = "translation_intro_seen"
