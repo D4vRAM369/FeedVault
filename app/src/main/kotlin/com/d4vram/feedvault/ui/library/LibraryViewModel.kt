@@ -74,7 +74,7 @@ fun List<PostUi>.filteredBy(filters: LibraryFilters, tagsByPost: Map<Long, Set<L
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LibraryViewModel(
-    postDao: PostDao,
+    private val postDao: PostDao,
     private val vault: VaultRepository,
     private val saver: SaveRepository,
     private val settings: AppSettings,
@@ -209,12 +209,17 @@ class LibraryViewModel(
     fun pause(postId: Long) = viewModelScope.launch { saver.pause(postId) }
     fun setFavorite(postId: Long, favorite: Boolean) = viewModelScope.launch { vault.setFavorite(postId, favorite) }
 
-    /** Mueve todos los seleccionados a [categoryId] (null = Sin categoría) y limpia la selección. */
-    fun moveSelectedTo(categoryId: Long?) = viewModelScope.launch {
+    /**
+     * Mueve todos los seleccionados a [categoryId] (null = Sin categoría) y limpia la selección.
+     * [onDone] recibe un «deshacer» que devuelve cada post a la categoría que tenía (pueden ser distintas).
+     */
+    fun moveSelectedTo(categoryId: Long?, onDone: (undo: () -> Unit) -> Unit = {}) = viewModelScope.launch {
         val ids = selectedIds.value
         if (ids.isEmpty()) return@launch
+        val before = ids.associateWith { postDao.getById(it)?.categoryId }
         ids.forEach { vault.setCategory(it, categoryId) }
         clearSelection()
+        onDone { viewModelScope.launch { before.forEach { (id, old) -> vault.setCategory(id, old) } } }
     }
 
     /** Envía los seleccionados a la papelera y limpia la selección. */
@@ -225,11 +230,13 @@ class LibraryViewModel(
         clearSelection()
     }
 
-    /** Archiva (o desarchiva) todos los seleccionados y limpia la selección. */
-    fun setArchivedSelected(archived: Boolean) = viewModelScope.launch {
+    /** Archiva (o desarchiva) todos los seleccionados y limpia la selección. [onDone] recibe el «deshacer». */
+    fun setArchivedSelected(archived: Boolean, onDone: (undo: () -> Unit) -> Unit = {}) = viewModelScope.launch {
         val ids = selectedIds.value
         if (ids.isEmpty()) return@launch
+        val before = ids.associateWith { postDao.getById(it)?.archived ?: !archived }
         ids.forEach { vault.setArchived(it, archived) }
         clearSelection()
+        onDone { viewModelScope.launch { before.forEach { (id, old) -> vault.setArchived(id, old) } } }
     }
 }

@@ -44,7 +44,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.rememberScrollState
@@ -76,7 +75,6 @@ import com.d4vram.feedvault.ui.format.displayName
 import com.d4vram.feedvault.ui.format.formatBytes
 import com.d4vram.feedvault.ui.theme.CategoryHue
 import com.d4vram.feedvault.ui.theme.categoryColors
-import kotlinx.coroutines.launch
 
 /** Inicio / Biblioteca: rejilla escalonada o lista, con filtros. */
 @Composable
@@ -97,9 +95,9 @@ fun LibraryScreen(
     onCategories: () -> Unit,
     onSettings: () -> Unit,
     contentPadding: PaddingValues,
+    notify: (String, (() -> Unit)?) -> Unit = { _, _ -> },
 ) {
     val dao = container.postDao
-    val scope = rememberCoroutineScope()
     var openMove by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val currentSort by library.sortOrder.collectAsStateWithLifecycle()
@@ -181,7 +179,7 @@ fun LibraryScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = contentPadding.calculateBottomPadding() + 12.dp),
         )
     }
-    if (openMove) openMoveDialog(container, library, archivedView = state?.filters?.archivedOnly == true) { openMove = false }
+    if (openMove) openMoveDialog(container, library, archivedView = state?.filters?.archivedOnly == true, notify = notify) { openMove = false }
     if (confirmDelete) {
         val count = selectedIds.size
         AlertDialog(
@@ -483,10 +481,12 @@ private fun openMoveDialog(
     container: AppContainer,
     library: LibraryViewModel,
     archivedView: Boolean,
+    notify: (String, (() -> Unit)?) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val dao = container.postDao
-    val scope = rememberCoroutineScope()
+    val res = androidx.compose.ui.platform.LocalResources.current
+    val unsorted = stringResource(R.string.category_unsorted)
     val categories by dao.observeCategories().collectAsStateWithLifecycle(emptyList())
     val selectedCount by library.selected.collectAsStateWithLifecycle()
     var picking by remember { mutableStateOf<Long?>(null) }
@@ -575,9 +575,19 @@ private fun openMoveDialog(
                     onClick = {
                         val target = picking
                         val arch = archiveInstead
-                        scope.launch {
-                            if (arch) library.setArchivedSelected(!archivedView) else library.moveSelectedTo(target)
+                        val n = selectedCount.size
+                        // Aviso abajo con lo que ha pasado («3 posts movidos a Recetas»), como al mover un solo post.
+                        val message = when {
+                            arch && archivedView -> res.getQuantityString(R.plurals.selection_unarchived, n, n)
+                            arch -> res.getQuantityString(R.plurals.selection_archived, n, n)
+                            else -> res.getQuantityString(
+                                R.plurals.selection_moved, n, n,
+                                categories.firstOrNull { it.id == target }?.name ?: unsorted,
+                            )
                         }
+                        // Las acciones van en viewModelScope: siguen aunque la hoja se cierre. El aviso llega al terminar.
+                        val done: (() -> Unit) -> Unit = { undo -> notify(message, undo) }
+                        if (arch) library.setArchivedSelected(!archivedView, done) else library.moveSelectedTo(target, done)
                         onDismiss()
                     },
                     enabled = selectedCount.isNotEmpty(),

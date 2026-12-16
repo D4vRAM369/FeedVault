@@ -221,7 +221,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                                 onToggleFavorites = library::toggleFavorites, onToggleArchived = library::toggleArchived, onToggleIncomplete = library::toggleIncomplete, onNetwork = library::setNetwork,
                                 onTag = library::setTag, onCategory = library::toggleCategory,
                                 onCategories = { push(Overlay.CATEGORIES) }, onSettings = { push(Overlay.SETTINGS) },
-                                contentPadding = padding,
+                                contentPadding = padding, notify = notify,
                             )
                         }
                         Tab.MAREA -> {

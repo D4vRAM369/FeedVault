@@ -99,6 +99,21 @@
         <item quantity="many">%d seleccionados</item>
         <item quantity="other">%d seleccionados</item>
     </plurals>
+    <plurals name="selection_moved">
+        <item quantity="one">%1$d post movido a %2$s</item>
+        <item quantity="many">%1$d posts movidos a %2$s</item>
+        <item quantity="other">%1$d posts movidos a %2$s</item>
+    </plurals>
+    <plurals name="selection_archived">
+        <item quantity="one">%d post archivado</item>
+        <item quantity="many">%d posts archivados</item>
+        <item quantity="other">%d posts archivados</item>
+    </plurals>
+    <plurals name="selection_unarchived">
+        <item quantity="one">%d post desarchivado</item>
+        <item quantity="many">%d posts desarchivados</item>
+        <item quantity="other">%d posts desarchivados</item>
+    </plurals>
     <string name="selection_select_all">Seleccionar todo</string>
     <string name="selection_select_none">Seleccionar ninguno</string>
     <string name="selection_move">Mover a categoría</string>
