@@ -65,8 +65,7 @@ import com.d4vram.feedvault.ui.components.FvIcon
 import com.d4vram.feedvault.ui.components.FvIconButton
 import com.d4vram.feedvault.ui.format.formatBytes
 import com.d4vram.feedvault.ui.theme.FeedVaultText
-import com.d4vram.feedvault.ui.theme.InstrumentSans
-import com.d4vram.feedvault.ui.theme.NewsreaderDisplay
+import com.d4vram.feedvault.ui.theme.appFontDisplay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -247,10 +246,13 @@ private val noteFontLabels = mapOf(
     NoteFont.ITALIC to R.string.settings_note_font_italic, NoteFont.MONO to R.string.settings_note_font_mono,
 )
 
-private val appFontLabels = mapOf(AppFont.SANS to R.string.settings_app_font_sans, AppFont.SERIF to R.string.settings_app_font_serif)
+private val appFontLabels = mapOf(
+    AppFont.SANS to R.string.settings_app_font_sans, AppFont.SERIF to R.string.settings_app_font_serif,
+    AppFont.HYPERLEGIBLE to R.string.settings_app_font_hyperlegible, AppFont.LITERATA to R.string.settings_app_font_literata,
+)
 
 /** Muestra de cada opción de «Fuente de la app»: el nombre escrito en esa fuente, para verla antes de elegir. */
-private fun appFontSample(font: AppFont) = TextStyle(fontFamily = if (font == AppFont.SERIF) NewsreaderDisplay else InstrumentSans, fontSize = 20.sp)
+private fun appFontSample(font: AppFont) = TextStyle(fontFamily = appFontDisplay(font), fontSize = 20.sp)
 
 /** Fila de ajuste de fuente con la actual; el diálogo escribe cada opción en su propia fuente para verla antes de elegir. */
 @Composable

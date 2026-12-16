@@ -11,8 +11,12 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 /** Fuente de «Tu nota». SANS por defecto: la cursiva serif era bonita pero poco legible (2026-12-09). */
 enum class NoteFont { SANS, SERIF, ITALIC, MONO }
 
-/** Fuente de títulos y texto de lectura. SANS por defecto; la serif (Newsreader) solo si se elige (2026-12-16). */
-enum class AppFont { SANS, SERIF }
+/**
+ * Fuente de títulos y texto de lectura. SANS (Instrument Sans) por defecto; SERIF (Newsreader), HYPERLEGIBLE
+ * (Atkinson Hyperlegible Next, también en la interfaz) y LITERATA solo si se eligen (2026-12-16).
+ * Se guarda por nombre: no renombrar valores, sí añadir.
+ */
+enum class AppFont { SANS, SERIF, HYPERLEGIBLE, LITERATA }
 
 data class Appearance(
     val theme: ThemeMode = ThemeMode.SYSTEM,
