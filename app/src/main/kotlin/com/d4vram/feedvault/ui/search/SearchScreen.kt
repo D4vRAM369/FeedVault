@@ -176,8 +176,13 @@ private fun ResultRow(item: PostUi, query: String, onClick: () -> Unit) {
     val dark = com.d4vram.feedvault.ui.theme.LocalDarkTheme.current
     // Resaltado en el tono «Tide» translúcido, como en el diseño.
     val highlight = if (dark) oklch(0.8f, 0.11f, 185f, alpha = 0.28f) else oklch(0.75f, 0.12f, 185f, alpha = 0.35f)
-    val full = listOfNotNull(item.post.title, item.post.text?.let(Markdown::plain), item.post.note).joinToString(" ").ifBlank { item.excerpt }
-    val snippet = SearchQuery.snippet(full, query)
+    // La nota está en el índice FTS: si la palabra solo aparece ahí, el fragmento sale de la nota y se dice.
+    val body = listOfNotNull(item.post.title, item.post.text?.let(Markdown::plain)).joinToString(" ").ifBlank { item.excerpt }
+    val bodySnippet = SearchQuery.snippet(body, query)
+    val noteSnippet = item.post.note?.takeIf { it.isNotBlank() && bodySnippet.hit.isEmpty() }?.let { SearchQuery.snippet(it, query) }
+    val fromNote = noteSnippet != null && noteSnippet.hit.isNotEmpty()
+    val snippet = if (fromNote) noteSnippet!! else bodySnippet
+    val noteLabel = stringResource(R.string.reader_your_note)
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CategoryTab(item.hue, width = 14.dp)
@@ -189,6 +194,7 @@ private fun ResultRow(item: PostUi, query: String, onClick: () -> Unit) {
         }
         Text(
             buildAnnotatedString {
+                if (fromNote) withStyle(SpanStyle(color = cs.primary, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)) { append("$noteLabel · ") }
                 append(snippet.before)
                 withStyle(SpanStyle(background = highlight, color = cs.onSurface)) { append(snippet.hit) }
                 append(snippet.after)
