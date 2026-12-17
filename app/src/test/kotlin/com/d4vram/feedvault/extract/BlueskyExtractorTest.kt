@@ -100,6 +100,21 @@ class BlueskyExtractorTest {
         assertTrue("> Cats sleep 15 hours a day.\n> — @quoted.example.com" in text)
     }
 
+    @Test fun link_card_keeps_link_title_description_and_thumbnail() = runTest {
+        v2("external.json")
+        val post = extractor.extract("https://bsky.app/profile/bsky.app/post/3n4nsllwo622v")
+        // Bluesky suele quitar la URL del texto cuando hay tarjeta: el enlace solo vive en el embed.
+        assertEquals(
+            "This week we're obsessed with this little friend.\n\n[Atmochi](https://atmochi.pet)\n" +
+                "A tiny pet that grows by eating your records from other Atmosphere apps.",
+            post.text,
+        )
+        assertEquals(1, post.media.size)
+        assertEquals(MediaType.IMAGE, post.media[0].type)
+        assertTrue(post.media[0].url.startsWith("https://cdn.bsky.app/img/feed_thumbnail/"))
+        assertTrue(post.complete)
+    }
+
     @Test fun falls_back_to_stable_endpoint_when_v2_fails() = runTest {
         v1("v1_images.json") // V2 sin ruta: 404
         val post = extractor.extract("https://bsky.app/profile/bsky.app/post/3n2m24be4e223")

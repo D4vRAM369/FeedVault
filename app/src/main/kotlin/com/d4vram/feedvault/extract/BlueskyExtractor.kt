@@ -84,11 +84,27 @@ class BlueskyExtractor(
         return getJson(url.toString()).getJSONObject("thread").optJSONObject("post") ?: throw ExtractionException("Post unavailable")
     }
 
-    /** Texto con los enlaces completos (Bluesky los muestra recortados: «bsky.app/settings/bet...») y la cita, si la hay. */
+    /** Texto con los enlaces completos (Bluesky los muestra recortados: «bsky.app/settings/bet...»), la tarjeta de enlace y la cita, si las hay. */
     private fun text(post: JSONObject): String {
         val record = post.getJSONObject("record")
-        val quote = quoted(post.optJSONObject("embed"))
-        return expandLinks(record.optString("text"), record.optJSONArray("facets")) + quote
+        val embed = post.optJSONObject("embed")
+        return expandLinks(record.optString("text"), record.optJSONArray("facets")) + linkCard(embed) + quoted(embed)
+    }
+
+    /** Tarjeta de enlace: Bluesky suele quitar la URL del texto cuando la pone, así que sin esto el enlace se pierde. */
+    private fun linkCard(embed: JSONObject?): String {
+        val card = external(embed) ?: return ""
+        val uri = card.optString("uri").ifBlank { return "" }
+        val title = card.optString("title").ifBlank { uri }
+        val description = card.optString("description").ifBlank { null }
+        return "\n\n[$title]($uri)" + (description?.let { "\n$it" } ?: "")
+    }
+
+    /** La tarjeta va sola (`external#view`) o junto a una cita (`recordWithMedia#view`, en `media`). */
+    private fun external(embed: JSONObject?): JSONObject? = when (embed?.optString("\$type")) {
+        "app.bsky.embed.external#view" -> embed.optJSONObject("external")
+        "app.bsky.embed.recordWithMedia#view" -> external(embed.optJSONObject("media"))
+        else -> null
     }
 
     private fun quoted(embed: JSONObject?): String {
@@ -116,6 +132,10 @@ class BlueskyExtractor(
                     ExtractedMedia(MediaType.VIDEO, it, ratio?.optInt("width")?.takeIf { w -> w > 0 }, ratio?.optInt("height")?.takeIf { h -> h > 0 })
                 })
             }
+            // Miniatura de la tarjeta de enlace: del CDN de Bluesky, como las fotos.
+            "app.bsky.embed.external#view" -> listOfNotNull(
+                embed.optJSONObject("external")?.optString("thumb")?.ifBlank { null }?.let { ExtractedMedia(MediaType.IMAGE, it) },
+            )
             "app.bsky.embed.recordWithMedia#view" -> embedMedia(embed.optJSONObject("media"), did, video)
             else -> emptyList()
         }

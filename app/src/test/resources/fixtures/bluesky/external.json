@@ -1,0 +1,36 @@
+{
+ "hasOtherReplies": false,
+ "thread": [
+  {
+   "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n4nsllwo622v",
+   "depth": 0,
+   "value": {
+    "$type": "app.bsky.unspecced.defs#threadItemPost",
+    "post": {
+     "uri": "at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n4nsllwo622v",
+     "cid": "bafyreiexternal",
+     "author": {
+      "did": "did:plc:z72i7hdynmk6r22z27h6tvur",
+      "handle": "bsky.app",
+      "displayName": "Bluesky"
+     },
+     "record": {
+      "$type": "app.bsky.feed.post",
+      "text": "This week we're obsessed with this little friend.",
+      "createdAt": "2026-12-14T20:46:33.809Z"
+     },
+     "embed": {
+      "$type": "app.bsky.embed.external#view",
+      "external": {
+       "uri": "https://atmochi.pet",
+       "title": "Atmochi",
+       "description": "A tiny pet that grows by eating your records from other Atmosphere apps.",
+       "thumb": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:z72i7hdynmk6r22z27h6tvur/bafkreie76hdtxuy4lxskdegw6j7esffjhjwvfrclyxerjua4fbxjqtoliu"
+      }
+     }
+    },
+    "opThread": true
+   }
+  }
+ ]
+}

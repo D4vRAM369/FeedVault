@@ -860,5 +860,6 @@
         <item>With a very large system font, text no longer gets cut off. The Marea bar now has 4 buttons; Tag and Move are under “More”.</item>
     </string-array>
     <string-array name="whats_new_fixed">
+        <item>Bluesky: posts that share a link keep it, with its title and thumbnail.</item>
     </string-array>
 </resources>

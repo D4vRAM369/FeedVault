@@ -899,5 +899,6 @@
         <item>Con la letra del sistema muy grande, los textos ya no se cortan. La barra de Marea tiene ahora 4 botones; Etiquetar y Mover están en «Más».</item>
     </string-array>
     <string-array name="whats_new_fixed">
+        <item>Bluesky: los posts que comparten un enlace lo guardan, con su título y su miniatura.</item>
     </string-array>
 </resources>
