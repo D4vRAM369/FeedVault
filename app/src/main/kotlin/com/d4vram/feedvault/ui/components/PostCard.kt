@@ -386,6 +386,7 @@ fun failureText(reason: String?): String = when (FailureKind.of(reason)) {
     FailureKind.INTERRUPTED -> stringResource(R.string.card_interrupted_reason)
     FailureKind.IMPORTED -> stringResource(R.string.card_imported_reason)
     FailureKind.EMPTY_PAGE -> stringResource(R.string.card_empty_page_reason)
+    FailureKind.ANTIBOT -> stringResource(R.string.failure_antibot)
     FailureKind.GONE -> stringResource(R.string.failure_gone)
     FailureKind.PRIVATE -> stringResource(R.string.failure_private)
     FailureKind.REJECTED -> stringResource(R.string.failure_rejected, FailureKind.httpCode(reason).orEmpty())

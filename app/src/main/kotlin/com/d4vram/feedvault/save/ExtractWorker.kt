@@ -90,7 +90,8 @@ class ExtractWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                 status = if (extracted.usedFallback || downloaded.failedCount > 0 || empty || (!p.complete && !(keptLonger && post.network == Network.X)) || previewOnly(post.network, extracted.bySpecific)) SaveStatus.PARTIAL else SaveStatus.OK,
             )
             // Con motivo, la tanda sabe si vale la pena volver a pedirlo (BulkRegenerate.deadEnd).
-            val reason = extracted.fallbackReason ?: REASON_EMPTY_PAGE.takeIf { empty }
+            // El antibot manda sobre el motivo del extractor propio: explica por qué tampoco respondió la web.
+            val reason = REASON_ANTIBOT.takeIf { empty && p.antibot } ?: extracted.fallbackReason ?: REASON_EMPTY_PAGE.takeIf { empty }
             reason?.let { dao.setStatus(post.id, SaveStatus.PARTIAL, it) }
             dao.countAttempt(post.id, FailureKind.of(reason)?.dead == true)
             compressIfWanted(container, post.id, downloaded.media)

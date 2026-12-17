@@ -62,6 +62,16 @@ class GenericExtractorTest {
         assertFalse(post.complete)
     }
 
+    @Test fun vercel_checkpoint_429_is_an_empty_partial_post_not_a_temporary_error() = runTest {
+        server.enqueue(MockResponse().setResponseCode(429).setHeader("Server", "Vercel").setHeader("x-vercel-mitigated", "challenge")
+            .setHeader("Content-Type", "text/html").setBody("<html><head><title>Vercel Security Checkpoint</title></head><body></body></html>"))
+        val post = extractor.extract(url())
+        assertNull(post.title)
+        assertNull(post.text)
+        assertFalse(post.complete)
+        assertTrue(post.antibot)
+    }
+
     @Test fun challenge_title_served_with_200_is_not_kept() = runTest {
         serve("<html><head><title>Just a moment...</title></head><body><p>Verifying you are human. This may take a few seconds.</p></body></html>")
         val post = extractor.extract(url())

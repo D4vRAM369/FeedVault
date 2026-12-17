@@ -16,6 +16,7 @@ class FailureKindTest {
             "ERROR: [instagram] abc: Requested content is not available, rate-limit reached or login required" to FailureKind.PRIVATE,
             "HTTP 403 · HTTP 503" to FailureKind.PRIVATE, // manda el que no tiene vuelta atrás
             REASON_EMPTY_PAGE to FailureKind.EMPTY_PAGE,
+            REASON_ANTIBOT to FailureKind.ANTIBOT,
             "HTTP 400" to FailureKind.REJECTED, // Facebook a quien no es navegador: se arregla en FeedVault
             "HTTP 429" to FailureKind.TEMPORARY,
             "HTTP 503" to FailureKind.TEMPORARY,

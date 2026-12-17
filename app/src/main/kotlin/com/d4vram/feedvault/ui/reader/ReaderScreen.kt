@@ -165,6 +165,13 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     R.drawable.ic_image_not_supported, stringResource(R.string.reader_imported_title),
                     com.d4vram.feedvault.ui.components.failureText(post.failureReason), stringResource(R.string.recover_action), vm::retry,
                 )
+            } else if (com.d4vram.feedvault.save.FailureKind.of(post.failureReason) == com.d4vram.feedvault.save.FailureKind.ANTIBOT) {
+                // Antibot: reintentar no sirve; lo útil es pegar el texto desde el navegador.
+                Banner(
+                    R.drawable.ic_image_not_supported, stringResource(R.string.reader_antibot_title),
+                    com.d4vram.feedvault.ui.components.failureText(post.failureReason), stringResource(R.string.reader_paste_text),
+                    onAction = { pastingText = true },
+                )
             } else if (com.d4vram.feedvault.save.FailureKind.of(post.failureReason)?.let { it.dead || it.fixable } == true) {
                 // Parcial sin salida (página vacía, la red dijo que no): se explica por qué, aunque no falte ningún archivo.
                 Banner(

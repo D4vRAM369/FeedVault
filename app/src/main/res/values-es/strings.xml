@@ -555,6 +555,8 @@
     <string name="card_paused_reason">En pausa. El enlace está guardado: pulsa Reintentar para guardarlo.</string>
     <string name="card_interrupted_reason">El guardado se interrumpió. El enlace está guardado: pulsa Reintentar para guardarlo.</string>
     <string name="card_empty_page_reason">La página llegó vacía (seguramente pide iniciar sesión). Reintentar el enlace suele dar lo mismo.</string>
+    <string name="failure_antibot">Esta web bloquea las descargas automáticas y solo deja pasar a los navegadores, así que FeedVault ha guardado el enlace. Abre el original y pega aquí el texto para tener la copia.</string>
+    <string name="reader_antibot_title">La web no deja guardarla sola</string>
     <string name="failure_gone">Este post ya no existe: se borró o el enlace está mal.</string>
     <string name="failure_private">El post es privado o la red solo lo enseña con la sesión iniciada.</string>
     <string name="failure_rejected">La red rechazó a FeedVault (%1$s).</string>

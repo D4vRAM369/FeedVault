@@ -149,6 +149,8 @@ const val REASON_INTERRUPTED = "feedvault:interrupted"
 const val REASON_IMPORTED = "feedvault:imported"
 /** Sin texto ni medios (muro de login, página vacía): pedirlo otra vez da lo mismo. */
 const val REASON_EMPTY_PAGE = "feedvault:empty-page"
+/** Reto anti-bots (Cloudflare, Vercel): pide un navegador de verdad; reintentar desde FeedVault da lo mismo. */
+const val REASON_ANTIBOT = "feedvault:antibot"
 /** Red caída, sin DNS, timeout: el detalle técnico no le dice nada a quien lo lee. */
 const val REASON_NETWORK = "feedvault:network"
 
@@ -159,7 +161,7 @@ const val REASON_NETWORK = "feedvault:network"
  */
 enum class FailureKind(val dead: Boolean, val fixable: Boolean) {
     PAUSED(false, false), INTERRUPTED(false, false), IMPORTED(false, false), TEMPORARY(false, false),
-    GONE(true, false), PRIVATE(true, false), EMPTY_PAGE(true, false),
+    GONE(true, false), PRIVATE(true, false), EMPTY_PAGE(true, false), ANTIBOT(true, false),
     REJECTED(true, true), UNKNOWN(false, true);
 
     companion object {
@@ -178,6 +180,7 @@ enum class FailureKind(val dead: Boolean, val fixable: Boolean) {
             reason == REASON_INTERRUPTED -> INTERRUPTED
             reason == REASON_IMPORTED -> IMPORTED
             reason == REASON_EMPTY_PAGE -> EMPTY_PAGE
+            reason == REASON_ANTIBOT -> ANTIBOT
             reason == REASON_NETWORK -> TEMPORARY
             GONE_RE.containsMatchIn(reason) -> GONE
             PRIVATE_RE.containsMatchIn(reason) -> PRIVATE

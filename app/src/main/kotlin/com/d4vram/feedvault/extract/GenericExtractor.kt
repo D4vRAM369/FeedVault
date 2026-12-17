@@ -21,9 +21,9 @@ class GenericExtractor(private val client: OkHttpClient) : Extractor {
 
     override suspend fun extract(url: String): ExtractedPost = withContext(Dispatchers.IO) {
         client.newCall(Request.Builder().url(url).build()).execute().use { response ->
-            // Reto anti-bots (Cloudflare «Just a moment…»): no es un error que se arregle reintentando ni un contenido
+            // Reto anti-bots (Cloudflare «Just a moment…», Vercel «Security Checkpoint»): no es un error que se arregle reintentando ni un contenido
             // que guardar. Post vacío → PARCIAL con su enlace, sin el texto del reto.
-            if (isChallenge(response)) return@use ExtractedPost(Network.fromCanonicalUrl(url), null, null, null, null, null, emptyList(), complete = false)
+            if (isChallenge(response)) return@use ExtractedPost(Network.fromCanonicalUrl(url), null, null, null, null, null, emptyList(), complete = false, antibot = true)
             if (!response.isSuccessful) throw ExtractionException("HTTP ${response.code}")
             val finalUrl = response.request.url.toString()
             val contentType = response.body.contentType()
@@ -81,7 +81,8 @@ class GenericExtractor(private val client: OkHttpClient) : Extractor {
     }
 
     private fun isChallenge(response: okhttp3.Response) =
-        response.header("cf-mitigated") == "challenge" || (response.code in setOf(403, 503) && response.header("Server").equals("cloudflare", ignoreCase = true))
+        // Cloudflare marca su reto con cf-mitigated; Vercel («Security Checkpoint», un 429 que nunca pasa) con x-vercel-mitigated.
+        response.header("cf-mitigated") == "challenge" || response.header("x-vercel-mitigated") == "challenge" || (response.code in setOf(403, 503) && response.header("Server").equals("cloudflare", ignoreCase = true))
 
     /** Texto de una página de error o de «activa JavaScript» que algunas webs sirven en vez del contenido. */
     private fun isPlaceholder(text: String): Boolean = text.length < 300 && PLACEHOLDERS.any { text.contains(it, ignoreCase = true) }

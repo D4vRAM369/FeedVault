@@ -25,6 +25,8 @@ data class ExtractedPost(
     val complete: Boolean = true,
     /** Etiqueta de la comunidad (flair de Reddit). */
     val flair: String? = null,
+    /** La web contestó con un reto anti-bots (Cloudflare, Vercel): solo un navegador lo pasa. */
+    val antibot: Boolean = false,
 )
 
 /** [audioUrls]: vídeo sin sonido con el audio aparte (Reddit); el primero que exista se une al vídeo. */

@@ -530,6 +530,8 @@
     <string name="card_paused_reason">Paused. The link is kept: tap Retry to save it.</string>
     <string name="card_interrupted_reason">Saving was interrupted. The link is kept: tap Retry to save it.</string>
     <string name="card_empty_page_reason">The page came back empty (probably a login wall). Retrying the link usually gives the same result.</string>
+    <string name="failure_antibot">This website blocks automatic downloads and only lets browsers through, so FeedVault kept the link. Open the original and paste the text here to keep a copy.</string>
+    <string name="reader_antibot_title">Website blocks automatic saving</string>
     <string name="failure_gone">This post no longer exists: it was deleted, or the link is wrong.</string>
     <string name="failure_private">The post is private, or the network only shows it to signed-in accounts.</string>
     <string name="failure_rejected">The network refused FeedVault (%1$s).</string>
