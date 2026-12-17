@@ -106,6 +106,18 @@ fun MareaSettingsScreen(container: AppContainer, onBack: () -> Unit) {
 
             SectionLabel(R.string.settings_reminder)
             ReminderRows(settings)
+
+            SectionLabel(R.string.settings_week)
+            WeekNoticeRows(settings)
+
+            // Widget discreto (D-079): apagado por defecto; colocar un widget ya es decisión del usuario.
+            SectionLabel(R.string.settings_widget)
+            val discreet by settings.widgetDiscreet.collectAsStateWithLifecycle()
+            val context = LocalContext.current
+            SwitchRow(R.string.settings_widget_discreet, stringResource(R.string.settings_widget_discreet_body), discreet, enabled = true) { on ->
+                settings.setWidgetDiscreet(on)
+                com.d4vram.feedvault.ui.marea.MareaWidget.refresh(context)
+            }
         }
     }
 }
@@ -182,29 +194,14 @@ private fun ReminderRows(settings: com.d4vram.feedvault.AppSettings) {
         settings.setReminder(value)
         com.d4vram.feedvault.ui.marea.MareaReminder.apply(context, value.enabled, value.minuteOfDay)
     }
-    fun cannotNotify() {
-        android.widget.Toast.makeText(context, R.string.settings_reminder_blocked, android.widget.Toast.LENGTH_LONG).show()
-        context.startActivity(
-            android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
-        )
-    }
-    val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
-    ) { if (com.d4vram.feedvault.ui.marea.MareaReminder.canNotify(context)) save(reminder.copy(enabled = true)) else cannotNotify() }
+    val turnOn = rememberNotifyTurnOn(R.string.settings_reminder_blocked) { save(reminder.copy(enabled = true)) }
     val time = java.time.LocalTime.of(reminder.minuteOfDay / 60, reminder.minuteOfDay % 60)
         .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))
     SwitchRow(
         R.string.settings_reminder,
         if (reminder.enabled) stringResource(R.string.settings_reminder_on, time) else stringResource(R.string.settings_reminder_off),
         checked = reminder.enabled, enabled = true,
-    ) { on ->
-        if (on && !com.d4vram.feedvault.ui.marea.MareaReminder.canNotify(context)) {
-            if (android.os.Build.VERSION.SDK_INT >= 33) askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) else cannotNotify()
-        } else {
-            save(reminder.copy(enabled = on))
-        }
-    }
+    ) { on -> if (on) turnOn() else save(reminder.copy(enabled = false)) }
     if (reminder.enabled) {
         NavRow(null, stringResource(R.string.settings_reminder_time), stringResource(R.string.settings_reminder_time_body), trailing = time) {
             android.app.TimePickerDialog(
@@ -215,6 +212,78 @@ private fun ReminderRows(settings: com.d4vram.feedvault.AppSettings) {
             ).show()
         }
         ReminderDaysRow(reminder.days) { save(reminder.copy(days = it)) }
+    }
+}
+
+/**
+ * Encender un aviso: con permiso, [onAllowed]; en Android 13+ sin permiso, lo pide. Si se niega (o las notificaciones
+ * de la app están apagadas), el interruptor se queda apagado, se explica con [blocked] y se abren los ajustes de
+ * notificaciones de la app: sin eso el interruptor parecía roto.
+ */
+@Composable
+private fun rememberNotifyTurnOn(blocked: Int, onAllowed: () -> Unit): () -> Unit {
+    val context = LocalContext.current
+    fun cannotNotify() {
+        android.widget.Toast.makeText(context, blocked, android.widget.Toast.LENGTH_LONG).show()
+        context.startActivity(
+            android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
+        )
+    }
+    val askPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { if (com.d4vram.feedvault.ui.marea.MareaReminder.canNotify(context)) onAllowed() else cannotNotify() }
+    return {
+        when {
+            com.d4vram.feedvault.ui.marea.MareaReminder.canNotify(context) -> onAllowed()
+            android.os.Build.VERSION.SDK_INT >= 33 -> askPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            else -> cannotNotify()
+        }
+    }
+}
+
+/**
+ * Aviso del resumen semanal (D-078): apagado por defecto; la tarjeta de Marea sale igual. Un día y una hora
+ * (domingo, 19:00). Avisa de la semana que acaba ese día o de la última cerrada.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WeekNoticeRows(settings: com.d4vram.feedvault.AppSettings) {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val notice by settings.weekNotice.collectAsStateWithLifecycle()
+    fun save(value: com.d4vram.feedvault.WeekNotice) {
+        settings.setWeekNotice(value)
+        com.d4vram.feedvault.ui.marea.WeekNoticeSchedule.apply(context, value)
+    }
+    val turnOn = rememberNotifyTurnOn(R.string.settings_week_blocked) { save(notice.copy(enabled = true)) }
+    val time = java.time.LocalTime.of(notice.minuteOfDay / 60, notice.minuteOfDay % 60)
+        .format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))
+    SwitchRow(
+        R.string.settings_week_notice,
+        if (notice.enabled) stringResource(R.string.settings_week_on, notice.day.getDisplayName(TextStyle.FULL, locale), time)
+        else stringResource(R.string.settings_week_off),
+        checked = notice.enabled, enabled = true,
+    ) { on -> if (on) turnOn() else save(notice.copy(enabled = false)) }
+    if (notice.enabled) {
+        NavRow(null, stringResource(R.string.settings_reminder_time), stringResource(R.string.settings_reminder_time_body), trailing = time) {
+            android.app.TimePickerDialog(
+                context,
+                { _, h, m -> save(notice.copy(minuteOfDay = h * 60 + m)) },
+                notice.minuteOfDay / 60, notice.minuteOfDay % 60,
+                android.text.format.DateFormat.is24HourFormat(context),
+            ).show()
+        }
+        // Un solo día: fichas como las del recordatorio, pero solo una marcada.
+        val first = WeekFields.of(locale).firstDayOfWeek
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.settings_week_day), style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                (0L until 7).map { first.plus(it) }.forEach { day ->
+                    FvChip(day.getDisplayName(TextStyle.SHORT, locale), selected = day == notice.day, onClick = { save(notice.copy(day = day)) })
+                }
+            }
+        }
     }
 }
 

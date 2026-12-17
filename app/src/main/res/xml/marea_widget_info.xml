@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Widget de Marea (D-079). Un solo widget que cambia según su ancho: estrecho (2×2) el número, ancho (4×2) el post.
+  updatePeriodMillis 3 h: la marea cambia a medianoche y Android no deja pedir «a medianoche» sin alarmas.
+  Además se repinta al salir de la app (lo visto, aplazado o soltado cambia la marea).
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_description"
+    android:initialLayout="@layout/widget_marea_small"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:previewLayout="@layout/widget_marea_medium"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="10800000"
+    android:widgetCategory="home_screen" />

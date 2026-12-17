@@ -34,21 +34,42 @@ class MainActivity : ComponentActivity() {
         val openPost = intent.getLongExtra(EXTRA_POST, -1L).takeIf { it > 0 && savedInstanceState == null }
         setContent {
             AppTheme(this, container.settings) {
-                FeedVaultRoot(container, openPost, startOnMarea = intent.getBooleanExtra(EXTRA_MAREA, false) && savedInstanceState == null,
-                    showRescued = intent.getBooleanExtra(EXTRA_RESCUED, false) && savedInstanceState == null)
+                val fresh = savedInstanceState == null
+                FeedVaultRoot(container, openPost, startOnMarea = intent.getBooleanExtra(EXTRA_MAREA, false) && fresh,
+                    showRescued = intent.getBooleanExtra(EXTRA_RESCUED, false) && fresh,
+                    showWeek = intent.getBooleanExtra(EXTRA_WEEK, false) && fresh,
+                    mareaPost = intent.getLongExtra(EXTRA_MAREA_POST, -1L).takeIf { it > 0 && fresh })
             }
         }
+    }
+
+    /** Al salir: lo visto, aplazado o soltado cambia lo que enseña el widget de Marea. */
+    override fun onStop() {
+        super.onStop()
+        com.d4vram.feedvault.ui.marea.MareaWidget.refresh(this)
     }
 
     companion object {
         private const val EXTRA_POST = "post_id"
         private const val EXTRA_MAREA = "open_marea"
         private const val EXTRA_RESCUED = "open_rescued"
+        private const val EXTRA_WEEK = "open_week"
+        private const val EXTRA_MAREA_POST = "marea_post_id"
         private var stuckChecked = false
 
         /** Abre FeedVault en la pestaña Marea (desde el aviso diario). */
         fun openMarea(context: Context): Intent =
             Intent(context, MainActivity::class.java).putExtra(EXTRA_MAREA, true)
+
+        /** Aviso del resumen semanal: Marea con la pantalla «Tu semana» encima. */
+        fun openWeek(context: Context): Intent =
+            openMarea(context).putExtra(EXTRA_WEEK, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+
+        /** Widget de Marea: la marea de hoy empezando por [postId] (el que enseña el widget); sin post, por donde iba. */
+        fun openMareaAt(context: Context, postId: Long?): Intent =
+            openMarea(context).putExtra(EXTRA_MAREA_POST, postId ?: -1L)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
 
         /** Aviso semanal de Rescatado: la Biblioteca con el filtro «Rescatados». */
         fun openRescued(context: Context): Intent =

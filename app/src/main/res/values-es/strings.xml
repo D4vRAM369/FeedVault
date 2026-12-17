@@ -933,4 +933,63 @@
     <string-array name="whats_new_fixed">
         <item>Bluesky: los posts que comparten un enlace lo guardan, con su título y su miniatura.</item>
     </string-array>
+    <!-- Resumen semanal (D-078) -->
+    <string name="week_title">Tu semana</string>
+    <string name="week_card_label">Tu semana · %1$s</string>
+    <string name="week_hide">Ocultar hasta la semana que viene</string>
+    <string name="week_empty">Semana tranquila: no guardaste, abriste ni subrayaste nada.</string>
+    <string name="week_kpi_saved">guardados</string>
+    <string name="week_kpi_reopened">volviste a abrir</string>
+    <string name="week_kpi_highlights">frases subrayadas</string>
+    <string name="week_kpi_rescued">rescatados</string>
+    <string name="week_networks">De dónde guardaste</string>
+    <string name="week_year_ago">Hace un año guardaste</string>
+    <string name="week_rescued_title">Rescatados esta semana</string>
+    <string name="week_notice_title">Tu semana en FeedVault</string>
+    <plurals name="week_saved">
+        <item quantity="one">guardaste %d post</item>
+        <item quantity="many">guardaste %d posts</item>
+        <item quantity="other">guardaste %d posts</item>
+    </plurals>
+    <plurals name="week_reopened">
+        <item quantity="one">volviste a abrir %d</item>
+        <item quantity="many">volviste a abrir %d</item>
+        <item quantity="other">volviste a abrir %d</item>
+    </plurals>
+    <plurals name="week_highlights">
+        <item quantity="one">subrayaste %d frase</item>
+        <item quantity="many">subrayaste %d frases</item>
+        <item quantity="other">subrayaste %d frases</item>
+    </plurals>
+    <plurals name="week_rescued">
+        <item quantity="one">%d rescatado</item>
+        <item quantity="many">%d rescatados</item>
+        <item quantity="other">%d rescatados</item>
+    </plurals>
+    <string name="settings_week">Resumen semanal</string>
+    <string name="settings_week_notice">Aviso del resumen semanal</string>
+    <string name="settings_week_on">Cada %1$s a las %2$s</string>
+    <string name="settings_week_off">Apagado. La tarjeta del resumen sale igual en Marea al empezar la semana.</string>
+    <string name="settings_week_day">Día</string>
+    <string name="settings_week_blocked">Activa las notificaciones de FeedVault para recibir el resumen semanal.</string>
+    <!-- Widget de Marea (D-079) -->
+    <string name="widget_brand">MAREA</string>
+    <string name="widget_brand_position">MAREA · %1$d DE %2$d</string>
+    <string name="widget_description">La marea de hoy en tu pantalla de inicio</string>
+    <string name="widget_preview_excerpt">Lo que guardaste vuelve aquí, un post cada vez.</string>
+    <plurals name="widget_left">
+        <item quantity="one">por ver hoy</item>
+        <item quantity="many">por ver hoy</item>
+        <item quantity="other">por ver hoy</item>
+    </plurals>
+    <plurals name="widget_seen">
+        <item quantity="one">visto hoy</item>
+        <item quantity="many">vistos hoy</item>
+        <item quantity="other">vistos hoy</item>
+    </plurals>
+    <string name="widget_prev">Post anterior</string>
+    <string name="widget_next">Post siguiente</string>
+    <string name="settings_widget">Widget</string>
+    <string name="settings_widget_discreet">Widget discreto</string>
+    <string name="settings_widget_discreet_body">El widget ancho enseña solo cuántos posts quedan por ver, sin el contenido de ninguno.</string>
 </resources>

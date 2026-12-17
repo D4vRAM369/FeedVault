@@ -73,7 +73,7 @@ import com.d4vram.feedvault.ui.marea.MareaViewModel
 private enum class Tab { LIBRARY, MAREA, SEARCH }
 
 /** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
-private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, TRASH, STORAGE, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO, WEB_INTRO, MAREA_SETTINGS, RESCUE_SETTINGS, RESCUE_INTRO, HIGHLIGHTS, HIGHLIGHT_INTRO }
+private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, TRASH, STORAGE, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO, WEB_INTRO, MAREA_SETTINGS, RESCUE_SETTINGS, RESCUE_INTRO, HIGHLIGHTS, HIGHLIGHT_INTRO, WEEK }
 
 private val OverlaySaver = Saver<List<Overlay>, String>(
     save = { list -> list.joinToString(",") { it.name } },
@@ -85,7 +85,10 @@ private val OverlaySaver = Saver<List<Overlay>, String>(
  * navigation-compose; si crecen las pantallas (ajustes, categorías, Marea), se migra.
  */
 @Composable
-fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea: Boolean = false, showRescued: Boolean = false) {
+fun FeedVaultRoot(
+    container: AppContainer, openPost: Long? = null, startOnMarea: Boolean = false, showRescued: Boolean = false,
+    showWeek: Boolean = false, mareaPost: Long? = null,
+) {
     val context = LocalContext.current
     var tab by rememberSaveable { mutableStateOf(if (startOnMarea) Tab.MAREA else Tab.LIBRARY) }
     var readerId by rememberSaveable { mutableStateOf(openPost) }
@@ -139,6 +142,11 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
     val marea: MareaViewModel = viewModel(factory = viewModelFactory {
         initializer { MareaViewModel(container.postDao, container.organizeRepository, container.vaultRepository, container.settings, rescue = container.rescue, highlightDao = container.highlightDao) }
     })
+    // Widget: Marea empieza por el post que enseñaba. Aviso semanal: «Tu semana» encima de Marea.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        mareaPost?.let { marea.focusId = it }
+        if (showWeek && Overlay.WEEK !in overlays) overlays = overlays + Overlay.WEEK
+    }
     val letGoDone = stringResource(R.string.marea_let_go_done)
     val resources = androidx.compose.ui.platform.LocalContext.current.resources
     val noMore = stringResource(R.string.marea_no_more)
@@ -212,6 +220,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                 Overlay.TRASH -> com.d4vram.feedvault.ui.settings.TrashScreen(container, pop)
                 Overlay.COMPRESSION -> com.d4vram.feedvault.ui.settings.CompressionScreen(container, onBack = pop)
                 Overlay.MAREA_SETTINGS -> com.d4vram.feedvault.ui.settings.MareaSettingsScreen(container, onBack = pop)
+                Overlay.WEEK -> com.d4vram.feedvault.ui.marea.WeekScreen(container, open = { readerId = it }, onBack = pop)
                 Overlay.RESCUE_SETTINGS -> com.d4vram.feedvault.ui.settings.RescueSettingsScreen(container, onBack = pop)
                 Overlay.HIGHLIGHT_INTRO -> OnboardingScreen(onDone = { container.settings.highlightIntroSeen = true; pop() }, highlightsOnly = true)
                 Overlay.RESCUE_INTRO -> OnboardingScreen(onDone = { container.settings.rescueIntroSeen = true; pop() }, rescueOnly = true, settings = container.settings)
@@ -253,6 +262,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                                     bringMore = { marea.bringMore { notify(noMore, null) } },
                                     goToLibrary = { tab = Tab.LIBRARY },
                                     notifyHighlightRemoved = { undo -> notify(highlightRemoved, undo) },
+                                    openWeek = { push(Overlay.WEEK) },
                                 ),
                                 contentPadding = padding,
                             )

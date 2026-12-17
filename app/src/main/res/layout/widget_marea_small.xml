@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget de Marea pequeño (2×2, mockup 1S): cuántos posts quedan por ver hoy. Sin contenido de nadie a la vista. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <TextView
+        android:id="@+id/widget_brand"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:drawableStart="@drawable/widget_waves"
+        android:drawablePadding="4dp"
+        android:drawableTint="@color/widget_primary"
+        android:fontFamily="sans-serif-medium"
+        android:letterSpacing="0.1"
+        android:maxLines="1"
+        android:text="@string/widget_brand"
+        android:textColor="@color/widget_primary"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/widget_count"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="bottom"
+        android:fontFamily="serif"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/widget_on_bg"
+        android:textSize="44sp" />
+
+    <TextView
+        android:id="@+id/widget_count_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:textColor="@color/widget_on_variant"
+        android:textSize="12sp" />
+</LinearLayout>

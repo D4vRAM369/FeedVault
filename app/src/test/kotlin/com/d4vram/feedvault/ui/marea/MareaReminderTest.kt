@@ -27,4 +27,12 @@ class MareaReminderTest {
         assertEquals(days, com.d4vram.feedvault.Reminder.bitsToDays(com.d4vram.feedvault.Reminder.daysToBits(days)))
         assertEquals(0b1111111, com.d4vram.feedvault.Reminder.daysToBits(com.d4vram.feedvault.Reminder().days))
     }
+
+    /** Resumen semanal: viernes 4 dic → domingo 6 a las 19:00; el domingo pasadas las 19:00 → el siguiente. */
+    @Test fun week_notice_next_sunday_evening() {
+        val sunday = java.time.DayOfWeek.SUNDAY
+        assertEquals(Duration.ofDays(2).plusHours(12), WeekNoticeSchedule.initialDelay(at(7, 0), sunday, 19 * 60))
+        val sundayNight = ZonedDateTime.of(2026, 12, 6, 20, 0, 0, 0, zone)
+        assertEquals(Duration.ofDays(7).minusHours(1), WeekNoticeSchedule.initialDelay(sundayNight, sunday, 19 * 60))
+    }
 }

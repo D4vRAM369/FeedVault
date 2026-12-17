@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget de Marea mediano (4×2, mockup 1M + opción D): un post de la marea de hoy, con portada si la tiene,
+     y flechas ‹ › para pasar de post sin abrir la app. Tocar el resto abre Marea en ese post. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <!-- El código la redondea (RemoteViews no recorta esquinas antes de Android 12) y la oculta si no hay foto. -->
+    <ImageView
+        android:id="@+id/widget_cover"
+        android:layout_width="96dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="12dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_brand"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/widget_waves"
+            android:drawablePadding="4dp"
+            android:drawableTint="@color/widget_primary"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.1"
+            android:maxLines="1"
+            android:text="@string/widget_brand"
+            android:textColor="@color/widget_primary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/widget_excerpt"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:fontFamily="serif"
+            android:maxLines="3"
+            android:textColor="@color/widget_on_bg"
+            android:text="@string/widget_preview_excerpt"
+            android:textSize="15sp" />
+
+        <!-- Red · autor · fecha, y las flechas a la derecha (48 dp de zona táctil no caben en 4×2: 36 dp).
+             android:tint y no app:tint: el widget lo infla el launcher, sin AppCompat (app:tint no haría nada). -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/widget_meta"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:textColor="@color/widget_on_variant"
+                android:textSize="11sp" />
+
+            <ImageView
+                android:id="@+id/widget_prev"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:contentDescription="@string/widget_prev"
+                android:padding="6dp"
+                android:src="@drawable/ic_chevron_left"
+                android:tint="@color/widget_on_variant"
+                tools:ignore="UseAppTint" />
+
+            <ImageView
+                android:id="@+id/widget_next"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:contentDescription="@string/widget_next"
+                android:padding="6dp"
+                android:src="@drawable/ic_chevron_right"
+                android:tint="@color/widget_primary"
+                tools:ignore="UseAppTint" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

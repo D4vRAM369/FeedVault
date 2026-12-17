@@ -94,6 +94,33 @@ class MareaViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /**
+     * Resumen semanal (D-078) para la tarjeta de la primera página. null si no hay (semana vacía, oculta con
+     * «Ocultar» o aún cargando).
+     */
+    val week = MutableStateFlow<WeekSummary?>(null)
+    private var weekLoaded = false
+
+    /**
+     * Se calcula la primera vez que se abre Marea, no al crear el ViewModel: este nace con la app y la lectura
+     * de toda la biblioteca competía con la carga de la Biblioteca al arrancar.
+     */
+    fun loadWeek() {
+        val hl = highlightDao ?: return
+        if (weekLoaded) return
+        weekLoaded = true
+        viewModelScope.launch {
+            val summary = WeekSummary.load(dao, hl, settings, today, zone, java.time.temporal.WeekFields.of(java.util.Locale.getDefault()).firstDayOfWeek)
+            if (!summary.isEmpty && !settings.weekHidden(summary.end)) week.value = summary
+        }
+    }
+
+    /** «Ocultar»: hasta la semana siguiente. */
+    fun hideWeek() {
+        week.value?.let { settings.hideWeek(it.end) }
+        week.value = null
+    }
+
     /** Pestaña de Marea: false = posts, true = subrayados (mockup 3A). */
     val showHighlights = MutableStateFlow(false)
 

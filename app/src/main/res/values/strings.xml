@@ -893,4 +893,57 @@
     <string-array name="whats_new_fixed">
         <item>Bluesky: posts that share a link keep it, with its title and thumbnail.</item>
     </string-array>
+    <!-- Weekly summary (D-078) -->
+    <string name="week_title">Your week</string>
+    <string name="week_card_label">Your week · %1$s</string>
+    <string name="week_hide">Hide until next week</string>
+    <string name="week_empty">A quiet week: nothing saved, reopened or highlighted.</string>
+    <string name="week_kpi_saved">saved</string>
+    <string name="week_kpi_reopened">reopened</string>
+    <string name="week_kpi_highlights">passages highlighted</string>
+    <string name="week_kpi_rescued">rescued</string>
+    <string name="week_networks">Where you saved from</string>
+    <string name="week_year_ago">A year ago you saved</string>
+    <string name="week_rescued_title">Rescued this week</string>
+    <string name="week_notice_title">Your week in FeedVault</string>
+    <plurals name="week_saved">
+        <item quantity="one">you saved %d post</item>
+        <item quantity="other">you saved %d posts</item>
+    </plurals>
+    <plurals name="week_reopened">
+        <item quantity="one">reopened %d</item>
+        <item quantity="other">reopened %d</item>
+    </plurals>
+    <plurals name="week_highlights">
+        <item quantity="one">highlighted %d passage</item>
+        <item quantity="other">highlighted %d passages</item>
+    </plurals>
+    <plurals name="week_rescued">
+        <item quantity="one">%d rescued</item>
+        <item quantity="other">%d rescued</item>
+    </plurals>
+    <string name="settings_week">Weekly summary</string>
+    <string name="settings_week_notice">Weekly summary notification</string>
+    <string name="settings_week_on">Every %1$s at %2$s</string>
+    <string name="settings_week_off">Off. The summary card still shows in Marea when the week starts.</string>
+    <string name="settings_week_day">Day</string>
+    <string name="settings_week_blocked">Turn on FeedVault notifications to get the weekly summary.</string>
+    <!-- Marea widget (D-079) -->
+    <string name="widget_brand">MAREA</string>
+    <string name="widget_brand_position">MAREA · %1$d OF %2$d</string>
+    <string name="widget_description">Today\'s Marea on your home screen</string>
+    <string name="widget_preview_excerpt">What you saved comes back here, one post at a time.</string>
+    <plurals name="widget_left">
+        <item quantity="one">left today</item>
+        <item quantity="other">left today</item>
+    </plurals>
+    <plurals name="widget_seen">
+        <item quantity="one">seen today</item>
+        <item quantity="other">seen today</item>
+    </plurals>
+    <string name="widget_prev">Previous post</string>
+    <string name="widget_next">Next post</string>
+    <string name="settings_widget">Widget</string>
+    <string name="settings_widget_discreet">Discreet widget</string>
+    <string name="settings_widget_discreet_body">The wide widget only shows how many posts are left, without any of their content.</string>
 </resources>

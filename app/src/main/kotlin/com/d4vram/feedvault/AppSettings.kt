@@ -53,6 +53,9 @@ data class Reminder(val enabled: Boolean = false, val minuteOfDay: Int = 9 * 60,
  * Copia automática a una carpeta elegida con SAF ([folder] = URI del árbol). Se conservan las [keep] más nuevas
  * (3 por defecto); cada [intervalHours] (24 h…). [lastAt]/[lastError]: resultado de la última, para Ajustes.
  */
+/** Aviso del resumen semanal (D-078): apagado por defecto; domingo a las 19:00 si se enciende. */
+data class WeekNotice(val enabled: Boolean = false, val day: DayOfWeek = DayOfWeek.SUNDAY, val minuteOfDay: Int = 19 * 60)
+
 data class AutoBackupSettings(
     val enabled: Boolean = false,
     val folder: String? = null,
@@ -275,6 +278,39 @@ class AppSettings(private val prefs: SharedPreferences) {
     fun setMareaHighlights(day: LocalDate, ids: List<Long>) =
         prefs.edit().putString(MAREA_HL_DAY, day.toString()).putString(MAREA_HL_IDS, ids.joinToString(",")).apply()
 
+    private val _weekNotice = MutableStateFlow(
+        WeekNotice(
+            prefs.getBoolean(WEEK_NOTICE, false),
+            DayOfWeek.entries.getOrNull(prefs.getInt(WEEK_NOTICE_DAY, DayOfWeek.SUNDAY.ordinal)) ?: DayOfWeek.SUNDAY,
+            prefs.getInt(WEEK_NOTICE_AT, 19 * 60).coerceIn(0, 24 * 60 - 1),
+        ),
+    )
+    val weekNotice: StateFlow<WeekNotice> = _weekNotice.asStateFlow()
+
+    fun setWeekNotice(value: WeekNotice) {
+        prefs.edit().putBoolean(WEEK_NOTICE, value.enabled).putInt(WEEK_NOTICE_DAY, value.day.ordinal).putInt(WEEK_NOTICE_AT, value.minuteOfDay).apply()
+        _weekNotice.value = value
+    }
+
+    /** «Volviste a abrir» congelado de la semana que acabó en [end] (ver [com.d4vram.feedvault.ui.marea.WeekSummary.load]). */
+    fun weekReopened(end: LocalDate): Int? =
+        prefs.getString(WEEK_REOPENED, null)?.split(':')?.takeIf { it.size == 2 && it[0] == end.toString() }?.get(1)?.toIntOrNull()
+
+    fun setWeekReopened(end: LocalDate, count: Int) = prefs.edit().putString(WEEK_REOPENED, "$end:$count").apply()
+
+    /** «Ocultar» en la tarjeta de Marea: no vuelve a salir hasta la semana siguiente. */
+    fun weekHidden(end: LocalDate): Boolean = prefs.getString(WEEK_HIDDEN, null) == end.toString()
+    fun hideWeek(end: LocalDate) = prefs.edit().putString(WEEK_HIDDEN, end.toString()).apply()
+
+    private val _widgetDiscreet = MutableStateFlow(prefs.getBoolean(WIDGET_DISCREET, false))
+    /** Widget discreto: el mediano enseña solo el número, como el pequeño (nada de contenido en la pantalla de inicio). */
+    val widgetDiscreet: StateFlow<Boolean> = _widgetDiscreet.asStateFlow()
+
+    fun setWidgetDiscreet(on: Boolean) {
+        prefs.edit().putBoolean(WIDGET_DISCREET, on).apply()
+        _widgetDiscreet.value = on
+    }
+
     fun setMarea(day: LocalDate, ids: List<Long>) =
         prefs.edit().putString(MAREA_DAY, day.toString()).putString(MAREA_IDS, ids.joinToString(",")).apply()
 
@@ -302,6 +338,12 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val REMINDER_AT = "marea_reminder_at"
         const val REMINDER_DAYS = "marea_reminder_days"
         const val ALL_DAYS = 0b1111111
+        const val WEEK_NOTICE = "week_notice"
+        const val WEEK_NOTICE_DAY = "week_notice_day"
+        const val WEEK_NOTICE_AT = "week_notice_at"
+        const val WEEK_REOPENED = "week_reopened"
+        const val WEEK_HIDDEN = "week_hidden"
+        const val WIDGET_DISCREET = "widget_discreet"
         const val VIDEO_WIFI_ONLY = "video_wifi_only"
         const val RESCUE_ON_OPEN = "rescue_on_open"
         const val RESCUE_WEEKLY = "rescue_weekly"

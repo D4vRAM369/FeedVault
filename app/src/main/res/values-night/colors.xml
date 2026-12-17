@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="fv_surface">#0C151B</color>
+    <!-- Widget de Marea, oscuro (Color.kt). -->
+    <color name="widget_bg">#0C151B</color>
+    <color name="widget_on_bg">#E2E9EB</color>
+    <color name="widget_on_variant">#A6B4BA</color>
+    <color name="widget_primary">#7DD3C0</color>
 </resources>

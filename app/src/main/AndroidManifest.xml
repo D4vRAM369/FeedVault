@@ -50,6 +50,19 @@
             </intent-filter>
         </activity>
 
+        <!-- Widget de Marea (D-079): número de hoy o el siguiente post, según su ancho. -->
+        <receiver
+            android:name=".ui.marea.MareaWidget"
+            android:exported="false"
+            android:label="@string/nav_marea">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/marea_widget_info" />
+        </receiver>
+
         <!-- «Completar desde Reddit/Threads»: el post en un WebView que el usuario ve y guarda (D-015). -->
         <activity
             android:name=".share.CaptureActivity"

@@ -98,6 +98,8 @@ class MareaActions(
     val goToLibrary: () -> Unit,
     /** Aviso «Subrayado quitado» con «Deshacer» (Marea de subrayados). */
     val notifyHighlightRemoved: (undo: () -> Unit) -> Unit = {},
+    /** Tarjeta del resumen semanal → «Tu semana». */
+    val openWeek: () -> Unit = {},
 )
 
 /** Marea: un post por pantalla, deslizando hacia arriba, con la transición de 680 ms. */
@@ -115,6 +117,7 @@ fun MareaScreen(state: MareaState?, vm: MareaViewModel, actions: MareaActions, c
 @Composable
 private fun PostTide(state: MareaState?, vm: MareaViewModel, actions: MareaActions, contentPadding: PaddingValues, hasHighlights: Boolean) {
     val cs = MaterialTheme.colorScheme
+    LaunchedEffect(Unit) { vm.loadWeek() }
     Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest)) {
         when {
             state == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
@@ -136,6 +139,7 @@ private fun PostTide(state: MareaState?, vm: MareaViewModel, actions: MareaActio
             )
             else -> {
                 val items = state.items
+                val week by vm.week.collectAsStateWithLifecycle()
                 // Un pager por categoría: al filtrar se empieza de cero y el contador nunca dice «6 de 2».
                 val pager = key(state.categoryId) { rememberPagerState(initialPage = vm.page.coerceIn(0, items.lastIndex)) { items.size } }
                 val scope = rememberCoroutineScope()
@@ -161,6 +165,7 @@ private fun PostTide(state: MareaState?, vm: MareaViewModel, actions: MareaActio
                     MareaPage(
                         entry = items[page],
                         isLast = page == items.lastIndex,
+                        week = week.takeIf { page == 0 },
                         summary = state.summary,
                         vm = vm,
                         actions = actions,
@@ -226,6 +231,7 @@ private fun Ticks(count: Int, current: Int, modifier: Modifier) {
 private fun MareaPage(
     entry: MareaItem,
     isLast: Boolean,
+    week: WeekSummary?,
     summary: MareaSummary,
     vm: MareaViewModel,
     actions: MareaActions,
@@ -245,6 +251,8 @@ private fun MareaPage(
             .padding(top = 104.dp, start = 20.dp, end = 20.dp, bottom = contentPadding.calculateBottomPadding() + 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        // Resumen semanal (D-078): solo en la primera página, encima del post; la portada se encoge para dejarle sitio.
+        if (week != null) WeekCard(week, onOpen = actions.openWeek, onHide = vm::hideWeek)
         if (entry.yearsAgo > 0) {
             Row(
                 Modifier.background(cs.tertiaryContainer, RoundedCornerShape(16.dp)).padding(start = 10.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
