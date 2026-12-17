@@ -12,6 +12,9 @@ class HtmlMarkdownTest {
 
     @Test fun `b and i count as bold and italic`() = assertEquals("**a** *b*", md("<p><b>a</b> <i>b</i></p>"))
 
+    @Test fun `nested bold is marked once, italic of bold stays`() =
+        assertEquals("**doble** ***ambas***", md("<p><b><strong>doble</strong></b> <i><b>ambas</b></i></p>"))
+
     @Test fun `spaces stay outside the markers`() = assertEquals("muy **importante** ya", md("<p>muy<strong> importante </strong>ya</p>"))
 
     @Test fun `empty emphasis disappears`() = assertEquals("hola", md("<p>hola<strong> </strong></p>"))

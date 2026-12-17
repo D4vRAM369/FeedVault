@@ -20,9 +20,11 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
     /** [pageUrl]: dónde acabó el WebView (un enlace corto qr.ae solo dice qué respuesta es tras redirigir). */
     suspend fun save(postId: Long, html: String, pageUrl: String? = null): SaveStatus {
         val post = dao.getById(postId) ?: throw ExtractionException("Post deleted")
-        if (post.network == Network.X) return saveXText(postId, html)
+        // Artículo de X: entero, como Reddit o Quora. El tuit sale del texto que ya dejó el CDN (antes del «## título»).
+        val xArticle = if (post.network == Network.X) XPageParser.article(html, post.text?.substringBefore("\n\n## ")) else null
+        if (post.network == Network.X && xArticle == null) return saveXText(postId, html)
         adoptThreadsPostUrl(post, pageUrl)
-        val p = parse(post.network, pageUrl?.takeIf { post.network == Network.QUORA || post.network == Network.THREADS } ?: post.canonicalUrl, html)
+        val p = xArticle ?: parse(post.network, pageUrl?.takeIf { post.network == Network.QUORA || post.network == Network.THREADS } ?: post.canonicalUrl, html)
         val previous = dao.mediaFor(postId).mapNotNull { m -> m.localPath?.let { m.sourceUrl to it } }.toMap()
         val downloaded = downloader.download(postId, post.network, p.media, previous)
         dao.replaceMedia(postId, downloaded.media)
@@ -88,8 +90,10 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
                 "([...document.querySelectorAll('script[type=\"application/ld+json\"]')].some(s => s.textContent.includes('QAPage')) || " +
                 "document.querySelector('meta[property=\"og:title\"]') !== null)"
             // Web de escritorio (data-testid) o la móvil, que pone el tuit entero en un h1 «Nombre en X: "texto"».
+            // Artículo: el h1 es su título; listo cuando el cuerpo ya tiene texto (se pinta después que el tuit).
             Network.X -> "document.querySelector('article [data-testid=\"tweetText\"]') !== null || " +
-                "[...document.querySelectorAll('h1')].some(h => h.textContent.includes('X: \"'))"
+                "[...document.querySelectorAll('h1')].some(h => h.textContent.includes('X: \"')) || " +
+                "(document.querySelector('[data-article-part=\"body\"]')?.innerText.trim().length ?? 0) > 0"
             else -> "document.querySelector('shreddit-post') !== null"
         }
 

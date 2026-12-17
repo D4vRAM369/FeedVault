@@ -64,6 +64,9 @@ object HtmlMarkdown {
     private fun wrap(mark: String, inner: String): String {
         val core = inner.trim()
         if (core.isEmpty()) return inner
+        // Ya marcado con lo mismo (`<b><strong>x</strong></b>`, como pinta X): no duplicar → `****x****`.
+        // `*` sobre `**x**` sí se aplica: es cursiva de una negrita.
+        if (core.length > 2 * mark.length && core.startsWith(mark) && core.endsWith(mark) && !core.startsWith(mark + "*")) return inner
         return inner.takeWhile { it.isWhitespace() } + mark + core + mark + inner.takeLastWhile { it.isWhitespace() }
     }
 

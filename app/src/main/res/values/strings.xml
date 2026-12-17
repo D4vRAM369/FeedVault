@@ -853,6 +853,7 @@
         <item>Marea, your way: “Later” sets a post aside for a few days (long-press it to choose when), “Bring another tide” adds another batch when you finish, and in Settings → Marea you choose how many posts, what comes back, which categories take part and which days it reminds you.</item>
         <item>Save a post’s photos and GIFs as files in the folder you choose, like videos.</item>
         <item>Full articles from blogs and news sites: share one and FeedVault keeps the text, with headings, lists and images, without menus or ads. Sites with a paywall, sign-in or anti-bot protection keep only the link and the title.</item>
+        <item>X articles saved in full: title, formatted text, photos and videos.</item>
         <item>Front pages of news sites and blogs are saved as a list of stories. Tap one to open it, or long-press it to save it in FeedVault too.</item>
     </string-array>
     <string-array name="whats_new_improved">

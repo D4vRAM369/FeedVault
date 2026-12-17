@@ -99,6 +99,21 @@ class LibraryQueriesTest {
         assertEquals("u/usuario_ejemplo", p.authorHandle)
     }
 
+    @Test fun x_article_capture_replaces_text_and_title_and_keeps_the_tweet() = runTest {
+        // Lo que dejó el CDN: tuit + título + resumen, PARCIAL. La captura trae el artículo entero.
+        val id = dao.insertOrGetId(post("https://x.com/anaprueba/status/31", text = "Tuit del CDN\n\n## Mi artículo\n\nResumen")
+            .copy(network = Network.X, status = SaveStatus.PARTIAL, authorHandle = "@anaprueba"))
+        val html = javaClass.getResource("/fixtures/x/page_article.html")!!.readText().replace(Regex("<h1[^>]*>.*?</h1>"), "<h1>Mi artículo</h1>")
+        val offline = okhttp3.OkHttpClient.Builder().addInterceptor { throw java.io.IOException("offline") }.build()
+        val status = com.d4vram.feedvault.save.PageCapture(dao, com.d4vram.feedvault.save.MediaDownloader(offline, mediaRoot)).save(id, html)
+        val p = dao.getById(id)!!
+        assertEquals("Mi artículo", p.title)
+        assertTrue(p.text!!.startsWith("Tuit del CDN\n\n## Mi artículo\n\n## Parte"))
+        assertEquals("@anaprueba", p.authorHandle)
+        assertEquals(3, dao.mediaFor(id).size)
+        assertEquals(SaveStatus.PARTIAL, status) // sin red, los medios fallan
+    }
+
     @Test fun quora_image_only_capture_clears_a_wrong_text() = runTest {
         val id = dao.insertOrGetId(post("https://espacio.quora.com/ti-1").copy(network = Network.QUORA, text = "Un comentario de otra persona"))
         val html = javaClass.getResource("/fixtures/quora/post_image_only.html")!!.readText()

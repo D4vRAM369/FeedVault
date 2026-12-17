@@ -38,8 +38,9 @@ class XExtractor(
         // Borrado, protegido o respuesta vacía: que responda el genérico.
         if (json.optString("__typename") != "Tweet" || !json.has("text")) throw ExtractionException("Post unavailable")
         val user = json.optJSONObject("user")
-        val text = text(json)
-        val media = media(json)
+        val article = article(json)
+        val text = text(json) + article?.first.orEmpty()
+        val media = media(json) + listOfNotNull(article?.second)
         ExtractedPost(
             network = Network.X,
             title = null,
@@ -49,7 +50,7 @@ class XExtractor(
             publishedAt = json.optString("created_at").ifBlank { null }?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() },
             media = media,
             // Tuit largo (note_tweet), artículo de X (solo trae el enlace) o algún medio sin mp4: copia incompleta.
-            complete = !json.has("note_tweet") && ARTICLE !in text && media.size == mediaCount(json),
+            complete = !json.has("note_tweet") && ARTICLE !in text && article == null && media.size == mediaCount(json),
         )
     }
 
@@ -71,6 +72,19 @@ class XExtractor(
             }
         }
         return text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&").trim()
+    }
+
+    /**
+     * Artículo de X: el CDN solo da título, resumen recortado y portada; el cuerpo lo trae la captura (XPageParser.article).
+     * Con esto, si la captura falla, el post no se queda solo con el enlace.
+     */
+    private fun article(json: JSONObject): Pair<String, ExtractedMedia?>? {
+        val article = json.optJSONObject("article") ?: return null
+        val title = article.optString("title").ifBlank { return null }
+        val summary = article.optString("preview_text").trim().ifBlank { null }
+        val cover = article.optJSONObject("cover_media")?.optJSONObject("media_info")?.optString("original_img_url")
+            ?.takeIf { it.startsWith("https://") }?.let { ExtractedMedia(MediaType.IMAGE, it) }
+        return "\n\n## $title" + (summary?.let { "\n\n$it" } ?: "") to cover
     }
 
     private fun mediaCount(json: JSONObject) = json.optJSONArray("mediaDetails")?.length() ?: 0

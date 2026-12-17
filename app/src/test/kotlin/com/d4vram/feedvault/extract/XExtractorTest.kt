@@ -39,6 +39,23 @@ class XExtractorTest {
         try { block(); fail("se esperaba ExtractionException") } catch (_: ExtractionException) {}
     }
 
+    @Test fun article_keeps_title_summary_and_cover_as_partial() = runTest {
+        serveFixture("article.json")
+        val post = extract()
+        assertEquals("Mi artículo nuevo https://x.com/i/article/1\n\n## Título\n\nResumen", post.text)
+        assertEquals(MediaType.IMAGE to "https://pbs.twimg.com/media/COVER.jpg", post.media.last().let { it.type to it.url })
+        assertFalse(post.complete) // la captura completa el cuerpo
+    }
+
+    @Test fun article_without_cover_or_summary_keeps_title() = runTest {
+        val json = org.json.JSONObject(javaClass.getResource("/fixtures/x/article.json")!!.readText())
+        json.getJSONObject("article").apply { remove("cover_media"); remove("preview_text") }
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(json.toString()))
+        val post = extract()
+        assertTrue(post.text!!.endsWith("\n\n## Título"))
+        assertTrue(post.media.isEmpty())
+    }
+
     @Test fun token_matches_react_tweet_algorithm() {
         // Valores de node: ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "")
         assertEquals("6dq1a2xwd93", syndicationToken("20"))

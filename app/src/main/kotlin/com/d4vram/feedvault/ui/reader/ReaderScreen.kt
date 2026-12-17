@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.Intent
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
+import com.d4vram.feedvault.model.InlineMedia
 import com.d4vram.feedvault.model.Markdown
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -67,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.d4vram.feedvault.R
+import com.d4vram.feedvault.data.Media
 import com.d4vram.feedvault.data.MediaType
 import com.d4vram.feedvault.data.SaveStatus
 import com.d4vram.feedvault.ui.components.CategoryTab
@@ -212,7 +214,13 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
             }
         }
 
-        if (item.media.isNotEmpty()) MediaCarousel(item)
+        // Medios con marca «📷 N»/«🎬 N» en el texto (InlineMedia) van en su sitio; arriba, solo el resto (portada…).
+        // Se mira el texto mostrado: si la traducción se come una marca, ese medio vuelve arriba en vez de perderse.
+        val shownText = (vm.translator?.state?.collectAsStateWithLifecycle()?.value?.takeIf { it.showing }?.translated ?: post.text).orEmpty()
+        val parts = InlineMedia.split(shownText, item.media.size)
+        val inline = parts.mapNotNull { (it as? InlineMedia.Part.Media)?.index }.toSet()
+        val top = item.media.filterIndexed { i, _ -> i !in inline }
+        if (top.isNotEmpty()) MediaCarousel(item, top)
 
         // Texto: título solo si aporta algo distinto del cuerpo (páginas web del extractor genérico).
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -231,10 +239,12 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     TranslateBar(text, ts, tr)
                 }
                 val shown = translation?.second?.takeIf { it.showing }?.translated ?: text
-                if (toolsEnabled) {
-                    SelectionContainer { MarkdownText(shown, style = MaterialTheme.typography.bodyLarge) }
-                } else {
-                    MarkdownText(shown, style = MaterialTheme.typography.bodyLarge)
+                for (part in parts) when (part) {
+                    is InlineMedia.Part.Text ->
+                        if (toolsEnabled) SelectionContainer { MarkdownText(part.text, style = MaterialTheme.typography.bodyLarge) }
+                        else MarkdownText(part.text, style = MaterialTheme.typography.bodyLarge)
+                    // El mismo visor que arriba (zoom, compartir, guardar), con un solo medio y sin márgenes propios.
+                    is InlineMedia.Part.Media -> MediaCarousel(item, listOf(item.media[part.index]), Modifier)
                 }
                 if (toolsEnabled) OutlinedButton(onClick = {
                         // Copy the source Markdown, including headings and links, rather than the rendered plain text.
@@ -394,11 +404,14 @@ private fun Avatar(item: PostUi) {
 
 /** Carrusel con contador, flechas (no solo gesto: accesible), puntos y zoom. Transición «marea» de 420 ms. */
 @Composable
-private fun MediaCarousel(item: PostUi) {
+private fun MediaCarousel(
+    item: PostUi,
+    media: List<Media> = item.media,
+    modifier: Modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp),
+) {
     val context = LocalContext.current
     val shareTitle = stringResource(R.string.reader_share_media)
     val toolsEnabled = com.d4vram.feedvault.StoreCapabilities.READER_MEDIA_TOOLS
-    val media = item.media
     val pager = rememberPagerState { media.size }
     val scope = rememberCoroutineScope()
     var zoomFile by remember { mutableStateOf<File?>(null) }
@@ -419,7 +432,7 @@ private fun MediaCarousel(item: PostUi) {
         context.startActivity(Intent.createChooser(send, shareTitle))
     }
 
-    Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp).fillMaxWidth().aspectRatio(ratio).clip(RoundedCornerShape(20.dp))) {
+    Box(modifier.fillMaxWidth().aspectRatio(ratio).clip(RoundedCornerShape(20.dp))) {
         HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
             val m = media[page]
             val file = mediaFileOf(m)?.takeIf { it.exists() }

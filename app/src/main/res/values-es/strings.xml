@@ -892,6 +892,7 @@
         <item>Marea, a tu medida: «Luego» aparta un post unos días (mantenlo pulsado para elegir cuándo), «Traer otra marea» añade otra tanda al terminar, y en Ajustes → Marea eliges cuántos posts, qué vuelve, qué categorías entran y qué días te avisa.</item>
         <item>Guarda fotos y GIF del post como archivo en la carpeta que elijas, igual que los vídeos.</item>
         <item>Artículos completos de blogs y periódicos: compártelos y FeedVault guarda el texto, con títulos, listas e imágenes, sin menús ni anuncios. Las webs con muro de pago, inicio de sesión o protección antibots guardan solo el enlace y el título.</item>
+        <item>Artículos de X completos: título, texto con su formato, fotos y vídeos.</item>
         <item>Las portadas de periódicos y blogs se guardan como lista de noticias. Toca una para abrirla o mantenla pulsada para guardarla también en FeedVault.</item>
     </string-array>
     <string-array name="whats_new_improved">
