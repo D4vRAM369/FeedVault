@@ -34,7 +34,8 @@ class MainActivity : ComponentActivity() {
         val openPost = intent.getLongExtra(EXTRA_POST, -1L).takeIf { it > 0 && savedInstanceState == null }
         setContent {
             AppTheme(this, container.settings) {
-                FeedVaultRoot(container, openPost, startOnMarea = intent.getBooleanExtra(EXTRA_MAREA, false) && savedInstanceState == null)
+                FeedVaultRoot(container, openPost, startOnMarea = intent.getBooleanExtra(EXTRA_MAREA, false) && savedInstanceState == null,
+                    showRescued = intent.getBooleanExtra(EXTRA_RESCUED, false) && savedInstanceState == null)
             }
         }
     }
@@ -42,11 +43,16 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_POST = "post_id"
         private const val EXTRA_MAREA = "open_marea"
+        private const val EXTRA_RESCUED = "open_rescued"
         private var stuckChecked = false
 
         /** Abre FeedVault en la pestaña Marea (desde el aviso diario). */
         fun openMarea(context: Context): Intent =
             Intent(context, MainActivity::class.java).putExtra(EXTRA_MAREA, true)
+
+        /** Aviso semanal de Rescatado: la Biblioteca con el filtro «Rescatados». */
+        fun openRescued(context: Context): Intent =
+            Intent(context, MainActivity::class.java).putExtra(EXTRA_RESCUED, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
 
         /** Abre FeedVault con el lector de [postId] encima (desde la hoja de compartir). */

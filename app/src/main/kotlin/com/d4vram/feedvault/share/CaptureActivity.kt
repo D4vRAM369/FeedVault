@@ -111,7 +111,7 @@ class CaptureActivity : ComponentActivity() {
                 // «Abrir X» de la web lleva a Google Play por una redirección del servidor, que shouldOverrideUrlLoading
                 // no siempre ve: si la página acabó fuera de X, se vuelve al tuit.
                 if (network == Network.X && !isXHost(android.net.Uri.parse(finishedUrl).host)) view.loadUrl(url)
-                // X: se rechazan solas las cookies no necesarias (Brian, 2026-12-11), lo más privado.
+                // X: se rechazan solas las cookies no necesarias, lo más privado.
                 PageCapture.consentScript(network)?.let { view.evaluateJavascript(it, null) }
             }
 

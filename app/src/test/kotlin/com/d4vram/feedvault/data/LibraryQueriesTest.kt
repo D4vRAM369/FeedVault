@@ -44,6 +44,19 @@ class LibraryQueriesTest {
         status = SaveStatus.OK, failureReason = null, categoryId = null, archived = archived,
     )
 
+    @Test fun posts_due_for_an_original_check() = runTest {
+        val fresh = dao.insertOrGetId(post("https://a.com/fresh", savedAt = 3))
+        val old = dao.insertOrGetId(post("https://a.com/old", savedAt = 2))
+        val never = dao.insertOrGetId(post("https://a.com/never", savedAt = 1))
+        val reddit = dao.insertOrGetId(post("https://reddit.com/r/a/comments/x/").copy(network = Network.REDDIT))
+        dao.setOriginalState(fresh, goneAt = null, checkedAt = 900)
+        dao.setOriginalState(old, goneAt = 50, checkedAt = 100)
+        // Sin comprobar primero, luego el más antiguo; lo comprobado hace poco y las redes no pedidas, fuera.
+        assertEquals(listOf(never, old), dao.dueForCheck(listOf(Network.WEB), before = 500, limit = 10).map { it.id })
+        assertEquals(listOf(never), dao.dueForCheck(listOf(Network.WEB), before = 500, limit = 1).map { it.id })
+        assertTrue(reddit !in dao.dueForCheck(listOf(Network.WEB), before = 500, limit = 10).map { it.id })
+    }
+
     @Test fun library_hides_archived_and_sorts_newest_first() = runTest {
         dao.insertOrGetId(post("https://a.com/old", savedAt = 1))
         dao.insertOrGetId(post("https://a.com/new", savedAt = 2))

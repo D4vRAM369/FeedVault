@@ -1,0 +1,139 @@
+package com.d4vram.feedvault.save
+
+import com.d4vram.feedvault.data.Post
+import com.d4vram.feedvault.extract.Http.cappedString
+import com.d4vram.feedvault.extract.syndicationToken
+import com.d4vram.feedvault.model.Network
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import org.json.JSONObject
+
+/** Respuesta de la red sobre el original de un post guardado. Solo [GONE] pone el sello de Rescatado. */
+enum class Verdict { ALIVE, GONE, UNKNOWN }
+
+/**
+ * ¿Sigue disponible el original? Rescatado (D-074). Regla de oro: [Verdict.GONE] solo con una señal explícita de la
+ * propia red; un error de red, un 429, un 403, un 5xx o una redirección a un login son [Verdict.UNKNOWN], que nunca
+ * cambia nada. Un falso «Rescatado» es peor que no decir nada. Las redes y cómo se pregunta a cada una viven aquí.
+ */
+class OriginalCheck(
+    client: OkHttpClient,
+    private val xBase: String = "https://cdn.syndication.twimg.com",
+    private val bskyBase: String = "https://public.api.bsky.app",
+    private val youtubeBase: String = "https://www.youtube.com",
+) {
+    // Las redirecciones se siguen a mano: a otro sitio (un login) no valen como respuesta.
+    private val client = client.newBuilder().followRedirects(false).followSslRedirects(false).build()
+
+    suspend fun check(post: Post): Verdict = withContext(Dispatchers.IO) {
+        try {
+            when (post.network) {
+                Network.X -> x(post.canonicalUrl)
+                Network.BLUESKY -> bluesky(post.canonicalUrl)
+                Network.MASTODON -> mastodon(post.canonicalUrl)
+                Network.YOUTUBE -> youtube(post.canonicalUrl)
+                Network.WEB -> web(post.canonicalUrl)
+                else -> Verdict.UNKNOWN // sin señal fiable sin sesión: ni se pregunta
+            }
+        } catch (_: IOException) {
+            Verdict.UNKNOWN
+        } catch (_: org.json.JSONException) {
+            Verdict.UNKNOWN
+        }
+    }
+
+    /** El mismo canal de embeds que el extractor: 404 o «TweetTombstone» = ya no está. */
+    private fun x(url: String): Verdict {
+        val id = Regex("""/status/(\d+)""").find(url)?.groupValues?.get(1) ?: return Verdict.UNKNOWN
+        return get("$xBase/tweet-result?id=$id&token=${syndicationToken(id)}&lang=es") { r ->
+            when {
+                r.code == 404 -> Verdict.GONE
+                !r.isSuccessful -> Verdict.UNKNOWN
+                else -> when (JSONObject(r.body.cappedString()).optString("__typename")) {
+                    "Tweet" -> Verdict.ALIVE
+                    "TweetTombstone" -> Verdict.GONE
+                    else -> Verdict.UNKNOWN
+                }
+            }
+        }
+    }
+
+    /**
+     * `NotFound` también sale si el autor cambió de nombre (el viejo ya no resuelve): solo cuenta como borrado si el
+     * nombre sigue llevando a una cuenta.
+     */
+    private fun bluesky(url: String): Verdict {
+        val s = url.toHttpUrlOrNull()?.pathSegments ?: return Verdict.UNKNOWN
+        if (s.size < 4 || s[0] != "profile" || s[2] != "post") return Verdict.UNKNOWN
+        val (actor, rkey) = s[1] to s[3]
+        val thread = "$bskyBase/xrpc/app.bsky.feed.getPostThread".toHttpUrl().newBuilder()
+            .addQueryParameter("uri", "at://$actor/app.bsky.feed.post/$rkey")
+            .addQueryParameter("depth", "0").addQueryParameter("parentHeight", "0").build().toString()
+        val verdict = get(thread) { r ->
+            val body = r.body.cappedString()
+            when {
+                r.isSuccessful -> when {
+                    JSONObject(body).optJSONObject("thread")?.has("post") == true -> Verdict.ALIVE
+                    JSONObject(body).optJSONObject("thread")?.optBoolean("notFound") == true -> Verdict.GONE
+                    else -> Verdict.UNKNOWN // bloqueado, u otra forma
+                }
+                r.code == 400 && JSONObject(body).optString("error") == "NotFound" -> Verdict.GONE
+                else -> Verdict.UNKNOWN
+            }
+        }
+        if (verdict != Verdict.GONE || actor.startsWith("did:")) return verdict
+        val resolve = "$bskyBase/xrpc/com.atproto.identity.resolveHandle".toHttpUrl().newBuilder()
+            .addQueryParameter("handle", actor).build().toString()
+        return get(resolve) { r -> if (r.isSuccessful && JSONObject(r.body.cappedString()).optString("did").startsWith("did:")) Verdict.GONE else Verdict.UNKNOWN }
+    }
+
+    /** `https://instancia/@usuario/<id>` → la API de esa instancia. */
+    private fun mastodon(url: String): Verdict {
+        val u = url.toHttpUrlOrNull() ?: return Verdict.UNKNOWN
+        val id = u.pathSegments.lastOrNull { it.isNotEmpty() }?.takeIf { it.all(Char::isDigit) } ?: return Verdict.UNKNOWN
+        val api = u.newBuilder().encodedPath("/api/v1/statuses/$id").query(null).build().toString()
+        return get(api) { r -> statusVerdict(r.code, gone = setOf(404)) }
+    }
+
+    /** oEmbed solo da 404 si el vídeo ya no existe; 401/403 = privado o sin incrustar, 400 = id raro: no se sabe. */
+    private fun youtube(url: String): Verdict {
+        val oembed = "$youtubeBase/oembed".toHttpUrl().newBuilder()
+            .addQueryParameter("url", url).addQueryParameter("format", "json").build().toString()
+        return get(oembed) { r -> statusVerdict(r.code, gone = setOf(404)) }
+    }
+
+    /** La propia web: 404/410 = ya no está. Las redirecciones dentro de la misma web se siguen (hasta 3). */
+    private fun web(url: String): Verdict {
+        var current = url.toHttpUrlOrNull() ?: return Verdict.UNKNOWN
+        repeat(4) {
+            val next = client.newCall(Request.Builder().url(current).build()).execute().use { r ->
+                if (!r.isRedirect) return statusVerdict(r.code, gone = setOf(404, 410))
+                r.header("Location")?.let { current.resolve(it) }
+            } ?: return Verdict.UNKNOWN
+            if (next.host != current.host) return Verdict.UNKNOWN // a otro sitio (login, portada): no es respuesta
+            current = next
+        }
+        return Verdict.UNKNOWN
+    }
+
+    private fun statusVerdict(code: Int, gone: Set<Int>) = when {
+        code in gone -> Verdict.GONE
+        code in 200..299 -> Verdict.ALIVE
+        else -> Verdict.UNKNOWN
+    }
+
+    private inline fun get(url: String, verdict: (Response) -> Verdict): Verdict =
+        client.newCall(Request.Builder().url(url).build()).execute().use(verdict)
+
+    companion object {
+        /** Redes que se comprueban. El resto (Reddit, Instagram…) no da una señal fiable sin sesión. */
+        val NETWORKS = listOf(Network.X, Network.BLUESKY, Network.MASTODON, Network.YOUTUBE, Network.WEB)
+        fun supports(network: Network) = network in NETWORKS
+    }
+}

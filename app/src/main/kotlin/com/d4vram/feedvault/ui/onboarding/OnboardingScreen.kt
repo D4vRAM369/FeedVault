@@ -50,6 +50,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -89,6 +91,9 @@ private val UPDATE_STEP = R.string.onboarding_update_title to R.string.onboardin
 /** Guardar artículos y blogs (2.0): artículo completo y portadas, con la pulsación larga para guardar una noticia. */
 private val WEB_STEP = R.string.onboarding_web_title to R.string.onboarding_web_body
 
+/** Rescatado (D-074): la página trae el interruptor, que viene apagado. */
+private val RESCUE_STEP = R.string.onboarding_rescue_title to R.string.onboarding_rescue_body
+
 /** Traducir en el móvil (D-050): la última página, en todas las builds. */
 private val TRANSLATE_STEP = R.string.onboarding_translate_title to R.string.onboarding_translate_body
 
@@ -98,15 +103,19 @@ private val TRANSLATE_STEP = R.string.onboarding_translate_title to R.string.onb
  * [onDone] tanto al acabar como al saltar.
  */
 @Composable
-fun OnboardingScreen(onDone: () -> Unit, updaterOnly: Boolean = false, translationOnly: Boolean = false, webOnly: Boolean = false) {
+fun OnboardingScreen(
+    onDone: () -> Unit, updaterOnly: Boolean = false, translationOnly: Boolean = false, webOnly: Boolean = false,
+    rescueOnly: Boolean = false, settings: com.d4vram.feedvault.AppSettings? = null,
+) {
     val cs = MaterialTheme.colorScheme
-    val single = updaterOnly || translationOnly || webOnly
+    val single = updaterOnly || translationOnly || webOnly || rescueOnly
     val steps = when {
         updaterOnly -> listOf(UPDATE_STEP)
         translationOnly -> listOf(TRANSLATE_STEP)
         webOnly -> listOf(WEB_STEP)
-        BuildConfig.SELF_UPDATE -> STEPS + WEB_STEP + UPDATE_STEP + TRANSLATE_STEP
-        else -> STEPS + WEB_STEP + TRANSLATE_STEP
+        rescueOnly -> listOf(RESCUE_STEP)
+        BuildConfig.SELF_UPDATE -> STEPS + WEB_STEP + RESCUE_STEP + UPDATE_STEP + TRANSLATE_STEP
+        else -> STEPS + WEB_STEP + RESCUE_STEP + TRANSLATE_STEP
     }
     val pager = rememberPagerState { steps.size }
     val scope = rememberCoroutineScope()
@@ -121,7 +130,8 @@ fun OnboardingScreen(onDone: () -> Unit, updaterOnly: Boolean = false, translati
                     // Solo se anima la página visible: las de al lado se quedan quietas (batería).
                     val active = pager.currentPage == page
                     if (steps[page] == UPDATE_STEP) UpdateIllustration(active) else if (steps[page] == TRANSLATE_STEP) TranslateIllustration(active)
-                    else if (steps[page] == WEB_STEP) WebIllustration(active) else when (page) {
+                    else if (steps[page] == WEB_STEP) WebIllustration(active)
+                    else if (steps[page] == RESCUE_STEP) RescueIllustration(settings) else when (page) {
                         0 -> ShareIllustration(active)
                         1 -> TideIllustration(active)
                         2 -> PrivacyIllustration(active)
@@ -517,6 +527,27 @@ private fun WebIllustration(active: Boolean) {
                         Text(stringResource(R.string.reader_front_page_save), style = MaterialTheme.typography.labelLarge)
                     }
                 }
+            }
+        }
+    }
+}
+
+/** El sello tal como sale en el lector y, debajo, el interruptor de «Comprobar al abrir» (apagado por defecto). */
+@Composable
+private fun RescueIllustration(settings: com.d4vram.feedvault.AppSettings?) {
+    val cs = MaterialTheme.colorScheme
+    Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        com.d4vram.feedvault.ui.components.RescuedSeal(com.d4vram.feedvault.model.Network.X, System.currentTimeMillis())
+        if (settings != null) {
+            val rescue by settings.rescue.collectAsStateWithLifecycle()
+            Row(
+                Modifier.fillMaxWidth().background(cs.surfaceContainerLow, RoundedCornerShape(20.dp))
+                    .toggleable(rescue.onOpen, role = androidx.compose.ui.semantics.Role.Switch) { settings.setRescue(rescue.copy(onOpen = it)) }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(stringResource(R.string.settings_rescue_on_open), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                androidx.compose.material3.Switch(checked = rescue.onOpen, onCheckedChange = null)
             }
         }
     }

@@ -6,12 +6,12 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * v1: el esquema de siempre. v2: el de OpenCode (columna `Post.isStory`), que llegó a la app diaria de Brian y no
+ * v1: el esquema de siempre. v2: el de OpenCode (columna `Post.isStory`), que llegó a instalaciones reales y no
  * está en `main`. v3: el mismo esquema que v1, para que ambas lleguen al mismo sitio sin perder nada (D-025).
  */
 @Database(
     entities = [Post::class, Media::class, Category::class, Tag::class, PostTagCrossRef::class, PostFts::class],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class FeedVaultDatabase : RoomDatabase() {
@@ -110,6 +110,14 @@ abstract class FeedVaultDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE `Post` ADD COLUMN `snoozedUntil` INTEGER")
         }
 
-        val MIGRATIONS = arrayOf(MIGRATION_1_3, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+        /** v8: Rescatado. NULL en las dos = sin comprobar: los posts que ya había no salen como rescatados. */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `Post` ADD COLUMN `goneAt` INTEGER")
+                db.execSQL("ALTER TABLE `Post` ADD COLUMN `checkedAt` INTEGER")
+            }
+        }
+
+        val MIGRATIONS = arrayOf(MIGRATION_1_3, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
     }
 }

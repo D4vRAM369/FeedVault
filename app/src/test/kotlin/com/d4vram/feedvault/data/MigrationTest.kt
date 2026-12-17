@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Bases v1 (la de siempre) y v2 (la de OpenCode, en la diaria de Brian) llegan a v3 sin perder posts, medios ni búsqueda. */
+/** Bases v1 (la de siempre) y v2 (la de OpenCode, ya instalada en móviles) llegan a v3 sin perder posts, medios ni búsqueda. */
 @RunWith(RobolectricTestRunner::class)
 class MigrationTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
@@ -55,7 +55,7 @@ class MigrationTest {
             .addMigrations(*migrations).allowMainThreadQueries().build()
         try {
             val dao = db.postDao()
-            assertEquals(7, db.openHelper.readableDatabase.version)
+            assertEquals(8, db.openHelper.readableDatabase.version)
             assertEquals(2, dao.search("gatito").size) // el índice FTS sigue lleno
             assertEquals(1, dao.mediaFor(1).size) // los medios no se borran en cascada
             db.openHelper.writableDatabase.execSQL("PRAGMA foreign_keys = ON")
@@ -67,8 +67,11 @@ class MigrationTest {
                 assertTrue("flair" in columns)
                 assertTrue("trashedAt" in columns)
                 assertTrue("snoozedUntil" in columns)
+                assertTrue("goneAt" in columns)
+                assertTrue("checkedAt" in columns)
             }
             assertEquals(null, dao.getById(1)?.snoozedUntil) // nada queda aplazado en Marea
+            assertEquals(null, dao.getById(1)?.goneAt) // ni marcado como Rescatado sin comprobar
             dao.getById(2)?.let { dao.update(it.copy(title = "perrito")) } // los triggers FTS siguen funcionando
             assertEquals(1, dao.search("perrito").size)
         } finally {
@@ -85,6 +88,9 @@ class MigrationTest {
     /** v6 → v7: los posts que ya había no quedan aplazados en Marea. */
     @Test fun v6_posts_are_not_snoozed() = migrateAndCheck(6)
 
+    /** v7 → v8: los posts que ya había no salen como Rescatados ni comprobados. */
+    @Test fun v7_posts_are_not_rescued() = migrateAndCheck(7)
+
     @Test fun v4_gets_an_empty_flair() = migrateAndCheck(4)
 
     @Test fun v2_from_opencode_reaches_v3_keeping_posts_media_and_search() = migrateAndCheck(2)
@@ -100,6 +106,7 @@ class MigrationTest {
         FeedVaultDatabase.MIGRATION_4_5,
         FeedVaultDatabase.MIGRATION_5_6,
         FeedVaultDatabase.MIGRATION_6_7,
+        FeedVaultDatabase.MIGRATION_7_8,
     )
 
     /** v4 → v5 limpia los enlaces de Quora ya guardados; si dos quedarían iguales, el segundo se deja como estaba. */

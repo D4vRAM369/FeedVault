@@ -888,7 +888,28 @@
     <string name="whats_new_ok">Entendido</string>
     <string name="whats_new_notice_label">AVISO:</string>
     <string name="whats_new_notice">Si encuentras algún problema, o algo que mejorar o arreglar, contacta con el desarrollador por %1$s o abre un issue en %2$s.</string>
+    <!-- Rescatado (D-074) -->
+    <string name="rescue_title">Rescatado</string>
+    <string name="rescue_seal_body">Ya no está disponible en %1$s, pero tú lo tienes.</string>
+    <string name="rescue_seal_since">Desaparecido desde el %1$s</string>
+    <string name="onboarding_rescue_title">Rescatado</string>
+    <string name="onboarding_rescue_body">Los posts se borran y las cuentas desaparecen. Actívalo y FeedVault te avisará cuando un post guardado ya no esté en su red: tu copia lleva un sello. Para comprobarlo, FeedVault pregunta a la red por ese post, igual que si abrieras su enlace. Por eso viene apagado: tú decides.</string>
+    <string name="tip_rescue_body">Activa Ajustes → Rescatado y los posts que desaparezcan de su red llevarán un sello, con el filtro «Rescatados» en la biblioteca. Solo se comprueban X, Bluesky, Mastodon, YouTube y páginas web, como mucho una vez por semana por post, directamente con cada red: nada pasa por terceros.</string>
+    <string name="filter_rescued">Rescatados (%1$d)</string>
+    <plurals name="rescue_notice_title">
+        <item quantity="one">%1$d post ya no está disponible</item>
+        <item quantity="many">%1$d posts ya no están disponibles</item>
+        <item quantity="other">%1$d posts ya no están disponibles</item>
+    </plurals>
+    <string name="rescue_notice_body">Tú los tienes. Toca para verlos.</string>
+    <string name="settings_rescue_body">Un sello cuando un post guardado desaparece de su red</string>
+    <string name="settings_rescue_on_open">Comprobar al abrir</string>
+    <string name="settings_rescue_on_open_body">Al abrir un post o verlo en Marea, mira si el original sigue ahí, como mucho una vez por semana. Es como abrir el enlace: la red sabe que alguien lo ha consultado.</string>
+    <string name="settings_rescue_weekly">Repaso semanal</string>
+    <string name="settings_rescue_weekly_body">Una vez por semana, con wifi y cargando, comprueba todos tus guardados y te avisa si alguno ya no está.</string>
+    <string name="settings_rescue_privacy">El repaso semanal pregunta a cada red por tus posts guardados, poco a poco. Nada pasa por servidores de FeedVault: no los hay. Los dos vienen apagados. Reddit, Instagram, TikTok, Facebook, Threads, Pinterest y Quora no se comprueban nunca: sin sesión no dan una respuesta clara.</string>
     <string-array name="whats_new_new">
+        <item>Rescatado (opcional): si un post guardado desaparece de X, Bluesky, Mastodon, YouTube o su web, tu copia lleva un sello y lo encuentras en el filtro «Rescatados». Actívalo en Ajustes → Rescatado.</item>
         <item>Marea, a tu medida: «Luego» aparta un post unos días (mantenlo pulsado para elegir cuándo), «Traer otra marea» añade otra tanda al terminar, y en Ajustes → Marea eliges cuántos posts, qué vuelve, qué categorías entran y qué días te avisa.</item>
         <item>Guarda fotos y GIF del post como archivo en la carpeta que elijas, igual que los vídeos.</item>
         <item>Artículos completos de blogs y periódicos: compártelos y FeedVault guarda el texto, con títulos, listas e imágenes, sin menús ni anuncios. Las webs con muro de pago, inicio de sesión o protección antibots guardan solo el enlace y el título.</item>

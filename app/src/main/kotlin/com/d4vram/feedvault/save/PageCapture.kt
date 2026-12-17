@@ -64,7 +64,7 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
         fun supports(network: Network) = network == Network.REDDIT || network == Network.THREADS || network == Network.QUORA
 
         /**
-         * Pulsa «Rechazar cookies no necesarias» si está a la vista. Solo X: Brian lo pide siempre ahí y es la opción
+         * Pulsa «Rechazar cookies no necesarias» si está a la vista. Solo X: ahí siempre aparece y es la opción
          * más privada. Quora no: allí la elección se le deja al usuario y se recuerda (errores #23–#25).
          */
         fun consentScript(network: Network): String? = if (network != Network.X) null else

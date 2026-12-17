@@ -212,6 +212,7 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                     }
                 }
             }
+            post.goneAt?.let { com.d4vram.feedvault.ui.components.RescuedSeal(post.network, it) }
         }
 
         // Medios con marca «📷 N»/«🎬 N» en el texto (InlineMedia) van en su sitio; arriba, solo el resto (portada…).

@@ -74,7 +74,7 @@ import kotlinx.coroutines.launch
  * (vídeo, Wi‑Fi, calidad, recordatorio) se ve pero desactivado, con «Próximamente».
  */
 @Composable
-fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: () -> Unit, onIntro: () -> Unit, onAbout: () -> Unit, onTips: () -> Unit, onCompression: () -> Unit, onStorage: () -> Unit, onTranslation: () -> Unit = {}, onMarea: () -> Unit = {}) {
+fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: () -> Unit, onIntro: () -> Unit, onAbout: () -> Unit, onTips: () -> Unit, onCompression: () -> Unit, onStorage: () -> Unit, onTranslation: () -> Unit = {}, onMarea: () -> Unit = {}, onRescue: () -> Unit = {}) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     val settings = container.settings
@@ -126,6 +126,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
 
             SectionLabel(R.string.nav_marea)
             NavRow(R.drawable.ic_waves, stringResource(R.string.nav_marea), stringResource(R.string.settings_marea_body), onClick = onMarea)
+            NavRow(R.drawable.ic_history, stringResource(R.string.rescue_title), stringResource(R.string.settings_rescue_body), onClick = onRescue)
 
             SectionLabel(R.string.settings_storage)
             StorageBlock(storage, saves)

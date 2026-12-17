@@ -73,7 +73,7 @@ import com.d4vram.feedvault.ui.marea.MareaViewModel
 private enum class Tab { LIBRARY, MAREA, SEARCH }
 
 /** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
-private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, TRASH, STORAGE, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO, WEB_INTRO, MAREA_SETTINGS }
+private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, TRASH, STORAGE, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO, WEB_INTRO, MAREA_SETTINGS, RESCUE_SETTINGS, RESCUE_INTRO }
 
 private val OverlaySaver = Saver<List<Overlay>, String>(
     save = { list -> list.joinToString(",") { it.name } },
@@ -85,7 +85,7 @@ private val OverlaySaver = Saver<List<Overlay>, String>(
  * navigation-compose; si crecen las pantallas (ajustes, categorías, Marea), se migra.
  */
 @Composable
-fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea: Boolean = false) {
+fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea: Boolean = false, showRescued: Boolean = false) {
     val context = LocalContext.current
     var tab by rememberSaveable { mutableStateOf(if (startOnMarea) Tab.MAREA else Tab.LIBRARY) }
     var readerId by rememberSaveable { mutableStateOf(openPost) }
@@ -105,6 +105,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
             if (!container.settings.translationIntroSeen && Overlay.TRANSLATION_INTRO !in overlays) overlays = listOf(Overlay.TRANSLATION_INTRO) + overlays
             // Y la de guardar cualquier web (2.0), debajo de las anteriores.
             if (!container.settings.webIntroSeen && Overlay.WEB_INTRO !in overlays) overlays = listOf(Overlay.WEB_INTRO) + overlays
+            if (!container.settings.rescueIntroSeen && Overlay.RESCUE_INTRO !in overlays) overlays = listOf(Overlay.RESCUE_INTRO) + overlays
         }
     }
     val push: (Overlay) -> Unit = { overlays = overlays + it }
@@ -127,12 +128,14 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
     val library: LibraryViewModel = viewModel(factory = viewModelFactory {
         initializer { LibraryViewModel(container.postDao, container.vaultRepository, container.saveRepository, container.settings) }
     })
+    // Aviso semanal de Rescatado: abre la Biblioteca con su filtro.
+    androidx.compose.runtime.LaunchedEffect(showRescued) { if (showRescued) library.showRescued() }
     val search: SearchViewModel = viewModel(factory = viewModelFactory {
         initializer { SearchViewModel(container.postDao, container.recentSearches) }
     })
 
     val marea: MareaViewModel = viewModel(factory = viewModelFactory {
-        initializer { MareaViewModel(container.postDao, container.organizeRepository, container.vaultRepository, container.settings) }
+        initializer { MareaViewModel(container.postDao, container.organizeRepository, container.vaultRepository, container.settings, rescue = container.rescue) }
     })
     val letGoDone = stringResource(R.string.marea_let_go_done)
     val resources = androidx.compose.ui.platform.LocalContext.current.resources
@@ -169,7 +172,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
         if (id != null) {
             BackHandler { readerId = null }
             val vm: ReaderViewModel = viewModel(key = "reader-$id", factory = viewModelFactory {
-                initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository, container.workManager, container.translation) }
+                initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository, container.workManager, container.translation, container.rescue) }
             })
             val ui by vm.ui.collectAsStateWithLifecycle()
             ReaderScreen(
@@ -197,7 +200,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                 )
                 Overlay.SETTINGS -> SettingsScreen(
                     container, onBack = pop,
-                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) }, onTips = { push(Overlay.TIPS) }, onStorage = { push(Overlay.STORAGE) }, onCompression = { push(Overlay.COMPRESSION) }, onTranslation = { push(Overlay.TRANSLATION) }, onMarea = { push(Overlay.MAREA_SETTINGS) },
+                    onCategories = { push(Overlay.CATEGORIES) }, onIntro = { push(Overlay.ONBOARDING) }, onAbout = { push(Overlay.ABOUT) }, onTips = { push(Overlay.TIPS) }, onStorage = { push(Overlay.STORAGE) }, onCompression = { push(Overlay.COMPRESSION) }, onTranslation = { push(Overlay.TRANSLATION) }, onMarea = { push(Overlay.MAREA_SETTINGS) }, onRescue = { push(Overlay.RESCUE_SETTINGS) },
                 )
                 Overlay.ABOUT -> AboutScreen(onBack = pop)
                 Overlay.TIPS -> com.d4vram.feedvault.ui.settings.TipsScreen(onBack = pop)
@@ -205,8 +208,10 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                 Overlay.TRASH -> com.d4vram.feedvault.ui.settings.TrashScreen(container, pop)
                 Overlay.COMPRESSION -> com.d4vram.feedvault.ui.settings.CompressionScreen(container, onBack = pop)
                 Overlay.MAREA_SETTINGS -> com.d4vram.feedvault.ui.settings.MareaSettingsScreen(container, onBack = pop)
+                Overlay.RESCUE_SETTINGS -> com.d4vram.feedvault.ui.settings.RescueSettingsScreen(container, onBack = pop)
+                Overlay.RESCUE_INTRO -> OnboardingScreen(onDone = { container.settings.rescueIntroSeen = true; pop() }, rescueOnly = true, settings = container.settings)
                 Overlay.TRANSLATION -> com.d4vram.feedvault.ui.settings.TranslationScreen(container, onBack = pop)
-                Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; container.settings.updaterIntroSeen = true; container.settings.translationIntroSeen = true; container.settings.webIntroSeen = true; pop() })
+                Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; container.settings.updaterIntroSeen = true; container.settings.translationIntroSeen = true; container.settings.webIntroSeen = true; container.settings.rescueIntroSeen = true; pop() }, settings = container.settings)
                 Overlay.WEB_INTRO -> OnboardingScreen(onDone = { container.settings.webIntroSeen = true; pop() }, webOnly = true)
                 Overlay.TRANSLATION_INTRO -> OnboardingScreen(onDone = { container.settings.translationIntroSeen = true; pop() }, translationOnly = true)
                 Overlay.UPDATER_INTRO -> OnboardingScreen(onDone = { container.settings.updaterIntroSeen = true; pop() }, updaterOnly = true)
@@ -224,7 +229,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                             LibraryScreen(
                                 container, state = state, grid = grid, library = library, actions = postActions,
                                 onToggleLayout = library::toggleLayout, onClearFilters = library::clearFilters,
-                                onToggleFavorites = library::toggleFavorites, onToggleArchived = library::toggleArchived, onToggleIncomplete = library::toggleIncomplete, onNetwork = library::setNetwork,
+                                onToggleFavorites = library::toggleFavorites, onToggleArchived = library::toggleArchived, onToggleIncomplete = library::toggleIncomplete, onToggleRescued = library::toggleRescued, onNetwork = library::setNetwork,
                                 onTag = library::setTag, onCategory = library::toggleCategory,
                                 onCategories = { push(Overlay.CATEGORIES) }, onSettings = { push(Overlay.SETTINGS) },
                                 contentPadding = padding, notify = notify,

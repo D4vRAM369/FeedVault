@@ -55,6 +55,7 @@ class MareaViewModel(
     private val vault: VaultRepository,
     private val settings: AppSettings,
     private val zone: ZoneId = ZoneId.systemDefault(),
+    private val rescue: com.d4vram.feedvault.save.Rescue? = null,
 ) : ViewModel() {
     private val today = LocalDate.now(zone)
     private val categoryId = MutableStateFlow<Long?>(null)
@@ -105,7 +106,10 @@ class MareaViewModel(
 
     /** Cuenta como apertura la primera vez que se ve cada post en esta visita. */
     fun seen(postId: Long) {
-        if (opened.add(postId)) viewModelScope.launch { vault.markOpened(postId) }
+        if (opened.add(postId)) viewModelScope.launch {
+            vault.markOpened(postId)
+            rescue?.checkOnOpen(postId) // Rescatado: ¿sigue el original?
+        }
     }
 
     fun setFavorite(postId: Long, favorite: Boolean) = viewModelScope.launch { vault.setFavorite(postId, favorite) }

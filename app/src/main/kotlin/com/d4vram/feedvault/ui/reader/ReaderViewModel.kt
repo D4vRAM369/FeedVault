@@ -51,12 +51,15 @@ class ReaderViewModel(
     private val saver: SaveRepository,
     private val workManager: WorkManager,
     translation: com.d4vram.feedvault.translate.Translation? = null,
+    rescue: com.d4vram.feedvault.save.Rescue? = null,
 ) : ViewModel() {
     /** «Traducir» del lector (null en tests que no lo usan). */
     val translator = translation?.let { ReaderTranslation(it, viewModelScope) }
 
     init {
         viewModelScope.launch { vault.markOpened(postId) }
+        // Rescatado: ¿sigue el original? En segundo plano; si cambia, el lector lo ve por el Flow del post.
+        rescue?.let { r -> viewModelScope.launch { r.checkOnOpen(postId) } }
     }
 
     private val post = postDao.observeWithMedia(postId)

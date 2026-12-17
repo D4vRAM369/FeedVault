@@ -849,7 +849,27 @@
     <string name="whats_new_notice_label">NOTICE:</string>
     <string name="whats_new_notice_telegram" translatable="false">Telegram</string>
     <string name="whats_new_notice_github" translatable="false">GitHub</string>
+    <!-- Rescatado (D-074) -->
+    <string name="rescue_title">Rescued</string>
+    <string name="rescue_seal_body">No longer available on %1$s, but you have it.</string>
+    <string name="rescue_seal_since">Gone since %1$s</string>
+    <string name="onboarding_rescue_title">Rescued</string>
+    <string name="onboarding_rescue_body">Posts get deleted and accounts disappear. Turn this on and FeedVault will tell you when a saved post is gone from its network: your copy gets a seal. To check, FeedVault asks the network about that post, just like opening its link. That is why it starts off: you decide.</string>
+    <string name="tip_rescue_body">Turn on Settings → Rescued and posts that disappear from their network get a seal, with a “Rescued” filter in the library. Only X, Bluesky, Mastodon, YouTube and web pages are checked, at most once a week per post, straight to each network: nothing goes through anyone else.</string>
+    <string name="filter_rescued">Rescued (%1$d)</string>
+    <plurals name="rescue_notice_title">
+        <item quantity="one">%1$d post is no longer available</item>
+        <item quantity="other">%1$d posts are no longer available</item>
+    </plurals>
+    <string name="rescue_notice_body">You have them. Tap to see them.</string>
+    <string name="settings_rescue_body">A seal when a saved post disappears from its network</string>
+    <string name="settings_rescue_on_open">Check when opening</string>
+    <string name="settings_rescue_on_open_body">When you open a post or see it in Marea, check whether the original is still there, at most once a week. It is like opening the link: the network knows someone looked it up.</string>
+    <string name="settings_rescue_weekly">Weekly check</string>
+    <string name="settings_rescue_weekly_body">Once a week, on Wi-Fi and while charging, check all your saves and get a notice if any is gone.</string>
+    <string name="settings_rescue_privacy">The weekly check asks each network about your saved posts, a few at a time. Nothing goes through FeedVault servers: there are none. Both are off by default. Reddit, Instagram, TikTok, Facebook, Threads, Pinterest and Quora are never checked: without signing in they give no clear answer.</string>
     <string-array name="whats_new_new">
+        <item>Rescued (optional): if a saved post disappears from X, Bluesky, Mastodon, YouTube or its website, your copy gets a seal and shows up under the “Rescued” filter. Turn it on in Settings → Rescued.</item>
         <item>Marea, your way: “Later” sets a post aside for a few days (long-press it to choose when), “Bring another tide” adds another batch when you finish, and in Settings → Marea you choose how many posts, what comes back, which categories take part and which days it reminds you.</item>
         <item>Save a post’s photos and GIFs as files in the folder you choose, like videos.</item>
         <item>Full articles from blogs and news sites: share one and FeedVault keeps the text, with headings, lists and images, without menus or ads. Sites with a paywall, sign-in or anti-bot protection keep only the link and the title.</item>

@@ -28,7 +28,7 @@ class RedditOAuthTest {
         prefs.edit().clear().commit()
         server.start()
         val base = server.url("/").toString().trimEnd('/')
-        auth = RedditAuth(Http.client(), "CLIENT", prefs, RedditAuth.userAgent("1.2.3", "brian"), tokenUrl = "$base/api/v1/access_token", now = { clock })
+        auth = RedditAuth(Http.client(), "CLIENT", prefs, RedditAuth.userAgent("1.2.3", "someone"), tokenUrl = "$base/api/v1/access_token", now = { clock })
         extractor = RedditExtractor(Http.client(), base, auth, oauthUrl = base)
     }
     @After fun tearDown() = server.shutdown()
@@ -46,11 +46,11 @@ class RedditOAuthTest {
         val body = tokenReq.body.readUtf8()
         assertTrue(body, body.startsWith("grant_type=https%3A%2F%2Foauth.reddit.com%2Fgrants%2Finstalled_client&device_id="))
         assertEquals(24, body.substringAfter("device_id=").length)
-        assertEquals("android:io.github.d4vram369.feedvault:v1.2.3 (by /u/brian)", tokenReq.getHeader("User-Agent"))
+        assertEquals("android:io.github.d4vram369.feedvault:v1.2.3 (by /u/someone)", tokenReq.getHeader("User-Agent"))
         val listing = server.takeRequest()
         assertEquals("/comments/abc?raw_json=1&limit=1&depth=1", listing.path)
         assertEquals("Bearer T1", listing.getHeader("Authorization"))
-        assertEquals("android:io.github.d4vram369.feedvault:v1.2.3 (by /u/brian)", listing.getHeader("User-Agent"))
+        assertEquals("android:io.github.d4vram369.feedvault:v1.2.3 (by /u/someone)", listing.getHeader("User-Agent"))
     }
 
     @Test fun token_is_cached_until_it_expires_and_device_id_is_kept() = runTest {

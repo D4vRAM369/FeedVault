@@ -79,6 +79,9 @@ fun TipsScreen(onBack: () -> Unit) {
                 Link(R.string.tip_update_link, REPO_URL, R.drawable.ic_github)
             }
             if (StoreCapabilities.SHOW_STORY_TIP) StoriesTip()
+            TipCard(R.drawable.ic_history, R.string.rescue_title) {
+                Text(stringResource(R.string.tip_rescue_body), style = MaterialTheme.typography.bodyMedium)
+            }
             TipCard(R.drawable.ic_share, R.string.tip_files_title) {
                 Text(stringResource(R.string.tip_files_body), style = MaterialTheme.typography.bodyMedium)
             }

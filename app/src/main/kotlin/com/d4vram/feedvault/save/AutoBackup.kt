@@ -27,7 +27,7 @@ import kotlinx.coroutines.withContext
  * Copia automática (.zip, como «Exportar copia») a una carpeta que el usuario eligió con SAF.
  * Rotación: se escribe la nueva y, SOLO si salió bien, se borran las más viejas hasta dejar [AutoBackupSettings.keep].
  * Solo se tocan archivos con el prefijo [PREFIX]: nada que el usuario tenga en esa carpeta corre peligro.
- * ponytail: sin cifrar. Cifrarla pediría guardar la contraseña en el móvil (Keystore); añadir si Brian lo pide.
+ * ponytail: sin cifrar. Cifrarla pediría guardar la contraseña en el móvil (Keystore); añadir si hace falta.
  */
 object AutoBackup {
     private const val WORK = "auto-backup"

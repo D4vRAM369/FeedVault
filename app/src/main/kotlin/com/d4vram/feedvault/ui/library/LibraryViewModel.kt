@@ -34,11 +34,13 @@ data class LibraryFilters(
     val archivedOnly: Boolean = false,
     /** Solo lo que no quedó como copia completa (PARCIAL o FALLIDO), para reintentarlo mientras el original siga en línea. */
     val incompleteOnly: Boolean = false,
+    /** Solo los Rescatados: el original ya no está disponible (D-074). ponytail: no se recuerda al cerrar la app. */
+    val rescuedOnly: Boolean = false,
 ) {
     /** Sin el filtro de etiqueta si esa etiqueta ya no está en ningún post (se borró o se quitó de todos). */
     fun withExistingTag(taggedIds: Set<Long>): LibraryFilters = if (tagId == null || tagId in taggedIds) this else copy(tagId = null)
 
-    val any: Boolean get() = favoritesOnly || network != null || tagId != null || categoryId != null || archivedOnly || incompleteOnly
+    val any: Boolean get() = favoritesOnly || network != null || tagId != null || categoryId != null || archivedOnly || incompleteOnly || rescuedOnly
 
     companion object {
         /** [categoryId] especial: los posts sin categoría (Room nunca da ids negativos). */
@@ -63,6 +65,8 @@ data class LibraryState(
     val mediaBytes: Long,
     val archivedCount: Int = 0,
     val incompleteCount: Int = 0,
+    /** Rescatados fuera del archivo: el chip solo sale si hay alguno. */
+    val rescuedCount: Int = 0,
     val uncategorizedCount: Int = 0,
     val sort: LibrarySort = LibrarySort.RECENT_FIRST,
 )
@@ -72,6 +76,7 @@ fun List<PostUi>.filteredBy(filters: LibraryFilters, tagsByPost: Map<Long, Set<L
     item.post.archived == filters.archivedOnly &&
         (!filters.favoritesOnly || item.post.favorite) &&
         (!filters.incompleteOnly || item.incomplete) &&
+        (!filters.rescuedOnly || item.post.goneAt != null) &&
         (filters.network == null || item.post.network == filters.network) &&
         (filters.categoryId == null || item.post.categoryId == filters.categoryId.takeUnless { it == LibraryFilters.UNCATEGORIZED }) &&
         (filters.tagId == null || tagsByPost[item.id]?.contains(filters.tagId) == true)
@@ -167,6 +172,7 @@ class LibraryViewModel(
             total = all.count { !it.post.archived },
             archivedCount = all.count { it.post.archived },
             incompleteCount = all.count { it.incomplete && !it.post.archived },
+            rescuedCount = all.count { it.post.goneAt != null && !it.post.archived },
             uncategorizedCount = all.count { it.post.categoryId == null && !it.post.archived },
             posts = ordered,
             categories = categories,
@@ -184,6 +190,9 @@ class LibraryViewModel(
     fun toggleFavorites() = filters.update { it.copy(favoritesOnly = !it.favoritesOnly) }
     fun toggleArchived() = filters.update { it.copy(archivedOnly = !it.archivedOnly) }
     fun toggleIncomplete() = filters.update { it.copy(incompleteOnly = !it.incompleteOnly) }
+    fun toggleRescued() = filters.update { it.copy(rescuedOnly = !it.rescuedOnly) }
+    /** Desde el aviso semanal de Rescatado. */
+    fun showRescued() = filters.update { LibraryFilters(rescuedOnly = true) }
     fun setNetwork(network: Network?) = filters.update { it.copy(network = network) }
     fun setTag(tagId: Long?) = filters.update { it.copy(tagId = tagId) }
     fun toggleCategory(id: Long) = filters.update { it.copy(categoryId = if (it.categoryId == id) null else id) }

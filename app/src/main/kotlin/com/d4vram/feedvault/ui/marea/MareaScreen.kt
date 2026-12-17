@@ -249,6 +249,7 @@ private fun MareaPage(
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
+            if (post.goneAt != null) com.d4vram.feedvault.ui.components.RescuedBadge()
             NetworkBadge(post.network)
         }
         // Declarado antes de la portada: al desplegar el texto, la portada se encoge para dejarle sitio.

@@ -49,6 +49,10 @@ data class Post(
     val trashedAt: Long? = null,
     /** «Otra vez más tarde» en Marea (M2): no vuelve antes de este instante; al llegar, tiene prioridad. Room v7. */
     val snoozedUntil: Long? = null,
+    /** Rescatado: cuándo dijo la red por primera vez que el original ya no está disponible. null = vivo o sin comprobar. Room v8. */
+    val goneAt: Long? = null,
+    /** Última comprobación del original con respuesta clara (sigue o ya no está). Sirve para no repetir antes de 7 días. Room v8. */
+    val checkedAt: Long? = null,
 )
 
 @Entity(

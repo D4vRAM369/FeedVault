@@ -32,6 +32,9 @@ data class Appearance(
 /** Vídeos siempre se intentan guardar; [wifiOnly] permite esperar al wifi (D-028). */
 data class VideoSettings(val wifiOnly: Boolean = false)
 
+/** Rescatado (D-074): comprobar el original al abrir y repaso semanal. Los dos apagados: cada uno avisa a la red de que ese post se abre o se guarda. */
+data class RescueSettings(val onOpen: Boolean = false, val weekly: Boolean = false)
+
 /** Compresión: [maxHeight] tope de los vídeos que baja yt-dlp (720/480/360); [onSave] = recomprimir a HEVC al guardar. */
 data class CompressionSettings(val maxHeight: Int = 720, val onSave: Boolean = false) {
     companion object { val HEIGHTS = listOf(720, 480, 360) }
@@ -126,6 +129,14 @@ class AppSettings(private val prefs: SharedPreferences) {
         _video.value = value
     }
 
+    private val _rescue = MutableStateFlow(RescueSettings(prefs.getBoolean(RESCUE_ON_OPEN, false), prefs.getBoolean(RESCUE_WEEKLY, false)))
+    val rescue: StateFlow<RescueSettings> = _rescue.asStateFlow()
+
+    fun setRescue(value: RescueSettings) {
+        prefs.edit().putBoolean(RESCUE_ON_OPEN, value.onOpen).putBoolean(RESCUE_WEEKLY, value.weekly).apply()
+        _rescue.value = value
+    }
+
     private val _compression = MutableStateFlow(
         CompressionSettings(
             // Valor raro (copia, versión futura) → 720, nunca un -S inválido para yt-dlp.
@@ -169,6 +180,10 @@ class AppSettings(private val prefs: SharedPreferences) {
         set(value) = prefs.edit().putBoolean(UPDATER_INTRO, value).apply()
 
     /** Página «Guarda cualquier web» (2.0) vista: quien ya hizo la introducción la ve una vez al actualizar. */
+    var rescueIntroSeen: Boolean
+        get() = prefs.getBoolean(RESCUE_INTRO, false)
+        set(value) = prefs.edit().putBoolean(RESCUE_INTRO, value).apply()
+
     var webIntroSeen: Boolean
         get() = prefs.getBoolean(WEB_INTRO, false)
         set(value) = prefs.edit().putBoolean(WEB_INTRO, value).apply()
@@ -259,6 +274,7 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val UPDATER_INTRO = "updater_intro_seen"
         const val TRANSLATION_INTRO = "translation_intro_seen"
         const val WEB_INTRO = "web_intro_seen"
+        const val RESCUE_INTRO = "rescue_intro_seen"
         const val NOTES_SEEN = "notes_seen_version"
         const val MAREA_DAY = "marea_day"
         const val MAREA_IDS = "marea_ids"
@@ -271,6 +287,8 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val REMINDER_DAYS = "marea_reminder_days"
         const val ALL_DAYS = 0b1111111
         const val VIDEO_WIFI_ONLY = "video_wifi_only"
+        const val RESCUE_ON_OPEN = "rescue_on_open"
+        const val RESCUE_WEEKLY = "rescue_weekly"
         const val VIDEO_MAX_HEIGHT = "video_max_height"
         const val COMPRESS_ON_SAVE = "compress_on_save"
         const val AUTO_BACKUP = "auto_backup"

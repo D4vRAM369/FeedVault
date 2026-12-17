@@ -235,6 +235,7 @@ fun AuthorLine(item: PostUi) {
         item.context.forEach { Text(it, style = FeedVaultText.meta, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             NetworkBadge(item.post.network)
+            if (item.post.goneAt != null) RescuedBadge()
             Text(agoText(item.post.savedAt), style = FeedVaultText.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

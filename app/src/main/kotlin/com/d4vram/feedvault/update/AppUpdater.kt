@@ -181,7 +181,7 @@ class AppUpdater(
 
     /**
      * El APK es de esta misma app (mismo paquete) y está firmado con la misma clave que la instalada.
-     * En la Dev (paquete .dev, clave debug) siempre es false: nunca instala encima de la app diaria.
+     * En la Dev (paquete .dev, clave debug) siempre es false: nunca instala encima de la app normal.
      */
     private fun signerMatches(apk: File): Boolean {
         val pm = context.packageManager

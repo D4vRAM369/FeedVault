@@ -97,6 +97,7 @@ fun LibraryScreen(
     onToggleFavorites: () -> Unit,
     onToggleArchived: () -> Unit,
     onToggleIncomplete: () -> Unit,
+    onToggleRescued: () -> Unit,
     onNetwork: (Network?) -> Unit,
     onTag: (Long?) -> Unit,
     onCategory: (Long) -> Unit,
@@ -111,7 +112,7 @@ fun LibraryScreen(
     val currentSort by library.sortOrder.collectAsStateWithLifecycle()
     val selectionMode by library.selectionMode.collectAsStateWithLifecycle()
     val selectedIds by library.selected.collectAsStateWithLifecycle()
-    val header: @Composable () -> Unit = { LibraryHeader(state, grid, currentSort, { library.setSort(it) }, onToggleLayout, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onNetwork, onTag, onCategory, onCategories, onSettings) }
+    val header: @Composable () -> Unit = { LibraryHeader(state, grid, currentSort, { library.setSort(it) }, onToggleLayout, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onToggleRescued, onNetwork, onTag, onCategory, onCategories, onSettings) }
     // El inset superior va en el viewport fijo: dentro de contentPadding desaparecía al desplazar la lista.
     val scrollPadding = PaddingValues(
         top = 0.dp,
@@ -218,6 +219,7 @@ private fun LibraryHeader(
     onToggleFavorites: () -> Unit,
     onToggleArchived: () -> Unit,
     onToggleIncomplete: () -> Unit,
+    onToggleRescued: () -> Unit,
     onNetwork: (Network?) -> Unit,
     onTag: (Long?) -> Unit,
     onCategory: (Long) -> Unit,
@@ -275,7 +277,7 @@ private fun LibraryHeader(
             Text(stringResource(R.string.library_title), style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
             Text(subtitle(state), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (state != null && (state.total > 0 || state.archivedCount > 0)) FilterRow(state, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onNetwork, onTag, onCategory)
+        if (state != null && (state.total > 0 || state.archivedCount > 0)) FilterRow(state, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onToggleRescued, onNetwork, onTag, onCategory)
     }
 }
 
@@ -294,6 +296,7 @@ private fun FilterRow(
     onToggleFavorites: () -> Unit,
     onToggleArchived: () -> Unit,
     onToggleIncomplete: () -> Unit,
+    onToggleRescued: () -> Unit,
     onNetwork: (Network?) -> Unit,
     onTag: (Long?) -> Unit,
     onCategory: (Long) -> Unit,
@@ -317,6 +320,14 @@ private fun FilterRow(
                 FvChip(
                     stringResource(R.string.filter_incomplete, state.incompleteCount), selected = f.incompleteOnly, onClick = onToggleIncomplete,
                     leading = { FvIcon(R.drawable.ic_cloud_off, null, size = 18.dp) },
+                )
+            }
+        }
+        // Rescatados: solo si hay alguno (o el filtro está puesto, para poder quitarlo).
+        if (state.rescuedCount > 0 || f.rescuedOnly) {
+            item {
+                FvChip(
+                    "🛟 " + stringResource(R.string.filter_rescued, state.rescuedCount), selected = f.rescuedOnly, onClick = onToggleRescued,
                 )
             }
         }
