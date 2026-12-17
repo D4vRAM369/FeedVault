@@ -54,4 +54,9 @@ class HtmlMarkdownTest {
         val p = org.jsoup.Jsoup.parse("<p>Uno\n   dos<br>tres <br/> cuatro</p>").selectFirst("p")!!
         org.junit.Assert.assertEquals("Uno dos\ntres\ncuatro", p.textWithBreaks())
     }
+
+    // developer.android.com: cada <pre> va dentro de <devsite-code>, un elemento personalizado (error #110).
+    @Test fun `code inside a custom element keeps its line breaks`() = assertEquals(
+        "Antes:\n\n```\ndependencies {\n    def v = \"2\"\n}\n```",
+        md("<p>Antes:</p><div><devsite-code><pre><span>dependencies</span> {\n<span>    def</span> v = \"2\"\n}</pre></devsite-code></div>"))
 }

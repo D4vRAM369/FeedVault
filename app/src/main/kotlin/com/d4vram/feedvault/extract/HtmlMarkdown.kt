@@ -23,11 +23,16 @@ object HtmlMarkdown {
         val loose = StringBuilder()
         fun flush() { loose.toString().trim().takeIf { it.isNotEmpty() }?.let { out += it + "\n\n" }; loose.clear() }
         for (node in parent.childNodes()) {
-            if (node is Element && node.normalName() in BLOCKS) { flush(); out += block(node) } else loose.append(inline(node))
+            if (node is Element && node.isMarkdownBlock()) { flush(); out += block(node) } else loose.append(inline(node))
         }
         flush()
         return out
     }
+
+    // Un elemento personalizado (`<devsite-code>` de developer.android.com) lleva guion por norma HTML y suele envolver bloques:
+    // tratarlo como texto en línea colapsaba los saltos del `<pre>` que lleva dentro (error #110). No llamarlo `isBlock`: Jsoup ya
+    // tiene ese método en `Element` y un miembro gana siempre a una extensión con el mismo nombre.
+    private fun Element.isMarkdownBlock() = normalName() in BLOCKS || '-' in normalName()
 
     private fun block(el: Element): String = when (val tag = el.normalName()) {
         "p" -> inlineChildren(el).trim().let { if (it.isEmpty()) "" else it + "\n\n" }
