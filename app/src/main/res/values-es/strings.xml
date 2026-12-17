@@ -925,6 +925,8 @@
         <item>Artículos completos de blogs y periódicos: compártelos y FeedVault guarda el texto, con títulos, listas e imágenes, sin menús ni anuncios. Las webs con muro de pago, inicio de sesión o protección antibots guardan solo el enlace y el título.</item>
         <item>Artículos de X completos: título, texto con su formato, fotos y vídeos.</item>
         <item>Las portadas de periódicos y blogs se guardan como lista de noticias. Toca una para abrirla o mantenla pulsada para guardarla también en FeedVault.</item>
+        <item>Widget de Marea para la pantalla de inicio: cuántos posts te quedan hoy o, más ancho, el siguiente post con su foto y flechas para pasar de uno a otro.</item>
+        <item>«Tu semana»: un resumen en Marea de lo que guardaste, abriste y subrayaste, con un aviso opcional el domingo (Ajustes → Marea).</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Reddit: los posts de texto guardan también las imágenes que van dentro del texto, en su sitio, y los GIF de las galerías.</item>
@@ -932,6 +934,7 @@
     </string-array>
     <string-array name="whats_new_fixed">
         <item>Bluesky: los posts que comparten un enlace lo guardan, con su título y su miniatura.</item>
+        <item>Los bloques de código de las webs (como developer.android.com) conservan sus saltos de línea.</item>
     </string-array>
     <!-- Resumen semanal (D-078) -->
     <string name="week_title">Tu semana</string>

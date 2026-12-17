@@ -1,0 +1,5 @@
+Subrayados: marca frases con color y nota, y Marea te las devuelve.
+Widget de Marea y resumen «Tu semana».
+Comparte un post como imagen. Rescatado: sello si un post desaparece de su red.
+Artículos de blogs, periódicos y X completos, con imágenes.
+Guarda fotos y GIF como archivo. Más ajustes de Marea.

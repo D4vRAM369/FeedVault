@@ -885,6 +885,8 @@
         <item>Full articles from blogs and news sites: share one and FeedVault keeps the text, with headings, lists and images, without menus or ads. Sites with a paywall, sign-in or anti-bot protection keep only the link and the title.</item>
         <item>X articles saved in full: title, formatted text, photos and videos.</item>
         <item>Front pages of news sites and blogs are saved as a list of stories. Tap one to open it, or long-press it to save it in FeedVault too.</item>
+        <item>Marea home-screen widget: how many posts are left today or, wider, the next post with its photo and arrows to move between posts.</item>
+        <item>“Your week”: a summary in Marea of what you saved, opened and highlighted, with an optional Sunday reminder (Settings → Marea).</item>
     </string-array>
     <string-array name="whats_new_improved">
         <item>Reddit: text posts also keep the images inside the text, in place, and the GIFs in galleries.</item>
@@ -892,6 +894,7 @@
     </string-array>
     <string-array name="whats_new_fixed">
         <item>Bluesky: posts that share a link keep it, with its title and thumbnail.</item>
+        <item>Code blocks from websites (such as developer.android.com) keep their line breaks.</item>
     </string-array>
     <!-- Weekly summary (D-078) -->
     <string name="week_title">Your week</string>
