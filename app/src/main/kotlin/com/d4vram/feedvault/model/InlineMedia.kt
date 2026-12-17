@@ -12,7 +12,7 @@ object InlineMedia {
         data class Media(val index: Int) : Part
     }
 
-    private val MARK = Regex("""^[ \t]*(?:📷|🎬) (\d+)[ \t]*$""", RegexOption.MULTILINE)
+    val MARK = Regex("""^[ \t]*(?:📷|🎬) (\d+)[ \t]*$""", RegexOption.MULTILINE)
 
     /** Trocea el texto por las marcas que apuntan a un medio existente; las demás se quedan como texto. */
     fun split(text: String, mediaCount: Int): List<Part> {

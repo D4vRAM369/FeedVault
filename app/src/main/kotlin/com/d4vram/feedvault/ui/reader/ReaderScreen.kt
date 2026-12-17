@@ -133,7 +133,25 @@ private fun TopBar(item: PostUi?, actions: ReaderActions, onFavorite: (Boolean) 
                 { onFavorite(!fav) },
                 tint = if (fav) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            FvIconButton(R.drawable.ic_share, stringResource(R.string.action_share), { actions.share(item.post.originalUrl) })
+            // Compartir: el enlace (como siempre) o la tarjeta con el post como imagen.
+            var menu by remember { mutableStateOf(false) }
+            var card by remember { mutableStateOf(false) }
+            Box {
+                FvIconButton(R.drawable.ic_share, stringResource(R.string.action_share_menu), { menu = true })
+                androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_share)) },
+                        onClick = { menu = false; actions.share(item.post.originalUrl) },
+                        leadingIcon = { FvIcon(R.drawable.ic_share, null, size = 20.dp) },
+                    )
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(stringResource(R.string.card_share)) },
+                        onClick = { menu = false; card = true },
+                        leadingIcon = { FvIcon(R.drawable.ic_image, null, size = 20.dp) },
+                    )
+                }
+            }
+            if (card) ShareCardDialog(item) { card = false }
         }
     }
 }

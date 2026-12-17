@@ -908,7 +908,16 @@
     <string name="settings_rescue_weekly">Repaso semanal</string>
     <string name="settings_rescue_weekly_body">Una vez por semana, con wifi y cargando, comprueba todos tus guardados y te avisa si alguno ya no está.</string>
     <string name="settings_rescue_privacy">El repaso semanal pregunta a cada red por tus posts guardados, poco a poco. Nada pasa por servidores de FeedVault: no los hay. Los dos vienen apagados. Reddit, Instagram, TikTok, Facebook, Threads, Pinterest y Quora no se comprueban nunca: sin sesión no dan una respuesta clara.</string>
+    <!-- Tarjeta para compartir -->
+    <string name="action_share_menu">Compartir</string>
+    <string name="card_share">Compartir como imagen</string>
+    <string name="card_share_button">Compartir</string>
+    <string name="card_brand">Guardado en FeedVault</string>
+    <string name="card_style_paper">Papel</string>
+    <string name="card_style_tide">Marea</string>
+    <string name="card_style_post">Post</string>
     <string-array name="whats_new_new">
+        <item>Comparte un post como imagen: en el lector, Compartir → «Compartir como imagen», con tres estilos (Papel, Marea y Post).</item>
         <item>Rescatado (opcional): si un post guardado desaparece de X, Bluesky, Mastodon, YouTube o su web, tu copia lleva un sello y lo encuentras en el filtro «Rescatados». Actívalo en Ajustes → Rescatado.</item>
         <item>Marea, a tu medida: «Luego» aparta un post unos días (mantenlo pulsado para elegir cuándo), «Traer otra marea» añade otra tanda al terminar, y en Ajustes → Marea eliges cuántos posts, qué vuelve, qué categorías entran y qué días te avisa.</item>
         <item>Guarda fotos y GIF del post como archivo en la carpeta que elijas, igual que los vídeos.</item>

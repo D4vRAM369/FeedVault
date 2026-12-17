@@ -868,7 +868,16 @@
     <string name="settings_rescue_weekly">Weekly check</string>
     <string name="settings_rescue_weekly_body">Once a week, on Wi-Fi and while charging, check all your saves and get a notice if any is gone.</string>
     <string name="settings_rescue_privacy">The weekly check asks each network about your saved posts, a few at a time. Nothing goes through FeedVault servers: there are none. Both are off by default. Reddit, Instagram, TikTok, Facebook, Threads, Pinterest and Quora are never checked: without signing in they give no clear answer.</string>
+    <!-- Tarjeta para compartir -->
+    <string name="action_share_menu">Share</string>
+    <string name="card_share">Share as image</string>
+    <string name="card_share_button">Share</string>
+    <string name="card_brand">Saved in FeedVault</string>
+    <string name="card_style_paper">Paper</string>
+    <string name="card_style_tide">Tide</string>
+    <string name="card_style_post">Post</string>
     <string-array name="whats_new_new">
+        <item>Share a post as an image: in the reader, Share → “Share as image”, in three styles (Paper, Tide and Post).</item>
         <item>Rescued (optional): if a saved post disappears from X, Bluesky, Mastodon, YouTube or its website, your copy gets a seal and shows up under the “Rescued” filter. Turn it on in Settings → Rescued.</item>
         <item>Marea, your way: “Later” sets a post aside for a few days (long-press it to choose when), “Bring another tide” adds another batch when you finish, and in Settings → Marea you choose how many posts, what comes back, which categories take part and which days it reminds you.</item>
         <item>Save a post’s photos and GIFs as files in the folder you choose, like videos.</item>
