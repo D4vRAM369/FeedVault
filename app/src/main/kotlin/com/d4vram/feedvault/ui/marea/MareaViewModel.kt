@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -56,6 +57,7 @@ class MareaViewModel(
     private val settings: AppSettings,
     private val zone: ZoneId = ZoneId.systemDefault(),
     private val rescue: com.d4vram.feedvault.save.Rescue? = null,
+    private val highlightDao: com.d4vram.feedvault.data.HighlightDao? = null,
 ) : ViewModel() {
     private val today = LocalDate.now(zone)
     private val categoryId = MutableStateFlow<Long?>(null)
@@ -91,6 +93,42 @@ class MareaViewModel(
             narrowed = config.narrowed,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Pestaña de Marea: false = posts, true = subrayados (mockup 3A). */
+    val showHighlights = MutableStateFlow(false)
+
+    /** ¿Hay algún subrayado? Sin ninguno, el selector Posts · Subrayados no sale (sería ruido). */
+    val hasHighlights: StateFlow<Boolean> = (highlightDao?.observeCount() ?: kotlinx.coroutines.flow.flowOf(0))
+        .map { it > 0 }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    // Como la de posts: se sortea una vez al día y se guarda, para que verla no la reordene.
+    private val todayHighlightIds = settings.mareaConfig.map { config ->
+        settings.mareaHighlightsFor(today) ?: MareaPicker.pickHighlights(highlightDao?.all().orEmpty(), today, zone, config)
+            .also { settings.setMareaHighlights(today, it) }
+    }
+
+    /** Subrayados de hoy que siguen ahí (quitados o aplazados salen). null mientras carga. */
+    val highlightState: StateFlow<List<com.d4vram.feedvault.data.HighlightWithPost>?> =
+        combine(todayHighlightIds, highlightDao?.observeAll() ?: kotlinx.coroutines.flow.flowOf(emptyList())) { ids, all ->
+            val byId = all.associateBy { it.highlight.id }
+            ids.mapNotNull(byId::get).filterNot { (it.highlight.snoozedUntil ?: 0L) > startOfToday }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    var highlightPage = 0
+    private val seenHighlights = mutableSetOf<Long>()
+
+    fun highlightSeen(id: Long) {
+        if (seenHighlights.add(id)) viewModelScope.launch { highlightDao?.markSeen(listOf(id), System.currentTimeMillis()) }
+    }
+
+    fun laterHighlight(id: Long, days: Int = MareaPicker.SNOOZE_DAYS) =
+        viewModelScope.launch { highlightDao?.snooze(id, MareaPicker.snoozeUntil(today, zone, days)) }
+
+    fun undoLaterHighlight(id: Long) = viewModelScope.launch { highlightDao?.snooze(id, null) }
+
+    fun removeHighlight(h: com.d4vram.feedvault.data.Highlight) = viewModelScope.launch { highlightDao?.delete(h.id) }
+    fun restoreHighlight(h: com.d4vram.feedvault.data.Highlight) = viewModelScope.launch { highlightDao?.insert(h) }
 
     /**
      * Post en pantalla. Vive aquí y no en el pager: al abrir el lector o cambiar de pestaña Marea sale

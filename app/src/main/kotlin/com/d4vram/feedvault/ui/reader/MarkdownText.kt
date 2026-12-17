@@ -60,7 +60,13 @@ import com.d4vram.feedvault.model.Markdown.Span
  * Los posts antiguos son texto plano y salen como antes (párrafos con sus enlaces pulsables).
  */
 @Composable
-fun MarkdownText(text: String, style: TextStyle) {
+fun MarkdownText(
+    text: String,
+    style: TextStyle,
+    highlights: List<com.d4vram.feedvault.data.Highlight> = emptyList(),
+    onHighlight: (com.d4vram.feedvault.data.Highlight) -> Unit = {},
+    positions: HighlightPositions? = null,
+) {
     val cs = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
     val blocks = remember(text) { Markdown.blocks(text) }
@@ -76,6 +82,8 @@ fun MarkdownText(text: String, style: TextStyle) {
     val headlines = remember(blocks) { blocks.associateWith { (it as? Block.Bullet)?.let { b -> headline(b.text) } } }
     val headlineCount = headlines.values.count { it != null }
     val frontPage = headlineCount >= 3 && headlineCount * 2 >= blocks.size
+    val marks = remember(blocks, highlights, frontPage) { highlightMarks(blocks, highlights) { frontPage && headlines[it] != null } }
+    fun marksOf(i: Int) = marks[i].orEmpty()
     Column {
         if (frontPage) {
             FrontPageNotice(headlineCount)
@@ -94,22 +102,24 @@ fun MarkdownText(text: String, style: TextStyle) {
             val prevList = blocks.getOrNull(i - 1).let { it is Block.Bullet || it is Block.Numbered }
             if (i > 0) Spacer(Modifier.height(if (list && prevList) 6.dp else blankLine))
             when (block) {
-                is Block.Heading -> Text(
+                is Block.Heading -> MarkedText(
                     rich(block.text),
                     style = when (block.level) { 1 -> type.titleLarge; 2 -> type.titleMedium; else -> type.titleSmall },
+                    marks = marksOf(i), onTap = onHighlight, positions = positions,
                     modifier = Modifier.semantics { heading() },
                 )
-                is Block.Paragraph -> Text(rich(block.text), style = style)
-                is Block.Bullet -> ListItem("•", rich(block.text), style)
-                is Block.Numbered -> ListItem("${block.number}.", rich(block.text), style)
+                is Block.Paragraph -> MarkedText(rich(block.text), style, marksOf(i), onHighlight, positions)
+                is Block.Bullet -> ListItem("•", rich(block.text), style, marksOf(i), onHighlight, positions)
+                is Block.Numbered -> ListItem("${block.number}.", rich(block.text), style, marksOf(i), onHighlight, positions)
                 is Block.Quote -> Row(Modifier.height(IntrinsicSize.Min)) {
                     Box(Modifier.width(3.dp).fillMaxHeight().background(cs.primary))
                     Spacer(Modifier.width(12.dp))
-                    Text(rich(block.text), style = style, color = cs.onSurfaceVariant)
+                    MarkedText(rich(block.text), style, marksOf(i), onHighlight, positions, color = cs.onSurfaceVariant)
                 }
-                is Block.Code -> Text(
-                    block.text,
+                is Block.Code -> MarkedText(
+                    AnnotatedString(block.text),
                     style = style.copy(fontFamily = FontFamily.Monospace, fontSize = type.bodyMedium.fontSize),
+                    marks = marksOf(i), onTap = onHighlight, positions = positions,
                     softWrap = false,
                     modifier = Modifier.fillMaxWidth().background(cs.surfaceVariant, MaterialTheme.shapes.small)
                         .horizontalScroll(rememberScrollState()).padding(12.dp),
@@ -191,9 +201,52 @@ private fun HeadlineRow(headline: Headline, style: TextStyle) {
 }
 
 @Composable
-private fun ListItem(marker: String, text: AnnotatedString, style: TextStyle) = Row {
+private fun ListItem(
+    marker: String,
+    text: AnnotatedString,
+    style: TextStyle,
+    marks: List<Pair<IntRange, com.d4vram.feedvault.data.Highlight>>,
+    onHighlight: (com.d4vram.feedvault.data.Highlight) -> Unit,
+    positions: HighlightPositions?,
+) = Row {
     Text(marker, style = style, modifier = Modifier.width(24.dp))
-    Text(text, style = style, modifier = Modifier.weight(1f))
+    MarkedText(text, style, marks, onHighlight, positions, modifier = Modifier.weight(1f))
+}
+
+/**
+ * Subrayados de cada bloque. Los trozos van en el orden en que la selección los junta: una viñeta es su «•» (o «3.»)
+ * y luego su texto, porque el marcador también es texto seleccionable. Los titulares de portada no se seleccionan.
+ */
+private fun highlightMarks(
+    blocks: List<Block>,
+    highlights: List<com.d4vram.feedvault.data.Highlight>,
+    skip: (Block) -> Boolean,
+): Map<Int, List<Pair<IntRange, com.d4vram.feedvault.data.Highlight>>> {
+    if (highlights.isEmpty()) return emptyMap()
+    val owner = ArrayList<Int>() // bloque de cada trozo; -1 = marcador de viñeta (no se pinta)
+    val segments = ArrayList<String>()
+    blocks.forEachIndexed { i, b ->
+        if (skip(b)) return@forEachIndexed
+        when (b) {
+            is Block.Bullet -> { owner += -1; segments += "•" }
+            is Block.Numbered -> { owner += -1; segments += "${b.number}." }
+            else -> Unit
+        }
+        owner += i
+        segments += when (b) {
+            is Block.Code -> b.text
+            is Block.Heading -> Markdown.inline(b.text).text
+            is Block.Paragraph -> Markdown.inline(b.text).text
+            is Block.Bullet -> Markdown.inline(b.text).text
+            is Block.Numbered -> Markdown.inline(b.text).text
+            is Block.Quote -> Markdown.inline(b.text).text
+        }
+    }
+    val byId = highlights.associateBy { it.id }
+    return com.d4vram.feedvault.model.HighlightMatch.locate(segments, highlights.map { it.id to it.quote })
+        .withIndex()
+        .filter { owner[it.index] >= 0 && it.value.isNotEmpty() }
+        .associate { (s, ranges) -> owner[s] to ranges.map { (range, id) -> range to byId.getValue(id) } }
 }
 
 /** Spans del modelo → AnnotatedString; además, las URL sueltas del texto también son enlaces (linkRanges). */

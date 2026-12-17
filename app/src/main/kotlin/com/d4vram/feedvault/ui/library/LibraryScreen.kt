@@ -103,16 +103,19 @@ fun LibraryScreen(
     onCategory: (Long) -> Unit,
     onCategories: () -> Unit,
     onSettings: () -> Unit,
+    onHighlights: () -> Unit,
     contentPadding: PaddingValues,
     notify: (String, (() -> Unit)?) -> Unit = { _, _ -> },
 ) {
     val dao = container.postDao
+    val highlightCountFlow = remember(container) { container.highlightDao.observeCount() }
+    val highlightCount by highlightCountFlow.collectAsStateWithLifecycle(0)
     var openMove by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val currentSort by library.sortOrder.collectAsStateWithLifecycle()
     val selectionMode by library.selectionMode.collectAsStateWithLifecycle()
     val selectedIds by library.selected.collectAsStateWithLifecycle()
-    val header: @Composable () -> Unit = { LibraryHeader(state, grid, currentSort, { library.setSort(it) }, onToggleLayout, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onToggleRescued, onNetwork, onTag, onCategory, onCategories, onSettings) }
+    val header: @Composable () -> Unit = { LibraryHeader(state, grid, currentSort, { library.setSort(it) }, onToggleLayout, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onToggleRescued, onNetwork, onTag, onCategory, onCategories, onSettings, highlightCount, onHighlights) }
     // El inset superior va en el viewport fijo: dentro de contentPadding desaparecía al desplazar la lista.
     val scrollPadding = PaddingValues(
         top = 0.dp,
@@ -225,6 +228,8 @@ private fun LibraryHeader(
     onCategory: (Long) -> Unit,
     onCategories: () -> Unit,
     onSettings: () -> Unit,
+    highlightCount: Int,
+    onHighlights: () -> Unit,
 ) {
     var sortOpen by remember { mutableStateOf(false) }
     Column {
@@ -277,7 +282,7 @@ private fun LibraryHeader(
             Text(stringResource(R.string.library_title), style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
             Text(subtitle(state), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (state != null && (state.total > 0 || state.archivedCount > 0)) FilterRow(state, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onToggleRescued, onNetwork, onTag, onCategory)
+        if (state != null && (state.total > 0 || state.archivedCount > 0)) FilterRow(state, onClearFilters, onToggleFavorites, onToggleArchived, onToggleIncomplete, onToggleRescued, onNetwork, onTag, onCategory, highlightCount, onHighlights)
     }
 }
 
@@ -300,6 +305,8 @@ private fun FilterRow(
     onNetwork: (Network?) -> Unit,
     onTag: (Long?) -> Unit,
     onCategory: (Long) -> Unit,
+    highlightCount: Int,
+    onHighlights: () -> Unit,
 ) {
     val f = state.filters
     val cs = MaterialTheme.colorScheme
@@ -328,6 +335,15 @@ private fun FilterRow(
             item {
                 FvChip(
                     "🛟 " + stringResource(R.string.filter_rescued, state.rescuedCount), selected = f.rescuedOnly, onClick = onToggleRescued,
+                )
+            }
+        }
+        // Subrayados: abre su pantalla (no filtra la lista). Solo si hay alguno.
+        if (highlightCount > 0) {
+            item {
+                FvChip(
+                    stringResource(R.string.filter_highlights, highlightCount), selected = false, onClick = onHighlights,
+                    leading = { FvIcon(R.drawable.ic_ink_highlighter, null, size = 18.dp) },
                 )
             }
         }

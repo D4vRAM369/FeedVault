@@ -97,6 +97,32 @@ data class Tag(
 )
 data class PostTagCrossRef(val postId: Long, val tagId: Long)
 
+/**
+ * Un subrayado del lector (Room v9). [quote] es el texto tal como se ve (sin Markdown): el lector lo vuelve a encontrar
+ * en el post para pintarlo. [color] es el índice 0–3 de la barra de colores, sin nombre. [lastSeenAt] y [snoozedUntil]
+ * son para la Marea de subrayados, con las mismas reglas que la de posts.
+ */
+@Entity(
+    indices = [Index("postId")],
+    foreignKeys = [ForeignKey(entity = Post::class, parentColumns = ["id"], childColumns = ["postId"], onDelete = ForeignKey.CASCADE)],
+)
+data class Highlight(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val postId: Long,
+    val quote: String,
+    val color: Int,
+    val note: String? = null,
+    val createdAt: Long,
+    val lastSeenAt: Long? = null,
+    val snoozedUntil: Long? = null,
+)
+
+/** Subrayado con su post, para la pantalla «Subrayados» y la Marea de subrayados. */
+data class HighlightWithPost(
+    @androidx.room.Embedded val highlight: Highlight,
+    @androidx.room.Relation(parentColumn = "postId", entityColumn = "id") val post: Post,
+)
+
 /** Índice de texto completo sobre Post. unicode61: ignora mayúsculas y tildes («canción» = «cancion»). */
 @Fts4(contentEntity = Post::class, tokenizer = FtsOptions.TOKENIZER_UNICODE61)
 @Entity

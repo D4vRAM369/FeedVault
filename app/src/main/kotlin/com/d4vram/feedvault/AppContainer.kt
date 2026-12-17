@@ -37,6 +37,7 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
             .addMigrations(*FeedVaultDatabase.MIGRATIONS).build()
     }
     val postDao by lazy { db.postDao() }
+    val highlightDao by lazy { db.highlightDao() }
 
     // Uno por red; si no hay ninguno para la URL o falla, responde el genérico.
     val registry: ExtractorRegistry by lazy {

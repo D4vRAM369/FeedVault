@@ -48,6 +48,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.selected
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -94,12 +96,24 @@ class MareaActions(
     /** «Traer otra marea» en el último post. */
     val bringMore: () -> Unit,
     val goToLibrary: () -> Unit,
+    /** Aviso «Subrayado quitado» con «Deshacer» (Marea de subrayados). */
+    val notifyHighlightRemoved: (undo: () -> Unit) -> Unit = {},
 )
 
 /** Marea: un post por pantalla, deslizando hacia arriba, con la transición de 680 ms. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MareaScreen(state: MareaState?, vm: MareaViewModel, actions: MareaActions, contentPadding: PaddingValues) {
+    val hasHighlights by vm.hasHighlights.collectAsStateWithLifecycle()
+    val showHighlights by vm.showHighlights.collectAsStateWithLifecycle()
+    Box(Modifier.fillMaxSize()) {
+        if (hasHighlights && showHighlights) HighlightTide(vm, actions, contentPadding) else PostTide(state, vm, actions, contentPadding, hasHighlights)
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PostTide(state: MareaState?, vm: MareaViewModel, actions: MareaActions, contentPadding: PaddingValues, hasHighlights: Boolean) {
     val cs = MaterialTheme.colorScheme
     Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest)) {
         when {
@@ -156,15 +170,15 @@ fun MareaScreen(state: MareaState?, vm: MareaViewModel, actions: MareaActions, c
                     )
                 }
                 Ticks(items.size, pager.currentPage, Modifier.align(Alignment.CenterEnd).padding(end = 6.dp))
-                Header(state, counter = pluralStringResource(R.plurals.marea_counter, items.size, pager.currentPage + 1, items.size), vm)
+                Header(state, counter = pluralStringResource(R.plurals.marea_counter, items.size, pager.currentPage + 1, items.size), vm, hasHighlights)
             }
         }
-        if (state != null && state.items.isEmpty()) Header(state, counter = "", vm)
+        if (state != null && state.items.isEmpty()) Header(state, counter = "", vm, hasHighlights)
     }
 }
 
 @Composable
-private fun Header(state: MareaState, counter: String, vm: MareaViewModel) {
+private fun Header(state: MareaState, counter: String, vm: MareaViewModel, hasHighlights: Boolean) {
     val cs = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxWidth()
@@ -176,9 +190,10 @@ private fun Header(state: MareaState, counter: String, vm: MareaViewModel) {
             Text(stringResource(R.string.nav_marea), style = FeedVaultText.mareaTitle)
             Text(counter, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = cs.onSurfaceVariant, maxLines = 1)
         }
-        if (state.categories.isNotEmpty()) {
+        if (state.categories.isNotEmpty() || hasHighlights) {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
+                if (hasHighlights) item { HighlightsChip(on = false, vm) }
+                if (state.categories.isNotEmpty()) item {
                     FvChip(stringResource(R.string.marea_all), selected = state.categoryId == null, onClick = { vm.selectCategory(null) }, modifier = Modifier.padding(vertical = 0.dp))
                 }
                 items(state.categories, key = { it.id }) { cat ->
@@ -274,8 +289,9 @@ private fun MareaPage(
         var overflows by remember(item.id) { mutableStateOf(false) }
         val textScroll = rememberScrollState()
         Column(if (expanded) Modifier.weight(1f, fill = false).verticalScroll(textScroll) else Modifier) {
-            // Seleccionable y copiable, como en el lector.
-            SelectionContainer {
+            // Seleccionable y copiable, como en el lector, pero solo entero: con el texto cortado («…») la selección
+            // abarcaba la parte escondida y la barra del sistema se quedaba colgada. Cortado → «Ver más» primero.
+            val text: @Composable () -> Unit = {
                 Text(
                     item.excerpt,
                     // Ya es grande: con letra máxima se comía la pantalla y la portada quedaba en un cuadradito.
@@ -286,6 +302,7 @@ private fun MareaPage(
                     onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
                 )
             }
+            if (expanded || !overflows) SelectionContainer { text() } else text()
         }
         // «Ver más» a la izquierda (si el texto se corta) y «Ver post» a la derecha, fuera de la barra de acciones.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -389,6 +406,149 @@ private fun ActionBar(postId: Long, favorite: Boolean, vm: MareaViewModel, actio
                     onClick = { more = false; actions.organize(postId, OrganizeMode.MOVE) },
                 )
             }
+        }
+    }
+}
+
+/**
+ * Chip «Subrayados» al principio de la fila de filtros (mockup 3A, ajustado: una píldora aparte tapaba el contador con
+ * letra grande). Marcado = se ven los subrayados; otro toque vuelve a los posts. Solo sale si hay subrayados.
+ */
+@Composable
+private fun HighlightsChip(on: Boolean, vm: MareaViewModel) = FvChip(
+    stringResource(R.string.marea_tab_highlights), selected = on, onClick = { vm.showHighlights.value = !on },
+    leading = { FvIcon(R.drawable.ic_ink_highlighter, null, size = 18.dp) },
+)
+
+/** Marea de subrayados (mockup 3A): una frase grande por pantalla, de dónde sale y su barra. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun HighlightTide(vm: MareaViewModel, actions: MareaActions, contentPadding: PaddingValues) {
+    val cs = MaterialTheme.colorScheme
+    val rows by vm.highlightState.collectAsStateWithLifecycle()
+    Box(Modifier.fillMaxSize().background(cs.surfaceContainerLowest)) {
+        val items = rows
+        when {
+            items == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+            items.isEmpty() -> EmptyState(
+                title = stringResource(R.string.marea_highlights_empty_title),
+                body = stringResource(R.string.marea_highlights_empty_body),
+                modifier = Modifier.align(Alignment.Center),
+                discSize = 112.dp, discColor = cs.primaryContainer, discContent = cs.onPrimaryContainer,
+                glyph = { FvIcon(R.drawable.ic_ink_highlighter, null, size = 52.dp) },
+            )
+            else -> {
+                val pager = rememberPagerState(initialPage = vm.highlightPage.coerceIn(0, items.lastIndex)) { items.size }
+                val scope = rememberCoroutineScope()
+                LaunchedEffect(pager.currentPage, items) {
+                    vm.highlightPage = pager.currentPage
+                    items.getOrNull(pager.currentPage)?.let { vm.highlightSeen(it.highlight.id) }
+                }
+                VerticalPager(
+                    state = pager,
+                    key = { items[it].highlight.id },
+                    flingBehavior = PagerDefaults.flingBehavior(pager, snapAnimationSpec = tween(Motion.MAREA_PAGE_MS, easing = Motion.TideEasing)),
+                    modifier = Modifier.fillMaxSize(),
+                ) { page ->
+                    HighlightPage(items[page], page == items.lastIndex, vm, actions, contentPadding) {
+                        scope.launch { pager.animateScrollToPage(page + 1, animationSpec = tween(Motion.MAREA_PAGE_MS, easing = Motion.TideEasing)) }
+                    }
+                }
+                Ticks(items.size, pager.currentPage, Modifier.align(Alignment.CenterEnd).padding(end = 6.dp))
+            }
+        }
+        Column(
+            Modifier.fillMaxWidth()
+                .background(Brush.verticalGradient(0f to cs.surfaceContainerLowest, 0.7f to cs.surfaceContainerLowest, 1f to Color.Transparent))
+                .statusBarsPadding().padding(bottom = 12.dp),
+        ) {
+            Row(Modifier.height(52.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.nav_marea), style = FeedVaultText.mareaTitle)
+            }
+            Row(Modifier.padding(horizontal = 16.dp)) { HighlightsChip(on = true, vm) }
+        }
+    }
+}
+
+@Composable
+private fun HighlightPage(
+    row: com.d4vram.feedvault.data.HighlightWithPost,
+    isLast: Boolean,
+    vm: MareaViewModel,
+    actions: MareaActions,
+    contentPadding: PaddingValues,
+    onNext: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val (h, post) = row
+    Column(
+        Modifier.fillMaxSize().statusBarsPadding()
+            .padding(top = 116.dp, start = 24.dp, end = 24.dp, bottom = contentPadding.calculateBottomPadding() + 8.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text(stringResource(R.string.marea_highlighted_on, formatDate(h.createdAt)).uppercase(), style = FeedVaultText.overline, color = cs.primary)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
+            Spacer(Modifier.weight(1f, fill = false))
+            com.d4vram.feedvault.ui.reader.MarkedText(
+                androidx.compose.ui.text.AnnotatedString(h.quote),
+                FeedVaultText.mareaText.cappedScale(),
+                marks = listOf(h.quote.indices to h),
+                onTap = { actions.open(post.id) },
+                positions = null,
+            )
+            h.note?.let {
+                Spacer(Modifier.height(14.dp))
+                Text(it, style = MaterialTheme.typography.bodyLarge.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic), color = cs.onSurfaceVariant)
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            (post.title?.takeIf { it.isNotBlank() } ?: post.authorName ?: post.authorHandle)?.let {
+                Text(it, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NetworkBadge(post.network)
+                post.authorName?.takeIf { post.title != null }?.let { Text(it, style = FeedVaultText.meta, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
+        }
+        // Favorito (del post) · Más tarde · Ver post · Quitar el subrayado.
+        Row(Modifier.fillMaxWidth().background(cs.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(horizontal = 4.dp, vertical = 6.dp)) {
+            val slot = Modifier.weight(1f)
+            val fav = post.favorite
+            Action(if (fav) R.drawable.ic_favorite_fill else R.drawable.ic_favorite, stringResource(R.string.favorite),
+                stringResource(if (fav) R.string.favorite_remove else R.string.favorite_add), if (fav) cs.tertiary else cs.onSurface, slot) {
+                vm.setFavorite(post.id, !fav)
+            }
+            var pickDays by remember { mutableStateOf(false) }
+            fun later(days: Int) {
+                vm.laterHighlight(h.id, days)
+                actions.notifyLater(days) { vm.undoLaterHighlight(h.id) }
+            }
+            Box(slot) {
+                Action(
+                    R.drawable.ic_schedule, stringResource(R.string.marea_later), stringResource(R.string.marea_later_a11y), cs.onSurface, Modifier.fillMaxWidth(),
+                    onLongClick = { pickDays = true }, longClickLabel = stringResource(R.string.marea_later_pick),
+                ) { later(MareaPicker.SNOOZE_DAYS) }
+                DropdownMenu(expanded = pickDays, onDismissRequest = { pickDays = false }) {
+                    MareaPicker.SNOOZE_OPTIONS.forEach { days ->
+                        DropdownMenuItem(text = { Text(laterLabel(days)) }, onClick = { pickDays = false; later(days) })
+                    }
+                }
+            }
+            Action(R.drawable.ic_article, stringResource(R.string.marea_open_post), stringResource(R.string.marea_open_post_a11y), cs.onSurface, slot) {
+                actions.open(post.id)
+            }
+            Action(R.drawable.ic_delete, stringResource(R.string.highlight_remove), stringResource(R.string.highlight_remove), cs.onSurface, slot) {
+                vm.removeHighlight(h)
+                actions.notifyHighlightRemoved { vm.restoreHighlight(h) }
+            }
+        }
+        if (isLast) Text(stringResource(R.string.marea_hint_last), style = MaterialTheme.typography.labelLarge, modifier = Modifier.align(Alignment.CenterHorizontally))
+        else Row(
+            Modifier.align(Alignment.CenterHorizontally).heightIn(min = 28.dp).clickable(onClick = onNext).padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            FvIcon(R.drawable.ic_keyboard_arrow_up, null, tint = cs.onSurfaceVariant, size = 18.dp)
+            Text(stringResource(R.string.marea_hint_next), style = FeedVaultText.meta, color = cs.onSurfaceVariant)
         }
     }
 }

@@ -55,7 +55,7 @@ class MigrationTest {
             .addMigrations(*migrations).allowMainThreadQueries().build()
         try {
             val dao = db.postDao()
-            assertEquals(8, db.openHelper.readableDatabase.version)
+            assertEquals(9, db.openHelper.readableDatabase.version)
             assertEquals(2, dao.search("gatito").size) // el índice FTS sigue lleno
             assertEquals(1, dao.mediaFor(1).size) // los medios no se borran en cascada
             db.openHelper.writableDatabase.execSQL("PRAGMA foreign_keys = ON")
@@ -74,6 +74,12 @@ class MigrationTest {
             assertEquals(null, dao.getById(1)?.goneAt) // ni marcado como Rescatado sin comprobar
             dao.getById(2)?.let { dao.update(it.copy(title = "perrito")) } // los triggers FTS siguen funcionando
             assertEquals(1, dao.search("perrito").size)
+            // v9: la tabla de subrayados existe vacía y cae en cascada con su post.
+            val highlights = db.highlightDao()
+            highlights.insert(Highlight(postId = 1, quote = "gatito", color = 0, createdAt = 1))
+            assertEquals(1, highlights.all().size)
+            dao.getIncludingTrash(1)?.let { dao.delete(it) }
+            assertEquals(0, highlights.all().size)
         } finally {
             db.close()
         }
@@ -91,6 +97,9 @@ class MigrationTest {
     /** v7 → v8: los posts que ya había no salen como Rescatados ni comprobados. */
     @Test fun v7_posts_are_not_rescued() = migrateAndCheck(7)
 
+    /** v8 → v9: tabla de subrayados nueva; los posts no cambian. */
+    @Test fun v8_gets_an_empty_highlight_table() = migrateAndCheck(8)
+
     @Test fun v4_gets_an_empty_flair() = migrateAndCheck(4)
 
     @Test fun v2_from_opencode_reaches_v3_keeping_posts_media_and_search() = migrateAndCheck(2)
@@ -107,6 +116,7 @@ class MigrationTest {
         FeedVaultDatabase.MIGRATION_5_6,
         FeedVaultDatabase.MIGRATION_6_7,
         FeedVaultDatabase.MIGRATION_7_8,
+        FeedVaultDatabase.MIGRATION_8_9,
     )
 
     /** v4 → v5 limpia los enlaces de Quora ya guardados; si dos quedarían iguales, el segundo se deja como estaba. */

@@ -52,6 +52,7 @@ class ReaderViewModel(
     private val workManager: WorkManager,
     translation: com.d4vram.feedvault.translate.Translation? = null,
     rescue: com.d4vram.feedvault.save.Rescue? = null,
+    private val highlightDao: com.d4vram.feedvault.data.HighlightDao? = null,
 ) : ViewModel() {
     /** «Traducir» del lector (null en tests que no lo usan). */
     val translator = translation?.let { ReaderTranslation(it, viewModelScope) }
@@ -77,6 +78,22 @@ class ReaderViewModel(
             ReaderUi.Ready(ReaderState(PostUi(p.post, p.media.sortedBy { it.position }, c), tags, b))
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReaderUi.Loading)
+
+    /** Subrayados del post (vacío en tests que no los usan). */
+    val highlights: StateFlow<List<com.d4vram.feedvault.data.Highlight>> =
+        (highlightDao?.observeFor(postId) ?: flowOf(emptyList())).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** [onAdded] recibe el subrayado ya con su id (para abrir su nota enseguida si se pidió). */
+    fun addHighlight(quote: String, color: Int, onAdded: (com.d4vram.feedvault.data.Highlight) -> Unit = {}) = viewModelScope.launch {
+        val dao = highlightDao ?: return@launch
+        val h = com.d4vram.feedvault.data.Highlight(postId = postId, quote = quote, color = color, createdAt = System.currentTimeMillis())
+        onAdded(h.copy(id = dao.insert(h)))
+    }
+    fun setHighlightColor(id: Long, color: Int) = viewModelScope.launch { highlightDao?.setColor(id, color) }
+    fun setHighlightNote(id: Long, note: String) = viewModelScope.launch { highlightDao?.setNote(id, note.trim().takeIf { it.isNotEmpty() }) }
+    fun deleteHighlight(id: Long) = viewModelScope.launch { highlightDao?.delete(id) }
+    /** «Deshacer» tras quitarlo: vuelve con el mismo id, color, nota y fecha. */
+    fun restoreHighlight(h: com.d4vram.feedvault.data.Highlight) = viewModelScope.launch { highlightDao?.insert(h) }
 
     fun setFavorite(favorite: Boolean) = viewModelScope.launch { vault.setFavorite(postId, favorite) }
     fun setArchived(archived: Boolean) = viewModelScope.launch { vault.setArchived(postId, archived) }

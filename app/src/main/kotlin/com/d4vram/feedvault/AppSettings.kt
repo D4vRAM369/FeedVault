@@ -180,6 +180,10 @@ class AppSettings(private val prefs: SharedPreferences) {
         set(value) = prefs.edit().putBoolean(UPDATER_INTRO, value).apply()
 
     /** Página «Guarda cualquier web» (2.0) vista: quien ya hizo la introducción la ve una vez al actualizar. */
+    var highlightIntroSeen: Boolean
+        get() = prefs.getBoolean(HIGHLIGHT_INTRO, false)
+        set(value) = prefs.edit().putBoolean(HIGHLIGHT_INTRO, value).apply()
+
     var rescueIntroSeen: Boolean
         get() = prefs.getBoolean(RESCUE_INTRO, false)
         set(value) = prefs.edit().putBoolean(RESCUE_INTRO, value).apply()
@@ -262,6 +266,15 @@ class AppSettings(private val prefs: SharedPreferences) {
         _mareaConfig.value = config
     }
 
+    /** Marea de subrayados de [day]: los ids, para que verla no la reordene (como [mareaFor]). */
+    fun mareaHighlightsFor(day: LocalDate): List<Long>? {
+        if (prefs.getString(MAREA_HL_DAY, null) != day.toString()) return null
+        return prefs.getString(MAREA_HL_IDS, "").orEmpty().split(',').mapNotNull { it.toLongOrNull() }
+    }
+
+    fun setMareaHighlights(day: LocalDate, ids: List<Long>) =
+        prefs.edit().putString(MAREA_HL_DAY, day.toString()).putString(MAREA_HL_IDS, ids.joinToString(",")).apply()
+
     fun setMarea(day: LocalDate, ids: List<Long>) =
         prefs.edit().putString(MAREA_DAY, day.toString()).putString(MAREA_IDS, ids.joinToString(",")).apply()
 
@@ -275,9 +288,12 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val TRANSLATION_INTRO = "translation_intro_seen"
         const val WEB_INTRO = "web_intro_seen"
         const val RESCUE_INTRO = "rescue_intro_seen"
+        const val HIGHLIGHT_INTRO = "highlight_intro_seen"
         const val NOTES_SEEN = "notes_seen_version"
         const val MAREA_DAY = "marea_day"
         const val MAREA_IDS = "marea_ids"
+        const val MAREA_HL_DAY = "marea_highlights_day"
+        const val MAREA_HL_IDS = "marea_highlights_ids"
         const val MAREA_SIZE = "marea_size"
         const val MAREA_REST = "marea_rest_days"
         const val MAREA_MODE = "marea_mode"

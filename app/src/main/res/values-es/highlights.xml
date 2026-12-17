@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="highlight_color">Subrayar en color %1$d</string>
+    <string name="highlight_with_note">Subrayar con nota</string>
+    <string name="highlight_more">Más</string>
+    <string name="highlight_note">Nota</string>
+    <string name="highlight_copy">Copiar</string>
+    <string name="highlight_remove">Quitar</string>
+    <string name="highlight_added">Subrayado</string>
+    <string name="highlight_removed">Subrayado quitado</string>
+    <string name="highlight_copy_all">Copiar todos</string>
+    <string name="highlights_open">Subrayados de este post</string>
+    <plurals name="highlights_in_post">
+        <item quantity="one">%d subrayado en este post</item>
+        <item quantity="many">%d subrayados en este post</item>
+        <item quantity="other">%d subrayados en este post</item>
+    </plurals>
+    <string name="highlights_title">Subrayados</string>
+    <string name="filter_highlights">Subrayados (%1$d)</string>
+    <string name="highlights_all">Todos · %1$d</string>
+    <string name="highlights_filter_color">Color %1$d</string>
+    <string name="highlights_with_note">Con nota</string>
+    <string name="highlights_empty_title">Aún no hay subrayados</string>
+    <string name="highlights_empty_body">Selecciona texto en un post guardado y elige un color. Aquí se juntan todos tus subrayados.</string>
+    <string name="marea_tab_posts">Posts</string>
+    <string name="marea_tab_highlights">Subrayados</string>
+    <string name="marea_highlighted_on">Subrayado el %1$s</string>
+    <string name="marea_highlights_empty_title">Hoy no vuelve ningún subrayado</string>
+    <string name="marea_highlights_empty_body">Lo que subrayas hoy empieza a volver a partir de mañana.</string>
+    <string name="onboarding_highlights_title">Subrayados</string>
+    <string name="onboarding_highlights_body">Selecciona texto en un post guardado y toca un color para subrayarlo. Toca un subrayado para cambiarlo, añadirle una nota o quitarlo. Todos se juntan en «Subrayados», y Marea también te los devuelve.</string>
+    <string name="onboarding_highlights_sample">Leemos mucho y recordamos poco. Una frase subrayada es lo que te llevas.</string>
+    <string name="onboarding_highlights_phrase">Una frase subrayada es lo que te llevas.</string>
+    <string name="tip_highlights_body">Selecciona texto en el lector y elige uno de los cuatro colores; no tienen nombre, así que cada uno significa lo que tú quieras. Toca un subrayado para cambiarle el color, añadir una nota, compartirlo como imagen o quitarlo. El chip «Subrayados» de la biblioteca los reúne todos, y en Marea el chip «Subrayados» te devuelve unos pocos cada día.</string>
+</resources>

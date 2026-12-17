@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="highlight_color">Highlight in color %1$d</string>
+    <string name="highlight_with_note">Highlight with a note</string>
+    <string name="highlight_more">More</string>
+    <string name="highlight_note">Note</string>
+    <string name="highlight_copy">Copy</string>
+    <string name="highlight_remove">Remove</string>
+    <string name="highlight_added">Highlighted</string>
+    <string name="highlight_removed">Highlight removed</string>
+    <string name="highlight_copy_all">Copy all</string>
+    <string name="highlights_open">Highlights in this post</string>
+    <plurals name="highlights_in_post">
+        <item quantity="one">%d highlight in this post</item>
+        <item quantity="other">%d highlights in this post</item>
+    </plurals>
+    <string name="highlights_title">Highlights</string>
+    <string name="filter_highlights">Highlights (%1$d)</string>
+    <string name="highlights_all">All · %1$d</string>
+    <string name="highlights_filter_color">Color %1$d</string>
+    <string name="highlights_with_note">With a note</string>
+    <string name="highlights_empty_title">No highlights yet</string>
+    <string name="highlights_empty_body">Select text in a saved post and pick a color. Your highlights gather here.</string>
+    <string name="marea_tab_posts">Posts</string>
+    <string name="marea_tab_highlights">Highlights</string>
+    <string name="marea_highlighted_on">Highlighted on %1$s</string>
+    <string name="marea_highlights_empty_title">No highlights today</string>
+    <string name="marea_highlights_empty_body">What you highlight today comes back from tomorrow on.</string>
+    <string name="onboarding_highlights_title">Highlights</string>
+    <string name="onboarding_highlights_body">Select text in a saved post and tap a color to highlight it. Tap a highlight to change it, add a note or remove it. All of them gather under “Highlights”, and Marea brings them back too.</string>
+    <string name="onboarding_highlights_sample">We read a lot and remember little. A highlighted sentence is what you take with you.</string>
+    <string name="onboarding_highlights_phrase">A highlighted sentence is what you take with you.</string>
+    <string name="tip_highlights_body">Select text in the reader and pick one of the four colors; the colors have no names, so each one means whatever you want. Tap a highlight to recolor it, add a note, share it as an image or remove it. The “Highlights” chip in the library shows them all, and in Marea the “Highlights” chip brings back a few each day.</string>
+</resources>

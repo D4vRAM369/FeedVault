@@ -917,6 +917,7 @@
     <string name="card_style_tide">Marea</string>
     <string name="card_style_post">Post</string>
     <string-array name="whats_new_new">
+        <item>Subrayados: selecciona texto en un post guardado y elige un color. Añade notas, míralos todos en «Subrayados» de la biblioteca y deja que Marea te los devuelva.</item>
         <item>Comparte un post como imagen: en el lector, Compartir → «Compartir como imagen», con tres estilos (Papel, Marea y Post).</item>
         <item>Rescatado (opcional): si un post guardado desaparece de X, Bluesky, Mastodon, YouTube o su web, tu copia lleva un sello y lo encuentras en el filtro «Rescatados». Actívalo en Ajustes → Rescatado.</item>
         <item>Marea, a tu medida: «Luego» aparta un post unos días (mantenlo pulsado para elegir cuándo), «Traer otra marea» añade otra tanda al terminar, y en Ajustes → Marea eliges cuántos posts, qué vuelve, qué categorías entran y qué días te avisa.</item>

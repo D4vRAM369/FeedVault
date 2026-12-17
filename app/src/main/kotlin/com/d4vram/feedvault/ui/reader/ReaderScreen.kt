@@ -55,6 +55,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
@@ -103,29 +105,38 @@ class ReaderActions(
     val completeFromPage: (postId: Long, network: com.d4vram.feedvault.model.Network, url: String) -> Unit = { _, _, _ -> },
     /** Abre Consejos (historia de Instagram sin copia completa). */
     val openTips: () -> Unit = {},
+    /** Aviso abajo; con la acción, botón «Deshacer». */
+    val notify: (String, (() -> Unit)?) -> Unit = { _, _ -> },
 )
 
 @Composable
 fun ReaderScreen(ui: ReaderUi, vm: ReaderViewModel, actions: ReaderActions) {
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).statusBarsPadding()) {
         val ready = ui as? ReaderUi.Ready
-        TopBar(ready?.state?.item, actions, onFavorite = { vm.setFavorite(it) })
+        val highlights by vm.highlights.collectAsStateWithLifecycle()
+        var highlightList by rememberSaveable { mutableStateOf(false) }
+        TopBar(ready?.state?.item, actions, onFavorite = { vm.setFavorite(it) }, highlights.size) { highlightList = true }
         when (ui) {
             ReaderUi.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             ReaderUi.Gone -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.reader_gone), style = MaterialTheme.typography.titleLarge)
             }
-            is ReaderUi.Ready -> ReaderBody(ui.state, vm, actions)
+            is ReaderUi.Ready -> ReaderBody(ui.state, vm, actions, highlights, highlightList) { highlightList = false }
         }
     }
 }
 
 @Composable
-private fun TopBar(item: PostUi?, actions: ReaderActions, onFavorite: (Boolean) -> Unit) {
+private fun TopBar(item: PostUi?, actions: ReaderActions, onFavorite: (Boolean) -> Unit, highlightCount: Int, onHighlights: () -> Unit) {
     Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         FvIconButton(R.drawable.ic_arrow_back, stringResource(R.string.action_back), actions.back, tint = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.weight(1f))
         if (item != null) {
+            // Solo con subrayados: sin ellos, el botón sería ruido.
+            if (highlightCount > 0) androidx.compose.material3.BadgedBox(
+                badge = { androidx.compose.material3.Badge { Text("$highlightCount") } },
+                modifier = Modifier.padding(end = 4.dp),
+            ) { FvIconButton(R.drawable.ic_ink_highlighter, stringResource(R.string.highlights_open), onHighlights) }
             val fav = item.post.favorite
             FvIconButton(
                 if (fav) R.drawable.ic_favorite_fill else R.drawable.ic_favorite,
@@ -158,7 +169,14 @@ private fun TopBar(item: PostUi?, actions: ReaderActions, onFavorite: (Boolean) 
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderActions) {
+private fun ReaderBody(
+    state: ReaderState,
+    vm: ReaderViewModel,
+    actions: ReaderActions,
+    highlights: List<com.d4vram.feedvault.data.Highlight>,
+    showHighlightList: Boolean,
+    closeHighlightList: () -> Unit,
+) {
     val item = state.item
     val post = item.post
     val cs = MaterialTheme.colorScheme
@@ -168,8 +186,27 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
     var editingNote by rememberSaveable { mutableStateOf(false) }
     var pastingText by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    // Subrayado abierto en su hoja: id y si se abre escribiendo la nota (botón ✎ de la barra).
+    var editing by rememberSaveable { mutableStateOf<Pair<Long, Boolean>?>(null) }
+    var cardQuote by remember { mutableStateOf<String?>(null) }
+    var tapped by remember { mutableStateOf<Long?>(null) } // subrayado tocado: mini barra encima
+    val positions = remember { HighlightPositions() }
+    val scroll = rememberScrollState()
+    var viewportTop by remember { mutableStateOf(0f) }
+    val scope = rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val addedText = stringResource(R.string.highlight_added)
+    val removedText = stringResource(R.string.highlight_removed)
+    val remove: (com.d4vram.feedvault.data.Highlight) -> Unit = { h ->
+        vm.deleteHighlight(h.id)
+        actions.notify(removedText) { vm.restoreHighlight(h) }
+    }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
+    Column(
+        Modifier.fillMaxSize()
+            .onGloballyPositioned { viewportTop = it.positionInRoot().y }
+            .verticalScroll(scroll).navigationBarsPadding().padding(bottom = 32.dp),
+    ) {
         when (post.status) {
             SaveStatus.PARTIAL -> if (item.missingMedia > 0) {
                 Banner(
@@ -259,9 +296,21 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
                 }
                 val shown = translation?.second?.takeIf { it.showing }?.translated ?: text
                 for (part in parts) when (part) {
+                    // Subrayar (y por tanto seleccionar el texto) en los dos flavors (D-077).
                     is InlineMedia.Part.Text ->
-                        if (toolsEnabled) SelectionContainer { MarkdownText(part.text, style = MaterialTheme.typography.bodyLarge) }
-                        else MarkdownText(part.text, style = MaterialTheme.typography.bodyLarge)
+                        HighlightTextMenu(onPick = { quote, color, note ->
+                            vm.addHighlight(quote, color) { h ->
+                                if (note) editing = h.id to true
+                                else actions.notify(addedText) { vm.deleteHighlight(h.id) }
+                            }
+                        }) {
+                            SelectionContainer {
+                                MarkdownText(
+                                    part.text, style = MaterialTheme.typography.bodyLarge,
+                                    highlights = highlights, onHighlight = { tapped = it.id }, positions = positions,
+                                )
+                            }
+                        }
                     // El mismo visor que arriba (zoom, compartir, guardar), con un solo medio y sin márgenes propios.
                     is InlineMedia.Part.Media -> MediaCarousel(item, listOf(item.media[part.index]), Modifier)
                 }
@@ -371,6 +420,54 @@ private fun ReaderBody(state: ReaderState, vm: ReaderViewModel, actions: ReaderA
         TextDialog(stringResource(R.string.reader_paste_text), stringResource(R.string.reader_paste_text_hint), null, onDismiss = { pastingText = false }, noteStyle = false) {
             vm.setText(it); pastingText = false
         }
+    }
+    tapped?.let { id ->
+        val h = highlights.firstOrNull { it.id == id }
+        val y = positions.y[id]
+        if (h == null || y == null) tapped = null
+        else HighlightTapBar(
+            h, y,
+            onColor = { vm.setHighlightColor(id, it) },
+            onNote = { editing = id to true },
+            onRemove = { remove(h) },
+            onMore = { editing = id to false },
+            onDismiss = { tapped = null },
+        )
+    }
+    editing?.let { (id, withNote) ->
+        highlights.firstOrNull { it.id == id }?.let { h ->
+            HighlightSheet(
+                h, withNote,
+                onColor = { vm.setHighlightColor(id, it) },
+                onNote = { vm.setHighlightNote(id, it) },
+                onCopy = { clipboard.setText(AnnotatedString(h.quote)) },
+                onCard = { cardQuote = h.quote },
+                onDelete = { remove(h) },
+                onDismiss = { editing = null },
+            )
+        }
+    }
+    // La tarjeta para compartir con la frase subrayada como texto del post.
+    cardQuote?.let { quote -> ShareCardDialog(item.copy(post = post.copy(text = quote, title = null))) { cardQuote = null } }
+    if (showHighlightList && highlights.isNotEmpty()) {
+        val plain = remember(post.text) { Markdown.plain(post.text.orEmpty()) }
+        val ordered = remember(highlights, plain) { highlights.sortedBy { com.d4vram.feedvault.model.HighlightMatch.order(plain, it.quote) } }
+        PostHighlightsSheet(
+            ordered,
+            onJump = { h ->
+                closeHighlightList()
+                positions.y[h.id]?.let { y ->
+                    val margin = with(density) { 96.dp.toPx() }
+                    scope.launch { scroll.animateScrollTo((scroll.value + y - viewportTop - margin).toInt().coerceAtLeast(0)) }
+                }
+            },
+            onRemove = remove,
+            onCopyAll = {
+                clipboard.setText(AnnotatedString((ordered.map { it.quote } + post.originalUrl).joinToString("\n\n")))
+                closeHighlightList()
+            },
+            onDismiss = closeHighlightList,
+        )
     }
     if (confirmDelete) {
         AlertDialog(

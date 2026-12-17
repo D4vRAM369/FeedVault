@@ -1,5 +1,6 @@
 package com.d4vram.feedvault.ui.marea
 
+import com.d4vram.feedvault.data.HighlightWithPost
 import com.d4vram.feedvault.data.Post
 import java.time.Instant
 import java.time.LocalDate
@@ -86,6 +87,30 @@ object MareaPicker {
      */
     fun more(posts: List<Post>, shown: Collection<Long>, today: LocalDate, zone: ZoneId, config: MareaConfig): List<Long> =
         pick(posts.filter { it.id !in shown }, today, zone, config)
+
+    /** Frases que trae al día la Marea de subrayados (mockup 3A): pocas, para leerlas en un minuto. */
+    const val HIGHLIGHTS_DAILY = 5
+
+    /**
+     * Marea de subrayados, con las mismas reglas que la de posts: fuera lo de hoy (reposa un día), lo aplazado que aún no
+     * toca, lo de posts soltados y lo de categorías excluidas. Primero lo aplazado que ya toca; luego el sorteo ponderado
+     * (pesa más lo que lleva más días sin verse; el doble si nunca volvió). Mismo día y mismos subrayados = misma marea.
+     */
+    fun pickHighlights(rows: List<HighlightWithPost>, today: LocalDate, zone: ZoneId, config: MareaConfig = MareaConfig()): List<Long> {
+        val startOfToday = today.atStartOfDay(zone).toInstant().toEpochMilli()
+        val eligible = rows.filter { (h, post) ->
+            !post.archived && post.trashedAt == null && post.categoryId !in config.excluded &&
+                h.createdAt < startOfToday && (h.snoozedUntil ?: 0L) <= startOfToday
+        }
+        val due = eligible.filter { it.highlight.snoozedUntil != null }.sortedBy { it.highlight.snoozedUntil }
+        val drawn = (eligible - due.toSet()).map { r ->
+            val h = r.highlight
+            val days = ((startOfToday - (h.lastSeenAt ?: h.createdAt)) / DAY_MS).coerceIn(1, 365).toDouble()
+            val weight = if (h.lastSeenAt == null) days * 2 else days
+            r to ln(Random(today.toEpochDay() * 1_000_033 + h.id).nextDouble().coerceAtLeast(1e-12)) / weight
+        }.sortedByDescending { it.second }.map { it.first }
+        return (due + drawn).take(HIGHLIGHTS_DAILY).map { it.highlight.id }
+    }
 
     /** Aplazado y aún no es su día. */
     fun isSnoozed(post: Post, startOfToday: Long): Boolean = (post.snoozedUntil ?: return false) > startOfToday

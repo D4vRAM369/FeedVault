@@ -10,12 +10,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * está en `main`. v3: el mismo esquema que v1, para que ambas lleguen al mismo sitio sin perder nada (D-025).
  */
 @Database(
-    entities = [Post::class, Media::class, Category::class, Tag::class, PostTagCrossRef::class, PostFts::class],
-    version = 8,
+    entities = [Post::class, Media::class, Category::class, Tag::class, PostTagCrossRef::class, PostFts::class, Highlight::class],
+    version = 9,
     exportSchema = true,
 )
 abstract class FeedVaultDatabase : RoomDatabase() {
     abstract fun postDao(): PostDao
+    abstract fun highlightDao(): HighlightDao
 
     companion object {
         /** v1 y v3 son el mismo esquema: solo sube el número. */
@@ -118,6 +119,18 @@ abstract class FeedVaultDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS = arrayOf(MIGRATION_1_3, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+        /** v9: subrayados. Tabla nueva y vacía: los posts no cambian. */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `Highlight` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `postId` INTEGER NOT NULL, " +
+                        "`quote` TEXT NOT NULL, `color` INTEGER NOT NULL, `note` TEXT, `createdAt` INTEGER NOT NULL, `lastSeenAt` INTEGER, " +
+                        "`snoozedUntil` INTEGER, FOREIGN KEY(`postId`) REFERENCES `Post`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_Highlight_postId` ON `Highlight` (`postId`)")
+            }
+        }
+
+        val MIGRATIONS = arrayOf(MIGRATION_1_3, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
     }
 }

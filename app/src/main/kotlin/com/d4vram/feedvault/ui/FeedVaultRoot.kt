@@ -73,7 +73,7 @@ import com.d4vram.feedvault.ui.marea.MareaViewModel
 private enum class Tab { LIBRARY, MAREA, SEARCH }
 
 /** Pantallas que tapan las pestañas (se abren desde la cabecera de la Biblioteca o desde Ajustes). */
-private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, TRASH, STORAGE, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO, WEB_INTRO, MAREA_SETTINGS, RESCUE_SETTINGS, RESCUE_INTRO }
+private enum class Overlay { CATEGORIES, SETTINGS, ABOUT, ONBOARDING, TIPS, TRASH, STORAGE, COMPRESSION, UPDATER_INTRO, TRANSLATION, TRANSLATION_INTRO, WEB_INTRO, MAREA_SETTINGS, RESCUE_SETTINGS, RESCUE_INTRO, HIGHLIGHTS, HIGHLIGHT_INTRO }
 
 private val OverlaySaver = Saver<List<Overlay>, String>(
     save = { list -> list.joinToString(",") { it.name } },
@@ -106,6 +106,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
             // Y la de guardar cualquier web (2.0), debajo de las anteriores.
             if (!container.settings.webIntroSeen && Overlay.WEB_INTRO !in overlays) overlays = listOf(Overlay.WEB_INTRO) + overlays
             if (!container.settings.rescueIntroSeen && Overlay.RESCUE_INTRO !in overlays) overlays = listOf(Overlay.RESCUE_INTRO) + overlays
+            if (!container.settings.highlightIntroSeen && Overlay.HIGHLIGHT_INTRO !in overlays) overlays = listOf(Overlay.HIGHLIGHT_INTRO) + overlays
         }
     }
     val push: (Overlay) -> Unit = { overlays = overlays + it }
@@ -116,6 +117,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
     val movedTo = stringResource(R.string.moved_to, "%s")
     val unsorted = stringResource(R.string.category_unsorted)
     val undoLabel = stringResource(R.string.action_undo)
+    val highlightRemoved = stringResource(R.string.highlight_removed)
     /** Aviso abajo; con [undo], botón «Deshacer». Uno a la vez: el nuevo sustituye al anterior. */
     val notify: (String, (() -> Unit)?) -> Unit = { message, undo ->
         scope.launch {
@@ -135,7 +137,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
     })
 
     val marea: MareaViewModel = viewModel(factory = viewModelFactory {
-        initializer { MareaViewModel(container.postDao, container.organizeRepository, container.vaultRepository, container.settings, rescue = container.rescue) }
+        initializer { MareaViewModel(container.postDao, container.organizeRepository, container.vaultRepository, container.settings, rescue = container.rescue, highlightDao = container.highlightDao) }
     })
     val letGoDone = stringResource(R.string.marea_let_go_done)
     val resources = androidx.compose.ui.platform.LocalContext.current.resources
@@ -172,7 +174,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
         if (id != null) {
             BackHandler { readerId = null }
             val vm: ReaderViewModel = viewModel(key = "reader-$id", factory = viewModelFactory {
-                initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository, container.workManager, container.translation, container.rescue) }
+                initializer { ReaderViewModel(id, container.postDao, container.vaultRepository, container.saveRepository, container.workManager, container.translation, container.rescue, container.highlightDao) }
             })
             val ui by vm.ui.collectAsStateWithLifecycle()
             ReaderScreen(
@@ -187,6 +189,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                     },
                     // ponytail: el lector tapa los overlays, así que se cierra; volver de Consejos lleva a la lista.
                     openTips = { readerId = null; push(Overlay.TIPS) },
+                    notify = notify,
                 ),
             )
         } else if (shown != null) {
@@ -205,13 +208,15 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                 Overlay.ABOUT -> AboutScreen(onBack = pop)
                 Overlay.TIPS -> com.d4vram.feedvault.ui.settings.TipsScreen(onBack = pop)
                 Overlay.STORAGE -> com.d4vram.feedvault.ui.settings.StorageScreen(container, pop, { push(Overlay.COMPRESSION) }, { push(Overlay.TRASH) })
+                Overlay.HIGHLIGHTS -> com.d4vram.feedvault.ui.highlights.HighlightsScreen(container.highlightDao, open = { readerId = it }, onBack = pop)
                 Overlay.TRASH -> com.d4vram.feedvault.ui.settings.TrashScreen(container, pop)
                 Overlay.COMPRESSION -> com.d4vram.feedvault.ui.settings.CompressionScreen(container, onBack = pop)
                 Overlay.MAREA_SETTINGS -> com.d4vram.feedvault.ui.settings.MareaSettingsScreen(container, onBack = pop)
                 Overlay.RESCUE_SETTINGS -> com.d4vram.feedvault.ui.settings.RescueSettingsScreen(container, onBack = pop)
+                Overlay.HIGHLIGHT_INTRO -> OnboardingScreen(onDone = { container.settings.highlightIntroSeen = true; pop() }, highlightsOnly = true)
                 Overlay.RESCUE_INTRO -> OnboardingScreen(onDone = { container.settings.rescueIntroSeen = true; pop() }, rescueOnly = true, settings = container.settings)
                 Overlay.TRANSLATION -> com.d4vram.feedvault.ui.settings.TranslationScreen(container, onBack = pop)
-                Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; container.settings.updaterIntroSeen = true; container.settings.translationIntroSeen = true; container.settings.webIntroSeen = true; container.settings.rescueIntroSeen = true; pop() }, settings = container.settings)
+                Overlay.ONBOARDING -> OnboardingScreen(onDone = { container.settings.onboardingDone = true; container.settings.updaterIntroSeen = true; container.settings.translationIntroSeen = true; container.settings.webIntroSeen = true; container.settings.rescueIntroSeen = true; container.settings.highlightIntroSeen = true; pop() }, settings = container.settings)
                 Overlay.WEB_INTRO -> OnboardingScreen(onDone = { container.settings.webIntroSeen = true; pop() }, webOnly = true)
                 Overlay.TRANSLATION_INTRO -> OnboardingScreen(onDone = { container.settings.translationIntroSeen = true; pop() }, translationOnly = true)
                 Overlay.UPDATER_INTRO -> OnboardingScreen(onDone = { container.settings.updaterIntroSeen = true; pop() }, updaterOnly = true)
@@ -232,6 +237,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                                 onToggleFavorites = library::toggleFavorites, onToggleArchived = library::toggleArchived, onToggleIncomplete = library::toggleIncomplete, onToggleRescued = library::toggleRescued, onNetwork = library::setNetwork,
                                 onTag = library::setTag, onCategory = library::toggleCategory,
                                 onCategories = { push(Overlay.CATEGORIES) }, onSettings = { push(Overlay.SETTINGS) },
+                                onHighlights = { push(Overlay.HIGHLIGHTS) },
                                 contentPadding = padding, notify = notify,
                             )
                         }
@@ -246,6 +252,7 @@ fun FeedVaultRoot(container: AppContainer, openPost: Long? = null, startOnMarea:
                                     notifyLater = { days, undo -> notify(resources.getQuantityString(R.plurals.marea_later_done, days, days), undo) },
                                     bringMore = { marea.bringMore { notify(noMore, null) } },
                                     goToLibrary = { tab = Tab.LIBRARY },
+                                    notifyHighlightRemoved = { undo -> notify(highlightRemoved, undo) },
                                 ),
                                 contentPadding = padding,
                             )

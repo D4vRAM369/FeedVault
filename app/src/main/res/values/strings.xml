@@ -877,6 +877,7 @@
     <string name="card_style_tide">Tide</string>
     <string name="card_style_post">Post</string>
     <string-array name="whats_new_new">
+        <item>Highlights: select text in a saved post and pick a color. Add notes, see them all under “Highlights” in the library, and let Marea bring them back.</item>
         <item>Share a post as an image: in the reader, Share → “Share as image”, in three styles (Paper, Tide and Post).</item>
         <item>Rescued (optional): if a saved post disappears from X, Bluesky, Mastodon, YouTube or its website, your copy gets a seal and shows up under the “Rescued” filter. Turn it on in Settings → Rescued.</item>
         <item>Marea, your way: “Later” sets a post aside for a few days (long-press it to choose when), “Bring another tide” adds another batch when you finish, and in Settings → Marea you choose how many posts, what comes back, which categories take part and which days it reminds you.</item>

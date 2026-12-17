@@ -93,6 +93,7 @@ private val WEB_STEP = R.string.onboarding_web_title to R.string.onboarding_web_
 
 /** Rescatado (D-074): la página trae el interruptor, que viene apagado. */
 private val RESCUE_STEP = R.string.onboarding_rescue_title to R.string.onboarding_rescue_body
+private val HIGHLIGHT_STEP = R.string.onboarding_highlights_title to R.string.onboarding_highlights_body
 
 /** Traducir en el móvil (D-050): la última página, en todas las builds. */
 private val TRANSLATE_STEP = R.string.onboarding_translate_title to R.string.onboarding_translate_body
@@ -105,17 +106,18 @@ private val TRANSLATE_STEP = R.string.onboarding_translate_title to R.string.onb
 @Composable
 fun OnboardingScreen(
     onDone: () -> Unit, updaterOnly: Boolean = false, translationOnly: Boolean = false, webOnly: Boolean = false,
-    rescueOnly: Boolean = false, settings: com.d4vram.feedvault.AppSettings? = null,
+    rescueOnly: Boolean = false, settings: com.d4vram.feedvault.AppSettings? = null, highlightsOnly: Boolean = false,
 ) {
     val cs = MaterialTheme.colorScheme
-    val single = updaterOnly || translationOnly || webOnly || rescueOnly
+    val single = updaterOnly || translationOnly || webOnly || rescueOnly || highlightsOnly
     val steps = when {
         updaterOnly -> listOf(UPDATE_STEP)
         translationOnly -> listOf(TRANSLATE_STEP)
         webOnly -> listOf(WEB_STEP)
         rescueOnly -> listOf(RESCUE_STEP)
-        BuildConfig.SELF_UPDATE -> STEPS + WEB_STEP + RESCUE_STEP + UPDATE_STEP + TRANSLATE_STEP
-        else -> STEPS + WEB_STEP + RESCUE_STEP + TRANSLATE_STEP
+        highlightsOnly -> listOf(HIGHLIGHT_STEP)
+        BuildConfig.SELF_UPDATE -> STEPS + WEB_STEP + RESCUE_STEP + HIGHLIGHT_STEP + UPDATE_STEP + TRANSLATE_STEP
+        else -> STEPS + WEB_STEP + RESCUE_STEP + HIGHLIGHT_STEP + TRANSLATE_STEP
     }
     val pager = rememberPagerState { steps.size }
     val scope = rememberCoroutineScope()
@@ -131,7 +133,8 @@ fun OnboardingScreen(
                     val active = pager.currentPage == page
                     if (steps[page] == UPDATE_STEP) UpdateIllustration(active) else if (steps[page] == TRANSLATE_STEP) TranslateIllustration(active)
                     else if (steps[page] == WEB_STEP) WebIllustration(active)
-                    else if (steps[page] == RESCUE_STEP) RescueIllustration(settings) else when (page) {
+                    else if (steps[page] == RESCUE_STEP) RescueIllustration(settings)
+                    else if (steps[page] == HIGHLIGHT_STEP) HighlightIllustration() else when (page) {
                         0 -> ShareIllustration(active)
                         1 -> TideIllustration(active)
                         2 -> PrivacyIllustration(active)
@@ -533,6 +536,32 @@ private fun WebIllustration(active: Boolean) {
 }
 
 /** El sello tal como sale en el lector y, debajo, el interruptor de «Comprobar al abrir» (apagado por defecto). */
+@Composable
+private fun HighlightIllustration() {
+    val cs = MaterialTheme.colorScheme
+    val sample = stringResource(R.string.onboarding_highlights_sample)
+    val phrase = stringResource(R.string.onboarding_highlights_phrase)
+    val start = sample.indexOf(phrase).coerceAtLeast(0)
+    val demo = com.d4vram.feedvault.data.Highlight(id = -1, postId = -1, quote = phrase, color = 0, createdAt = 0)
+    Column(Modifier.width(320.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // La barra de colores del lector, tal cual (sin acciones: es un dibujo).
+        Row(
+            Modifier.background(cs.inverseSurface, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            repeat(com.d4vram.feedvault.ui.theme.HighlightColors.COUNT) {
+                Box(Modifier.size(22.dp).background(com.d4vram.feedvault.ui.theme.HighlightColors.dot(it), androidx.compose.foundation.shape.CircleShape))
+            }
+        }
+        Box(Modifier.fillMaxWidth().background(cs.surfaceContainerLow, RoundedCornerShape(20.dp)).padding(20.dp)) {
+            com.d4vram.feedvault.ui.reader.MarkedText(
+                androidx.compose.ui.text.AnnotatedString(sample), MaterialTheme.typography.bodyLarge,
+                marks = listOf(start until start + phrase.length to demo), onTap = {}, positions = null,
+            )
+        }
+    }
+}
+
 @Composable
 private fun RescueIllustration(settings: com.d4vram.feedvault.AppSettings?) {
     val cs = MaterialTheme.colorScheme

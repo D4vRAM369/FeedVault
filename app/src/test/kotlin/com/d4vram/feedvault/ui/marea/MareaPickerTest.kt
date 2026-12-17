@@ -119,4 +119,28 @@ class MareaPickerTest {
         assertEquals(setOf(1L, 3L), MareaPicker.pick(posts, today, zone, MareaConfig(mode = MareaMode.FORGOTTEN)).toSet())
         assertEquals(listOf(3L), MareaPicker.pick(posts, today, zone, MareaConfig(mode = MareaMode.FAVORITES)))
     }
+
+    // Marea de subrayados (mockup 3A).
+    private fun hl(id: Long, post: Post, daysAgo: Long, snoozedInDays: Long? = null) = com.d4vram.feedvault.data.HighlightWithPost(
+        com.d4vram.feedvault.data.Highlight(
+            id = id, postId = post.id, quote = "q$id", color = 0, createdAt = startOfToday - daysAgo * day + 1000,
+            snoozedUntil = snoozedInDays?.let { startOfToday + it * day },
+        ),
+        post,
+    )
+
+    @Test fun highlights_of_today_archived_posts_and_snoozed_ones_stay_out() {
+        val p = post(1, 30)
+        val rows = listOf(hl(1, p, 0), hl(2, post(2, 30, archived = true), 5), hl(3, p, 5, snoozedInDays = 2), hl(4, p, 5))
+        assertEquals(listOf(4L), MareaPicker.pickHighlights(rows, today, zone))
+    }
+
+    @Test fun due_highlights_come_first_and_the_day_brings_at_most_five() {
+        val p = post(1, 30)
+        val rows = (1L..9L).map { hl(it, p, 10) } + hl(20, p, 10, snoozedInDays = 0)
+        val picked = MareaPicker.pickHighlights(rows, today, zone)
+        assertEquals(MareaPicker.HIGHLIGHTS_DAILY, picked.size)
+        assertEquals(20L, picked.first())
+        assertEquals(picked, MareaPicker.pickHighlights(rows.reversed(), today, zone)) // mismo día = misma marea
+    }
 }
