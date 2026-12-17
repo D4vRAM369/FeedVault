@@ -12,6 +12,9 @@ FeedVault guarda tu propia copia de los posts que te importan, de todas las rede
 • Revisa las descargas por tamaño, comprime vídeos y limpia temporales. Recupera posts de la papelera con los archivos que elijas.
 • <b>Busca:</b> búsqueda de texto completo en todo lo guardado, en el propio móvil.
 • <b>Marea:</b> cada día vuelven unos cuantos guardados antiguos, y también los aniversarios. Los más viejos y los que nunca reabriste vuelven más a menudo.
+• <b>Widget de Marea y «Tu semana»:</b> lo que te queda hoy en la pantalla de inicio, y un resumen semanal de lo que guardaste, abriste y subrayaste.
+• <b>Subrayados:</b> marca frases con un color y una nota; Marea te las devuelve.
+• <b>Artículos completos</b> de blogs, periódicos y X, con imágenes. <b>Rescatado:</b> un sello cuando un post guardado desaparece de su red. <b>Comparte un post como imagen.</b>
 • <b>Traduce sin conexión:</b> lee posts en 57 idiomas en el idioma de tu móvil. La traducción se hace en el móvil con los modelos libres de Mozilla (Firefox Translations); tu texto no se envía a ningún sitio.
 • <b>Regenerar medios</b> de toda la biblioteca, de uno en uno y solo con wifi si quieres.
 • <b>Comparte también archivos:</b> un vídeo o una imagen que bajó otra app (por ejemplo, una historia) se guarda como post.

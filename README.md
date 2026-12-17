@@ -115,6 +115,11 @@ Interesting posts get lost in the endless scroll or buried in the Like and Saved
 - Review downloads by size, compress videos and clear temporary files. Restore posts from Trash with the files you choose.
 - **Search.** Full-text search over everything you saved, on the device.
 - **Marea** ("tide" in Spanish). Each day a few older saves come back, plus anniversaries. Older and never-reopened posts come back more often.
+- **Marea widget and "Your week".** A home-screen widget with what is left today, or the next post with its photo; and a weekly summary of what you saved, opened and highlighted.
+- **Highlights.** Mark passages with one of four colours and a note; find them all in Library → Highlights, and Marea brings them back too.
+- **Articles.** Blogs, newspapers and X articles are saved in full, with headings, lists and images, without menus or ads.
+- **Rescued (optional).** If a saved post disappears from X, Bluesky, Mastodon, YouTube or its website, your copy gets a seal.
+- **Share as an image.** Turn a post into a square card in three styles.
 - **Translate, offline.** Read posts in 57 languages in your phone's language. It runs on the phone with Mozilla's free models ([Firefox Translations](https://github.com/mozilla/translations), Bergamot engine); each language downloads once.
 - **Backup.** Export and import the whole archive as one `.zip`.
 - **Look and accessibility.** Light and dark themes, dynamic colour on Android 12+, English and Spanish (per-app language on Android 13+), TalkBack labels.

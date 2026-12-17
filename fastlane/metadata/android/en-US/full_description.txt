@@ -12,6 +12,9 @@ FeedVault keeps your own copy of the posts you care about, from every platform, 
 • Review downloads by size, compress videos and clear temporary files. Restore posts from Trash with the files you choose.
 • <b>Search:</b> full-text search over everything you saved, on the device.
 • <b>Marea</b> ("tide" in Spanish): each day a few older saves come back, plus anniversaries. Older and never-reopened posts come back more often.
+• <b>Marea widget and "Your week":</b> what is left today on your home screen, and a weekly summary of what you saved, opened and highlighted.
+• <b>Highlights:</b> mark passages with a colour and a note; Marea brings them back.
+• <b>Full articles</b> from blogs, newspapers and X, with images. <b>Rescued:</b> a seal when a saved post disappears from its network. <b>Share a post as an image.</b>
 • <b>Translate, offline:</b> read posts in 57 languages in your phone's language. Translation runs on the phone with Mozilla's free models (Firefox Translations); your text is never sent anywhere.
 • <b>Regenerate media</b> for the whole library, one post at a time, Wi-Fi only if you want.
 • <b>Share files too:</b> a video or image another app downloaded (for example a story) is saved as a post.
