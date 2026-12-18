@@ -11,7 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0--or--later-blue" alt="Licencia: GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white" alt="Android 8.0+ (API 26)">
-  <a href="https://github.com/D4vRAM369/FeedVault/releases"><img src="https://img.shields.io/github/downloads/D4vRAM369/FeedVault/total?label=Descargas%20GitHub&logo=github&logoColor=white&labelColor=000000&color=ffffff" alt="Descargas GitHub">
+  <a href="https://github.com/D4vRAM369/FeedVault/releases"><img src="https://img.shields.io/github/downloads/D4vRAM369/FeedVault/total?label=Descargas%20GitHub&logo=github&logoColor=white&labelColor=000000&color=ffffff" alt="Descargas GitHub"></a>
 </p>
 
 <p align="center">
@@ -27,6 +27,24 @@
 <!-- The &nbsp; line keeps each cell 220 px wide, so GitHub scrolls the row instead of shrinking the images. -->
 <table>
   <tr>
+    <td>
+      <picture>
+        <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/10_highlights.png" width="220" alt="Subrayados: todos los fragmentos que marcaste, por color y con tus notas">
+      </picture>
+      <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    </td>
+    <td>
+      <picture>
+        <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/11_reader_highlights.png" width="220" alt="Lector: fragmentos subrayados en un artículo guardado">
+      </picture>
+      <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    </td>
+    <td>
+      <picture>
+        <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/12_share_card.png" width="220" alt="Compartir como imagen: un post como tarjeta, con tres estilos">
+      </picture>
+      <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    </td>
     <td>
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="fastlane/metadata/android/es-ES/images/phoneScreenshots/7_library_dark.png">
@@ -57,7 +75,7 @@
     </td>
     <td>
       <picture>
-        <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/5_category_edit.png" width="220" alt="Editar una categoría: nombre, color e icono">
+        <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/5_category_edit.png" width="220" alt="Nueva categoría: nombre, color y 48 iconos agrupados por temas">
       </picture>
       <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     </td>
@@ -73,9 +91,19 @@
 
 > **Estado:** se usa a diario en Android 8.0+. Cada red puede cambiar sus páginas sin avisar y romper su extractor: si un post deja de guardarse, abre un issue con el enlace.
 
+## Marea: tu marea diaria de guardados olvidados
+
+Casi nada de lo que guardamos se vuelve a abrir. **Marea** lo arregla: cada día te devuelve unos pocos posts que guardaste y olvidaste. Los más antiguos, y los que nunca volviste a abrir, vuelven más a menudo.
+
+- **Primero los aniversarios:** un post guardado tal día como hoy de otro año vuelve en su fecha.
+- **Privada:** se elige en tu móvil y es la misma marea todo el día. Sin servidor y sin rastreo.
+- **Aviso diario opcional:** muestra quién publicó el primero y su texto o su imagen de portada.
+- **¿Ya no te interesa un post?** Suéltalo y deja de volver.
+
 ## Contenido
 
 - [Por qué](#por-qué)
+- [Marea](#marea-tu-marea-diaria-de-guardados-olvidados)
 - [Funciones](#funciones)
 - [Privacidad](#privacidad)
 - [Redes compatibles](#redes-compatibles)
@@ -105,8 +133,14 @@ Lo interesante de las redes se pierde en el scroll infinito o se queda en las li
 - Revisa las descargas por tamaño, comprime vídeos y limpia temporales. Recupera posts de la papelera con los archivos que elijas.
 - **Buscar.** Búsqueda de texto completo en todo lo guardado, dentro del móvil.
 - **Marea.** Cada día vuelven unos pocos guardados antiguos y los aniversarios. Los más viejos y los que no has vuelto a abrir vuelven más a menudo.
+- **Widget de Marea y «Tu semana».** Un widget para la pantalla de inicio con lo que te queda hoy, o el siguiente post con su foto; y un resumen semanal de lo que guardaste, abriste y subrayaste.
+- **Subrayados.** Marca fragmentos con uno de cuatro colores y una nota; encuéntralos todos en Biblioteca → Subrayados, y Marea también te los devuelve.
+- **Artículos.** Los blogs, los periódicos y los artículos de X se guardan completos, con títulos, listas e imágenes, sin menús ni anuncios.
+- **Rescatado (opcional).** Si un post guardado desaparece de X, Bluesky, Mastodon, YouTube o su web, tu copia lleva un sello.
+- **Compartir como imagen.** Convierte un post en una tarjeta cuadrada, con tres estilos.
 - **Traduce sin conexión.** Lee posts en 57 idiomas en el idioma de tu móvil. Funciona en el móvil con los modelos libres de Mozilla ([Firefox Translations](https://github.com/mozilla/translations), motor Bergamot); cada idioma se descarga una vez.
 - **Copia de seguridad.** Exporta e importa todo el archivo en un único `.zip`.
+- **Actualizaciones.** El APK de GitHub comprueba si hay versión nueva y la instala con un toque, firmada con la misma clave. La versión de F-Droid la actualiza F-Droid.
 - **Aspecto y accesibilidad.** Tema claro y oscuro, color dinámico en Android 12+, inglés y español (idioma por app en Android 13+), etiquetas para TalkBack.
 
 ## Privacidad
@@ -121,7 +155,10 @@ Permisos del APK:
 | Permiso | Para qué |
 |---|---|
 | `INTERNET` | Descargar el post que compartes. |
-| `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `RECEIVE_BOOT_COMPLETED` | Los añade WorkManager para terminar las descargas en segundo plano. |
+| `POST_NOTIFICATIONS` | Progreso al comprimir vídeos o volver a descargar posts, el aviso de Marea, el resumen semanal y los avisos de Rescatado. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `FOREGROUND_SERVICE_MEDIA_PROCESSING` | Terminar la compresión de vídeos o la nueva descarga de muchos posts, con una notificación visible. |
+| `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` | Los añade WorkManager para hacer el trabajo en segundo plano solo con conexión y mantenerlo tras reiniciar. |
+| `REQUEST_INSTALL_PACKAGES` | Solo en el APK de GitHub: instalar una actualización que hayas aceptado. No está en la versión de F-Droid. |
 
 ## Redes compatibles
 
@@ -236,7 +273,7 @@ El visor también abre las copias hechas con **Ajustes → Exportar copia → Co
 
 ## Hoja de ruta
 
-- Mejor soporte en todas las redes. En X: posts citados, hilos y artículos.
+- Mejor soporte en todas las redes. En X: posts citados e hilos.
 - Soportar más redes (dinos cuáles en [Issues](https://github.com/D4vRAM369/FeedVault/issues)).
 - F-Droid y después Google Play.
 
@@ -259,7 +296,7 @@ Se agradecen issues e ideas. Para código, abre antes un issue para acordar el e
 - Diseño creado con Claude Design (Anthropic).
 - Desarrollado junto a [Claude Code](https://claude.com/claude-code) y [Codex](https://openai.com/codex/).
 - Traducción de [Mozilla](https://www.mozilla.org/) y el [proyecto Bergamot](https://browser.mt/) (modelos de Firefox Translations), con [slimt](https://github.com/jerinphilip/slimt).
-- Las capturas muestran posts públicos de los blogs de Kotlin, Android Developers y F-Droid.
+- Las capturas muestran posts públicos de los blogs de Kotlin, Android Developers y F-Droid, y posts de demostración inventados.
 
 ## Apoyo
 

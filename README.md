@@ -11,7 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white" alt="Android 8.0+ (API 26)">
-<a href="https://github.com/D4vRAM369/FeedVault/releases"><img src="https://img.shields.io/github/downloads/D4vRAM369/FeedVault/total?label=GitHub%20Downloads&logo=github&logoColor=white&labelColor=000000&color=ffffff" alt="GitHub Downloads"></a>
+  <a href="https://github.com/D4vRAM369/FeedVault/releases"><img src="https://img.shields.io/github/downloads/D4vRAM369/FeedVault/total?label=GitHub%20Downloads&logo=github&logoColor=white&labelColor=000000&color=ffffff" alt="GitHub Downloads"></a>
 </p>
 
 <p align="center">
@@ -75,7 +75,7 @@
     </td>
     <td>
       <picture>
-        <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_category_edit.png" width="220" alt="Editing a category: name, colour and icon">
+        <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_category_edit.png" width="220" alt="New category: name, colour and 48 icons grouped by theme">
       </picture>
       <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     </td>
@@ -140,6 +140,7 @@ Interesting posts get lost in the endless scroll or buried in the Like and Saved
 - **Share as an image.** Turn a post into a square card in three styles.
 - **Translate, offline.** Read posts in 57 languages in your phone's language. It runs on the phone with Mozilla's free models ([Firefox Translations](https://github.com/mozilla/translations), Bergamot engine); each language downloads once.
 - **Backup.** Export and import the whole archive as one `.zip`.
+- **Updates.** The APK from GitHub checks for new versions and installs them with one tap, signed with the same key. The F-Droid build is updated by F-Droid.
 - **Look and accessibility.** Light and dark themes, dynamic colour on Android 12+, English and Spanish (per-app language on Android 13+), TalkBack labels.
 
 ## Privacy
@@ -154,7 +155,10 @@ Permissions in the APK:
 | Permission | Why |
 |---|---|
 | `INTERNET` | Download the post you shared. |
-| `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `RECEIVE_BOOT_COMPLETED` | Added by WorkManager to finish downloads in the background. |
+| `POST_NOTIFICATIONS` | Progress while compressing videos or re-downloading posts, the Marea reminder, the weekly summary and Rescued notices. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `FOREGROUND_SERVICE_MEDIA_PROCESSING` | Finish compressing videos or re-downloading many posts, with a visible notification. |
+| `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` | Added by WorkManager to run background work only when there is a connection, and to keep it after a restart. |
+| `REQUEST_INSTALL_PACKAGES` | Only in the APK from GitHub: install an update you accepted. Not in the F-Droid build. |
 
 ## Supported networks
 
@@ -269,7 +273,7 @@ The viewer also opens backups made with **Settings → Export backup → Encrypt
 
 ## Roadmap
 
-- Better support for every network. On X: quoted posts, threads and X articles.
+- Better support for every network. On X: quoted posts and threads.
 - Support more networks (tell us which in [Issues](https://github.com/D4vRAM369/FeedVault/issues)).
 - F-Droid, then Google Play.
 
@@ -292,7 +296,7 @@ Issues and ideas are welcome. For code, please open an issue first so we can agr
 - Design created with Claude Design (Anthropic).
 - Built together with [Claude Code](https://claude.com/claude-code) and [Codex](https://openai.com/codex/).
 - Translation by [Mozilla](https://www.mozilla.org/) and the [Bergamot project](https://browser.mt/) (models from Firefox Translations), running on [slimt](https://github.com/jerinphilip/slimt).
-- Screenshots show public posts from the Kotlin, Android Developers and F-Droid blogs.
+- Screenshots show public posts from the Kotlin, Android Developers and F-Droid blogs, and made-up demo posts.
 
 ## Support
 
