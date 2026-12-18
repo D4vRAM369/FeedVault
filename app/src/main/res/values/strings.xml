@@ -895,6 +895,7 @@
     <string-array name="whats_new_fixed">
         <item>Bluesky: posts that share a link keep it, with its title and thumbnail.</item>
         <item>Code blocks from websites (such as developer.android.com) keep their line breaks.</item>
+        <item>Rescued: each original is checked at most once a week, even when it gives no clear answer.</item>
     </string-array>
     <!-- Weekly summary (D-078) -->
     <string name="week_title">Your week</string>

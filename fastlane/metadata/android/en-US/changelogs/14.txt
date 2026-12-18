@@ -1,0 +1,5 @@
+Rescued: each original is checked at most once a week, even without a clear answer.
+New in 2.0: highlights with color and note, brought back by Marea.
+Marea home-screen widget and "Your week" summary.
+Share a post as an image. Rescued: a seal when a post disappears from its network.
+Full articles from blogs, newspapers and X, with images.

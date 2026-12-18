@@ -935,6 +935,7 @@
     <string-array name="whats_new_fixed">
         <item>Bluesky: los posts que comparten un enlace lo guardan, con su título y su miniatura.</item>
         <item>Los bloques de código de las webs (como developer.android.com) conservan sus saltos de línea.</item>
+        <item>Rescatado: cada original se comprueba como mucho una vez por semana, aunque no dé una respuesta clara.</item>
     </string-array>
     <!-- Resumen semanal (D-078) -->
     <string name="week_title">Tu semana</string>
