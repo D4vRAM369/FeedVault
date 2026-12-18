@@ -51,7 +51,7 @@ data class Post(
     val snoozedUntil: Long? = null,
     /** Rescatado: cuándo dijo la red por primera vez que el original ya no está disponible. null = vivo o sin comprobar. Room v8. */
     val goneAt: Long? = null,
-    /** Última comprobación del original con respuesta clara (sigue o ya no está). Sirve para no repetir antes de 7 días. Room v8. */
+    /** Último intento de comprobar el original, incluso sin respuesta. Sirve para no repetir antes de 7 días. Room v8. */
     val checkedAt: Long? = null,
 )
 

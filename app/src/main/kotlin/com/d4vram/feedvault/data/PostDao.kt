@@ -88,6 +88,13 @@ abstract class PostDao {
     @Query("UPDATE Post SET deadFails = CASE WHEN :dead THEN deadFails + 1 ELSE 0 END WHERE id = :id")
     abstract suspend fun countAttempt(id: Long, dead: Boolean)
 
+    /** El lector y el repaso semanal compiten por una única consulta por post y semana. */
+    @Query(
+        """UPDATE Post SET checkedAt = :at WHERE id = :id AND trashedAt IS NULL AND status IN ('OK', 'PARTIAL')
+           AND (checkedAt IS NULL OR checkedAt <= :before)""",
+    )
+    abstract suspend fun reserveOriginalCheck(id: Long, at: Long, before: Long): Int
+
     /** Rescatado: resultado de comprobar el original ([goneAt] null = sigue disponible). */
     @Query("UPDATE Post SET goneAt = :goneAt, checkedAt = :checkedAt WHERE id = :id")
     abstract suspend fun setOriginalState(id: Long, goneAt: Long?, checkedAt: Long)
@@ -95,7 +102,7 @@ abstract class PostDao {
     /** Posts guardados de [networks] sin comprobar desde [before], los más antiguos primero (repaso semanal). */
     @Query(
         """SELECT * FROM Post WHERE trashedAt IS NULL AND status IN ('OK', 'PARTIAL') AND network IN (:networks)
-           AND (checkedAt IS NULL OR checkedAt < :before) ORDER BY COALESCE(checkedAt, 0), savedAt LIMIT :limit""",
+           AND (checkedAt IS NULL OR checkedAt <= :before) ORDER BY COALESCE(checkedAt, 0), savedAt LIMIT :limit""",
     )
     abstract suspend fun dueForCheck(networks: List<Network>, before: Long, limit: Int): List<Post>
 

@@ -79,6 +79,15 @@ class OriginalCheckTest {
         route("/oembed"); assertEquals(Verdict.ALIVE, check.check(video))
     }
 
+    @Test fun web_redirect_to_another_port_cannot_mark_the_original_as_deleted() = runTest {
+        MockWebServer().use { other ->
+            other.enqueue(MockResponse().setResponseCode(404))
+            route("/post", 302, location = other.url("/login").toString())
+            assertEquals(Verdict.UNKNOWN, check.check(post("$base/post", Network.WEB)))
+            assertEquals(0, other.requestCount)
+        }
+    }
+
     @Test fun web_page_404_or_410_is_gone_redirect_elsewhere_or_403_unknown() = runTest {
         val page = post("$base/blog/post", Network.WEB)
         route("/blog/post", 410); assertEquals(Verdict.GONE, check.check(page))

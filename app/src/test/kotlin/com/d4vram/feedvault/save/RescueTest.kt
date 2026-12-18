@@ -57,12 +57,28 @@ class RescueTest {
         assertNull(dao.getById(id)!!.goneAt) // la cuenta volvió: fuera el sello
     }
 
-    @Test fun unknown_changes_nothing() = runTest {
+    @Test fun unknown_preserves_the_seal_and_limits_retries() = runTest {
         val id = save()
+        dao.setOriginalState(id, goneAt = 1, checkedAt = now - Rescue.INTERVAL_MS)
         verdict = Verdict.UNKNOWN
         assertEquals(Verdict.UNKNOWN, rescue.checkOnOpen(id))
-        assertNull(dao.getById(id)!!.goneAt)
-        assertNull(dao.getById(id)!!.checkedAt) // se volverá a preguntar la próxima vez
+        assertEquals(1L, dao.getById(id)!!.goneAt)
+        assertEquals(now, dao.getById(id)!!.checkedAt)
+        assertNull(rescue.checkOnOpen(id))
+        rescue.weekly(pauseMs = 0)
+        assertEquals(1, asked)
+        now += Rescue.INTERVAL_MS
+        assertEquals(Verdict.UNKNOWN, rescue.checkOnOpen(id))
+    }
+
+    @Test fun weekly_and_open_share_the_same_reservation() = runTest {
+        val id = save()
+        val weekly = Rescue(dao, check = {
+            assertNull(rescue.checkOnOpen(id))
+            Verdict.ALIVE
+        }, onOpen = { true }, now = { now })
+        weekly.weekly(pauseMs = 0)
+        assertEquals(0, asked)
     }
 
     @Test fun recent_check_is_not_repeated() = runTest {

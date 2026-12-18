@@ -906,7 +906,7 @@
     <string name="settings_rescue_on_open">Comprobar al abrir</string>
     <string name="settings_rescue_on_open_body">Al abrir un post o verlo en Marea, mira si el original sigue ahí, como mucho una vez por semana. Es como abrir el enlace: la red sabe que alguien lo ha consultado.</string>
     <string name="settings_rescue_weekly">Repaso semanal</string>
-    <string name="settings_rescue_weekly_body">Una vez por semana, con wifi y cargando, comprueba todos tus guardados y te avisa si alguno ya no está.</string>
+    <string name="settings_rescue_weekly_body">Una vez por semana, mientras el dispositivo se carga y está conectado a una red sin límite de datos, comprueba hasta 200 posts compatibles y te avisa si alguno ya no está.</string>
     <string name="settings_rescue_privacy">El repaso semanal pregunta a cada red por tus posts guardados, poco a poco. Nada pasa por servidores de FeedVault: no los hay. Los dos vienen apagados. Reddit, Instagram, TikTok, Facebook, Threads, Pinterest y Quora no se comprueban nunca: sin sesión no dan una respuesta clara.</string>
     <!-- Tarjeta para compartir -->
     <string name="action_share_menu">Compartir</string>

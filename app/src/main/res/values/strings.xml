@@ -866,7 +866,7 @@
     <string name="settings_rescue_on_open">Check when opening</string>
     <string name="settings_rescue_on_open_body">When you open a post or see it in Marea, check whether the original is still there, at most once a week. It is like opening the link: the network knows someone looked it up.</string>
     <string name="settings_rescue_weekly">Weekly check</string>
-    <string name="settings_rescue_weekly_body">Once a week, on Wi-Fi and while charging, check all your saves and get a notice if any is gone.</string>
+    <string name="settings_rescue_weekly_body">Once a week, while charging on an unmetered network, check up to 200 eligible posts and notify you if any are gone.</string>
     <string name="settings_rescue_privacy">The weekly check asks each network about your saved posts, a few at a time. Nothing goes through FeedVault servers: there are none. Both are off by default. Reddit, Instagram, TikTok, Facebook, Threads, Pinterest and Quora are never checked: without signing in they give no clear answer.</string>
     <!-- Tarjeta para compartir -->
     <string name="action_share_menu">Share</string>

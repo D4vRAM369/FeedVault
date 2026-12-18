@@ -116,7 +116,9 @@ class OriginalCheck(
                 if (!r.isRedirect) return statusVerdict(r.code, gone = setOf(404, 410))
                 r.header("Location")?.let { current.resolve(it) }
             } ?: return Verdict.UNKNOWN
-            if (next.host != current.host) return Verdict.UNKNOWN // a otro sitio (login, portada): no es respuesta
+            val sameOrigin = next.scheme == current.scheme && next.port == current.port
+            val upgrade = !current.isHttps && current.port == 80 && next.isHttps && next.port == 443
+            if (next.host != current.host || !(sameOrigin || upgrade)) return Verdict.UNKNOWN
             current = next
         }
         return Verdict.UNKNOWN
