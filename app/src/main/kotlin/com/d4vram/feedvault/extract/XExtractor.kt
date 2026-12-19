@@ -8,8 +8,6 @@ import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.math.PI
-import kotlin.math.floor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -28,7 +26,7 @@ import org.json.JSONObject
  */
 class XExtractor(
     private val client: OkHttpClient,
-    private val baseUrl: String = "https://api.x.com",
+    private val baseUrl: String = XGuestApi.BASE,
 ) : Extractor {
     override val network = Network.X
 
@@ -37,13 +35,8 @@ class XExtractor(
     override suspend fun extract(url: String): ExtractedPost = withContext(Dispatchers.IO) {
         val id = statusId(url) ?: throw ExtractionException("Not a post URL")
         // ponytail: un token de invitado por extracción (2 peticiones); guardarlo unas horas si X limita activate.json.
-        val guest = call(Request.Builder().url("$baseUrl/1.1/guest/activate.json").post(ByteArray(0).toRequestBody()))
-            .optString("guest_token").ifBlank { throw ExtractionException("No guest token") }
-        val query = "$baseUrl/graphql/$QUERY_ID/TweetResultByRestId".toHttpUrl().newBuilder()
-            .addQueryParameter("variables", """{"tweetId":"$id","withCommunity":false,"includePromotedContent":false,"withVoice":false}""")
-            .addQueryParameter("features", FEATURES)
-            .build()
-        val result = call(Request.Builder().url(query).header("x-guest-token", guest))
+        val guest = call(XGuestApi.activate(baseUrl)).optString("guest_token").ifBlank { throw ExtractionException("No guest token") }
+        val result = call(XGuestApi.tweet(baseUrl, id, guest))
             .optJSONObject("data")?.optJSONObject("tweetResult")?.optJSONObject("result")
         val json = toEmbedShape(result)
         // Borrado, protegido o respuesta vacía: que responda el genérico.
@@ -65,9 +58,9 @@ class XExtractor(
         )
     }
 
-    /** Petición a X con el token público de su web; cualquier fallo (403, 429, no JSON) = el genérico toma el relevo. */
-    private fun call(request: Request.Builder): JSONObject =
-        client.newCall(request.header("Authorization", "Bearer $WEB_BEARER").build()).execute().use { response ->
+    /** Cualquier fallo (403, 429, no JSON) = el genérico toma el relevo. */
+    private fun call(request: Request): JSONObject =
+        client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw ExtractionException("HTTP ${response.code}")
             try { JSONObject(response.body.cappedString()) } catch (e: JSONException) { throw ExtractionException("Not JSON") }
         }
@@ -171,44 +164,33 @@ class XExtractor(
         val STATUS_ID = Regex("""/status/(\d+)""")
         val ARTICLE = Regex("""x\.com/i/article/""")
 
-        // Token público que la web de X lleva en su JavaScript (lo usan yt-dlp y gallery-dl); no es una cuenta.
-        const val WEB_BEARER = "AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA"
-        // Id de la consulta: si X lo retira, responde 4xx y salta el genérico. Buscar el nuevo en el JS de x.com.
-        const val QUERY_ID = "Xl5pC_lBk_gcO2ItU39DQw"
-        const val FEATURES = """{"longform_notetweets_consumption_enabled":true,"articles_preview_enabled":true,"responsive_web_twitter_article_tweet_consumption_enabled":true}"""
         // «Thu Dec 17 07:20:35 +0000 2026»
         val CREATED_AT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE MMM dd HH:mm:ss Z yyyy", Locale.ENGLISH)
     }
 }
 
 /**
- * El token que pide el CDN de embeds: `((id / 1e15) * π).toString(36)` sin ceros ni punto, como `react-tweet`.
- * La fracción sigue a V8 (`DoubleToRadixCString`): los dígitos justos para identificar el double, con redondeo.
+ * Las dos peticiones a la API de invitado de la web de X (sin cuenta). Las usan [XExtractor] y Rescatado
+ * (`OriginalCheck`): un sitio para el token público y el id de la consulta, que X puede cambiar.
  */
-internal fun syndicationToken(id: String): String {
-    val value = id.toDouble() / 1e15 * PI
-    var integer = floor(value)
-    var fraction = value - integer
-    var delta = maxOf(0.5 * (Math.nextUp(value) - value), Double.MIN_VALUE)
-    val digits = mutableListOf<Int>()
-    if (fraction >= delta) {
-        do {
-            fraction *= 36
-            delta *= 36
-            val digit = fraction.toInt()
-            digits += digit
-            fraction -= digit
-            if ((fraction > 0.5 || (fraction == 0.5 && digit % 2 == 1)) && fraction + delta > 1) {
-                // Redondeo hacia arriba, con acarreo hacia la izquierda.
-                while (true) {
-                    if (digits.isEmpty()) { integer += 1; break }
-                    val last = digits.removeAt(digits.lastIndex)
-                    if (last + 1 < 36) { digits += last + 1; break }
-                }
-                break
-            }
-        } while (fraction >= delta)
+internal object XGuestApi {
+    const val BASE = "https://api.x.com"
+    // Token público que la web de X lleva en su JavaScript (lo usan yt-dlp y gallery-dl); no es una cuenta.
+    private const val WEB_BEARER = "AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA"
+    // Id de la consulta: si X lo retira, responde 4xx (extractor → genérico; Rescatado → «no se sabe»). El nuevo, en el JS de x.com.
+    private const val QUERY_ID = "Xl5pC_lBk_gcO2ItU39DQw"
+    private const val FEATURES = """{"longform_notetweets_consumption_enabled":true,"articles_preview_enabled":true,"responsive_web_twitter_article_tweet_consumption_enabled":true}"""
+
+    /** POST sin cuerpo → `{"guest_token":"…"}`, un pase temporal de visitante. */
+    fun activate(base: String): Request = Request.Builder().url("$base/1.1/guest/activate.json")
+        .post(ByteArray(0).toRequestBody()).header("Authorization", "Bearer $WEB_BEARER").build()
+
+    /** El post [id] → `{"data":{"tweetResult":{"result":{…}}}}`; borrado o inexistente = `tweetResult` vacío. */
+    fun tweet(base: String, id: String, guest: String): Request {
+        val url = "$base/graphql/$QUERY_ID/TweetResultByRestId".toHttpUrl().newBuilder()
+            .addQueryParameter("variables", """{"tweetId":"$id","withCommunity":false,"includePromotedContent":false,"withVoice":false}""")
+            .addQueryParameter("features", FEATURES)
+            .build()
+        return Request.Builder().url(url).header("Authorization", "Bearer $WEB_BEARER").header("x-guest-token", guest).build()
     }
-    val fractionText = digits.joinToString("") { it.toString(36) }
-    return (integer.toLong().toString(36) + "." + fractionText).replace(Regex("(0+|\\.)"), "")
 }

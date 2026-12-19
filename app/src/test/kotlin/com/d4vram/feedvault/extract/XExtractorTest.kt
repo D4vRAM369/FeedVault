@@ -67,14 +67,6 @@ class XExtractorTest {
         assertTrue(post.media.isEmpty())
     }
 
-    @Test fun token_matches_react_tweet_algorithm() {
-        // Lo sigue usando OriginalCheck. Valores de node: ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "")
-        assertEquals("6dq1a2xwd93", syndicationToken("20"))
-        assertEquals("138spvehogpo", syndicationToken("123"))
-        assertEquals("3unkjt2ir2f", syndicationToken("1588866345678901234"))
-        assertEquals("55qq2hsyb5m", syndicationToken("2128450402186387868"))
-    }
-
     @Test fun can_handle_status_urls_only() {
         assertTrue(extractor.canHandle("https://x.com/a/status/123"))
         assertTrue(extractor.canHandle("https://mobile.twitter.com/a/status/123?s=20")) // el worker pasa la URL original

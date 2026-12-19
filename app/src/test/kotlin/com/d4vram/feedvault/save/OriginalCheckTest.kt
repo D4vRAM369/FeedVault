@@ -46,11 +46,29 @@ class OriginalCheckTest {
     private val tweet = post("https://x.com/ana/status/123", Network.X)
     private val skeet = post("https://bsky.app/profile/ana.bsky.social/post/3abc", Network.BLUESKY)
 
-    @Test fun x_gone_on_404_or_tombstone_alive_on_tweet_unknown_on_429() = runTest {
-        route("/tweet-result", 404); assertEquals(Verdict.GONE, check.check(tweet))
-        route("/tweet-result", body = """{"__typename":"TweetTombstone"}"""); assertEquals(Verdict.GONE, check.check(tweet))
-        route("/tweet-result", body = """{"__typename":"Tweet","text":"hola"}"""); assertEquals(Verdict.ALIVE, check.check(tweet))
-        route("/tweet-result", 429); assertEquals(Verdict.UNKNOWN, check.check(tweet))
+    private val xQuery = "/graphql/Xl5pC_lBk_gcO2ItU39DQw/TweetResultByRestId"
+    private fun xResult(result: String) = """{"data":{"tweetResult":$result}}"""
+
+    @Test fun x_by_guest_api_gone_only_when_deleted_tombstone_or_suspended() = runTest {
+        route("/1.1/guest/activate.json", body = """{"guest_token":"777"}""")
+        // Borrado o inexistente: X responde un tweetResult vacío.
+        route(xQuery, body = xResult("{}")); assertEquals(Verdict.GONE, check.check(tweet))
+        route(xQuery, body = xResult("""{"result":{"__typename":"TweetTombstone"}}""")); assertEquals(Verdict.GONE, check.check(tweet))
+        route(xQuery, body = xResult("""{"result":{"__typename":"TweetUnavailable","reason":"Suspended"}}""")); assertEquals(Verdict.GONE, check.check(tweet))
+        route(xQuery, body = xResult("""{"result":{"__typename":"Tweet"}}""")); assertEquals(Verdict.ALIVE, check.check(tweet))
+        route(xQuery, body = xResult("""{"result":{"__typename":"TweetWithVisibilityResults","tweet":{}}}""")); assertEquals(Verdict.ALIVE, check.check(tweet))
+        // Cuenta protegida u otro motivo: el post sigue existiendo.
+        route(xQuery, body = xResult("""{"result":{"__typename":"TweetUnavailable","reason":"Protected"}}""")); assertEquals(Verdict.UNKNOWN, check.check(tweet))
+        // Error de GraphQL sin datos, 404, 429: no se sabe.
+        route(xQuery, body = """{"errors":[{"message":"x"}]}"""); assertEquals(Verdict.UNKNOWN, check.check(tweet))
+        route(xQuery, 404); assertEquals(Verdict.UNKNOWN, check.check(tweet))
+        route(xQuery, 429); assertEquals(Verdict.UNKNOWN, check.check(tweet))
+    }
+
+    @Test fun x_without_guest_token_is_unknown() = runTest {
+        route("/1.1/guest/activate.json", 403)
+        route(xQuery, body = xResult("{}"))
+        assertEquals(Verdict.UNKNOWN, check.check(tweet))
     }
 
     @Test fun bluesky_not_found_is_gone_only_if_the_handle_still_resolves() = runTest {

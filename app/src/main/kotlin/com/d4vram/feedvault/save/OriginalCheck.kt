@@ -2,7 +2,7 @@ package com.d4vram.feedvault.save
 
 import com.d4vram.feedvault.data.Post
 import com.d4vram.feedvault.extract.Http.cappedString
-import com.d4vram.feedvault.extract.syndicationToken
+import com.d4vram.feedvault.extract.XGuestApi
 import com.d4vram.feedvault.model.Network
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +24,7 @@ enum class Verdict { ALIVE, GONE, UNKNOWN }
  */
 class OriginalCheck(
     client: OkHttpClient,
-    private val xBase: String = "https://cdn.syndication.twimg.com",
+    private val xBase: String = XGuestApi.BASE,
     private val bskyBase: String = "https://public.api.bsky.app",
     private val youtubeBase: String = "https://www.youtube.com",
 ) {
@@ -48,18 +48,24 @@ class OriginalCheck(
         }
     }
 
-    /** El mismo canal de embeds que el extractor: 404 o «TweetTombstone» = ya no está. */
+    /**
+     * La misma API de invitado que el extractor. Ya no está: `tweetResult` vacío (borrado o inexistente),
+     * `TweetTombstone` o cuenta suspendida. Cuenta protegida, otro motivo, error o sin token = no se sabe.
+     */
     private fun x(url: String): Verdict {
         val id = Regex("""/status/(\d+)""").find(url)?.groupValues?.get(1) ?: return Verdict.UNKNOWN
-        return get("$xBase/tweet-result?id=$id&token=${syndicationToken(id)}&lang=es") { r ->
-            when {
-                r.code == 404 -> Verdict.GONE
-                !r.isSuccessful -> Verdict.UNKNOWN
-                else -> when (JSONObject(r.body.cappedString()).optString("__typename")) {
-                    "Tweet" -> Verdict.ALIVE
-                    "TweetTombstone" -> Verdict.GONE
-                    else -> Verdict.UNKNOWN
-                }
+        val guest = client.newCall(XGuestApi.activate(xBase)).execute().use { r ->
+            if (r.isSuccessful) JSONObject(r.body.cappedString()).optString("guest_token").ifBlank { null } else null
+        } ?: return Verdict.UNKNOWN
+        return client.newCall(XGuestApi.tweet(xBase, id, guest)).execute().use { r ->
+            if (!r.isSuccessful) return Verdict.UNKNOWN
+            val tweetResult = JSONObject(r.body.cappedString()).optJSONObject("data")?.optJSONObject("tweetResult") ?: return Verdict.UNKNOWN
+            val result = tweetResult.optJSONObject("result") ?: return if (tweetResult.length() == 0) Verdict.GONE else Verdict.UNKNOWN
+            when (result.optString("__typename")) {
+                "Tweet", "TweetWithVisibilityResults" -> Verdict.ALIVE
+                "TweetTombstone" -> Verdict.GONE
+                "TweetUnavailable" -> if (result.optString("reason") == "Suspended") Verdict.GONE else Verdict.UNKNOWN
+                else -> Verdict.UNKNOWN
             }
         }
     }
