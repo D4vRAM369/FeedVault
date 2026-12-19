@@ -23,8 +23,8 @@ android {
         manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "2.0.1"
+        versionCode = 15
+        versionName = "2.0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // -Pabi=arm64-v8a: solo esa arquitectura. Con Python de yt-dlp (fdroid) el APK universal pasa de 60 MB.
         // ponytail: APK por ABI con versionCode propio cuando toque el release (D-021, scripts/release.sh).
