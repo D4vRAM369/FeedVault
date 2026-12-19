@@ -29,10 +29,20 @@ class XExtractorTest {
     }
     @After fun tearDown() = server.shutdown()
 
-    private fun serveFixture(name: String, code: Int = 200) = server.enqueue(
-        MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json")
-            .setBody(javaClass.getResource("/fixtures/x/$name")!!.readText()),
-    )
+    /** Cada extracción hace dos peticiones: el token de invitado y la consulta GraphQL. */
+    private fun serveGuestToken() =
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("""{"guest_token":"777"}"""))
+    private fun serveJson(json: String) {
+        serveGuestToken()
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(json))
+    }
+    private fun serveFixture(name: String) = serveJson(javaClass.getResource("/fixtures/x/$name")!!.readText())
+
+    /** Un tuit mínimo en la forma de GraphQL, con [legacy] como contenido de `legacy`. */
+    private fun tweet(legacy: String) = """{"data":{"tweetResult":{"result":{"__typename":"Tweet","rest_id":"1",
+        "core":{"user_results":{"result":{"legacy":{"name":"Ana","screen_name":"ana"}}}},
+        "legacy":{"created_at":"Thu Dec 03 11:24:55 +0000 2026",$legacy}}}}}"""
+
     private suspend fun extract(id: String = "2128450402186387868") = extractor.extract("https://x.com/anaprueba/status/$id")
 
     private suspend fun assertFails(block: suspend () -> Unit) {
@@ -49,15 +59,16 @@ class XExtractorTest {
 
     @Test fun article_without_cover_or_summary_keeps_title() = runTest {
         val json = org.json.JSONObject(javaClass.getResource("/fixtures/x/article.json")!!.readText())
-        json.getJSONObject("article").apply { remove("cover_media"); remove("preview_text") }
-        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(json.toString()))
+        json.getJSONObject("data").getJSONObject("tweetResult").getJSONObject("result").getJSONObject("article")
+            .getJSONObject("article_results").getJSONObject("result").apply { remove("cover_media"); remove("preview_text") }
+        serveJson(json.toString())
         val post = extract()
         assertTrue(post.text!!.endsWith("\n\n## Título"))
         assertTrue(post.media.isEmpty())
     }
 
     @Test fun token_matches_react_tweet_algorithm() {
-        // Valores de node: ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "")
+        // Lo sigue usando OriginalCheck. Valores de node: ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "")
         assertEquals("6dq1a2xwd93", syndicationToken("20"))
         assertEquals("138spvehogpo", syndicationToken("123"))
         assertEquals("3unkjt2ir2f", syndicationToken("1588866345678901234"))
@@ -71,14 +82,26 @@ class XExtractorTest {
         assertFalse(extractor.canHandle("https://example.com/status/1"))
     }
 
-    @Test fun request_uses_id_and_token() = runTest {
+    @Test fun request_asks_guest_token_then_graphql_with_id() = runTest {
         serveFixture("text_only.json")
         extractor.extract("https://x.com/a/status/123?s=20")
-        assertEquals("/tweet-result?id=123&token=138spvehogpo&lang=es", server.takeRequest().path)
+        val activate = server.takeRequest()
+        assertEquals("POST", activate.method)
+        assertEquals("/1.1/guest/activate.json", activate.path)
+        assertTrue(activate.getHeader("Authorization")!!.startsWith("Bearer "))
+        val query = server.takeRequest()
+        assertEquals("/graphql/Xl5pC_lBk_gcO2ItU39DQw/TweetResultByRestId", query.requestUrl!!.encodedPath)
+        assertTrue(query.requestUrl!!.queryParameter("variables")!!.contains("\"tweetId\":\"123\""))
+        assertEquals("777", query.getHeader("x-guest-token"))
+    }
+
+    @Test fun guest_token_failure_throws() = runTest {
+        server.enqueue(MockResponse().setResponseCode(403))
+        assertFails { extract() }
     }
 
     @Test fun photo_and_video_tweet() = runTest {
-        serveFixture("photo_video.json")
+        serveFixture("photo_video.json") // autor en user.core (forma nueva de X)
         val post = extract()
         assertEquals(Network.X, post.network)
         assertEquals("Ana Prueba", post.authorName)
@@ -97,31 +120,31 @@ class XExtractorTest {
     }
 
     @Test fun hls_only_video_is_skipped_and_marks_incomplete() = runTest {
-        serveFixture("hls_only.json") // foto + animated_gif que solo trae .m3u8
+        serveFixture("hls_only.json") // foto + animated_gif que solo trae .m3u8, dentro de TweetWithVisibilityResults
         val post = extract("40")
+        assertEquals("Ana Prueba", post.authorName)
         assertEquals(listOf(MediaType.IMAGE), post.media.map { it.type })
         assertFalse(post.complete) // falta un medio: no es copia entera
     }
 
-    private fun serveJson(json: String) = server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(json))
-    private val user = "\"user\":{\"name\":\"Ana\",\"screen_name\":\"ana\"}"
-
     @Test fun url_entity_without_tco_is_ignored() = runTest {
-        serveJson("""{"__typename":"Tweet","id_str":"1","text":"Hola","created_at":"2026-12-03T11:24:55.000Z",$user,
-            "entities":{"urls":[{"expanded_url":"https://example.com"},{"url":"https://t.co/x","expanded_url":null}]}}""")
+        serveJson(tweet(""""full_text":"Hola","entities":{"urls":[{"expanded_url":"https://example.com"},{"url":"https://t.co/x","expanded_url":null}]}"""))
         assertEquals("Hola", extract("1").text)
     }
 
     @Test fun article_tweet_is_incomplete() = runTest {
-        // Artículo de X (texto largo aparte): el embed solo trae el enlace.
-        serveJson("""{"__typename":"Tweet","id_str":"1","text":"https://t.co/art","display_text_range":[0,16],"created_at":"2026-12-03T11:24:55.000Z",$user,
-            "entities":{"urls":[{"url":"https://t.co/art","expanded_url":"http://x.com/i/article/2122340667510960129"}]}}""")
+        // Artículo de X sin bloque `article`: solo trae el enlace.
+        serveJson(tweet(""""full_text":"https://t.co/art","display_text_range":[0,16],
+            "entities":{"urls":[{"url":"https://t.co/art","expanded_url":"http://x.com/i/article/2122340667510960129"}]}"""))
         assertFalse(extract("1").complete)
     }
 
-    @Test fun long_note_tweet_is_incomplete() = runTest {
+    @Test fun long_note_tweet_comes_whole() = runTest {
+        // GraphQL trae el texto entero de los tuits largos (note_tweet), con sus enlaces expandidos.
         serveFixture("long_note.json")
-        assertFalse(extract("20").complete)
+        val post = extract("20")
+        assertEquals("Primeros 280 caracteres de un hilo largo que sigue… y aquí llega el resto, entero. https://example.com/nota", post.text)
+        assertTrue(post.complete)
     }
 
     @Test fun text_only_tweet_has_no_media() = runTest {
@@ -133,17 +156,18 @@ class XExtractorTest {
         assertTrue(post.complete)
     }
 
-    @Test fun tombstone_throws() = runTest {
-        serveFixture("tombstone.json")
+    @Test fun unavailable_throws() = runTest {
+        serveFixture("unavailable.json")
         assertFails { extract() }
     }
 
-    @Test fun empty_json_throws() = runTest {
-        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("{}"))
+    @Test fun empty_result_throws() = runTest {
+        serveJson("""{"data":{"tweetResult":{}}}""") // respuesta sin tuit
         assertFails { extract() }
     }
 
     @Test fun not_found_throws() = runTest {
+        serveGuestToken()
         server.enqueue(MockResponse().setResponseCode(404))
         assertFails { extract() }
     }

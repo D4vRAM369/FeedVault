@@ -1,35 +1,55 @@
 {
- "__typename": "Tweet",
- "lang": "es",
- "id_str": "31",
- "created_at": "2026-12-03T11:24:55.000Z",
- "display_text_range": [
-  0,
-  40
- ],
- "text": "Mi artículo nuevo https://t.co/x",
- "entities": {
-  "urls": [
-   {
-    "url": "https://t.co/x",
-    "expanded_url": "https://x.com/i/article/1"
-   }
-  ]
- },
- "article": {
-  "rest_id": "1",
-  "title": "Título",
-  "preview_text": "Resumen",
-  "cover_media": {
-   "media_info": {
-    "__typename": "ApiImage",
-    "original_img_url": "https://pbs.twimg.com/media/COVER.jpg"
+ "data": {
+  "tweetResult": {
+   "result": {
+    "__typename": "Tweet",
+    "rest_id": "31",
+    "core": {
+     "user_results": {
+      "result": {
+       "__typename": "User",
+       "rest_id": "1",
+       "legacy": {
+        "name": "Ana Prueba",
+        "screen_name": "anaprueba"
+       }
+      }
+     }
+    },
+    "legacy": {
+     "full_text": "Mi artículo nuevo https://t.co/x",
+     "display_text_range": [
+      0,
+      40
+     ],
+     "created_at": "Thu Dec 03 11:24:55 +0000 2026",
+     "id_str": "31",
+     "lang": "es",
+     "entities": {
+      "urls": [
+       {
+        "url": "https://t.co/x",
+        "expanded_url": "https://x.com/i/article/1"
+       }
+      ]
+     }
+    },
+    "article": {
+     "article_results": {
+      "result": {
+       "rest_id": "1",
+       "title": "Título",
+       "preview_text": "Resumen",
+       "cover_media": {
+        "media_info": {
+         "__typename": "ApiImage",
+         "original_img_url": "https://pbs.twimg.com/media/COVER.jpg"
+        }
+       }
+      }
+     }
+    }
    }
   }
- },
- "user": {
-  "id_str": "1",
-  "name": "Ana Prueba",
-  "screen_name": "anaprueba"
  }
 }
