@@ -1,0 +1,61 @@
+name: Post not saved correctly
+description: A post was saved without text, images or video, or failed to save.
+title: "[extractor] <network>: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Social networks change their pages often, and a link is what lets us reproduce it.
+        **Only share public posts.** Do not paste links to private accounts or posts with other people's personal data.
+  - type: input
+    id: url
+    attributes:
+      label: Post URL
+      description: The public link you shared to FeedVault.
+      placeholder: https://bsky.app/profile/…/post/…
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options: [X, Instagram, Threads, Reddit, Bluesky, Mastodon, Pinterest, YouTube, TikTok, Facebook, Quora, Other website]
+    validations:
+      required: true
+  - type: checkboxes
+    id: missing
+    attributes:
+      label: What is wrong?
+      options:
+        - label: Failed to save
+        - label: Text missing or cut
+        - label: Images missing
+        - label: Video missing
+        - label: Video has no sound
+        - label: Wrong author or date
+  - type: input
+    id: version
+    attributes:
+      label: FeedVault version
+      description: Settings → About.
+      placeholder: "2.0.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where did you install it from?
+      options: [GitHub release, F-Droid / IzzyOnDroid, Built it myself]
+    validations:
+      required: true
+  - type: dropdown
+    id: before
+    attributes:
+      label: Did posts from this network save fine before?
+      options: ["Yes, it broke recently", "No, never worked", "Don't know"]
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else
+      description: Error message shown in the app, screenshots (crop out other people's data), Android version.
