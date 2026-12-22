@@ -12,8 +12,6 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white" alt="Android 8.0+ (API 26)">
   <a href="https://github.com/D4vRAM369/FeedVault/releases"><img src="https://img.shields.io/github/downloads/D4vRAM369/FeedVault/total?label=GitHub%20Downloads&logo=github&logoColor=white&labelColor=000000&color=ffffff" alt="GitHub Downloads"></a>
-  <a href="https://ko-fi.com/D4vRAM369"><img src="https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=kofi&logoColor=white" alt="Ko-fi"></a>
-  <a href="https://www.buymeacoffee.com/D4vRAM369"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
 </p>
 
 <p align="center">
@@ -302,7 +300,7 @@ Issues and ideas are welcome. For code, please open an issue first so we can agr
 
 ## Support
 
-If FeedVault is useful to you, you can support it on [Ko-fi](https://ko-fi.com/D4vRAM369) or [Buy Me a Coffee](https://www.buymeacoffee.com/D4vRAM369). Thank you!
+If FeedVault is useful to you, you can [buy me a coffee](https://www.buymeacoffee.com/D4vRAM369). Thank you!
 
 ## License
 
