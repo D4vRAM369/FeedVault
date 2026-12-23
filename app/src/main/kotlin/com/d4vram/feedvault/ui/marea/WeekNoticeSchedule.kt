@@ -92,6 +92,6 @@ object WeekNoticeSchedule {
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
-        NotificationManagerCompat.from(context).notify(5, notification) // 1 Marea, 2 Rescatado y regenerar, 3–4 compresión
+        NotificationManagerCompat.from(context).notify(5, notification) // 1 Marea, 2 Rescatado y regenerar, 3–4 compresión, 6 copia de seguridad
     }
 }

@@ -59,6 +59,20 @@ class BackupTest {
         assertFalse(prepared.dir.exists())
     }
 
+    @Test fun export_reports_progress_up_to_the_total() = runTest {
+        // La notificación de la copia muestra este progreso: debe crecer y acabar justo en el total (base de datos + medios).
+        val id = save("https://example.com/progress")
+        File(media, "$id/0.jpg").apply { parentFile!!.mkdirs(); writeText("foto") }
+        val reports = mutableListOf<Pair<Long, Long>>()
+        app.container.backup.export(ByteArrayOutputStream()) { done, total -> reports += done to total }
+        val total = reports.last().second
+        assertTrue(total > 4)                                    // al menos la base de datos y los 4 bytes de la foto
+        assertEquals(total, reports.last().first)                // termina al 100 %
+        assertEquals(reports.map { it.first }.sorted(), reports.map { it.first }) // nunca retrocede
+        assertEquals(0, BackupNotice.percent(0, 0))              // sin nada que copiar, sin dividir entre cero
+        assertEquals(43, BackupNotice.percent(43, 100))
+    }
+
     @Test fun export_includes_changes_still_in_the_wal() = runTest {
         save("https://example.com/a")
         val prepared = app.container.backup.prepare(ByteArrayInputStream(exported()))

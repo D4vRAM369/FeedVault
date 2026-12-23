@@ -492,6 +492,10 @@
     <string name="settings_export_body">Full, encrypted, JSON or CSV</string>
     <string name="settings_import_body">From .zip, .fvault, .json or .csv</string>
     <string name="backup_working">Working…</string>
+    <string name="backup_notice_channel">Backups</string>
+    <string name="backup_notice_title">Backing up</string>
+    <string name="backup_notice_export">Exporting vault…</string>
+    <string name="backup_notice_percent">%1$d%%</string>
     <string name="backup_exported">Backup saved</string>
     <string name="backup_failed">Backup failed: %1$s</string>
     <string name="backup_import_title">Replace your vault?</string>

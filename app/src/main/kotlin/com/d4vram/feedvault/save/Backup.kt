@@ -32,8 +32,18 @@ class Backup(
     private val appVersion: String,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
-    suspend fun export(out: OutputStream) = withContext(Dispatchers.IO) {
+    /** [onProgress] (bytes copiados, total): tras la base de datos y tras cada medio, para la notificación ([BackupNotice]). */
+    suspend fun export(out: OutputStream, onProgress: (Long, Long) -> Unit = { _, _ -> }) = withContext(Dispatchers.IO) {
         val sqlite = db.openHelper.writableDatabase
+        // La lista de medios se hace antes de empezar, para saber el total. ponytail: el tamaño de la base de datos
+        // se mide antes del checkpoint; si crece un poco, el progreso se recorta al 100 %.
+        val files = mediaRoot.walkTopDown().filter { it.isFile && !it.name.endsWith(".part") }.toList()
+        val total = dbFile.length() + files.sumOf { it.length() }
+        var done = 0L
+        fun advance(bytes: Long) {
+            done = (done + bytes).coerceAtMost(total)
+            onProgress(done, total)
+        }
         ZipOutputStream(out.buffered()).use { zip ->
             zip.entry(MANIFEST) {
                 JSONObject().put("app", APP).put("format", FORMAT).put("schemaVersion", sqlite.version)
@@ -49,6 +59,7 @@ class Backup(
                     if (wal.length() > 0L && attempt < 5) continue
                     if (wal.length() > 0L) throw BackupException("Database busy")
                     zip.entry(DB) { dbFile.inputStream().use { input -> input.copyTo(it) } }
+                    advance(dbFile.length())
                     break
                 } finally {
                     sqlite.endTransaction()
@@ -56,9 +67,11 @@ class Backup(
             }
             // Fotos y vídeos ya van comprimidos: sin deflate, mucho más rápido y apenas más grande.
             zip.setLevel(Deflater.NO_COMPRESSION)
-            mediaRoot.walkTopDown().filter { it.isFile && !it.name.endsWith(".part") }.forEach { file ->
+            files.forEach { file ->
                 zip.entry("$MEDIA/${file.relativeTo(mediaRoot).invariantSeparatorsPath}") { file.inputStream().use { input -> input.copyTo(it) } }
+                advance(file.length())
             }
+            if (done < total) onProgress(total, total) // un medio borrado mientras tanto: se acaba igual al 100 %
         }
     }
 
@@ -66,8 +79,8 @@ class Backup(
      * Igual que [export], pero cifrado con contraseña (.fvault, [VaultCrypto]). En streaming: no hace falta
      * espacio libre para una segunda copia sin cifrar. Cerrar el ZIP cierra el cifrado, que escribe el último bloque.
      */
-    suspend fun exportEncrypted(out: OutputStream, password: CharArray) = withContext(Dispatchers.IO) {
-        export(VaultCrypto.encrypting(out, password))
+    suspend fun exportEncrypted(out: OutputStream, password: CharArray, onProgress: (Long, Long) -> Unit = { _, _ -> }) = withContext(Dispatchers.IO) {
+        export(VaultCrypto.encrypting(out, password), onProgress)
     }
 
     /** Descifra al vuelo y sigue como [prepare]. Contraseña mala → [WrongPasswordException], sin dejar temporales. */

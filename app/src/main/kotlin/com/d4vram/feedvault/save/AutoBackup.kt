@@ -76,11 +76,14 @@ object AutoBackup {
     fun nowFlow(context: Context) = WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(WORK_NOW)
 
     /** Escribe la copia en [tree] y rota. Si falla a medias, borra el archivo incompleto y deja las viejas intactas. */
-    suspend fun write(resolver: ContentResolver, tree: Uri, keep: Int, backup: Backup, at: LocalDateTime) = withContext(Dispatchers.IO) {
+    suspend fun write(
+        resolver: ContentResolver, tree: Uri, keep: Int, backup: Backup, at: LocalDateTime,
+        onProgress: (Long, Long) -> Unit = { _, _ -> },
+    ) = withContext(Dispatchers.IO) {
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         val doc = twice { DocumentsContract.createDocument(resolver, parent, MIME, partName(at)) ?: throw BackupException("Cannot create file") }
         try {
-            resolver.openOutputStream(doc, "w")?.use { backup.export(it) } ?: throw BackupException("Cannot open file")
+            resolver.openOutputStream(doc, "w")?.use { backup.export(it, onProgress) } ?: throw BackupException("Cannot open file")
             twice { DocumentsContract.renameDocument(resolver, doc, fileName(at)) }
         } catch (e: Exception) {
             runCatching { DocumentsContract.deleteDocument(resolver, doc) }
@@ -118,7 +121,11 @@ object AutoBackup {
             val folder = current.folder ?: return Result.success()
             // Sin reintentos: si falla (carpeta borrada, permiso retirado, sin espacio) se ve en Ajustes y se prueba en la siguiente.
             val error = lock.withLock {
-                runCatching { write(applicationContext.contentResolver, folder.toUri(), current.keep, container.backup, LocalDateTime.now()) }
+                runCatching {
+                    BackupNotice.track(applicationContext) { progress ->
+                        write(applicationContext.contentResolver, folder.toUri(), current.keep, container.backup, LocalDateTime.now(), progress)
+                    }
+                }
                     .exceptionOrNull()
             }
             val latest = container.settings.autoBackup.value

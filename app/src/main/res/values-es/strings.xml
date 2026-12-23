@@ -516,6 +516,10 @@
     <string name="settings_export_body">Copia completa, cifrada, JSON o CSV</string>
     <string name="settings_import_body">Desde .zip, .fvault, .json o .csv</string>
     <string name="backup_working">Trabajando…</string>
+    <string name="backup_notice_channel">Copias de seguridad</string>
+    <string name="backup_notice_title">Haciendo copia de seguridad</string>
+    <string name="backup_notice_export">Exportando archivo…</string>
+    <string name="backup_notice_percent">%1$d %%</string>
     <string name="backup_exported">Copia guardada</string>
     <string name="backup_failed">La copia falló: %1$s</string>
     <string name="backup_import_title">¿Reemplazar tu archivo?</string>

@@ -65,6 +65,7 @@ import androidx.core.content.FileProvider
 import com.d4vram.feedvault.AppContainer
 import com.d4vram.feedvault.MainActivity
 import com.d4vram.feedvault.R
+import com.d4vram.feedvault.save.BackupNotice
 import com.d4vram.feedvault.save.BulkRegenerate
 import com.d4vram.feedvault.save.CategoryConflict
 import com.d4vram.feedvault.save.DuplicateMode
@@ -145,7 +146,7 @@ internal fun TransferRows(container: AppContainer) {
             toast(doneText)
         }
     }
-    val zipOut = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(FileKind.ZIP.mime)) { uri -> output(uri) { container.backup.export(it) } }
+    val zipOut = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(FileKind.ZIP.mime)) { uri -> output(uri) { out -> BackupNotice.track(context, R.string.backup_notice_export) { container.backup.export(out, it) } } }
     val fvaultOut = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(FileKind.FVAULT.mime)) { uri ->
         val password = exportPassword
         exportPassword = null
@@ -156,7 +157,7 @@ internal fun TransferRows(container: AppContainer) {
             toast(interruptedText)
             return@rememberLauncherForActivityResult
         }
-        output(uri) { try { container.backup.exportEncrypted(it, password) } finally { password.fill(' ') } }
+        output(uri) { out -> try { BackupNotice.track(context, R.string.backup_notice_export) { container.backup.exportEncrypted(out, password, it) } } finally { password.fill(' ') } }
     }
     val jsonOut = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(FileKind.JSON.mime)) { uri ->
         output(uri) { it.write(TransferFormat.toJson(container.transfer.export(null), appVersion(context)).toByteArray()) }
