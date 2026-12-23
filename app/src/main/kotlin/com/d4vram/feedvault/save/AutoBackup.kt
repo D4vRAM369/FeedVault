@@ -26,6 +26,7 @@ import kotlinx.coroutines.withContext
 /**
  * Copia automática (.zip, como «Exportar copia») a una carpeta que el usuario eligió con SAF.
  * Rotación: se escribe la nueva y, SOLO si salió bien, se borran las más viejas hasta dejar [AutoBackupSettings.keep].
+ * Se escribe como [PART_PREFIX] y se renombra al acabar: si el sistema mata el proceso a mitad, el resto no cuenta como copia.
  * Solo se tocan archivos con el prefijo [PREFIX]: nada que el usuario tenga en esa carpeta corre peligro.
  * ponytail: sin cifrar. Cifrarla pediría guardar la contraseña en el móvil (Keystore); añadir si hace falta.
  */
@@ -33,6 +34,7 @@ object AutoBackup {
     private const val WORK = "auto-backup"
     private const val WORK_NOW = "auto-backup-now"
     const val PREFIX = "FeedVault-auto-"
+    private const val PART_PREFIX = "FeedVault-part-"
     private const val MIME = "application/zip"
     private val stamp = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmmss")
 
@@ -42,9 +44,13 @@ object AutoBackup {
     /** Nombre con fecha que ordena bien como texto: el orden alfabético es el cronológico. */
     fun fileName(at: LocalDateTime): String = "$PREFIX${stamp.format(at)}.zip"
 
-    /** Qué borrar tras guardar una copia nueva: las automáticas más viejas que sobran. Lo demás no se toca. */
+    /** Nombre mientras se escribe; [toDelete] borra los que se quedaron a medias. */
+    fun partName(at: LocalDateTime): String = "$PART_PREFIX${stamp.format(at)}.zip"
+
+    /** Qué borrar tras guardar una copia nueva: las automáticas más viejas que sobran y las que quedaron a medias. Lo demás no se toca. */
     fun toDelete(names: List<String>, keep: Int): List<String> =
-        names.filter { it.startsWith(PREFIX) && it.endsWith(".zip") }.sortedDescending().drop(keep.coerceAtLeast(1))
+        names.filter { it.startsWith(PREFIX) && it.endsWith(".zip") }.sortedDescending().drop(keep.coerceAtLeast(1)) +
+            names.filter { it.startsWith(PART_PREFIX) && it.endsWith(".zip") }
 
     /**
      * Programa (o quita) la copia periódica. UPDATE: cambiar el intervalo no reinicia la cuenta ni lanza una copia ya.
@@ -72,18 +78,27 @@ object AutoBackup {
     /** Escribe la copia en [tree] y rota. Si falla a medias, borra el archivo incompleto y deja las viejas intactas. */
     suspend fun write(resolver: ContentResolver, tree: Uri, keep: Int, backup: Backup, at: LocalDateTime) = withContext(Dispatchers.IO) {
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        val doc = DocumentsContract.createDocument(resolver, parent, MIME, fileName(at)) ?: throw BackupException("Cannot create file")
+        val doc = twice { DocumentsContract.createDocument(resolver, parent, MIME, partName(at)) ?: throw BackupException("Cannot create file") }
         try {
             resolver.openOutputStream(doc, "w")?.use { backup.export(it) } ?: throw BackupException("Cannot open file")
+            twice { DocumentsContract.renameDocument(resolver, doc, fileName(at)) }
         } catch (e: Exception) {
             runCatching { DocumentsContract.deleteDocument(resolver, doc) }
             throw e
         }
         val children = list(resolver, tree)
+        // Android 8-9 no avisa si el renombrado falla: sin la copia con su nombre final, no se rota nada.
+        if (fileName(at) !in children) throw BackupException("Cannot rename file")
         toDelete(children.keys.toList(), keep).forEach { name ->
             children[name]?.let { runCatching { DocumentsContract.deleteDocument(resolver, it) } }
         }
     }
+
+    /**
+     * En segundo plano el proveedor de la carpeta suele estar congelado: al llamarle, el sistema lo mata
+     * («Sync transaction while frozen») y createDocument/renameDocument revientan con un NPE. El segundo intento arranca uno nuevo.
+     */
+    private inline fun <T> twice(block: () -> T): T = runCatching(block).getOrElse { block() }
 
     /** Nombre → URI de cada archivo de la carpeta. */
     private fun list(resolver: ContentResolver, tree: Uri): Map<String, Uri> {

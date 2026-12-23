@@ -28,4 +28,11 @@ class AutoBackupTest {
     @Test fun nothingToDeleteUnderTheLimit() {
         assertEquals(emptyList<String>(), AutoBackup.toDelete(listOf(name(1), name(2)), keep = 3))
     }
+
+    @Test fun partialCopiesDoNotCountAndAreCleanedUp() {
+        // Un FeedVault-part- es una copia que no terminó (proceso muerto a mitad): ni cuenta para «conservar» ni se queda.
+        val part = AutoBackup.partName(LocalDateTime.of(2026, 12, 5, 9, 5, 7))
+        assertEquals("FeedVault-part-2026-12-05_090507.zip", part)
+        assertEquals(listOf(part), AutoBackup.toDelete(listOf(name(1), name(2), part), keep = 2))
+    }
 }
