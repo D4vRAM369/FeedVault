@@ -1006,12 +1006,12 @@
     <string name="settings_widget_discreet">Widget discreto</string>
     <string name="settings_widget_discreet_body">El widget ancho enseña solo cuántos posts quedan por ver, sin el contenido de ninguno.</string>
 
-    <!-- Invitación al grupo de Telegram: hoja que sale una vez y fila de Ajustes. -->
+    <!-- Invitación al grupo de Telegram: hoja y fila de Ajustes. -->
     <string name="telegram_invite_draft">Estaría bien que FeedVault…</string>
     <string name="telegram_invite_title">Cuéntame qué le falta a FeedVault</string>
     <string name="telegram_invite_body">En el grupo D4vRAM Apps de Telegram leo tus ideas, aviso de lo nuevo y publico mis otras apps.</string>
     <string name="telegram_invite_open">Abrir el grupo en Telegram</string>
-    <string name="telegram_invite_once">Solo sale una vez. El enlace queda en Ajustes.</string>
+    <string name="telegram_invite_settings">El enlace queda en Ajustes.</string>
     <string name="settings_telegram">Grupo de Telegram</string>
     <string name="settings_telegram_body">Ideas, versiones nuevas y otras apps</string>
 </resources>

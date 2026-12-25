@@ -52,19 +52,27 @@ import kotlin.math.PI
 import kotlin.math.sin
 import kotlinx.coroutines.launch
 
-/** Grupo de Telegram de la comunidad: la hoja lo enseña una vez y Ajustes lo deja siempre a mano. */
+/** Grupo de Telegram de la comunidad: la hoja lo enseña y Ajustes lo deja siempre a mano. */
 internal const val TELEGRAM_GROUP = "https://t.me/D4vRAM369_Apps"
 
 /** Con menos posts, la persona aún no sabe qué le falta a la app. */
 private const val INVITE_MIN_POSTS = 5
 
+/** La primera vez y dos recordatorios; quien los cierra todos ya ha contestado. */
+private const val INVITE_MAX_TIMES = 3
+private const val INVITE_DAYS_BETWEEN = 14
+
 /**
- * Si toca enseñar la invitación al abrir la app. [notesDay] es el día (epoch) en que se cerraron las
- * novedades: ese día no sale, para no juntar dos ventanas.
+ * Si toca enseñar la invitación. [opened]: ya abrió el grupo desde la app (si se unió, no se puede saber).
+ * [direct]: se entró a algo concreto (un post, un aviso, el widget). [lastDay] y [today], en días epoch.
  */
 internal fun telegramInviteDue(
-    seen: Boolean, onboardingDone: Boolean, notesPending: Boolean, notesDay: Long, today: Long, posts: Int,
-): Boolean = !seen && onboardingDone && !notesPending && notesDay != today && posts >= INVITE_MIN_POSTS
+    opened: Boolean, onboardingDone: Boolean, direct: Boolean, posts: Int, shown: Int, lastDay: Long, today: Long,
+): Boolean = !opened && onboardingDone && !direct && posts >= INVITE_MIN_POSTS &&
+    shown < INVITE_MAX_TIMES && (shown == 0 || today - lastDay >= INVITE_DAYS_BETWEEN)
+
+/** Las novedades van detrás de la invitación. [invite] es null mientras no se sabe si toca. */
+internal fun releaseNotesDue(pending: Boolean, invite: Boolean?): Boolean = pending && invite == false
 
 /** Invitación al grupo: un mensaje a medio escribir flota en la marea. [onClose] se llama al acabar de bajar. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,7 +103,7 @@ fun TelegramInviteSheet(onOpen: () -> Unit, onClose: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(top = Space.xs).heightIn(min = MinTouchTarget),
                 ) { Text(stringResource(R.string.action_not_now)) }
                 Text(
-                    stringResource(R.string.telegram_invite_once), Modifier.fillMaxWidth().padding(top = Space.xs),
+                    stringResource(R.string.telegram_invite_settings), Modifier.fillMaxWidth().padding(top = Space.xs),
                     style = type.bodySmall, color = cs.onSurfaceVariant, textAlign = TextAlign.Center,
                 )
             }

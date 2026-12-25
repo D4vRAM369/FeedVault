@@ -98,6 +98,16 @@ fun FeedVaultRoot(
     val overlay = overlays.lastOrNull()
     // Novedades de la versión: tras actualizar, no en una instalación nueva (ahí ya está la introducción).
     var whatsNew by rememberSaveable { mutableStateOf(container.settings.onboardingDone && container.settings.notesSeenVersion < BuildConfig.VERSION_CODE) }
+    // Invitación al grupo de Telegram y, al cerrarla, las novedades. null = aún no se sabe si toca.
+    var invite by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    suspend fun inviteDue(direct: Boolean) = com.d4vram.feedvault.ui.components.telegramInviteDue(
+        opened = container.settings.telegramGroupOpened, onboardingDone = container.settings.onboardingDone, direct = direct,
+        posts = container.postDao.observeCount().first(), shown = container.settings.telegramInviteShown,
+        lastDay = container.settings.telegramInviteDay, today = java.time.LocalDate.now().toEpochDay(),
+    )
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (invite == null) invite = inviteDue(direct = openPost != null || startOnMarea || showRescued || showWeek || mareaPost != null)
+    }
     // Primera vez: la introducción tapa la Biblioteca hasta que se acaba o se salta.
     androidx.compose.runtime.LaunchedEffect(Unit) {
         if (!container.settings.onboardingDone) container.settings.notesSeenVersion = BuildConfig.VERSION_CODE
@@ -234,7 +244,13 @@ fun FeedVaultRoot(
         } else {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.surface,
-                bottomBar = { BottomBar(tab) { tab = it } },
+                bottomBar = {
+                    BottomBar(tab) {
+                        // Al pasar a Marea también puede tocar un recordatorio (la app puede llevar días abierta).
+                        if (it == Tab.MAREA && tab != it && invite == false) scope.launch { invite = inviteDue(direct = false) }
+                        tab = it
+                    }
+                },
             ) { padding ->
                 Box(Modifier.fillMaxSize()) {
                     when (tab) {
@@ -295,25 +311,14 @@ fun FeedVaultRoot(
 
     // Al abrir: baja el modelo del idioma del móvil si falta (espera a una red sin límite de datos).
     // Después de las páginas de introducción pendientes (p. ej. la de traducir), no encima.
-    if (whatsNew && overlay == null) com.d4vram.feedvault.ui.components.WhatsNewDialog(BuildConfig.VERSION_NAME) {
+    if (invite == true && overlay == null && readerId == null) com.d4vram.feedvault.ui.components.TelegramInviteSheet(
+        onOpen = { container.settings.telegramGroupOpened = true; context.openUrl(com.d4vram.feedvault.ui.components.TELEGRAM_GROUP) },
+        onClose = { container.settings.countTelegramInvite(java.time.LocalDate.now().toEpochDay()); invite = false },
+    )
+    if (com.d4vram.feedvault.ui.components.releaseNotesDue(whatsNew, invite) && overlay == null) com.d4vram.feedvault.ui.components.WhatsNewDialog(BuildConfig.VERSION_NAME) {
         container.settings.notesSeenVersion = BuildConfig.VERSION_CODE
-        container.settings.notesSeenDay = java.time.LocalDate.now().toEpochDay()
         whatsNew = false
     }
-    // Invitación al grupo de Telegram: se decide una vez al abrir, y no si se entró a algo concreto (un post, un aviso, el widget).
-    var invite by rememberSaveable { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        val settings = container.settings
-        val direct = openPost != null || startOnMarea || showRescued || showWeek || mareaPost != null
-        if (!direct && !settings.telegramInviteSeen) invite = com.d4vram.feedvault.ui.components.telegramInviteDue(
-            seen = false, onboardingDone = settings.onboardingDone, notesPending = whatsNew, notesDay = settings.notesSeenDay,
-            today = java.time.LocalDate.now().toEpochDay(), posts = container.postDao.observeCount().first(),
-        )
-    }
-    if (invite && overlay == null && readerId == null) com.d4vram.feedvault.ui.components.TelegramInviteSheet(
-        onOpen = { context.openUrl(com.d4vram.feedvault.ui.components.TELEGRAM_GROUP) },
-        onClose = { container.settings.telegramInviteSeen = true; invite = false },
-    )
     androidx.compose.runtime.LaunchedEffect(Unit) { container.translation.ensureDeviceModel() }
     // Al terminar una descarga, aviso: lista para usar o fallida. Solo cambios vistos con la app abierta.
     val translationReady = stringResource(R.string.translate_ready, "%s")
