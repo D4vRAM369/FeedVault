@@ -921,6 +921,7 @@
     <string name="card_style_tide">Marea</string>
     <string name="card_style_post">Post</string>
     <string-array name="whats_new_new">
+        <item>Grupo de Telegram para proponer ideas y enterarte de las versiones nuevas: lo tienes en Ajustes → Grupo de Telegram.</item>
         <item>Las copias de seguridad muestran su progreso en una notificación, si has permitido las de FeedVault. En Android 16 o posterior, también el porcentaje en la barra de estado.</item>
         <item>Subrayados: selecciona texto en un post guardado y elige un color. Añade notas, míralos todos en «Subrayados» de la biblioteca y deja que Marea te los devuelva.</item>
         <item>Comparte un post como imagen: en el lector, Compartir → «Compartir como imagen», con tres estilos (Papel, Marea y Post).</item>

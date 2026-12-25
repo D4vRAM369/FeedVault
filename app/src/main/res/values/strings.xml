@@ -881,6 +881,7 @@
     <string name="card_style_tide">Tide</string>
     <string name="card_style_post">Post</string>
     <string-array name="whats_new_new">
+        <item>Telegram group for ideas and news about new versions: find it in Settings → Telegram group.</item>
         <item>Backups show their progress in a notification, if you allow notifications from FeedVault. On Android 16 or later, the percentage also appears in the status bar.</item>
         <item>Highlights: select text in a saved post and pick a color. Add notes, see them all under “Highlights” in the library, and let Marea bring them back.</item>
         <item>Share a post as an image: in the reader, Share → “Share as image”, in three styles (Paper, Tide and Post).</item>
