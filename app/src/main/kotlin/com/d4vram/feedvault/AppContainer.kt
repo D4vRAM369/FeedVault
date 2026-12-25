@@ -79,7 +79,12 @@ class AppContainer(context: Context, registry: ExtractorRegistry? = null) {
     val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
     /** Dos enlaces compartidos casi a la vez se guardan de uno en uno, en el orden en que llegaron. */
     val shareLock = kotlinx.coroutines.sync.Mutex()
-    val saveRepository by lazy { SaveRepository(postDao, workManager, mediaDownloader = { mediaDownloader }) }
+    // ponytail: solo Reddit, la red con captura cuyos enlaces cortos se siguen aquí; el resto los resuelve ExtractWorker.
+    // Con un registry inyectado (tests) no se sale a la red.
+    private val shareLinks by lazy { if (registry == null) RedditExtractor(Http.client()) else null }
+    val saveRepository by lazy {
+        SaveRepository(postDao, workManager, mediaDownloader = { mediaDownloader }, resolveShortLink = { shareLinks?.resolveShareLink(it) })
+    }
     /** Vídeos y fotos compartidos como archivo: se copian aquí y MediaDownloader los mueve a [mediaRoot]. */
     val sharedFilesDir: File get() = File(videoToolDir, "shared")
     val vaultRepository by lazy { VaultRepository(postDao, mediaRoot) }

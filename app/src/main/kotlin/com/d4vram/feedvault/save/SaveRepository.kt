@@ -31,10 +31,12 @@ class SaveRepository(
     private val workManager: WorkManager,
     private val now: () -> Long = System::currentTimeMillis,
     private val mediaDownloader: () -> MediaDownloader? = { null },
+    /** Adónde lleva un enlace corto; null si no se sabe (sin red, enlace caducado) y se guarda tal cual. */
+    private val resolveShortLink: suspend (String) -> String? = { null },
 ) {
     suspend fun save(sharedText: String): SaveOutcome {
         val shared = UrlNormalizer.firstUrl(sharedText) ?: return SaveOutcome.NoUrl
-        val url = UrlNormalizer.canonicalize(shared) ?: return SaveOutcome.NoUrl
+        val url = canonicalUrl(shared) ?: return SaveOutcome.NoUrl
         postDao.findByUrl(url)?.let { existing ->
             if (existing.trashedAt != null) postDao.restore(existing.id)
             // Compartirlo otra vez lo «despierta»: un PENDING huérfano (proceso muerto antes de encolar)
@@ -58,6 +60,16 @@ class SaveRepository(
         )
         ExtractWorker.enqueue(workManager, id, ExistingWorkPolicy.KEEP)
         return SaveOutcome.Enqueued(id)
+    }
+
+    /**
+     * La URL que identifica al post. Un enlace corto se sigue antes de buscar duplicados: si no, compartir de nuevo un
+     * post a medias creaba otro, y ExtractWorker lo borraba por repetido mientras la captura lo estaba completando.
+     */
+    private suspend fun canonicalUrl(shared: String): String? {
+        val url = UrlNormalizer.canonicalize(shared) ?: return null
+        if (!UrlNormalizer.isShortLink(url)) return url
+        return resolveShortLink(shared)?.let(UrlNormalizer::canonicalize) ?: url
     }
 
     suspend fun retry(postId: Long) {
@@ -104,7 +116,7 @@ class SaveRepository(
         if (files.isEmpty()) return save(sharedText)
         val downloader = mediaDownloader() ?: return SaveOutcome.NoUrl
         val shared = UrlNormalizer.firstUrl(sharedText)
-        val url = shared?.let(UrlNormalizer::canonicalize) ?: "local:${sha256(files.first().file)}"
+        val url = shared?.let { canonicalUrl(it) } ?: "local:${sha256(files.first().file)}"
         val existing = postDao.findByUrl(url)
         if (existing?.trashedAt != null) postDao.restore(existing.id)
         if (existing?.status == SaveStatus.OK) {

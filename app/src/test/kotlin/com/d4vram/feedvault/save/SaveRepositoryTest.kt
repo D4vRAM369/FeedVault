@@ -115,6 +115,37 @@ class SaveRepositoryTest {
         assertTrue(container.postDao.observeTrash().first().isEmpty())
     }
 
+    private val postUrl = "https://www.reddit.com/r/a/comments/abc/titulo/"
+    private fun resolving(target: String?) = SaveRepository(container.postDao, container.workManager, resolveShortLink = { target })
+
+    /** Reddit da un enlace /s/ distinto cada vez: el post a medias se reconoce al compartir y no se crea otro. */
+    @Test fun new_short_link_of_a_partial_post_returns_that_post() = runTest {
+        val id = (container.saveRepository.save(postUrl) as SaveOutcome.Enqueued).postId
+        container.postDao.setStatus(id, SaveStatus.PARTIAL, null)
+        assertEquals(SaveOutcome.AlreadySaved(id), resolving(postUrl).save("https://www.reddit.com/r/a/s/CODE2"))
+        assertEquals(1, container.postDao.observeCount().first())
+    }
+
+    @Test fun new_short_link_of_a_trashed_post_restores_it() = runTest {
+        val id = (container.saveRepository.save(postUrl) as SaveOutcome.Enqueued).postId
+        container.postDao.setStatus(id, SaveStatus.OK, null)
+        container.vaultRepository.trash(id)
+        assertEquals(SaveOutcome.AlreadySaved(id), resolving(postUrl).save("https://www.reddit.com/r/a/s/CODE2"))
+        assertNull(container.postDao.getById(id)!!.trashedAt)
+    }
+
+    @Test fun short_link_of_a_new_post_is_saved_with_its_real_url() = runTest {
+        val shared = "https://www.reddit.com/r/a/s/CODE1"
+        val post = container.postDao.getById((resolving(postUrl).save(shared) as SaveOutcome.Enqueued).postId)!!
+        assertEquals(UrlNormalizer.canonicalize(postUrl), post.canonicalUrl)
+        assertEquals(shared, post.originalUrl)
+    }
+
+    @Test fun short_link_that_cannot_be_resolved_is_saved_as_is() = runTest {
+        val post = container.postDao.getById((resolving(null).save("https://www.reddit.com/r/a/s/CODE1") as SaveOutcome.Enqueued).postId)!!
+        assertEquals("https://reddit.com/r/a/s/CODE1", post.canonicalUrl)
+    }
+
     @Test fun shared_file_with_link_completes_a_partial_post() = runTest {
         val story = "https://www.instagram.com/stories/instagram/3456789012345678901/"
         val id = (container.saveRepository.save(story) as SaveOutcome.Enqueued).postId

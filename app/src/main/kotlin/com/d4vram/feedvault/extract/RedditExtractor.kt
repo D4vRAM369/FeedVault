@@ -6,6 +6,8 @@ import com.d4vram.feedvault.model.Network
 import com.d4vram.feedvault.save.UrlNormalizer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -33,6 +35,21 @@ class RedditExtractor(
     override fun canHandle(url: String): Boolean {
         val u = reddit(url) ?: return false
         return idFrom(u) != null || isShareLink(u)
+    }
+
+    /**
+     * El post al que lleva un enlace de compartir (`/r/x/s/<código>`, distinto cada vez). null si no es uno de esos,
+     * si no lleva a un post (código caducado: acaba en el subreddit) o si no hay respuesta en [RESOLVE_SECONDS].
+     */
+    suspend fun resolveShareLink(url: String): String? = withContext(Dispatchers.IO) {
+        val u = reddit(url)?.takeIf(::isShareLink) ?: return@withContext null
+        val quick = client.newBuilder().callTimeout(RESOLVE_SECONDS, TimeUnit.SECONDS).build()
+        val target = try {
+            quick.newCall(Request.Builder().url(baseUrl + u.encodedPath).build()).execute().use { it.request.url }
+        } catch (e: IOException) {
+            return@withContext null
+        }
+        target.encodedPath.takeIf { COMMENTS_ID.containsMatchIn(it) }?.let { "https://www.reddit.com$it" }
     }
 
     override suspend fun extract(url: String): ExtractedPost = withContext(Dispatchers.IO) {
@@ -190,6 +207,9 @@ class RedditExtractor(
     private fun isShareLink(u: HttpUrl) = u.pathSegments.let { it.size == 4 && it[0] == "r" && it[2] == "s" }
 
     companion object {
+        /** Compartir espera a esta respuesta: poco margen, que sin ella se guarda igual. */
+        private const val RESOLVE_SECONDS = 5L
+
         /**
          * Pistas de audio posibles junto a un vídeo de v.redd.it (`…/CMAF_720.mp4`). Reddit ha usado
          * varios nombres; las que no existen dan 404 y se prueba la siguiente. Un vídeo mudo no tiene ninguna.

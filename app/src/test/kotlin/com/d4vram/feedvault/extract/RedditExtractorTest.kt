@@ -85,6 +85,26 @@ class RedditExtractorTest {
         assertFails { extractor.extract("https://www.reddit.com/r/prueba/s/CODE") }
     }
 
+    @Test fun share_link_resolves_to_the_post_url() = runTest {
+        server.enqueue(MockResponse().setResponseCode(301).setHeader("Location", "/r/prueba/comments/abc/titulo/?share_id=x"))
+        server.enqueue(MockResponse().setResponseCode(403)) // la página puede estar bloqueada: basta con saber adónde lleva
+        assertEquals("https://www.reddit.com/r/prueba/comments/abc/titulo/", extractor.resolveShareLink("https://www.reddit.com/r/prueba/s/CODE"))
+    }
+
+    @Test fun share_link_that_does_not_lead_to_a_post_is_not_resolved() = runTest {
+        server.enqueue(MockResponse().setResponseCode(307).setHeader("Location", "/r/prueba/"))
+        server.enqueue(MockResponse().setBody("<html></html>"))
+        assertNull(extractor.resolveShareLink("https://www.reddit.com/r/prueba/s/CODE"))
+        server.shutdown() // sin red
+        assertNull(extractor.resolveShareLink("https://www.reddit.com/r/prueba/s/CODE"))
+    }
+
+    @Test fun only_share_links_are_resolved() = runTest {
+        assertNull(extractor.resolveShareLink(postUrl))
+        assertNull(extractor.resolveShareLink("https://pin.it/abc"))
+        assertEquals(0, server.requestCount)
+    }
+
     @Test fun self_post() = runTest {
         serveFixture("self_post.json")
         val post = extractor.extract(postUrl)
