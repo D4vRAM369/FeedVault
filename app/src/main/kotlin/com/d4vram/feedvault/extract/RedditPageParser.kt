@@ -12,26 +12,37 @@ import org.jsoup.nodes.Element
  * Lee un post de Reddit del HTML que ya pintó el WebView de «Completar desde Reddit» (captura asistida, D-015).
  * No hace red: solo el DOM que el usuario tiene delante. El elemento `<shreddit-post>` lleva título, autor,
  * fecha y tipo en atributos; el texto va en `[slot=text-body]`. Si Reddit cambia el HTML, quedan las meta og:.
+ * A algunas visitas Reddit les sirve la página «Lite», sin `<shreddit-post>` ni og:: el post es
+ * `<article data-post-lite>` y sus datos van en el JSON de `data-faceplate-tracking-context`.
  */
 object RedditPageParser {
     fun parse(html: String): ExtractedPost {
         val doc = Jsoup.parse(html, "https://www.reddit.com/") // base para los enlaces relativos del texto (/r/…, /u/…)
-        val post = doc.selectFirst("shreddit-post")
-        val title = post?.attr("post-title")?.ifBlank { null } ?: doc.meta("og:title")
+        val classic = doc.selectFirst("shreddit-post")
+        val lite = if (classic == null) doc.selectFirst("article[data-post-lite]") else null
+        val post = classic ?: lite
+        val info = lite?.let { runCatching { JSONObject(it.attr("data-faceplate-tracking-context")).optJSONObject("post") }.getOrNull() }
+        val title = post?.attr("post-title")?.ifBlank { null }
+            ?: info?.optString("title")?.ifBlank { null } ?: lite?.selectFirst("h1[slot=title]")?.text()?.ifBlank { null }
+            ?: doc.meta("og:title")
             ?: throw ExtractionException("No Reddit post on the page")
         val media = post?.let(::media).orEmpty().ifEmpty { listOfNotNull(doc.meta("og:image")?.let { ExtractedMedia(MediaType.IMAGE, fullImage(it)) }) }
         return ExtractedPost(
             network = Network.REDDIT,
             title = title,
-            text = post?.selectFirst("[slot=text-body]")?.let(::text),
+            // Lite: el cuerpo exacto, sin el botón «Leer más» que va dentro del mismo slot.
+            text = (lite?.selectFirst("[property=schema:articleBody]") ?: post?.selectFirst("[slot=text-body]"))?.let(::text),
             authorName = null,
-            authorHandle = post?.attr("author")?.ifBlank { null }?.let { "u/$it" },
+            authorHandle = (post?.attr("author")?.ifBlank { null }
+                ?: lite?.selectFirst("a[data-nameplate-type=DISPLAY_NAME]")?.text()?.removePrefix("u/")?.ifBlank { null })?.let { "u/$it" },
             // «2026-11-30T18:04:05.000000+0000»: ISO salvo el desfase sin dos puntos.
             publishedAt = post?.attr("created-timestamp")?.replace(Regex("([+-]\\d\\d)(\\d\\d)$"), "$1:$2")
-                ?.let { runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() },
+                ?.let { runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() }
+                ?: info?.optLong("created_timestamp")?.takeIf { it > 0 },
             media = media,
-            resolvedUrl = post?.attr("permalink")?.ifBlank { null }?.let { "https://www.reddit.com$it" },
-            complete = post != null,
+            resolvedUrl = post?.attr("permalink")?.ifBlank { null }?.let { "https://www.reddit.com$it" } ?: info?.optString("url")?.ifBlank { null },
+            // Lite con foto o vídeo que no se ha sabido leer: PARCIAL, para no darlo por bueno sin su medio.
+            complete = classic != null || (lite != null && (info?.optString("type") == "text" || media.isNotEmpty())),
             // ponytail: marcado de shreddit visto en su documentación pública, no en una captura; si sale vacío, mirar capture-last.html.
             flair = RedditExtractor.flair(post?.selectFirst("shreddit-post-flair")?.text()),
         )

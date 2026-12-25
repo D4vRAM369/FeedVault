@@ -26,6 +26,24 @@ class RedditPageParserTest {
         assertTrue(post.complete)
     }
 
+    /** Página «Lite» que Reddit sirve a algunas visitas: `<article data-post-lite>` en vez de `<shreddit-post>` y sin og:. */
+    @Test fun lite_page_text_post_is_read_complete() {
+        val post = RedditPageParser.parse(fixture("page_lite_text.html"))
+        assertEquals("Una pregunta de ejemplo", post.title)
+        assertEquals("Primer párrafo con **negrita**.\n\nSegundo párrafo.", post.text) // sin el botón «Leer más»
+        assertEquals("u/usuario_ejemplo", post.authorHandle)
+        assertEquals(1796061845000L, post.publishedAt)
+        assertEquals("https://www.reddit.com/r/ejemplo/comments/abc123/una_pregunta_de_ejemplo/", post.resolvedUrl)
+        assertTrue(post.media.isEmpty())
+        assertTrue(post.complete)
+    }
+
+    /** Lite con foto que el parser aún no sabe leer: se guarda, pero incompleto (PARCIAL), no como completo sin foto. */
+    @Test fun lite_page_image_post_without_media_is_incomplete() {
+        val html = fixture("page_lite_text.html").replace("&quot;type&quot;:&quot;text&quot;", "&quot;type&quot;:&quot;image&quot;")
+        assertFalse(RedditPageParser.parse(html).complete)
+    }
+
     @Test fun video_prefers_packaged_mp4_up_to_720p() {
         val video = RedditPageParser.parse(fixture("page_video.html")).media.single()
         assertEquals(MediaType.VIDEO, video.type)

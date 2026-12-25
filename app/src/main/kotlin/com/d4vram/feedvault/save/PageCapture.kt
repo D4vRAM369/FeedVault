@@ -94,7 +94,8 @@ class PageCapture(private val dao: PostDao, private val downloader: MediaDownloa
             Network.X -> "document.querySelector('article [data-testid=\"tweetText\"]') !== null || " +
                 "[...document.querySelectorAll('h1')].some(h => h.textContent.includes('X: \"')) || " +
                 "(document.querySelector('[data-article-part=\"body\"]')?.innerText.trim().length ?? 0) > 0"
-            else -> "document.querySelector('shreddit-post') !== null"
+            // Reddit: página normal o la «Lite» que sirve a algunas visitas.
+            else -> "document.querySelector('shreddit-post, article[data-post-lite]') !== null"
         }
 
         /**
