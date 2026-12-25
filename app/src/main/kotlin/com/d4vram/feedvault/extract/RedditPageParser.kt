@@ -7,6 +7,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
+import org.jsoup.nodes.TextNode
 
 /**
  * Lee un post de Reddit del HTML que ya pintó el WebView de «Completar desde Reddit» (captura asistida, D-015).
@@ -26,12 +27,15 @@ object RedditPageParser {
             ?: info?.optString("title")?.ifBlank { null } ?: lite?.selectFirst("h1[slot=title]")?.text()?.ifBlank { null }
             ?: doc.meta("og:title")
             ?: throw ExtractionException("No Reddit post on the page")
-        val media = post?.let(::media).orEmpty().ifEmpty { listOfNotNull(doc.meta("og:image")?.let { ExtractedMedia(MediaType.IMAGE, fullImage(it)) }) }
+        // Lite: el cuerpo exacto, sin el botón «Leer más» que va dentro del mismo slot.
+        val body = lite?.selectFirst("[property=schema:articleBody]") ?: post?.selectFirst("[slot=text-body]")
+        val lostPhoto = body?.select("figure img").orEmpty().any { it.imageUrl() == null }
+        val top = post?.let(::media).orEmpty()
+        val media = (top + body?.let { inlinePhotos(it, top.size) }.orEmpty()).ifEmpty { listOfNotNull(doc.meta("og:image")?.let { ExtractedMedia(MediaType.IMAGE, fullImage(it)) }) }
         return ExtractedPost(
             network = Network.REDDIT,
             title = title,
-            // Lite: el cuerpo exacto, sin el botón «Leer más» que va dentro del mismo slot.
-            text = (lite?.selectFirst("[property=schema:articleBody]") ?: post?.selectFirst("[slot=text-body]"))?.let(::text),
+            text = body?.let(::text),
             authorName = null,
             authorHandle = (post?.attr("author")?.ifBlank { null }
                 ?: lite?.selectFirst("a[data-nameplate-type=DISPLAY_NAME]")?.text()?.removePrefix("u/")?.ifBlank { null })?.let { "u/$it" },
@@ -42,7 +46,7 @@ object RedditPageParser {
             media = media,
             resolvedUrl = post?.attr("permalink")?.ifBlank { null }?.let { "https://www.reddit.com$it" } ?: info?.optString("url")?.ifBlank { null },
             // Lite con foto o vídeo que no se ha sabido leer: PARCIAL, para no darlo por bueno sin su medio.
-            complete = classic != null || (lite != null && (info?.optString("type") == "text" || media.isNotEmpty())),
+            complete = !lostPhoto && (classic != null || (lite != null && (info?.optString("type") == "text" || media.isNotEmpty()))),
             // ponytail: marcado de shreddit visto en su documentación pública, no en una captura; si sale vacío, mirar capture-last.html.
             flair = RedditExtractor.flair(post?.selectFirst("shreddit-post-flair")?.text()),
         )
@@ -51,14 +55,28 @@ object RedditPageParser {
     /** El texto con su formato (negritas, enlaces, listas, citas…) en Markdown (D-041). */
     private fun text(body: Element): String? = HtmlMarkdown.convert(body).ifBlank { null }
 
+    /**
+     * Fotos entre los párrafos: cada una deja «📷 N» en su propia línea (InlineMedia) y el lector la pinta ahí.
+     * N sigue la cuenta tras los [before] medios de arriba. Emojis e iconos vienen de otros servidores: no cuentan.
+     */
+    private fun inlinePhotos(body: Element, before: Int): List<ExtractedMedia> = buildList {
+        for (img in body.select("img")) {
+            val url = img.imageUrl()?.takeIf { it.toHttpUrlOrNull()?.host?.endsWith(".redd.it") == true } ?: continue
+            add(image(url))
+            img.closest("a")?.unwrap() // la foto enlaza a sí misma: la marca no puede quedar dentro de un enlace
+            img.before(Element("br")).after(Element("br")).replaceWith(TextNode("📷 ${before + size}"))
+        }
+    }
+
     private fun media(post: Element): List<ExtractedMedia> {
         post.selectFirst("shreddit-player-2, shreddit-player")?.let { player -> video(player, post)?.let { return listOf(it) } }
         val gallery = post.select("gallery-carousel img").mapNotNull { it.imageUrl() }.distinct()
-        if (gallery.isNotEmpty()) return gallery.map { ExtractedMedia(MediaType.IMAGE, fullImage(it)) }
-        val image = post.selectFirst("img#post-image, [slot=post-media-container] img")?.imageUrl() ?: return emptyList()
-        val type = if (image.substringBefore('?').endsWith(".gif")) MediaType.GIF else MediaType.IMAGE
-        return listOf(ExtractedMedia(type, fullImage(image)))
+        if (gallery.isNotEmpty()) return gallery.map(::image)
+        return listOfNotNull(post.selectFirst("img#post-image, [slot=post-media-container] img")?.imageUrl()?.let(::image))
     }
+
+    private fun image(url: String) =
+        ExtractedMedia(if (url.substringBefore('?').endsWith(".gif")) MediaType.GIF else MediaType.IMAGE, fullImage(url))
 
     /**
      * El mp4 «empaquetado» de `packaged-media-json` ya trae el audio: el de más calidad hasta 720p.

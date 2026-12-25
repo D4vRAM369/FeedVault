@@ -1,6 +1,7 @@
 package com.d4vram.feedvault.extract
 
 import com.d4vram.feedvault.data.MediaType
+import com.d4vram.feedvault.model.InlineMedia
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -64,6 +65,48 @@ class RedditPageParserTest {
             <li><figure><img data-lazy-src="https://preview.redd.it/bbb222.png?width=640"></figure></li>
             </ul></gallery-carousel></shreddit-post>"""
         assertEquals(listOf("https://i.redd.it/aaa111.jpeg", "https://i.redd.it/bbb222.png"), RedditPageParser.parse(html).media.map { it.url })
+    }
+
+    @Test fun gallery_gif_is_kept_as_gif() {
+        val html = """<shreddit-post post-title="g"><gallery-carousel><img src="https://preview.redd.it/aaa111.gif?width=640&amp;format=png8&amp;s=1"></gallery-carousel></shreddit-post>"""
+        assertEquals(listOf(MediaType.GIF to "https://i.redd.it/aaa111.gif"), RedditPageParser.parse(html).media.map { it.type to it.url })
+    }
+
+    /** Fotos entre los párrafos: sueltas en el párrafo o en `figure` con enlace. La de portada (og:) no se repite. */
+    private val bodyWithPhotos = """<p>Antes</p>
+        <figure><a href="https://preview.redd.it/una-foto-v0-aaa111.jpeg?width=1080&amp;s=1"><img src="https://preview.redd.it/una-foto-v0-aaa111.jpeg?width=640&amp;s=2"></a><figcaption>Pie</figcaption></figure>
+        <p>Medio <img src="https://www.redditstatic.com/emoji.png"><img src="https://i.redd.it/bbb222.png"> sigue</p><p>Después</p>"""
+    private val inlineText = "Antes\n\n📷 1\n\nPie\n\nMedio \n📷 2\n sigue\n\nDespués"
+    private val inlineUrls = listOf("https://i.redd.it/aaa111.jpeg", "https://i.redd.it/bbb222.png")
+
+    @Test fun photos_inside_the_text_are_kept_in_place() {
+        val post = RedditPageParser.parse("""<html><head><meta property="og:image" content="https://i.redd.it/portada.jpg"></head>
+            <shreddit-post post-title="t"><div slot="text-body">$bodyWithPhotos</div></shreddit-post></html>""")
+        assertEquals(inlineText, post.text)
+        assertEquals(inlineUrls, post.media.map { it.url })
+        assertEquals(listOf(0, 1), InlineMedia.split(post.text!!, post.media.size).filterIsInstance<InlineMedia.Part.Media>().map { it.index })
+        assertTrue(post.complete)
+    }
+
+    @Test fun lite_page_keeps_photos_inside_the_text() {
+        val post = RedditPageParser.parse("""<article data-post-lite="" data-faceplate-tracking-context='{"post":{"title":"t","type":"text"}}'>
+            <div property="schema:articleBody">$bodyWithPhotos</div></article>""")
+        assertEquals(inlineText, post.text)
+        assertEquals(inlineUrls, post.media.map { it.url })
+        assertTrue(post.complete)
+    }
+
+    @Test fun photo_inside_the_text_without_a_readable_address_is_incomplete() {
+        val post = RedditPageParser.parse("""<shreddit-post post-title="t"><div slot="text-body"><p>Antes</p><figure><img src="data:image/gif;base64,R0"></figure></div></shreddit-post>""")
+        assertEquals("Antes", post.text)
+        assertFalse(post.complete)
+    }
+
+    @Test fun photo_marks_count_from_the_media_already_on_top() {
+        val post = RedditPageParser.parse("""<shreddit-post post-title="t"><div slot="post-media-container"><img src="https://i.redd.it/arriba.jpg"></div>
+            <div slot="text-body"><p>Antes</p><figure><img src="https://i.redd.it/dentro.jpg"></figure></div></shreddit-post>""")
+        assertEquals("Antes\n\n📷 2", post.text)
+        assertEquals(listOf("https://i.redd.it/arriba.jpg", "https://i.redd.it/dentro.jpg"), post.media.map { it.url })
     }
 
     @Test fun without_shreddit_post_uses_og_tags_and_is_incomplete() {
