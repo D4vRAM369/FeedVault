@@ -205,6 +205,16 @@ class AppSettings(private val prefs: SharedPreferences) {
         get() = prefs.getInt(NOTES_SEEN, 0)
         set(value) = prefs.edit().putInt(NOTES_SEEN, value).apply()
 
+    /** Día (epoch) en que se cerraron las novedades: ese día no sale la invitación al grupo. */
+    var notesSeenDay: Long
+        get() = prefs.getLong(NOTES_SEEN_DAY, 0)
+        set(value) = prefs.edit().putLong(NOTES_SEEN_DAY, value).apply()
+
+    /** Ya vio la invitación al grupo de Telegram (abriera el grupo o no): no vuelve a salir. */
+    var telegramInviteSeen: Boolean
+        get() = prefs.getBoolean(TELEGRAM_INVITE, false)
+        set(value) = prefs.edit().putBoolean(TELEGRAM_INVITE, value).apply()
+
     /** Vista de la Biblioteca recordada entre sesiones: orden, rejilla/lista y filtros. Valores crudos
      * (nombres de enum e ids); [LibraryViewModel] mapea y valida. [Long.MIN_VALUE] = sin id guardado. */
     var librarySortName: String?
@@ -326,6 +336,8 @@ class AppSettings(private val prefs: SharedPreferences) {
         const val RESCUE_INTRO = "rescue_intro_seen"
         const val HIGHLIGHT_INTRO = "highlight_intro_seen"
         const val NOTES_SEEN = "notes_seen_version"
+        const val NOTES_SEEN_DAY = "notes_seen_day"
+        const val TELEGRAM_INVITE = "telegram_invite_seen"
         const val MAREA_DAY = "marea_day"
         const val MAREA_IDS = "marea_ids"
         const val MAREA_HL_DAY = "marea_highlights_day"

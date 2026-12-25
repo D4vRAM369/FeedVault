@@ -958,4 +958,13 @@
     <string name="settings_widget">Widget</string>
     <string name="settings_widget_discreet">Discreet widget</string>
     <string name="settings_widget_discreet_body">The wide widget only shows how many posts are left, without any of their content.</string>
+
+    <!-- Invitación al grupo de Telegram: hoja que sale una vez y fila de Ajustes. -->
+    <string name="telegram_invite_draft">It would be nice if FeedVault…</string>
+    <string name="telegram_invite_title">Tell me what FeedVault is missing</string>
+    <string name="telegram_invite_body">In the D4vRAM Apps group on Telegram I read your ideas, announce what\'s new and share my other apps.</string>
+    <string name="telegram_invite_open">Open the group in Telegram</string>
+    <string name="telegram_invite_once">Shown only once. The link stays in Settings.</string>
+    <string name="settings_telegram">Telegram group</string>
+    <string name="settings_telegram_body">Ideas, new versions and other apps</string>
 </resources>

@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -77,6 +78,7 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: () -> Unit, onIntro: () -> Unit, onAbout: () -> Unit, onTips: () -> Unit, onCompression: () -> Unit, onStorage: () -> Unit, onTranslation: () -> Unit = {}, onMarea: () -> Unit = {}, onRescue: () -> Unit = {}) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
+    val uri = LocalUriHandler.current
     val settings = container.settings
     val appearance by settings.appearance.collectAsStateWithLifecycle()
     val saves by container.postDao.observeCount().collectAsStateWithLifecycle(0)
@@ -143,6 +145,9 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onCategories: ()
             )
             NavRow(R.drawable.ic_lightbulb, stringResource(R.string.tips_title), stringResource(R.string.settings_tips_body), onClick = onTips)
             NavRow(R.drawable.ic_waving_hand, stringResource(R.string.settings_intro), stringResource(R.string.settings_intro_body), onClick = onIntro)
+            NavRow(R.drawable.ic_forum, stringResource(R.string.settings_telegram), stringResource(R.string.settings_telegram_body)) {
+                runCatching { uri.openUri(com.d4vram.feedvault.ui.components.TELEGRAM_GROUP) }
+            }
             NavRow(R.drawable.ic_code, stringResource(R.string.about_title), stringResource(R.string.settings_about_body, appVersion(context)), onClick = onAbout)
             container.updater?.let { UpdaterRows(it) }
 

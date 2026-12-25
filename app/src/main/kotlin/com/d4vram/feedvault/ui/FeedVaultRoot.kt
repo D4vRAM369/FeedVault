@@ -37,6 +37,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.d4vram.feedvault.ui.organize.OrganizeMode
 import com.d4vram.feedvault.ui.organize.OrganizeSheet
@@ -296,8 +297,23 @@ fun FeedVaultRoot(
     // Después de las páginas de introducción pendientes (p. ej. la de traducir), no encima.
     if (whatsNew && overlay == null) com.d4vram.feedvault.ui.components.WhatsNewDialog(BuildConfig.VERSION_NAME) {
         container.settings.notesSeenVersion = BuildConfig.VERSION_CODE
+        container.settings.notesSeenDay = java.time.LocalDate.now().toEpochDay()
         whatsNew = false
     }
+    // Invitación al grupo de Telegram: se decide una vez al abrir, y no si se entró a algo concreto (un post, un aviso, el widget).
+    var invite by rememberSaveable { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val settings = container.settings
+        val direct = openPost != null || startOnMarea || showRescued || showWeek || mareaPost != null
+        if (!direct && !settings.telegramInviteSeen) invite = com.d4vram.feedvault.ui.components.telegramInviteDue(
+            seen = false, onboardingDone = settings.onboardingDone, notesPending = whatsNew, notesDay = settings.notesSeenDay,
+            today = java.time.LocalDate.now().toEpochDay(), posts = container.postDao.observeCount().first(),
+        )
+    }
+    if (invite && overlay == null && readerId == null) com.d4vram.feedvault.ui.components.TelegramInviteSheet(
+        onOpen = { context.openUrl(com.d4vram.feedvault.ui.components.TELEGRAM_GROUP) },
+        onClose = { container.settings.telegramInviteSeen = true; invite = false },
+    )
     androidx.compose.runtime.LaunchedEffect(Unit) { container.translation.ensureDeviceModel() }
     // Al terminar una descarga, aviso: lista para usar o fallida. Solo cambios vistos con la app abierta.
     val translationReady = stringResource(R.string.translate_ready, "%s")
@@ -327,6 +343,8 @@ fun FeedVaultRoot(
         }
         val prompt by updater.prompt.collectAsStateWithLifecycle()
         val updateState by updater.state.collectAsStateWithLifecycle()
+        // Aviso de versión nueva: manda él; la invitación queda para otra apertura.
+        androidx.compose.runtime.LaunchedEffect(prompt != null) { if (prompt != null) invite = false }
         prompt?.let { release ->
             com.d4vram.feedvault.ui.update.UpdateDialog(release, updateState, onUpdate = { updater.update(release) }, onLater = { updater.snooze(release) })
         }
