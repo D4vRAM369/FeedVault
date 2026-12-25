@@ -135,6 +135,11 @@ class CaptureActivity : ComponentActivity() {
         while (System.currentTimeMillis() < end) {
             delay(500)
             if (saving) return // el usuario pulsó Guardar
+            // Era un repetido y ExtractWorker lo borró: reintentar no sirve, el que cuenta es el que ya estaba.
+            if (container.postDao.getById(postId) == null) {
+                Toast.makeText(this, getString(R.string.share_already_saved), Toast.LENGTH_SHORT).show()
+                return finish()
+            }
             // El banner de cookies de X puede salir tarde: se rechaza en cada vuelta.
             PageCapture.consentScript(network)?.let { js(it) }
             if (loaded && hasPost()) {
@@ -182,7 +187,8 @@ class CaptureActivity : ComponentActivity() {
         val html = runCatching { JSONArray("[${js("document.documentElement.outerHTML")}]").getString(0) }.getOrDefault("")
         // Solo en la Dev: la última captura, para ajustar el lector si la red cambia su HTML.
         if (BuildConfig.DEBUG) runCatching { File(filesDir, "capture-last.html").writeText(html) }
-        val status = runCatching { PageCapture(container.postDao, container.mediaDownloader).save(postId, html, pageUrl) }.getOrNull()
+        val status = runCatching { PageCapture(container.postDao, container.mediaDownloader).save(postId, html, pageUrl) }
+            .onFailure { Log.w("FeedVaultCapture", "capture save failed (${html.length} chars)", it) }.getOrNull()
         saving = false
         if (status != null) {
             val message = if (status == SaveStatus.OK) R.string.capture_saved else R.string.capture_saved_partial
