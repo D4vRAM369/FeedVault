@@ -939,7 +939,6 @@
     <string-array name="whats_new_fixed">
         <item>Reddit: algunos posts se guardaban solo con el título, porque Reddit muestra a veces una página distinta que FeedVault no reconocía. Ahora lee las dos.</item>
         <item>Reddit: al compartir otra vez un post incompleto, la captura se quedaba esperando y no guardaba nada. Ahora completa el que ya tenías y, si estaba en la papelera, lo recupera.</item>
-        <item>Copia automática: podía fallar en segundo plano o dejar una copia a medias. Ahora vuelve a intentarlo si la carpeta no responde, y una copia incompleta no cuenta como buena.</item>
         <item>Rescatado: vuelve a comprobar si los posts de X siguen publicados.</item>
         <item>X: los posts vuelven a guardarse con sus fotos, vídeos y autor. Los posts largos se guardan enteros.</item>
         <item>Bluesky: los posts que comparten un enlace lo guardan, con su título y su miniatura.</item>

@@ -1,4 +1,3 @@
 Reddit: los posts que se guardaban solo con el título vuelven a guardarse enteros. Compartir otra vez uno incompleto lo completa.
-Copia automática: corregido un fallo en segundo plano; una copia a medias ya no cuenta como buena.
 Copias de seguridad: notificación con el progreso.
 Rescatado: vuelve a comprobar los posts de X.

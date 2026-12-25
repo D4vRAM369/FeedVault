@@ -899,7 +899,6 @@
     <string-array name="whats_new_fixed">
         <item>Reddit: some posts were saved with only their title, because Reddit sometimes shows a different page that FeedVault did not recognize. It now reads both.</item>
         <item>Reddit: when you shared an incomplete post again, the capture kept waiting and saved nothing. It now completes the one you already had and, if it was in the trash, restores it.</item>
-        <item>Automatic backup: it could fail in the background or leave a half-written copy. It now tries again if the folder does not respond, and an incomplete copy no longer counts as a good one.</item>
         <item>Rescued: checks again whether X posts are still online.</item>
         <item>X: posts are saved with their photos, videos and author again. Long posts are saved in full.</item>
         <item>Bluesky: posts that share a link keep it, with its title and thumbnail.</item>
