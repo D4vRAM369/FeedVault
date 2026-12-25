@@ -1,0 +1,4 @@
+Reddit: los posts que se guardaban solo con el título vuelven a guardarse enteros. Compartir otra vez uno incompleto lo completa.
+Copia automática: ya no falla en segundo plano ni cuenta como buena una copia a medias.
+Copias de seguridad: notificación con el progreso.
+Rescatado: vuelve a comprobar los posts de X.

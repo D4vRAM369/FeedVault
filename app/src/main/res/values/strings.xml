@@ -881,6 +881,7 @@
     <string name="card_style_tide">Tide</string>
     <string name="card_style_post">Post</string>
     <string-array name="whats_new_new">
+        <item>Backups show their progress in a notification. On Android 16 or later, the percentage also appears in the status bar.</item>
         <item>Highlights: select text in a saved post and pick a color. Add notes, see them all under “Highlights” in the library, and let Marea bring them back.</item>
         <item>Share a post as an image: in the reader, Share → “Share as image”, in three styles (Paper, Tide and Post).</item>
         <item>Rescued (optional): if a saved post disappears from X, Bluesky, Mastodon, YouTube or its website, your copy gets a seal and shows up under the “Rescued” filter. Turn it on in Settings → Rescued.</item>
@@ -897,6 +898,10 @@
         <item>With a very large system font, text no longer gets cut off. The Marea bar now has 4 buttons; Tag and Move are under “More”.</item>
     </string-array>
     <string-array name="whats_new_fixed">
+        <item>Reddit: some posts were saved with only their title, because Reddit sometimes shows a different page that FeedVault did not recognize. It now reads both.</item>
+        <item>Reddit: when you shared an incomplete post again, the capture kept waiting and saved nothing. It now completes the one you already had and, if it was in the trash, restores it.</item>
+        <item>Automatic backup: it could fail in the background or leave a half-written copy. It now retries, and an incomplete copy no longer counts as a good one.</item>
+        <item>Rescued: checks again whether X posts are still online.</item>
         <item>X: posts are saved with their photos, videos and author again. Long posts are saved in full.</item>
         <item>Bluesky: posts that share a link keep it, with its title and thumbnail.</item>
         <item>Code blocks from websites (such as developer.android.com) keep their line breaks.</item>
