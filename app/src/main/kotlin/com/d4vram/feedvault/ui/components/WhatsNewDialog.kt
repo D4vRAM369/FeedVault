@@ -37,9 +37,10 @@ fun WhatsNewDialog(version: String, onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.whats_new_title, version)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                // Lo corregido, arriba: «Nuevo» acumula lo de toda la serie 2.x y lo dejaba enterrado.
+                Section(R.string.whats_new_fixed, R.array.whats_new_fixed)
                 Section(R.string.whats_new_new, R.array.whats_new_new)
                 Section(R.string.whats_new_improved, R.array.whats_new_improved)
-                Section(R.string.whats_new_fixed, R.array.whats_new_fixed)
                 Notice()
             }
         },
