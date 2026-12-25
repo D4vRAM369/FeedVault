@@ -1,4 +1,4 @@
 Reddit: posts that were saved with only their title are saved in full again. Sharing an incomplete one again completes it.
-Automatic backup: no longer fails in the background or counts a half-written copy as a good one.
+Automatic backup: fixed a failure in the background; a half-written copy no longer counts as a good one.
 Backups: progress notification.
 Rescued: checks X posts again.

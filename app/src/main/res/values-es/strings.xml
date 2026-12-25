@@ -921,7 +921,7 @@
     <string name="card_style_tide">Marea</string>
     <string name="card_style_post">Post</string>
     <string-array name="whats_new_new">
-        <item>Las copias de seguridad muestran su progreso en una notificación. En Android 16 o posterior, también el porcentaje en la barra de estado.</item>
+        <item>Las copias de seguridad muestran su progreso en una notificación, si has permitido las de FeedVault. En Android 16 o posterior, también el porcentaje en la barra de estado.</item>
         <item>Subrayados: selecciona texto en un post guardado y elige un color. Añade notas, míralos todos en «Subrayados» de la biblioteca y deja que Marea te los devuelva.</item>
         <item>Comparte un post como imagen: en el lector, Compartir → «Compartir como imagen», con tres estilos (Papel, Marea y Post).</item>
         <item>Rescatado (opcional): si un post guardado desaparece de X, Bluesky, Mastodon, YouTube o su web, tu copia lleva un sello y lo encuentras en el filtro «Rescatados». Actívalo en Ajustes → Rescatado.</item>
@@ -934,13 +934,12 @@
         <item>«Tu semana»: un resumen en Marea de lo que guardaste, abriste y subrayaste, con un aviso opcional el domingo (Ajustes → Marea).</item>
     </string-array>
     <string-array name="whats_new_improved">
-        <item>Reddit: los posts de texto guardan también las imágenes que van dentro del texto, en su sitio, y los GIF de las galerías.</item>
         <item>Con la letra del sistema muy grande, los textos ya no se cortan. La barra de Marea tiene ahora 4 botones; Etiquetar y Mover están en «Más».</item>
     </string-array>
     <string-array name="whats_new_fixed">
         <item>Reddit: algunos posts se guardaban solo con el título, porque Reddit muestra a veces una página distinta que FeedVault no reconocía. Ahora lee las dos.</item>
         <item>Reddit: al compartir otra vez un post incompleto, la captura se quedaba esperando y no guardaba nada. Ahora completa el que ya tenías y, si estaba en la papelera, lo recupera.</item>
-        <item>Copia automática: podía fallar en segundo plano o dejar una copia a medias. Ahora lo reintenta, y una copia incompleta no cuenta como buena.</item>
+        <item>Copia automática: podía fallar en segundo plano o dejar una copia a medias. Ahora vuelve a intentarlo si la carpeta no responde, y una copia incompleta no cuenta como buena.</item>
         <item>Rescatado: vuelve a comprobar si los posts de X siguen publicados.</item>
         <item>X: los posts vuelven a guardarse con sus fotos, vídeos y autor. Los posts largos se guardan enteros.</item>
         <item>Bluesky: los posts que comparten un enlace lo guardan, con su título y su miniatura.</item>
